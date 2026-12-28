@@ -77,6 +77,8 @@ actor FakeWebSocketSession: GatewayWebSocketSession {
         }
     }
 
+    func confirmFrames() async -> Bool { true }
+
     func send(_ frame: GatewayFrame) async throws {
         sentFrames.append(frame)
     }

@@ -129,12 +129,15 @@ public actor HostedLink {
         loopGeneration &+= 1
         loopTask?.cancel()
         loopTask = nil
-        cancelActiveSession(closeCode: closeCode, reason: reason, historyReason: historyReason)
+        let closing = cancelActiveSession(closeCode: closeCode, reason: reason, historyReason: historyReason)
         finishBackoffSleep(wokeBySignal: false)
         isAttemptingConnectOrEnrol = false
         isConnected = false
         isEnrolling = false
+        let generation = loopGeneration
         await gateway.cancelAll()
+        await closing?.value
+        guard loopGeneration == generation else { return }
         setRoute(nil)
         setState(.off)
     }
@@ -158,7 +161,7 @@ public actor HostedLink {
         case .reconnect:
             if isAttemptingConnectOrEnrol && !isEnrolling {
                 cancelledForReconnect = true
-                cancelActiveSession(historyReason: .replaced)
+                _ = cancelActiveSession(historyReason: .replaced)
             } else if isEnrolling {
                 retryOnFailure = true
             }

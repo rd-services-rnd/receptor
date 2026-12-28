@@ -1,0 +1,124 @@
+import ReceptorCore
+import Synchronization
+import Testing
+import UIKit
+@testable import Receptor
+
+@MainActor
+struct BackgroundGraceTests {
+    @MainActor private final class System {
+        var expiries: [BackgroundGrace.Expiry] = []
+        var ended: [UIBackgroundTaskIdentifier] = []
+        let events = Mutex<[ConnectionEvent.Kind]>([])
+        var history: [ConnectionEvent.Kind] { events.withLock { $0 } }
+
+        func grace(refused: Bool = false, budgetMs: Int64 = 25_000) -> BackgroundGrace {
+            BackgroundGrace(
+                budgetMs: budgetMs,
+                record: { [self] event in events.withLock { $0.append(event) } },
+                start: { expire in
+                    self.expiries.append(expire)
+                    return refused ? .invalid : UIBackgroundTaskIdentifier(rawValue: .init(self.expiries.count))
+                },
+                stop: { self.ended.append($0) }
+            )
+        }
+    }
+
+    @Test func oldExpiryCannotEndANewTaskOrAnOverlappingWake() {
+        let system = System()
+        let scene = system.grace()
+        let push = system.grace()
+        scene.begin { Issue.record("Stale expiry") }
+        push.begin { }
+        scene.begin { }
+        system.expiries[0]()
+        system.expiries[1]()
+        push.end()
+        #expect(!scene.expired)
+        #expect(push.expired)
+        #expect(system.ended.map(\.rawValue) == [1, 2])
+        scene.end()
+        #expect(system.ended.map(\.rawValue) == [1, 2, 3])
+    }
+
+    @Test func expiryBeforeRegistrationReturnsStillReleasesExactlyOnce() {
+        let system = System()
+        let hold = BackgroundGrace(
+            budgetMs: 25_000,
+            start: { expire in
+                expire()
+                return UIBackgroundTaskIdentifier(rawValue: 1)
+            },
+            stop: { system.ended.append($0) }
+        )
+        hold.begin {}
+        #expect(hold.expired)
+        #expect(system.ended.count == 1)
+        hold.end()
+        #expect(system.ended.count == 1)
+    }
+
+    @Test func refusalLeavesTheWakeDeadlineInPlace() async {
+        let system = System()
+        let hold = system.grace(refused: true, budgetMs: 1)
+        let waiters = PushWakeWaiters()
+        hold.begin { _ = waiters.expire(ObjectIdentifier(hold)) }
+        let outcome = await waiters.wait(for: "w", grace: hold) {}
+        hold.end()
+        #expect(outcome == nil)
+        #expect(waiters.isEmpty)
+        #expect(system.ended.isEmpty)
+        #expect(system.history == [.backgroundTask(state: .refused)])
+    }
+
+    @Test func expiryDuringLookupCannotStartAConnection() async {
+        let system = System()
+        let hold = system.grace()
+        hold.begin {}
+        system.expiries[0]()
+        let outcome = await PushWakeWaiters().wait(for: "w", grace: hold) { Issue.record("Expired push started") }
+        #expect(outcome == nil)
+        #expect(system.ended.count == 1)
+    }
+
+    @Test(arguments: [PushWakeOutcome.served, .paused, .idle, .failed, .retired, .noData])
+    func everyOutcomeReleasesExactlyOnce(outcome: PushWakeOutcome) async {
+        let system = System()
+        let hold = system.grace()
+        let waiters = PushWakeWaiters()
+        hold.begin { Issue.record("Finished push expired") }
+        let result = await waiters.wait(for: "w", grace: hold) { waiters.finish("w", outcome: outcome) }
+        hold.end()
+        system.expiries[0]()
+        #expect(result == outcome)
+        #expect(waiters.isEmpty)
+        #expect(system.ended.count == 1)
+        #expect(system.history == [.backgroundTask(state: .started), .backgroundTask(state: .ended)])
+    }
+
+    @Test func expiringOneDuplicateDoesNotEndTheOther() async {
+        let system = System()
+        let waiters = PushWakeWaiters()
+        let first = system.grace()
+        let second = system.grace()
+        let ready = AsyncStream.makeStream(of: Void.self)
+        first.begin { #expect(!waiters.expire(ObjectIdentifier(first))) }
+        second.begin {}
+        let initial = Task {
+            await waiters.wait(for: "same", grace: first) { ready.continuation.finish() }
+        }
+        for await _ in ready.stream {}
+        let expiry = Task {
+            system.expiries[0]()
+            waiters.finish("same", outcome: .served)
+        }
+        let joined = await waiters.wait(for: "same", grace: second) { Issue.record("Duplicate connection") }
+        await expiry.value
+        #expect(await initial.value == nil)
+        #expect(joined == .served)
+        #expect(system.ended.count == 1)
+        second.end()
+        #expect(system.ended.count == 2)
+    }
+}

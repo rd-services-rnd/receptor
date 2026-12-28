@@ -9,6 +9,20 @@ struct DiagnosticsTextTests {
         #expect(DiagnosticsText.durationMs(event) == duration)
     }
 
+    @Test func wakeTaskAndReplyChecksSurviveTheReport() throws {
+        let checks: [(ConnectionEvent.Kind, String, Int64?)] = [
+            (.backgroundTask(state: .started), "Background time started", nil),
+            (.backgroundTask(state: .refused), "Background time refused", nil),
+            (.backgroundTask(state: .ended), "Background time finished", nil),
+            (.replyConfirmation(requestId: nil, confirmed: true, afterMs: 42), "Reply confirmed", 42),
+            (.replyConfirmation(requestId: nil, confirmed: false, afterMs: 2000), "Reply not confirmed", 2000)
+        ]
+        for (event, label, delay) in checks { check(event, label, delay) }
+        let entries = checks.map { ConnectionEvent(atMs: 1, event: $0.0) }
+        let report = try DiagnosticsText.report(entries)
+        #expect(try JSONDecoder().decode([ConnectionEvent].self, from: Data(report.utf8)) == entries)
+    }
+
     @Test func appAndPhone() {
         #expect(DiagnosticsText.empty == "Nothing recorded yet.")
         for stop in ConnectionEvent.LastStop.allCases {

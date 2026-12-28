@@ -13,6 +13,18 @@ actor RecordingWakePort: PushWakeLinkPort {
     private(set) var calls: [WakePortCall] = []
     private var waiters: [(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
     private var cancelGate: TestGate?
+    let checking = TestGate()
+    private var pong: TestGate?
+
+    func holdIdleCheck(until gate: TestGate) {
+        pong = gate
+    }
+
+    func canCloseIdleConnection() async -> Bool {
+        await checking.open()
+        await pong?.wait()
+        return true
+    }
 
     func holdCancelActiveRequests(until gate: TestGate) {
         cancelGate = gate

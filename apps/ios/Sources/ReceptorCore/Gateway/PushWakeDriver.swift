@@ -146,6 +146,9 @@ public actor PushWakeDriver {
             } catch {
                 recordFailure("Push wake timer sleep failed")
             }
+            if kind == .idleTimeout {
+                guard timers[kind]?.generation == generation, await link.canCloseIdleConnection() else { return }
+            }
             await self.runInOrder(.timerElapsed(kind, generation: generation))
         }
         timers[kind] = ScheduledTimer(generation: generation, task: task)

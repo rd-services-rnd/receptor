@@ -3,6 +3,19 @@ import Testing
 @testable import ReceptorCore
 
 @Suite struct PushWakeMachineTests {
+    @Test func aRequestAheadOfTheOpenCallbackKeepsTheSocketBusy() {
+        var machine = PushWakeMachine()
+        let signal = PushWakeSignal(wakeId: "w", kind: .background)
+        _ = machine.handle(.pushReceived(signal, budgetMs: nil), atMs: 0)
+        _ = machine.handle(.requestStarted(id: "r"), atMs: 50)
+        let opened = machine.handle(.webSocketConnected, atMs: 51)
+        #expect(opened == [.cancelTimer(kind: .connectTimeout)])
+        #expect(machine.handle(.timerFired(.idleTimeout), atMs: 6_000).isEmpty)
+        #expect(machine.handle(.requestFinished(id: "r"), atMs: 6_010) == [
+            .scheduleTimer(kind: .idleTimeout, deadlineMs: 16_010)
+        ])
+    }
+
     @Test func backgroundPushWakesServesAndClosesCleanlyOnIdle() {
         var machine = PushWakeMachine()
         let signal = PushWakeSignal(wakeId: "w1", kind: .background)

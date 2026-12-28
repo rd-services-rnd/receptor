@@ -30,7 +30,7 @@ final class PushWake {
     @ObservationIgnored private var isForeground = false
     @ObservationIgnored private var deviceToken: Data?
     @ObservationIgnored private var finding: Task<HostedAddress?, Never>?
-    @ObservationIgnored private var waiters: [String: CheckedContinuation<PushWakeOutcome?, Never>] = [:]
+    @ObservationIgnored private let waiters = PushWakeWaiters()
     @ObservationIgnored private let grace = BackgroundGrace(budgetMs: wakeBudgetMs)
     @ObservationIgnored private let network = NetworkWatch()
 
@@ -145,7 +145,10 @@ final class PushWake {
         await address.driver.handle(isPaused ? .ownerPaused : .ownerResumed)
     }
 
-    func handlePush(_ payload: Data) async -> UIBackgroundFetchResult {
+    func handlePush(
+        _ payload: Data,
+        hold: BackgroundGrace = BackgroundGrace(budgetMs: PushWake.wakeBudgetMs, record: ConnectionLog.shared.record)
+    ) async -> UIBackgroundFetchResult {
         guard let signal = PushWakePayloadParser.find(from: payload) else {
             AppLog.record(.pushWakeUnreadable)
             return .noData
@@ -155,18 +158,25 @@ final class PushWake {
             kind: signal.kind, sentAtMs: PushWakePayloadParser.findSentAtMs(from: payload), receivedAtMs: SystemClock().nowMs()
         )
         ConnectionLog.shared.record(.wakeChanged(wake: .pushReceived, afterMs: 0, push: receipt))
-        AppLog.record(.pushWakeReceived)
-        guard let address = await findCachedAddress() else {
-            AppLog.record(.pushWakeWithoutAddress)
-            return .noData
+        hold.begin { [weak self, key = ObjectIdentifier(hold)] in
+            AppLog.record(.pushWakeOutOfTime)
+            guard let self, self.waiters.expire(key) else { return }
+            self.expireBackgroundBudget()
         }
-        let outcome = await withCheckedContinuation { continuation in
-            finishWake(signal.wakeId, outcome: nil)
-            waiters[signal.wakeId] = continuation
+        defer { hold.end() }
+        AppLog.record(.pushWakeReceived)
+        let outcome = await waiters.wait(for: signal.wakeId, grace: hold) {
             Task {
-                await address.driver.handleReceivedPush(signal, budgetMs: Self.wakeBudgetMs, receivedAt: receivedAt)
+                let address = await findCachedAddress()
+                guard waiters.isPending(signal.wakeId, startedBy: hold) else { return }
+                guard let address else {
+                    AppLog.record(.pushWakeWithoutAddress)
+                    waiters.finish(signal.wakeId, outcome: .noData)
+                    return
+                }
+                let remainingMs = max(0, Self.wakeBudgetMs - receivedAt.elapsedMs)
+                await address.driver.handleReceivedPush(signal, budgetMs: remainingMs, receivedAt: receivedAt)
             }
-            Task { await self.endWakeAtBudget(signal.wakeId) }
         }
         return Self.toFetchResult(outcome)
     }
@@ -190,7 +200,7 @@ final class PushWake {
             }
             return
         }
-        grace.begin { await address.driver.handle(.backgroundBudgetExpiring) }
+        grace.begin { [weak self] in self?.expireBackgroundBudget() }
         await address.driver.handle(.backgroundEntered(budgetMs: Self.wakeBudgetMs))
     }
 
@@ -211,7 +221,7 @@ final class PushWake {
     private func handleReport(_ report: PushWakeReport) {
         switch report {
         case .wakeFinished(let wakeId, let outcome):
-            finishWake(wakeId, outcome: outcome)
+            waiters.finish(wakeId, outcome: outcome)
             if outcome == .served {
                 Self.removeServedAlert(report)
             }
@@ -235,20 +245,12 @@ final class PushWake {
         }
     }
 
-    private func finishWake(_ wakeId: String, outcome: PushWakeOutcome?) {
-        waiters.removeValue(forKey: wakeId)?.resume(returning: outcome)
-    }
-
-    private func endWakeAtBudget(_ wakeId: String) async {
-        do {
-            try await Task.sleep(for: .milliseconds(Self.wakeBudgetMs))
-        } catch {
-            AppLog.record(.pushWakeWaitCancelled)
+    private func expireBackgroundBudget() {
+        guard !isForeground, waiters.isEmpty, let address else { return }
+        Task {
+            guard !isForeground, waiters.isEmpty, self.address === address else { return }
+            await address.driver.handle(.backgroundBudgetExpiring)
         }
-        if waiters[wakeId] != nil {
-            AppLog.record(.pushWakeOutOfTime)
-        }
-        finishWake(wakeId, outcome: nil)
     }
 
     private func findCachedAddress() async -> HostedAddress? {

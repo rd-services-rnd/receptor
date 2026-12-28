@@ -56,6 +56,14 @@ enum DiagnosticsText {
             case .refused: "Sign-in renewal refused"
             case .interrupted: "Sign-in renewal interrupted"
             }
+        case .backgroundTask(let state):
+            switch state {
+            case .started: "Background time started"
+            case .refused: "Background time refused"
+            case .ended: "Background time finished"
+            }
+        case .replyConfirmation(_, let confirmed, _):
+            confirmed ? "Reply confirmed" : "Reply not confirmed"
         case .wakeChanged(let wake, _, _):
             switch wake {
             case .pushReceived: "Woken by push"
@@ -93,9 +101,9 @@ enum DiagnosticsText {
 
     static func durationMs(_ event: ConnectionEvent.Kind) -> Int64? {
         switch event {
-        case .wakeChanged(.pushReceived, 0, _): nil
+        case .backgroundTask, .wakeChanged(.pushReceived, 0, _): nil
         case .socketClosed(_, _, let ms), .replyStarted(_, let ms), .replyEnded(_, let ms, _),
-             .requestCancelled(_, let ms), .wakeChanged(_, let ms, _): ms
+             .replyConfirmation(_, _, let ms), .requestCancelled(_, let ms), .wakeChanged(_, let ms, _): ms
         case .processStarted, .socketOpened, .networkChanged, .requestArrived, .workChanged, .signInRenewal: nil
         }
     }

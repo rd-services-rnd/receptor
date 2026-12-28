@@ -45,6 +45,23 @@ struct PushWakeTests {
         #expect(lookups.lastIsForeground == false)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func thePushDeadlineIncludesAnUnfinishedAddressLookup() async {
+        let lookup = AsyncStream.makeStream(of: Void.self)
+        let wake = PushWake(
+            findAddress: { _, _ in
+                for await _ in lookup.stream {}
+                return nil
+            },
+            enrolAddress: { _, _, _ in nil }
+        )
+        defer { lookup.continuation.finish() }
+        let hold = BackgroundGrace(budgetMs: 20, start: { _ in .invalid })
+        let result = await wake.handlePush(PushWake.toPayload(wakeUserInfo), hold: hold)
+        #expect(result == .failed)
+        #expect(hold.expired)
+    }
+
     @Test func anUnreadablePushNeverLooksForTheAddress() async {
         let lookups = AddressLookups()
 
