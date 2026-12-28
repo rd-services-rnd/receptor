@@ -1,0 +1,23 @@
+title: Connect ChatGPT to your phone
+description: Add Receptor to ChatGPT on the web as a plugin, approve it on your iPhone or Android phone, then check that ChatGPT can use your phone.
+<h1>Connect ChatGPT to your phone</h1>
+<p class="intro">Add Receptor to ChatGPT on the web, then approve it on your phone.</p>
+<h2 id="plan">Check your ChatGPT plan first</h2>
+<p>Some plans don't include the options you need. OpenAI's <a href="https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt">help page</a> lists Business, Enterprise and Edu, so look for Add custom MCP server in your own account before you set up your phone. On a work account, an admin may need to add it for you.</p>
+<p>Then install Receptor and link your phone. Follow <a href="/connect">Android setup</a> or <a href="/iphone">iPhone setup</a>. The iPhone app needs an invitation for now.</p>
+<h2 id="add">Add Receptor to ChatGPT</h2>
+<p>Keep Receptor open on your phone. Do this on the ChatGPT website, not in the phone app.</p>
+<ol>
+<li>Open <a href="https://chatgpt.com">chatgpt.com</a> in a web browser and choose Plugins.</li>
+<li>Choose the plus button, then Add custom MCP server.</li>
+<li>Give it a name and paste <code>https://mcp.receptor.sh/mcp</code>. The address is the same for everyone.</li>
+<li>Choose OAuth, which means you'll sign in.</li>
+<li>ChatGPT shows the same warning for any server it hasn't checked. Accept it to go on.</li>
+<li>Choose Create as a plugin, then install it.</li>
+</ol>
+{{approve-connection}}
+<h2 id="try">Check that it works</h2>
+<p>Send ChatGPT this message.</p>
+<blockquote><p>What access do you have on my phone?</p></blockquote>
+<p>ChatGPT should list what it can access. If it doesn't, open Receptor on your phone and check the connection, then see <a href="/troubleshooting">troubleshooting</a>.</p>
+<p>You can change <a href="/permissions">what ChatGPT can see and do</a> on your phone at any time. If ChatGPT asks you to sign in again, see <a href="/connections#reconnect">how to reconnect</a>.</p>
