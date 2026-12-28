@@ -73,7 +73,7 @@ Set `RECEPTOR_KEYSTORE` to the file's path, and `RECEPTOR_KEYSTORE_PASSWORD` and
 
 Then decide about the app ID, which for the main app is `app.receptor.broker`. The apps check each other's IDs, so keeping them is the least work. Your fork then can't be on the same phone as the official Receptor. If you change the IDs, change them everywhere the apps check them, and give the permissions in the manifests new names too. A module made for the official app needs its developer to add your ID and certificate either way.
 
-To have GitHub sign your builds of `main`, make a `release-signing` environment with three secrets: `RECEPTOR_KEYSTORE_B64` (the key file, base64 encoded), `RECEPTOR_KEYSTORE_PASSWORD` and `RECEPTOR_KEY_ALIAS`. In `.github/workflows/build.yml`, also change `RELEASE_CERT_SHA256` to the SHA-256 digest of your own certificate. Until you do both, the `sign` job fails and the other checks still run.
+To have GitHub sign your builds of `main`, make a `release-signing` environment with three secrets: `RECEPTOR_KEYSTORE_B64` (the key file, base64 encoded), `RECEPTOR_KEYSTORE_PASSWORD` and `RECEPTOR_KEY_ALIAS`. In `.github/workflows/build.yml`, also change `RELEASE_CERT_SHA256` to the SHA-256 digest of your own certificate. Until you do both, the `sign` job fails and the other checks still run. The signed files go into a draft release, which only people who can change your repository can see.
 
 ## iPhone
 
