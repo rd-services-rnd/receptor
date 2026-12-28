@@ -71,13 +71,14 @@ struct PageActionsTests {
             .height
     }
 
-    @Test func seeAllMovesUnderItsHeadingOnlyAtAccessibilitySizes() {
+    @Test func aSectionLinkMovesUnderItsHeadingOnlyAtAccessibilitySizes() {
         #expect(measureLinkHeightPt(.large) < Dimens.labelGap)
         #expect(measureLinkHeightPt(.accessibility5) > Dimens.section)
     }
 
     private func measureLinkHeightPt(_ textSize: DynamicTypeSize) -> CGFloat {
-        measureHeightPt(SectionTitle(title: "Activity", seeAll: {}), textSize) - measureHeightPt(SectionTitle(title: "Activity"), textSize)
+        let link = SectionLink(title: "See all", id: ScreenIds.homeActivity) {}
+        return measureHeightPt(SectionTitle(title: "Activity", link: link), textSize) - measureHeightPt(SectionTitle(title: "Activity"), textSize)
     }
 
     private func measureHeightPt(_ title: SectionTitle, _ textSize: DynamicTypeSize) -> CGFloat {
