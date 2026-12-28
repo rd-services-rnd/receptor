@@ -17,6 +17,7 @@ import app.receptor.broker.connection.ProcessExits
 import app.receptor.broker.apps.hasRestrictions
 import app.receptor.broker.phone.BuildInfo
 import app.receptor.broker.pin.StatusPins
+import app.receptor.broker.pin.UnlockWay
 import app.receptor.broker.storage.Prefs
 import app.receptor.broker.ui.screens.setup.batteryFree
 import kotlinx.serialization.json.JsonObject
@@ -34,7 +35,9 @@ import receptor.core.cli.Tier
 import receptor.core.cli.Times
 import receptor.core.doctor.ChildProcessLimit
 import receptor.core.doctor.StandbyBucket
+import receptor.core.features.Feature
 import receptor.core.features.Features
+import receptor.core.modules.pin.LockScreenPin
 import receptor.core.policy.AgentRecord
 import receptor.core.policy.AgentStatus
 import receptor.core.policy.ModeText
@@ -62,6 +65,8 @@ class Status internal constructor(
         val rules: Map<String, Prefs.AppRule>,
         val hasFullAccess: Boolean,
         val pins: String?,
+        val screenUnlock: String?,
+        val offAbilities: List<String>,
         val abilities: String,
         val photoSearch: String = PhotoSearchSettings().toStatusLine(),
     )
@@ -105,7 +110,9 @@ class Status internal constructor(
         }
         put("apps", (listOf(apps) + limits).joinToString("; "))
         phone.pins?.let { put("app_pins", it) }
+        phone.screenUnlock?.let { put("screen_unlock", it) }
         put("abilities", phone.abilities)
+        if (phone.offAbilities.isNotEmpty()) put("not_allowed", phone.offAbilities.joinToString("; "))
         put("photo_search", phone.photoSearch)
         if (all) readHealth().forEach { (key, value) -> put(key, value) }
         else put("more", "receptor status --all")
@@ -122,11 +129,22 @@ class Status internal constructor(
             val hidden = app.denyList.listHiddenPackages()
             val rules = app.prefs.apps().filterKeys { it !in hidden }
             val fullAccess = Risks.isOnForCallingAgent(Risks.Switch.FULL_ACCESS)
-            val pins = StatusPins.toLine(app.savedPins.read()) { app.labels.readOrUsePackageName(it, Fallback.ANY_FAILURE) }
+            val savedPins = app.savedPins.read()
+            val pins = StatusPins.toLine(savedPins) { app.labels.readOrUsePackageName(it, Fallback.ANY_FAILURE) }
             val chosen = if (caller == null) Abilities.listChosen(app) else Abilities.listChosenForAgent(app, caller.connectionId)
-            return Phone(paused, owner, app.features, rules, fullAccess, pins, Abilities.toAgentLine(facts, chosen),
+            return Phone(paused, owner, app.features, rules, fullAccess, pins, readScreenUnlock(app, caller, LockScreenPin.from(savedPins)),
+                listOffAbilities(app, caller), Abilities.toAgentLine(facts, chosen),
                 app.sharedFiles.getPhotoSearchStatusLine())
         }
+
+        private fun readScreenUnlock(app: BrokerApp, caller: Caller?, pin: LockScreenPin): String? {
+            if (caller == null || !app.features.has(Feature.PIN_UNLOCK)) return null
+            return UnlockWay.ofCallingAgent(app, caller.connectionId, pin).toStatusLine(app.prefs.ownerName)
+        }
+
+        private fun listOffAbilities(app: BrokerApp, caller: Caller?): List<String> =
+            if (caller == null) emptyList()
+            else Risks.listOffered(app).filter { it.ability.isShownInStatus && !Risks.isOnForCallingAgent(it) }.map { it.title }
 
         private fun readHealth(app: BrokerApp): JsonObject = buildJsonObject {
             val battery = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let {

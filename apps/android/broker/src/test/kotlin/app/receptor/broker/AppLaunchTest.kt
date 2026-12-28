@@ -6,6 +6,8 @@ import app.receptor.broker.apps.AppLaunch
 import app.receptor.broker.apps.AppOpen
 import app.receptor.broker.apps.ApprovedActivity
 import app.receptor.broker.apps.requireLaunchTarget
+import app.receptor.broker.pin.UnlockWay
+import receptor.core.apps.SystemPackages
 import kotlinx.coroutines.runBlocking
 import receptor.core.modules.screen.ScreenCall
 import receptor.core.Exit
@@ -42,7 +44,7 @@ class AppLaunchTest {
         for (command in listOf("AppLaunch", "AppOpen", "AppIntent")) {
             val body = source.substringAfter("class $command").substringBefore("class ")
             assertTrue("requireLaunchReady(app)" in body.substringBefore("AppGate.admit("), command)
-            assertTrue("startApprovedActivity(app, intent" in body.substringAfter("AppGate.admit("), command)
+            assertTrue("startApprovedActivity(app, call, intent" in body.substringAfter("AppGate.admit("), command)
         }
         val start = source.substringAfter("private suspend fun startApprovedActivity(").substringBefore("app.startActivity(")
         assertTrue("requireLaunchReady(app)" in start)
@@ -77,6 +79,16 @@ class AppLaunchTest {
         val io = ScreenCommandRoutingTest.RecordingIo()
         assertEquals(Exit.UNAVAILABLE, registry.dispatch(listOf("app", "launch", "example.app"), Caller("a", "Agent", ""), io))
         assertTrue("couldn't confirm" in io.errors.toString())
+    }
+
+    @Test fun `a launch that didn't show while the phone is locked says so`() = runBlocking {
+        val locked = UnlockWay.NOT_IN_MODE.toLockedFailure("Sam")
+        val failure = assertFailsWith<CommandFailure> {
+            ApprovedActivity.open(false, "example.app", {}, { SystemPackages.SYSTEM_UI }, findLockedFailure = { locked }) { _, _ -> }
+        }
+        assertEquals(Reason.LOCKED, failure.refusal)
+        assertEquals("The phone is locked.", failure.message)
+        assertEquals("Ask Sam to unlock it.", failure.hint)
     }
 
     @Test fun aSingleTransientWindowIsNotAConfirmedLaunch() = runBlocking {

@@ -113,11 +113,11 @@ class ScreenUnlock internal constructor(private val unlock: suspend (Call) -> Un
 
     override val feature = Feature.PIN_UNLOCK
     override val name = "screen unlock"
-    override val summary = "Unlock the phone with a saved PIN or ask the owner when no PIN is set up"
+    override val summary = "Unlock the phone, or ask the owner to. screen_unlock in receptor status says which, if either, you may do"
     override val tier = Tier.ACT
     override val details = """
-        With "Unlock with your PIN" on and a saved PIN, only agents the owner gave that ability
-        can unlock the phone. Other agents get a refusal straight away. Without PIN unlock, Receptor can
+        With "Unlock with your PIN" on and a saved PIN, only an agent with Full access, or
+        Custom with that ability on, can unlock the phone. Other agents get a refusal straight away. Without PIN unlock, Receptor can
         wake the phone and ask the owner to unlock it, waiting up to 2 minutes. Prints {"result": "unlocked" | "already"}.
     """.trimIndent()
 

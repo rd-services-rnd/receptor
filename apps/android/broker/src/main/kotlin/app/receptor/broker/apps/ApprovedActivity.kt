@@ -5,6 +5,7 @@ import android.content.Intent
 import app.receptor.broker.BrokerApp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
+import receptor.core.cli.CommandFailure
 import receptor.core.cli.Reason
 import receptor.core.cli.Reasons
 import java.util.concurrent.atomic.AtomicInteger
@@ -23,6 +24,7 @@ internal object ApprovedActivity {
         direct: () -> Unit,
         front: suspend () -> String?,
         expected: String = target,
+        findLockedFailure: () -> CommandFailure? = { null },
         throughScreen: suspend (ScreenCall<ScreenRequest.TargetApp, ScreenReply.Empty>, ScreenRequest.TargetApp) -> Unit,
     ) {
         if (foreground) direct()
@@ -33,7 +35,7 @@ internal object ApprovedActivity {
                 delay(CHECK_INTERVAL_MS)
             } while (front() != expected)
             true
-        } ?: throw Reasons.fail(Reason.UNAVAILABLE, "Receptor couldn't confirm that the app opened.",
+        } ?: throw findLockedFailure() ?: Reasons.fail(Reason.UNAVAILABLE, "Receptor couldn't confirm that the app opened.",
             "Ask the owner to press Home and tap the app icon or search for the app.")
     }
 

@@ -6,6 +6,7 @@ import app.receptor.broker.risk.OwnScreenGuard
 import app.receptor.broker.risk.Risks
 import app.receptor.broker.commands.Describe
 import app.receptor.broker.pin.Unlock
+import app.receptor.broker.pin.buildLockedFailure
 import app.receptor.broker.apps.requireScreenAccess
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -22,8 +23,7 @@ import receptor.core.cli.screen.ScreenDescriptionInput
 import receptor.core.features.Feature
 
 fun checkScreenAllowed(app: BrokerApp, call: Call, pkg: String?, use: OwnScreenGuard.Use) {
-    if (pkg == SystemPackages.SYSTEM_UI && Unlock.isLocked(app)) throw receptor.core.cli.Reasons.fail(Reason.LOCKED, "The phone is locked.",
-        "Run `receptor screen unlock` first. It types the PIN if ${app.prefs.ownerName} allowed that, or asks them to unlock.")
+    if (pkg == SystemPackages.SYSTEM_UI && Unlock.isLocked(app)) throw buildLockedFailure(app, call)
     if (pkg != null && OwnScreenGuard.isOwnScreen(pkg, app.modules::hasApproval)) {
         OwnScreenGuard.admit(call, use, ApprovalGuard.showing, app.prefs.ownerName, Risks::isOnForCallingAgent) { admitting, detail ->
             Risks.recordUse(app, call.caller.connectionId, admitting, detail)
