@@ -257,5 +257,6 @@ PY
 python3 -B "$site/test-docs.py"
 python3 -B "$site/test-links.py"
 python3 -B "$site/test-prompts.py"
+python3 -B "$site/test-search.py"
 node "$site/chrome-check.mjs" "$site"
 node "$site/link-check.mjs" "$site"
