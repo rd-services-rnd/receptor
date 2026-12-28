@@ -39,7 +39,11 @@ internal fun SignInMode(
         if (refusedCode == null) onChange(draft.copy(mode = chosen))
     })
     refusedCode?.let { Banner(title = stringResource(toNoSandboxText(it)), modifier = Modifier.padding(top = Dimens.labelGap), icon = Glyphs.warning) }
-    SectionLabel(stringResource(R.string.approval_shared_abilities))
+    val hasAll = shared.none { it in draft.excluded }
+    SectionLabel(
+        stringResource(R.string.approval_shared_abilities),
+        action = stringResource(if (hasAll) R.string.clear_all else R.string.select_all).takeIf { shared.isNotEmpty() },
+    ) { onChange(draft.withAbilities(shared, isOn = !hasAll)) }
     Group {
         if (shared.isEmpty()) item { ListRow(stringResource(R.string.approval_shared_none)) }
         listSharedAbilities(features, shared).forEach { ability ->

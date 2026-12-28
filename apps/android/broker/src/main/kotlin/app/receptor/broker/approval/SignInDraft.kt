@@ -27,6 +27,9 @@ internal data class SignInDraft(
     fun withAbility(ability: AbilityId, isOn: Boolean): SignInDraft =
         copy(excluded = if (isOn) excluded - ability else excluded + ability)
 
+    fun withAbilities(abilities: Set<AbilityId>, isOn: Boolean): SignInDraft =
+        copy(excluded = if (isOn) excluded - abilities else excluded + abilities)
+
     val hasPreviousPage: Boolean get() = page != Page.VERIFY
 
     fun withPreviousPage(): SignInDraft = when (page) {

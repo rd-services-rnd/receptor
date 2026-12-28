@@ -14,17 +14,23 @@ enum class ConnectClient(
         "Claude",
         ClientSteps.Walkthrough(
             beforeAddress = listOf(
-                "In Claude, open Settings, then Connectors, then Add custom connector.",
-                "Paste this address:",
+                "Open claude.ai/customize/connectors.",
+                "Choose Add, then Add custom connector, and paste this address:",
             ),
-            afterAddress = listOf("Choose Connect."),
+            afterAddress = listOf("Choose Continue, then Add."),
+            link = AppLink(
+                "Add custom connector",
+                "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
+                addressParameter = "connectorUrl",
+                note = "Claude asks you to check the address first.",
+            ),
         ),
         ReconnectSteps(
             steps = listOf(
-                "In Claude, open Settings, then Connectors.",
-                "Choose your Receptor connector, then Reconnect.",
+                "Choose your Receptor connector.",
+                "Choose Connect. If you don't see it, choose Disconnect first.",
             ),
-            note = "On mobile, if you don't see Reconnect, open claude.ai in a browser.",
+            link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
         ),
         registeredNames = listOf("Claude"),
     ),

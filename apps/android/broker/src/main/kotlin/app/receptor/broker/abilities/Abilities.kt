@@ -160,6 +160,10 @@ object Abilities {
             }
         }.filter { it.parts.isNotEmpty() || it.id == AbilityId.FILES }
 
+    private val addOnFeatures = setOf(Feature.SCREEN_CONTROL, Feature.TEXT_MESSAGES)
+
+    fun comesFromAddOn(ability: Ability): Boolean = ability.parts.any { it.feature in addOnFeatures }
+
     fun listFor(facts: GrantFacts): List<Ability> = listFor(facts.features)
 
     fun get(id: AbilityId, features: Features): Ability = listFor(features).first { it.id == id }

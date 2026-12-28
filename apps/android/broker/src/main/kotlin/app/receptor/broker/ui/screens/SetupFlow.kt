@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens
 
 import androidx.compose.runtime.saveable.Saver
+import app.receptor.broker.abilities.Abilities
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.AbilityStatus
 import receptor.core.abilities.GrantWalk
@@ -41,6 +42,9 @@ internal enum class SetupFlow {
 
         fun selectRecommended(selected: Set<AbilityId>, isSelected: Boolean): Set<AbilityId> =
             if (isSelected) selected - recommended else selected + recommended
+
+        fun listSelectable(abilities: List<Abilities.Ability>, shared: Set<AbilityId>, available: Set<AbilityId>): Set<AbilityId> =
+            abilities.filterNot(Abilities::comesFromAddOn).map { it.id }.toSet().intersect(available) - shared
 
         fun toEnable(selected: Set<AbilityId>, shared: Set<AbilityId>, available: Set<AbilityId>): Set<AbilityId> =
             (selected - shared).intersect(available)
