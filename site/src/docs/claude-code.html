@@ -1,0 +1,17 @@
+title: Connect Claude Code to your phone
+description: Add Receptor to Claude Code with one terminal command, approve it on your iPhone or Android phone, then check that it can use your phone.
+<h1>Connect Claude Code to your phone</h1>
+<p class="intro">Add Receptor to Claude Code with one terminal command, then approve it on your phone.</p>
+<p>First install Receptor and link your phone. Follow <a href="/connect">Android setup</a> or <a href="/iphone">iPhone setup</a>. The iPhone app needs an invitation for now.</p>
+<h2 id="add">Add Receptor to Claude Code</h2>
+<p>Keep Receptor open on your phone. On your computer, run this command in a terminal. Receptor also shows it on your phone.</p>
+<pre><code>claude mcp add --transport http phone --scope user https://mcp.receptor.sh/mcp</code></pre>
+<p>Open Claude Code, run <code>/mcp</code> and choose <code>phone</code> to sign in.</p>
+{{approve-connection}}
+<h2 id="try">Check that it works</h2>
+<p>Send Claude Code this message.</p>
+<blockquote><p>What access do you have on my phone?</p></blockquote>
+<p>Claude Code should list what it can access. If it doesn't, open Receptor on your phone and check the connection, then see <a href="/troubleshooting">troubleshooting</a>.</p>
+<p>You can change <a href="/permissions">what Claude Code can see and do</a> on your phone at any time. If Claude Code asks you to sign in again, see <a href="/connections#reconnect">how to reconnect</a>.</p>
+<h2 id="private">Can I skip your server?</h2>
+<p>On Android, yes. Claude Code can reach your phone over Tailscale, a private network for your own devices. Follow the <a href="/android-mcp#tailscale">Tailscale setup</a>. An iPhone always uses our server.</p>

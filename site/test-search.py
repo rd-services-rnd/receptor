@@ -14,8 +14,9 @@ SITE = Path(__file__).resolve().parent
 REPOSITORY = 'https://github.com/rd-services-rnd/receptor'
 INDEXED = {
     'https://receptor.sh': {'/', '/examples', '/hosted', '/install', '/pricing', '/privacy', '/security', '/terms'},
-    'https://docs.receptor.sh': {'/', '/activity', '/android-mcp', '/automations', '/commands', '/connect', '/connections', '/developers', '/iphone', '/modules', '/permissions', '/platforms', '/troubleshooting'},
+    'https://docs.receptor.sh': {'/', '/activity', '/android-mcp', '/automations', '/chatgpt', '/claude', '/claude-code', '/commands', '/connect', '/connections', '/developers', '/iphone', '/modules', '/permissions', '/platforms', '/troubleshooting'},
 }
+AI_GUIDES = {'claude': 'Claude', 'chatgpt': 'ChatGPT', 'claude-code': 'Claude Code'}
 ROBOTS_RULES = 'User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\n'
 SITEMAP_NAMESPACE = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 SHORTEST_DESCRIPTION, LONGEST_DESCRIPTION = 110, 155
@@ -84,6 +85,8 @@ def check_crumbs(page, crumbs, heading):
     assert items[0] == (page.site.name, page.site.base + '/') and items[-1] == (heading, page.address), page.source
     if page.name == 'automations':
         assert items[1:-1] == [('Modules', 'https://docs.receptor.sh/modules'), ('Code', 'https://docs.receptor.sh/modules#code')]
+    elif page.name in AI_GUIDES:
+        assert items[1:-1] == [('Connect your AI', 'https://docs.receptor.sh/connections')]
     else:
         assert len(items) == 2, page.source
 
@@ -222,7 +225,7 @@ def check_marketing_text():
 
 def read_words(name):
     tree = docs.Tree((search.MARKETING.out / f'{name}.html').read_text())
-    return docs.clean(docs.plain(next(node for node in docs.walk(tree.root) if node.tag == 'body')))
+    return re.sub(r' ([,.])', r'\1', docs.clean(docs.plain(next(node for node in docs.walk(tree.root) if node.tag == 'body'))))
 
 
 def check_iphone_needs_invitation():
@@ -246,6 +249,24 @@ def check_client_sentence():
     assert sentence in words and sentence in read_words('install')
 
 
+def read_links(path):
+    return {node.attrs['href'] for node in docs.walk(docs.Tree(path.read_text()).root) if node.tag == 'a' and node.attrs.get('href')}
+
+
+def check_ai_guides():
+    app_steps = (SITE.parent / 'apps/android/core/src/test/kotlin/receptor/core/connect/ConnectClientTest.kt').read_text()
+    command = 'claude mcp add --transport http phone --scope user https://mcp.receptor.sh/mcp'
+    assert command in app_steps and command in (search.DOCS.out / 'claude-code.html').read_text(), 'The guide and the phone show different Claude Code commands'
+    assert 'id="clients"' in (search.DOCS.out / 'connections.html').read_text()
+    for name, app in AI_GUIDES.items():
+        source = search.DOCS.out / f'{name}.html'
+        assert f'<h1>Connect {app} to your phone</h1>' in source.read_text()
+        assert 'https://mcp.receptor.sh/mcp' in source.read_text() and f'{app} should list what it can access.' in source.read_text()
+        assert {'/connect', '/iphone', '/permissions', '/troubleshooting', '/connections#reconnect'} <= read_links(source), source
+        assert f'/{name}' in read_links(search.DOCS.source.parent / 'partials/clients.html')
+        assert f'https://docs.receptor.sh/{name}' in read_links(search.MARKETING.out / 'install.html')
+
+
 def check_scripts_stay_blocked():
     headers = (SITE / 'src/assets/_headers').read_text()
     assert "default-src 'none'" in headers and "script-src 'self';" in headers
@@ -261,5 +282,6 @@ check_dates_need_full_history()
 check_marketing_text()
 check_iphone_needs_invitation()
 check_client_sentence()
+check_ai_guides()
 check_scripts_stay_blocked()
 print('Search and link preview checks passed')
