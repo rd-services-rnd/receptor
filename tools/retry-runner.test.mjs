@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const workflow = readFileSync(new URL("../.github/workflows/retry-runner.yml", import.meta.url), "utf8");
@@ -36,4 +36,19 @@ test("empty, superseded and third attempts are left alone", async () => {
   assert.deepEqual(await retries([]), []);
   assert.deepEqual(await retries([unassigned], 1, 2), []);
   assert.deepEqual(await retries([unassigned], 3), []);
+});
+
+test("every workflow eligible for retry only checks the build", () => {
+  const directory = new URL("../.github/workflows/", import.meta.url);
+  const workflows = readdirSync(directory)
+    .filter(file => /\.ya?ml$/.test(file))
+    .map(file => readFileSync(new URL(file, directory), "utf8"));
+  const names = workflow.match(/^    workflows: \[([^\]]+)\]$/m)[1].split(", ");
+  for (const name of names) {
+    const matches = workflows.filter(text => text.startsWith(`name: ${name}\n`));
+    assert.equal(matches.length, 1, name);
+    const jobs = matches[0].split("\njobs:\n")[1];
+    const commands = jobs.replace(/npx wrangler deploy (?:-c wrangler\.production\.toml )?--dry-run /g, "");
+    assert.doesNotMatch(commands, /deploy|release|publish|upload|:\s*write\b/i, name);
+  }
 });

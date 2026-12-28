@@ -2,7 +2,7 @@ name: Retry unassigned jobs
 
 on:
   workflow_run:
-    workflows: [Android, Conventions, iPhone, iOS archive check, Relay, Relay deploy, Relay with the phone server, Site]
+    workflows: [Conventions, iPhone, iOS archive check, Relay, Relay with the phone server]
     branches: [main]
     types: [completed]
 
