@@ -22,6 +22,7 @@ struct MoreBelow: ViewModifier {
 
     private var cue: some View {
         ZStack(alignment: .bottom) {
+            BottomEdgeCover(background: background)
             LinearGradient(colors: [background.opacity(0), background], startPoint: .top, endPoint: .bottom)
                 .frame(height: Dimens.fade)
                 .allowsHitTesting(false)

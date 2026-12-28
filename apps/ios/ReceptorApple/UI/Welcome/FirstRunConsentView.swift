@@ -29,13 +29,7 @@ struct FirstRunConsentView: View {
             .moreBelow()
         }
         .background(ReceptorPalette.bg)
-        .overlay(alignment: .bottom) { homeIndicatorCover }
-    }
-
-    private var homeIndicatorCover: some View {
-        Color.clear
-            .frame(height: 0)
-            .background(ReceptorPalette.bg, ignoresSafeAreaEdges: .bottom)
+        .overlay(alignment: .bottom) { BottomEdgeCover(background: ReceptorPalette.bg) }
     }
 
     private var statements: some View {
