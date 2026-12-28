@@ -85,8 +85,9 @@ struct HealthConsentTests {
         #expect(!model.state.hasHealthConsent)
     }
 
-    @Test func welcomeNeverOffersAppleHealth() {
-        #expect(!AbilityGroup.atWelcome.contains(.health))
-        #expect(AbilityGroup.ordered.contains(.health))
+    @Test func welcomeOffersAppleHealthBetweenPersonalDataAndPhotosOnlyWhereItExists() {
+        #expect(AbilityGroup.listOffered { _ in true } == [.personal, .health, .media, .other])
+        #expect(AbilityGroup.listOffered { $0 != .health } == [.personal, .media, .other])
+        #expect(AbilityGroup.health.abilities == [.health])
     }
 }

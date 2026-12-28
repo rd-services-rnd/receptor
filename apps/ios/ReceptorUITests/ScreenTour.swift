@@ -15,6 +15,9 @@ struct ScreenTour {
     static let calendarLabel = "Calendar"
     static let contactsKey = "contacts"
     static let healthKey = "health"
+    static let healthLabel = "Apple Health"
+    static let shortcutsKey = "shortcuts"
+    static let shortcutsLabel = "Shortcuts"
     static let offValue = "0"
 
     let app: XCUIApplication

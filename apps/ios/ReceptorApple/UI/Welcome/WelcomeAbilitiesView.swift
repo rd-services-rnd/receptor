@@ -3,7 +3,8 @@ import SwiftUI
 
 struct WelcomeAbilitiesView: View {
     private let title = "Choose what to share"
-    @Binding var chosen: Set<IosAbility>
+    @Environment(OwnerModel.self) private var model
+    @Binding var choices: WelcomeChoices
     let onReview: () -> Void
     let onSkip: () -> Void
 
@@ -18,10 +19,10 @@ struct WelcomeAbilitiesView: View {
                 }
                 .bareRow()
             }
-            ForEach(AbilityGroup.atWelcome) { group in
+            ForEach(AbilityGroup.listOffered(isOnDevice: model.isOnDevice)) { group in
                 Section {
-                    ForEach(group.abilities, id: \.self) { ability in
-                        ToggleRow(isOn: .member(ability, of: $chosen)) {
+                    ForEach(group.abilities.filter(model.isOnDevice), id: \.self) { ability in
+                        ToggleRow(isOn: .member(ability, of: $choices.abilities)) {
                             IconRow(symbolName: ability.symbolName, title: ability.label)
                         }
                         .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
@@ -45,7 +46,7 @@ struct WelcomeAbilitiesView: View {
     private var actions: some View {
         Button("Review", action: onReview)
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
-            .disabled(chosen.isEmpty)
+            .disabled(choices.abilities.isEmpty)
             .accessibilityIdentifier(ScreenIds.welcomeReview)
         Button("Skip for now", action: onSkip)
             .buttonStyle(QuietButtonStyle())

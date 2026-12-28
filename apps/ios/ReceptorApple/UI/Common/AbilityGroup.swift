@@ -26,7 +26,9 @@ enum AbilityGroup: CaseIterable, Identifiable {
         }
     }
 
-    static let atWelcome: [AbilityGroup] = allCases.filter { $0 != .health }
+    static func listOffered(isOnDevice: (IosAbility) -> Bool) -> [AbilityGroup] {
+        allCases.filter { $0.abilities.contains(where: isOnDevice) }
+    }
 
     static let ordered: [IosAbility] = allCases.flatMap(\.abilities)
 

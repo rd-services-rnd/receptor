@@ -30,7 +30,7 @@ struct RootTabs: View {
         .onHomeOpening {
             tab = .home
         }
-        .fullScreenCover(isPresented: welcomeBinding) {
+        .fullScreenCover(isPresented: welcomeBinding, onDismiss: openAccess.runSoon) {
             WelcomeFlow { isWelcomeDeferred = true }
         }
         .sheet(item: $signIn) { presentation in

@@ -82,12 +82,25 @@ import Testing
         #expect(!change.after.planStopSharing(.health).isChange)
     }
 
-    @Test("Finishing the welcome never turns Health on")
+    @Test("Finishing the welcome never turns Health on without an agreement")
     func welcome() {
         let change = OwnerState.initial.planFinishWelcome(abilities: Set(IosAbility.allCases))
         #expect(!change.after.deviceAbilities.contains(.health))
         #expect(!change.notes.contains { $0.detail.contains("Apple Health") })
+        #expect(change.after.healthConsent == nil)
         #expect(!OwnerState.initial.planFinishWelcome(abilities: [.health]).needsBiometric)
+    }
+
+    @Test("Finishing the welcome saves the agreement and every ability in one change")
+    func welcomeWithAgreement() {
+        let consent = HealthConsent(atMs: 5)
+        let change = OwnerState.initial.planFinishWelcome(abilities: [.contacts], healthConsent: consent)
+        #expect(change.needsBiometric)
+        #expect(change.after.hasFinishedWelcome)
+        #expect(change.after.healthConsent == consent)
+        #expect(change.after.usableDeviceAbilities == [.contacts, .health])
+        #expect(change.notes.map(\.detail) == ["This phone: Contacts", "This phone: Apple Health"])
+        #expect(OwnerState.initial.planFinishWelcome(abilities: [], healthConsent: consent).needsBiometric)
     }
 
     @Test("Other changes keep the consent")

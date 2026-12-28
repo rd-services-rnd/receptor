@@ -1,3 +1,4 @@
+import LocalAuthentication
 import XCTest
 
 final class OwnerScreensTests: XCTestCase {
@@ -36,6 +37,45 @@ final class OwnerScreensTests: XCTestCase {
         tour.tap(ScreenIds.welcomeSkip)
         tour.requireShown(ScreenIds.home)
         tour.snap("home")
+    }
+
+    @MainActor
+    func testWelcomeExplainsAppleHealthBeforeTheReview() {
+        let tour = ScreenTour.launch(self)
+        tour.tap(ScreenIds.welcomeGetStarted)
+        tour.flip(ScreenIds.abilityToggle(ScreenTour.healthKey))
+        tour.tap(ScreenIds.welcomeReview)
+        tour.requireShown(ScreenIds.welcomeHealth)
+        tour.snap("welcome-health")
+        tour.tap(ScreenIds.healthNotNow)
+        tour.requireShown(ScreenIds.welcomeAbilities)
+        XCTAssertFalse(tour.element(ScreenIds.welcomeReview).isEnabled)
+        tour.flip(ScreenIds.abilityToggle(ScreenTour.healthKey))
+        tour.tap(ScreenIds.welcomeReview)
+        tour.tap(ScreenIds.healthContinue)
+        tour.requireShown(ScreenIds.welcomeSharing)
+        tour.requireText(ScreenTour.healthLabel)
+        tour.snap("welcome-review-health")
+    }
+
+    @MainActor
+    func testFailedProofShowsItsMessageDirectlyAboveShareAndKeepsTheChoice() throws {
+        try XCTSkipIf(LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil), "Needs a device with no Face ID set up")
+        let tour = ScreenTour.launch(self)
+        tour.tap(ScreenIds.welcomeGetStarted)
+        tour.requireShown(ScreenIds.welcomeAbilities)
+        tour.app.swipeUp()
+        tour.flip(ScreenIds.abilityToggle(ScreenTour.shortcutsKey))
+        tour.tap(ScreenIds.welcomeReview)
+        tour.tap(ScreenIds.welcomeShare)
+        tour.requireShown(ScreenIds.welcomeProofError)
+        let message = tour.element(ScreenIds.welcomeProofError).frame
+        let share = tour.element(ScreenIds.welcomeShare)
+        XCTAssertLessThanOrEqual(message.maxY, share.frame.minY)
+        XCTAssertLessThan(share.frame.minY - message.maxY, message.height)
+        XCTAssertTrue(share.isEnabled)
+        tour.requireText(ScreenTour.shortcutsLabel)
+        tour.snap("welcome-proof-error")
     }
 
     @MainActor
