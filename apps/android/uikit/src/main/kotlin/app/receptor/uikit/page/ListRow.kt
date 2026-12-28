@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 
 sealed interface Trailing {
     data object Copy : Trailing
+    data object Share : Trailing
     data object Edit : Trailing
     data object Tick : Trailing
     data object Outside : Trailing
@@ -128,6 +129,7 @@ private fun RowEnd(title: String, trailing: Trailing?, isRowEnabled: Boolean, ha
     when (trailing) {
         null, is Trailing.Pill -> Unit
         Trailing.Copy -> Icon(Glyphs.copy, tint = c.text2)
+        Trailing.Share -> Icon(Glyphs.share, tint = c.text2)
         Trailing.Edit -> Icon(Glyphs.edit, tint = c.text2)
         Trailing.Tick -> Icon(Glyphs.tick, tint = c.ok, contentDescription = stringResource(R.string.common_done))
         Trailing.Outside -> Icon(Glyphs.upRight, tint = c.text2)

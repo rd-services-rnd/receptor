@@ -2,5 +2,6 @@
 <paths>
     <files-path name="agent" path="agents/" />
     <cache-path name="copy" path="opened/" />
+    <cache-path name="report" path="reports/" />
     <external-path name="phone" path="." />
 </paths>

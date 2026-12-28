@@ -1120,7 +1120,9 @@
     <string name="settings_restarting">Restarting…</string>
     <string name="settings_no_answer_yet">No answer yet.</string>
     <string name="settings_actions_paused">Resume Receptor to run these.</string>
-    <string name="settings_copy_report">Copy report</string>
+    <string name="settings_share_report">Share report</string>
+    <string name="settings_making_report">Making the report</string>
+    <string name="settings_report_failed">The report couldn\'t be made. Try again.</string>
     <string name="settings_copy_phone_check">Copy phone check (safe to share)</string>
     <string name="settings_report_android">Android %1$s (API %2$s), %3$s %4$s</string>
     <string name="settings_report_paused">Paused</string>
