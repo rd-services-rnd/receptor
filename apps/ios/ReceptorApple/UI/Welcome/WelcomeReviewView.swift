@@ -47,12 +47,7 @@ struct WelcomeReviewView: View {
 
     @ViewBuilder
     private var actions: some View {
-        if let message {
-            ProofErrorRow(message: message)
-                .font(ReceptorType.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(ScreenIds.welcomeProofError)
-        }
+        ProofErrorAboveAction(message: message, identifier: ScreenIds.welcomeProofError)
         Button(action: share) {
             ProofLabel(verb: "Share", biometry: model.biometry)
         }

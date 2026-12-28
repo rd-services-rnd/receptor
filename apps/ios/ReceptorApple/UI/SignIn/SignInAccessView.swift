@@ -56,11 +56,6 @@ struct SignInAccessView: View {
                     SectionTitle(title: "Folders and files")
                 }
             }
-            if let message {
-                Section {
-                    ProofErrorRow(message: message)
-                }
-            }
             ListActionsAtLargeText { actions }
         }
         .receptorList()
@@ -71,6 +66,7 @@ struct SignInAccessView: View {
 
     @ViewBuilder
     private var actions: some View {
+        ProofErrorAboveAction(message: message, identifier: ScreenIds.signInProofError)
         Button(action: connect) {
             ProofLabel(verb: "Connect", biometry: model.biometry)
         }
