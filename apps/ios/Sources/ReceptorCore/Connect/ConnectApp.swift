@@ -27,8 +27,12 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .claude:
             ConnectSteps(
-                beforeValue: ["In Claude, open Settings, then Connectors, then Add custom connector.", "Paste this address:"],
-                afterValue: ["Choose Connect."]
+                heading: "On a computer",
+                beforeValue: [
+                    "Open claude.ai/customize/connectors.",
+                    "Choose Add, then Add custom connector, and paste this address:"
+                ],
+                afterValue: ["Choose Continue, then Add."]
             )
         case .chatGpt:
             ConnectSteps(
@@ -48,10 +52,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     public var reconnectSteps: ReconnectSteps {
         switch self {
         case .claude:
-            ReconnectSteps(
-                steps: ["In Claude, open Settings, then Connectors.", "Choose your Receptor connector, then Reconnect."],
-                note: "On mobile, if you don’t see Reconnect, open claude.ai in a browser."
-            )
+            ReconnectSteps(steps: ["Choose your Receptor connector.", "Choose Connect. If you don’t see it, choose Disconnect first."])
         case .chatGpt:
             ReconnectSteps(steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."])
         case .claudeCode:
@@ -59,6 +60,14 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         case .other:
             ReconnectSteps(steps: ["Open the Receptor server in your app and sign in again."])
         }
+    }
+
+    public func buildAddLink(address: String) -> ConnectLink? {
+        self == .claude ? ClaudeConnectors.buildAddLink(address: address) : nil
+    }
+
+    public var reconnectLink: ConnectLink? {
+        self == .claude ? ClaudeConnectors.reconnectLink : nil
     }
 
     public func buildValue(address: String) -> String {

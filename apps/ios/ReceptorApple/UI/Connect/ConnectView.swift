@@ -138,15 +138,27 @@ struct ConnectView: View {
             .accessibilityIdentifier(ScreenIds.connectHistory)
             .bareRow()
         }
+        let addLink = isAlreadyAdded ? nil : app.buildAddLink(address: url)
         Section {
             if isAlreadyAdded {
                 ConnectReconnectSteps(app: app, url: url)
+            } else if let addLink {
+                ConnectLinkRow(link: addLink)
             } else {
                 ConnectFirstSteps(app: app, url: url)
             }
         } header: {
             stepsHeader(app)
                 .sectionTitleInsets()
+        }
+        if addLink != nil {
+            Section {
+                ConnectFirstSteps(app: app, url: url)
+            } header: {
+                if let heading = app.steps.heading {
+                    SectionTitle(title: heading)
+                }
+            }
         }
     }
 
