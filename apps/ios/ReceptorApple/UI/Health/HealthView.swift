@@ -70,7 +70,7 @@ struct HealthView: View {
         case .failed:
             HealthStatusText(text: HealthCopy.readFailed)
         case .read where trends.summaries.isEmpty:
-            HealthStatusText(text: HealthCopy.nothingToShow)
+            HealthStatusText(text: "\(HealthCopy.nothingToShow) \(HealthCopy.nothingToShowReason)")
         case .unread, .reading:
             if trends.summaries.isEmpty {
                 ProgressView(HealthCopy.reading)
@@ -102,7 +102,6 @@ struct HealthOrigin: View {
 
 struct HealthOffView: View {
     var body: some View {
-        ContentUnavailableView(HealthCopy.off, systemImage: IosAbility.health.symbolName, description: Text(HealthCopy.turnOn))
-            .background(ReceptorPalette.bg)
+        NoticePage(symbolName: IosAbility.health.symbolName, title: HealthCopy.off, line: HealthCopy.turnOn)
     }
 }

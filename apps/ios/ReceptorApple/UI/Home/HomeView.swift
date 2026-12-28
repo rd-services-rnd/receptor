@@ -37,7 +37,7 @@ struct HomeView: View {
                 HomeHealthSection()
             }
             abilitiesSection
-            activitySection
+            activitySection(nowMs: nowMs)
         }
         .receptorList(startsWith: .bareRow)
         .scrollsUpOnHomeOpening(to: Self.topId)
@@ -135,7 +135,7 @@ struct HomeView: View {
         return shared.isEmpty ? "Nothing shared yet" : NameList.build(shared)
     }
 
-    private var activitySection: some View {
+    private func activitySection(nowMs: Int64) -> some View {
         Section {
             if model.activity.isEmpty {
                 Text(EmptyText.noActivity)
@@ -145,8 +145,8 @@ struct HomeView: View {
             ForEach(model.activity.prefix(Self.recentLimit), id: \.seq) { entry in
                 NavigationLink(value: ActivityRoute(seq: entry.seq)) {
                     ActivityRow(
-                        entry: entry,
-                        line: ActivityLine.build(entry, agentName: model.findAgentName(actor: entry.actor))
+                        line: ActivityLine.build(entry, agentName: model.findAgentName(actor: entry.actor)),
+                        time: PastDay.buildClockOrDay(entry.ts, nowMs: nowMs)
                     )
                 }
             }

@@ -2,8 +2,8 @@ import ReceptorCore
 import SwiftUI
 
 struct ActivityRow: View {
-    let entry: AuditEntry
     let line: ActivityLine
+    let time: String
     var isWhoShown = true
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -14,7 +14,7 @@ struct ActivityRow: View {
                     HStack(alignment: .firstTextBaseline) {
                         symbol
                         Spacer(minLength: Dimens.labelGap)
-                        time
+                        timeText
                     }
                     words
                 }
@@ -23,7 +23,7 @@ struct ActivityRow: View {
                     symbol.frame(width: Dimens.icon)
                     words
                     Spacer(minLength: Dimens.labelGap)
-                    time
+                    timeText
                 }
             }
         }
@@ -41,9 +41,11 @@ struct ActivityRow: View {
         TwoLineText(title: line.title, detail: line.buildSubtitle(isWhoShown: isWhoShown))
     }
 
-    private var time: some View {
-        Text(TimeText.buildClock(entry.ts))
+    private var timeText: some View {
+        Text(time)
             .font(ReceptorType.countdown)
             .foregroundStyle(ReceptorPalette.text2)
+            .multilineTextAlignment(.trailing)
+            .layoutPriority(1)
     }
 }

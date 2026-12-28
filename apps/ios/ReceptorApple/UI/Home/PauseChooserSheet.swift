@@ -38,18 +38,10 @@ struct PauseChooserSheet: View {
                     ProofErrorRow(message: message).cardRow()
                 }
             }
+            PageActionsAtLargeText { actions }
         }
         .foregroundStyle(ReceptorPalette.text)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                Button(confirmTitle, action: pause)
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                    .accessibilityIdentifier(ScreenIds.pauseConfirm)
-                Button("Cancel") { dismiss() }
-                    .buttonStyle(QuietButtonStyle())
-                    .accessibilityIdentifier(ScreenIds.pauseCancel)
-            }
-        }
+        .actionsAtStandardText { actions }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
         } action: { _, heightPt in
@@ -58,6 +50,16 @@ struct PauseChooserSheet: View {
         .presentationDetents(layout == .sidebar ? [.large] : [contentPt.map { .height($0) } ?? .medium])
         .sheetFitsContent()
         .screenId(ScreenIds.pauseChooser)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button(confirmTitle, action: pause)
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .accessibilityIdentifier(ScreenIds.pauseConfirm)
+        Button("Cancel") { dismiss() }
+            .buttonStyle(QuietButtonStyle())
+            .accessibilityIdentifier(ScreenIds.pauseCancel)
     }
 
     private var chosenAgent: AgentSummary? {

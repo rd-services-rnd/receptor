@@ -76,13 +76,7 @@ struct SignInSheet: View {
     }
 
     private func endedView(title: String, line: String, identifier: String) -> some View {
-        VStack(spacing: Dimens.section) {
-            ContentUnavailableView(title, systemImage: "nosign", description: Text(line))
-            Button("Close", action: onClose)
-                .buttonStyle(CapsuleButtonStyle(kind: .tonal))
-                .padding(.horizontal, Dimens.inset)
-        }
-        .background(ReceptorPalette.bg)
-        .screenId(identifier)
+        EndedPage(symbolName: "nosign", title: title, line: line, onClose: onClose)
+            .screenId(identifier)
     }
 }

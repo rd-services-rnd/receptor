@@ -42,10 +42,10 @@ struct LaunchView: View {
 
 struct StartFailureView: View {
     var body: some View {
-        ContentUnavailableView(
-            "Receptor couldn’t start",
-            systemImage: "exclamationmark.triangle",
-            description: Text("It couldn’t open its storage on this \(DeviceWord.noun). Restart the \(DeviceWord.noun) and try again.")
+        NoticePage(
+            symbolName: "exclamationmark.triangle",
+            title: "Receptor couldn’t start",
+            line: "It couldn’t open its storage on this \(DeviceWord.noun). Restart the \(DeviceWord.noun) and try again."
         )
     }
 }

@@ -1,0 +1,71 @@
+import SwiftUI
+import Testing
+import UIKit
+@testable import Receptor
+
+@MainActor
+struct PageActionsTests {
+    private static let window = CGSize(width: 375, height: 667)
+    private static let linesPastOneScreen = 40
+
+    private struct Probe: View {
+        let onBottom: (CGFloat) -> Void
+
+        var body: some View {
+            CardScreen {
+                ForEach(0..<PageActionsTests.linesPastOneScreen, id: \.self) { Text("Line \($0)") }
+                PageActionsAtLargeText { action }
+            }
+            .actionsAtStandardText { action }
+        }
+
+        private var action: some View {
+            Button("Approve") {}
+                .buttonStyle(CapsuleButtonStyle(kind: .ink))
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { onBottom($0) }
+        }
+    }
+
+    private func measureBottomPt(_ textSize: DynamicTypeSize) async throws -> CGFloat {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        var bottomPt: CGFloat?
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(origin: .zero, size: Self.window)
+        window.rootViewController = UIHostingController(rootView: Probe { bottomPt = $0 }.dynamicTypeSize(textSize))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for _ in 0..<20 {
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        return try #require(bottomPt)
+    }
+
+    @Test(arguments: DynamicTypeSize.allCases)
+    func buttonsLeaveTheBottomOfTheScreenOnlyAtAccessibilitySizes(textSize: DynamicTypeSize) {
+        #expect(ActionPlace.find(textSize) == (textSize >= .accessibility1 ? .pageEnd : .pinned))
+    }
+
+    @Test func buttonsStayOnScreenAtStandardText() async throws {
+        #expect(try await measureBottomPt(.large) <= Self.window.height)
+    }
+
+    @Test func buttonsFollowTheContentAtTheLargestText() async throws {
+        #expect(try await measureBottomPt(.accessibility5) > Self.window.height)
+    }
+
+    @Test func seeAllMovesUnderItsHeadingOnlyAtAccessibilitySizes() {
+        #expect(measureLinkHeightPt(.large) < Dimens.labelGap)
+        #expect(measureLinkHeightPt(.accessibility5) > Dimens.section)
+    }
+
+    private func measureLinkHeightPt(_ textSize: DynamicTypeSize) -> CGFloat {
+        measureHeightPt(SectionTitle(title: "Activity", seeAll: {}), textSize) - measureHeightPt(SectionTitle(title: "Activity"), textSize)
+    }
+
+    private func measureHeightPt(_ title: SectionTitle, _ textSize: DynamicTypeSize) -> CGFloat {
+        UIHostingController(rootView: title.dynamicTypeSize(textSize))
+            .sizeThatFits(in: CGSize(width: Dimens.readableWidth, height: .greatestFiniteMagnitude))
+            .height
+    }
+}

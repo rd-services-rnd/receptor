@@ -29,22 +29,10 @@ struct ShareAbilitySheet: View {
                     ProofErrorRow(message: message).cardRow()
                 }
             }
+            PageActionsAtLargeText { actions }
         }
         .foregroundStyle(ReceptorPalette.text)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                Button(action: share) {
-                    ProofLabel(verb: "Share", biometry: model.biometry)
-                }
-                .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .disabled(isAsking)
-                .accessibilityIdentifier(ScreenIds.shareConfirm)
-                Button("Cancel") { dismiss() }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(isAsking)
-                    .accessibilityIdentifier(ScreenIds.shareCancel)
-            }
-        }
+        .actionsAtStandardText { actions }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
         } action: { _, heightPt in
@@ -54,6 +42,20 @@ struct ShareAbilitySheet: View {
         .sheetFitsContent()
         .interactiveDismissDisabled(isAsking)
         .screenId(ScreenIds.shareAbility)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button(action: share) {
+            ProofLabel(verb: "Share", biometry: model.biometry)
+        }
+        .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        .disabled(isAsking)
+        .accessibilityIdentifier(ScreenIds.shareConfirm)
+        Button("Cancel") { dismiss() }
+            .buttonStyle(QuietButtonStyle())
+            .disabled(isAsking)
+            .accessibilityIdentifier(ScreenIds.shareCancel)
     }
 
     private func share() {

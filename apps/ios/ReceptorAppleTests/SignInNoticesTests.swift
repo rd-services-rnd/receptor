@@ -9,4 +9,10 @@ struct SignInNoticesTests {
         #expect(SignInConnectedView.findNoticesLine(.refused) == nil)
         #expect(SignInConnectedView.findNoticesLine(nil) == nil)
     }
+
+    @Test func iosIsNotAskedAboutNotificationsOverTheWelcome() {
+        #expect(!RequestNotifier.shouldAskOnOpening(hasAgents: true, isWelcomeShown: true))
+        #expect(RequestNotifier.shouldAskOnOpening(hasAgents: true, isWelcomeShown: false))
+        #expect(!RequestNotifier.shouldAskOnOpening(hasAgents: false, isWelcomeShown: false))
+    }
 }

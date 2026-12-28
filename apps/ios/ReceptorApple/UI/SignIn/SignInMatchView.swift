@@ -18,9 +18,10 @@ struct SignInMatchView: View {
                     .font(ReceptorType.body)
             }
             .foregroundStyle(ReceptorPalette.text)
+            .cardTextInset()
             MatchChoices(choices: pending.match.choices, onChoose: choose)
             VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                SectionTitle(title: "Sign-in details")
+                SectionTitle(title: "Sign-in details").cardTextInset()
                 Card {
                     if let phone = pending.facts.phoneName {
                         LabeledContent(DeviceWord.label, value: phone).cardRow()
@@ -38,16 +39,17 @@ struct SignInMatchView: View {
                 }
                 .labeledContentStyle(CardFactStyle())
             }
+            PageActionsAtLargeText { actions }
         }
         .navigationTitle(pending.facts.title)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                Button("Don’t connect", action: onDecline)
-                    .buttonStyle(CapsuleButtonStyle(kind: .outline))
-                    .accessibilityIdentifier(ScreenIds.signInDecline)
-            }
-        }
+        .actionsAtStandardText { actions }
         .screenId(ScreenIds.signInMatch)
+    }
+
+    private var actions: some View {
+        Button("Don’t connect", action: onDecline)
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
+            .accessibilityIdentifier(ScreenIds.signInDecline)
     }
 
     private var cameThrough: String? {

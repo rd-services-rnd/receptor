@@ -189,8 +189,9 @@ struct ConnectView: View {
         }
         if hosted.canPair {
             Section {
-                HStack(spacing: Dimens.itemGap) {
-                    ProgressView().frame(width: Dimens.icon)
+                MarkBeside {
+                    ProgressView()
+                } content: {
                     TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
                 }
                 .accessibilityElement(children: .combine)

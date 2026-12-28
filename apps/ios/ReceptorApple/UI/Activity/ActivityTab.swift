@@ -10,8 +10,7 @@ struct ActivityTab: View {
             if let selection {
                 ActivityDetailView(seq: selection.seq)
             } else {
-                ContentUnavailableView("Choose an entry", systemImage: "clock")
-                    .background(ReceptorPalette.bg)
+                NoticePage(symbolName: "clock", title: "Choose an entry")
             }
         }
     }

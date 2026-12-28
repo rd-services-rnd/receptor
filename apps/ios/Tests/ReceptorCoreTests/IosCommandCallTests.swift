@@ -59,8 +59,6 @@ import Testing
     @Test("Usage errors are typed and worded like the Android CLI", arguments: [
         ([String](), IosCommandUsageError.noCommand),
         (["sms", "send"], .unknownCommand("sms")),
-        (["contacts"], .unknownSubcommand(group: "contacts", word: nil)),
-        (["contacts", "--help"], .unknownSubcommand(group: "contacts", word: nil)),
         (["contacts", "merge"], .unknownSubcommand(group: "contacts", word: "merge")),
         (["contacts", "delete"], .invalidArguments(command: .contactsDelete, message: "missing <id>")),
         (["contacts", "get"], .invalidArguments(command: .contactsGet, message: "missing <id>")),
@@ -97,6 +95,24 @@ import Testing
         #expect(call.command == .calendarEvents)
         #expect(call.args.findOpt("from") == "2026-12-14")
         #expect(call.args.findOpt("to") == "next week")
+    }
+
+    @Test(arguments: IosCommand.groups)
+    func aGroupNameAloneOrWithAHelpOptionGivesItsHelp(group: String) {
+        let isCommand = IosCommand.allCases.contains { $0.name == group }
+        let expected = isCommand ? nil : IosCommandHelp.buildGroupHelp(group)
+        for argv in [[group], [group, "--help"], [group, "-h"]] {
+            #expect(IosCommandHelp.findOverview(argv: argv, deviceNoun: "phone") == expected)
+        }
+        #expect(IosCommandHelp.findOverview(argv: [group, "wipe"], deviceNoun: "phone") == nil)
+    }
+
+    @Test func aGroupNameIsNotACommandABatchCanRun() {
+        for step in ["photos", "photos --help", "photos -h"] {
+            #expect(throws: UsageError("step 1: unknown command '\(step)'")) {
+                try BatchStep.parseAll(step)
+            }
+        }
     }
 
     @Test func helpWordsGiveTheOverviewOrAGroup() {

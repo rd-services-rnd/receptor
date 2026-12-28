@@ -3,17 +3,28 @@ import Foundation
 public enum IosCommandHelp {
     private static let optionColumn = 22
     private static let commandColumn = 28
-    private static let overviewWords: Set<String> = ["help", "--help", "-h"]
+    private static let optionWords: Set<String> = ["--help", "-h"]
+    private static let overviewWords = optionWords.union(["help"])
     private static let asksNote = " (asks)"
 
     public static func findOverview(argv: [String], deviceNoun: String) -> String? {
         guard let first = argv.first, overviewWords.contains(first) else {
-            return nil
+            return findGroupHelp(argv: argv)
         }
         if let group = argv.dropFirst().first, IosCommand.groups.contains(group) {
             return buildGroupHelp(group)
         }
         return buildOverview(deviceNoun: deviceNoun)
+    }
+
+    private static func findGroupHelp(argv: [String]) -> String? {
+        guard let group = argv.first, IosCommand.groups.contains(group), IosCommand.find(argv: argv) == nil else {
+            return nil
+        }
+        if let word = argv.dropFirst().first, !optionWords.contains(word) {
+            return nil
+        }
+        return buildGroupHelp(group)
     }
 
     public static func buildOverview(deviceNoun: String) -> String {

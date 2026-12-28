@@ -17,6 +17,23 @@ struct IconBeside<Content: View>: View {
     let symbolName: String
     var alignment = VerticalAlignment.center
     @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        MarkBeside(alignment: alignment) {
+            Image(systemName: symbolName)
+                .font(ReceptorType.body)
+                .foregroundStyle(ReceptorPalette.text)
+                .accessibilityHidden(true)
+        } content: {
+            content()
+        }
+    }
+}
+
+struct MarkBeside<Mark: View, Content: View>: View {
+    var alignment = VerticalAlignment.center
+    @ViewBuilder let mark: () -> Mark
+    @ViewBuilder let content: () -> Content
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -24,11 +41,8 @@ struct IconBeside<Content: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Dimens.labelGap))
             : AnyLayout(HStackLayout(alignment: alignment, spacing: Dimens.itemGap))
         layout {
-            Image(systemName: symbolName)
-                .font(ReceptorType.body)
-                .foregroundStyle(ReceptorPalette.text)
+            mark()
                 .frame(width: textSize.isAccessibilitySize ? nil : Dimens.icon)
-                .accessibilityHidden(true)
             content()
         }
     }

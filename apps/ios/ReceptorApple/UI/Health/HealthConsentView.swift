@@ -44,6 +44,7 @@ struct HealthConsentView: View {
                 if let message {
                     ProofErrorRow(message: message)
                 }
+                PageActionsAtLargeText { answers }
             }
             .foregroundStyle(ReceptorPalette.text)
             .padding(Dimens.inset)
@@ -53,25 +54,24 @@ struct HealthConsentView: View {
         }
         .background(ReceptorPalette.bg)
         .moreBelow()
-        .safeAreaInset(edge: .bottom, spacing: 0) { answers }
+        .actionsAtStandardText { answers }
         .sheetFitsContent()
         .interactiveDismissDisabled(isAsking)
         .screenId(ScreenIds.healthConsent)
     }
 
+    @ViewBuilder
     private var answers: some View {
-        BottomActions {
-            Button(action: agree) {
-                ProofLabel(verb: HealthCopy.accept, biometry: model.biometry)
-            }
-                .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .disabled(isAsking)
-                .accessibilityIdentifier(ScreenIds.healthContinue)
-            Button(HealthCopy.decline) { dismiss() }
-                .buttonStyle(CapsuleButtonStyle(kind: .outline))
-                .disabled(isAsking)
-                .accessibilityIdentifier(ScreenIds.healthNotNow)
+        Button(action: agree) {
+            ProofLabel(verb: HealthCopy.accept, biometry: model.biometry)
         }
+        .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        .disabled(isAsking)
+        .accessibilityIdentifier(ScreenIds.healthContinue)
+        Button(HealthCopy.decline) { dismiss() }
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
+            .disabled(isAsking)
+            .accessibilityIdentifier(ScreenIds.healthNotNow)
     }
 
     private func agree() {

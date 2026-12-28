@@ -4,18 +4,25 @@ import WidgetKit
 
 struct StatusWidgetView: View {
     let glance: StatusGlance
+    let nowMs: Int64
+
+    private static let smallestTextScale: CGFloat = 0.6
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Dimens.stackGap) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Dimens.labelGap) {
                 ReceptorMark(size: Dimens.icon)
                 Text("Receptor")
                     .font(ReceptorType.rowTitle)
+                    .lineLimit(1)
                     .foregroundStyle(ReceptorPalette.text)
             }
-            Spacer(minLength: 0)
-            details
+            Spacer(minLength: Dimens.stackGap)
+            VStack(alignment: .leading, spacing: Dimens.stackGap) {
+                details
+            }
         }
+        .minimumScaleFactor(Self.smallestTextScale)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
@@ -45,7 +52,7 @@ struct StatusWidgetView: View {
     }
 
     private func updated(_ updatedAtMs: Int64) -> some View {
-        Text("Updated \(TimeText.buildClock(updatedAtMs))")
+        Text("Updated \(PastDay.buildClockWithDay(updatedAtMs, nowMs: nowMs))")
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)
     }

@@ -42,18 +42,13 @@ public struct IosCommandCall: Sendable, Equatable {
     }
 
     private static func findCommand(argv: [String], first: String) throws -> IosCommand {
-        let match = IosCommand.allCases
-            .filter { argv.starts(with: $0.words) }
-            .max { $0.words.count < $1.words.count }
-        if let match {
+        if let match = IosCommand.find(argv: argv) {
             return match
         }
-        guard IosCommand.groups.contains(first) else {
+        guard IosCommand.groups.contains(first), let word = argv.dropFirst().first else {
             throw IosCommandUsageError.unknownCommand(first)
         }
-        let word = argv.dropFirst().first
-        let isHelp = word == nil || word == "--help" || word == "-h"
-        throw IosCommandUsageError.unknownSubcommand(group: first, word: isHelp ? nil : word)
+        throw IosCommandUsageError.unknownSubcommand(group: first, word: word)
     }
 
     private static func requireArgumentCount(command: IosCommand, count: Int) throws {

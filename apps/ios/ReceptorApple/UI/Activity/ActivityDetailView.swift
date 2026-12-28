@@ -37,11 +37,7 @@ struct ActivityDetailView: View {
                 }
                 .sheet(item: $page) { ActivityItemPage(route: $0) }
         } else {
-            ContentUnavailableView(
-                "This entry isn’t in recent Activity",
-                systemImage: "clock"
-            )
-            .background(ReceptorPalette.bg)
+            NoticePage(symbolName: "clock", title: "This entry isn’t in recent Activity")
         }
     }
 

@@ -7,7 +7,7 @@ struct StatusWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: StatusTimeline()) { entry in
-            StatusWidgetView(glance: entry.glance)
+            StatusWidgetView(glance: entry.glance, nowMs: entry.atMs)
                 .containerBackground(ReceptorPalette.surface, for: .widget)
         }
         .configurationDisplayName("Receptor")
@@ -17,26 +17,30 @@ struct StatusWidget: Widget {
 }
 
 struct StatusEntry: TimelineEntry {
-    let date: Date
+    let atMs: Int64
     let glance: StatusGlance
+
+    var date: Date {
+        TimeText.toDate(atMs)
+    }
 }
 
 struct StatusTimeline: TimelineProvider {
     func placeholder(in context: Context) -> StatusEntry {
-        StatusEntry(date: .now, glance: .unknown)
+        StatusEntry(atMs: TimeText.nowMs(), glance: .unknown)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (StatusEntry) -> Void) {
         let nowMs = TimeText.nowMs()
-        completion(StatusEntry(date: TimeText.toDate(nowMs), glance: StatusGlance.build(Self.findSnapshot(), atMs: nowMs)))
+        completion(StatusEntry(atMs: nowMs, glance: StatusGlance.build(Self.findSnapshot(), atMs: nowMs)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StatusEntry>) -> Void) {
         let nowMs = TimeText.nowMs()
         let snapshot = Self.findSnapshot()
-        let changeTimesMs = [nowMs] + (snapshot?.listChangeTimesMs(afterMs: nowMs) ?? [])
+        let changeTimesMs = [nowMs] + (snapshot?.listChangeTimesMs(afterMs: nowMs, zone: .current) ?? [])
         let entries = changeTimesMs.map { atMs in
-            StatusEntry(date: TimeText.toDate(atMs), glance: StatusGlance.build(snapshot, atMs: atMs))
+            StatusEntry(atMs: atMs, glance: StatusGlance.build(snapshot, atMs: atMs))
         }
         completion(Timeline(entries: entries, policy: .never))
     }
