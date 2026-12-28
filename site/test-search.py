@@ -273,6 +273,13 @@ def check_ai_guides():
     assert 'Type @ in the message box and select Receptor' in chatgpt and 'only admins and owners can create it' in chatgpt
 
 
+def check_https_is_remembered():
+    for site in (search.MARKETING, search.DOCS):
+        every_page = re.split(r'\n(?=\S)', (site.out / '_headers').read_text())[0].splitlines()
+        assert every_page[0] == '/*'
+        assert [line.strip() for line in every_page if 'strict-transport' in line.lower()] == ['Strict-Transport-Security: max-age=63072000'], site.out
+
+
 def check_scripts_stay_blocked():
     headers = (SITE / 'src/assets/_headers').read_text()
     assert "default-src 'none'" in headers and "script-src 'self';" in headers
@@ -289,5 +296,6 @@ check_marketing_text()
 check_iphone_needs_invitation()
 check_client_sentence()
 check_ai_guides()
+check_https_is_remembered()
 check_scripts_stay_blocked()
 print('Search and link preview checks passed')
