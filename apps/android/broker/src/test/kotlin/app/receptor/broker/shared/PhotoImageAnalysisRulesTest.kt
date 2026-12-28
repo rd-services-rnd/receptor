@@ -27,4 +27,8 @@ internal class PhotoImageAnalysisRulesTest {
         assertFalse(isPermanentMlKitError(MlKitException.UNAVAILABLE))
         assertFalse(isPermanentMlKitError(MlKitException.INTERNAL))
     }
+
+    @Test fun aModelDownloadThatKeepsFailingIsTriedAgainAtGrowingGaps() {
+        assertEquals(listOf(5L, 15L, 60L, 360L, 360L), (1..5).map { getModelRetryDelayMs(it) / 60_000 })
+    }
 }
