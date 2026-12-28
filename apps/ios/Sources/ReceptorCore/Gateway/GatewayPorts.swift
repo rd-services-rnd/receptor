@@ -16,6 +16,7 @@ public enum GatewayWebSocketError: Error, Equatable, Sendable {
 public protocol GatewayWebSocketSession: Sendable {
     var clockSkewMs: Int64? { get }
     var lostNetwork: Bool { get }
+    func confirmFrames() async -> Bool
     func send(_ frame: GatewayFrame) async throws
     func receive() async throws -> GatewayWebSocketEvent?
     func close(code: Int, reason: String) async

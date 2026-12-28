@@ -231,11 +231,11 @@ extension HostedLink {
         case .ignored, .invalid:
             break
         case .request(let request):
-            await gateway.start(request, phone: phone, send: send)
+            await gateway.start(request, phone: phone, confirm: session.confirmFrames, send: send)
         case .awaitsBody(let awaiting):
             await gateway.holdUntilBody(awaiting, send: send)
         case .body(let body):
-            await gateway.startWithBody(body, phone: phone, send: send)
+            await gateway.startWithBody(body, phone: phone, confirm: session.confirmFrames, send: send)
         case .cancel(let id):
             await gateway.cancel(id: id)
         case .credit(let id, let bytes):

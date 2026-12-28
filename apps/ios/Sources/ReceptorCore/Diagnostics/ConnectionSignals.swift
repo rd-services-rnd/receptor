@@ -32,9 +32,9 @@ extension HostedLink {
         closeCode: Int = HostedLink.cancelledCloseCode,
         reason: String = HostedLink.cancelledCloseReason,
         historyReason: ConnectionEvent.Reason
-    ) {
-        activeSessionTask?.cancel()
+    ) -> Task<Void, Never>? {
         if let session = activeSession {
+            let receiving = activeSessionTask
             let cause: ConnectionEvent.Reason = switch reason {
             case PushWakeOpenWireNames.ProvisionalCloseReason.ownerPaused: .paused
             case PushWakeOpenWireNames.ProvisionalCloseReason.backgrounded,
@@ -43,10 +43,13 @@ extension HostedLink {
             }
             recordClose(cause, code: closeCode)
             activeSession = nil
-            Task {
+            return Task {
                 await session.close(code: closeCode, reason: reason)
+                receiving?.cancel()
             }
         }
+        activeSessionTask?.cancel()
+        return nil
     }
 
     func recordClose(_ reason: ConnectionEvent.Reason, code: Int? = nil) {

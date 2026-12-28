@@ -125,7 +125,7 @@ extension PushWakeMachine {
     }
 
     mutating func handleRequestStarted(id: String, into actions: inout [PushWakeAction]) {
-        guard phase == .serving else { return }
+        guard phase == .serving || phase == .connecting else { return }
         if activeRequestIds.insert(id).inserted {
             servedRequestsInSession += 1
         }
@@ -206,6 +206,7 @@ extension PushWakeMachine {
     }
 
     mutating func handleBackgroundBudgetExpiring(into actions: inout [PushWakeAction]) {
+        guard !isForeground else { return }
         cancelTimerIfActive(.backgroundBudget, into: &actions)
         if phase == .closing {
             if !isForeground && closeTarget == .reconnecting {

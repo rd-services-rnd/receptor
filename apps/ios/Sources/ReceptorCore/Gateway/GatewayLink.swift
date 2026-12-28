@@ -81,6 +81,10 @@ public actor GatewayLink {
         self.recordFailure = recordFailure
     }
 
+    var isIdle: Bool {
+        running.isEmpty && awaitingBody.isEmpty
+    }
+
     public var activeRequestCount: Int {
         running.count
     }
@@ -109,6 +113,7 @@ public actor GatewayLink {
     public func startWithBody(
         _ body: GatewayInput.Body,
         phone: EnrolledPhone,
+        confirm: (@Sendable () async -> Bool)? = nil,
         send: @escaping @Sendable (GatewayFrame) async throws -> Void
     ) async {
         guard let awaiting = awaitingBody.removeValue(forKey: body.id) else {
@@ -120,21 +125,23 @@ public actor GatewayLink {
             refuse(id: body.id, send: send, failure: "Gateway body didn't match its request")
             return
         }
-        await start(request, phone: phone, history: awaiting.history, send: send)
+        await start(request, phone: phone, history: awaiting.history, confirm: confirm, send: send)
     }
 
     public func start(
         _ request: GatewayInput.Request,
         phone: EnrolledPhone,
+        confirm: (@Sendable () async -> Bool)? = nil,
         send: @escaping @Sendable (GatewayFrame) async throws -> Void
     ) async {
-        await start(request, phone: phone, history: RequestHistory(request, record: recordConnection), send: send)
+        await start(request, phone: phone, history: RequestHistory(request, record: recordConnection), confirm: confirm, send: send)
     }
 
     private func start(
         _ request: GatewayInput.Request,
         phone: EnrolledPhone,
         history: RequestHistory?,
+        confirm: (@Sendable () async -> Bool)?,
         send: @escaping @Sendable (GatewayFrame) async throws -> Void
     ) async {
         if running[request.id] != nil {
@@ -145,7 +152,7 @@ public actor GatewayLink {
         let entryId = nextEntryId
         nextEntryId &+= 1
         let credit = ReplyCredit()
-        let exchange = GatewayExchange(request: request, credit: credit, send: send)
+        let exchange = GatewayExchange(request: request, credit: credit, confirm: confirm, send: send)
         let gate = StartGate()
         let task = Task { [handler, busy, recordFailure] in
             defer { history?.finish(cancelled: Task.isCancelled, failed: true) }

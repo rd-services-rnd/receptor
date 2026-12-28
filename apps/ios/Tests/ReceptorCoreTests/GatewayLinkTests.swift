@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import Synchronization
 @testable import ReceptorCore
 
 private actor FrameCollector {
@@ -140,6 +141,45 @@ struct GatewayLinkTests {
 
     private func request(_ n: Int, path: String = "/health") -> GatewayInput.Request {
         GatewayInput.Request(id: id(n), method: "GET", path: path, query: [:], headers: [:], body: .text(""))
+    }
+
+    @Test(arguments: [true, false])
+    func endPrecedesConfirmationAndIdleEvenWithoutAnAnswer(confirmed: Bool) async throws {
+        let busy = CountingBusyTracker()
+        let frames = FrameCollector()
+        let checking = AsyncGate()
+        let release = AsyncGate()
+        let events = Mutex<[ConnectionEvent.Kind]>([])
+        let failures = FailureCollector()
+        let link = GatewayLink(
+            handler: StubRequestHandler { _, _, exchange in try await exchange.respond(.empty(status: 204)) },
+            recordConnection: { event in events.withLock { $0.append(event) } },
+            busy: busy, reportUsageLimit: { _ in }, recordFailure: failures.record
+        )
+        await link.start(request(1), phone: phone, confirm: {
+            await checking.open()
+            await release.wait()
+            return confirmed
+        }, send: { await frames.append($0) })
+        await checking.wait()
+        #expect(await busy.ends == 0)
+        #expect(await frames.all().last == .text(GatewayReply.buildEnd(id: id(1))))
+        let key = try #require(ConnectionEvent.RequestId(id(1)))
+        guard case .replyEnded(key, _, .ok) = events.withLock({ $0.dropLast().last }) else {
+            Issue.record("Reply did not end before confirmation")
+            await release.open()
+            return
+        }
+        await release.open()
+        await busy.waitForEnds(1)
+        #expect(await busy.ends == 1)
+        #expect(try await frames.textObjects().compactMap { $0["t"]?.stringValue } == ["head", "end"])
+        #expect(failures.all().isEmpty)
+        guard case .replyConfirmation(key, confirmed, let elapsed) = events.withLock({ $0.last }) else {
+            Issue.record("Confirmation missing")
+            return
+        }
+        #expect(elapsed >= 0)
     }
 
     @Test("Duplicate running id is rejected and silent cancellation records no failure")

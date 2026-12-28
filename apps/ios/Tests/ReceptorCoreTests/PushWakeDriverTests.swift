@@ -41,6 +41,105 @@ struct PushWakeDriverTests {
         try #require(await rig.sleeper.durations.lastIndex(of: durationMs))
     }
 
+    @Test func cancelledPartialUploadDoesNotStrandTheIdleSocket() async throws {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        await rig.sleeper.waitForSleeps(3)
+        await rig.port.setReceivingBody(true)
+        rig.clock.set(6_000)
+        await rig.sleeper.wake(try await requireSleepIndex(rig, durationMs: 5_000))
+        await rig.port.checking.wait()
+        await rig.port.setReceivingBody(false)
+        await rig.sleeper.waitForSleeps(4)
+        let retry = try await requireSleepIndex(rig, durationMs: 1_000)
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+        rig.clock.set(7_000)
+        await rig.sleeper.wake(retry)
+        await rig.port.waitForCalls(2)
+        #expect(await rig.port.calls.last == .close(code: 1000, reason: "idle"))
+        await rig.driver.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false))
+    }
+
+    @Test func alertForTheSameWakeExtendsTheDeadlineWithoutReconnecting() async throws {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.sleeper.waitForSleeps(2)
+        let first = try await requireSleepIndex(rig, durationMs: 22_000)
+        rig.clock.set(5_000)
+        let alert = PushWakeSignal(wakeId: Self.wakeOne.wakeId, kind: .alert)
+        await rig.driver.handle(.pushReceived(alert, budgetMs: 25_000))
+        await rig.sleeper.waitForSleeps(3)
+        await rig.sleeper.waitForCancel(of: first)
+        #expect(await rig.sleeper.durations.last == 22_000)
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+        await rig.driver.handle(.ownerPaused)
+    }
+
+    @Test(arguments: [true, false])
+    func lateIdleCheckLetsEarlierRequestsCancelTheClose(requestWaiting: Bool) async throws {
+        let rig = makeRig()
+        let pong = TestGate()
+        await rig.port.holdIdleCheck(until: pong)
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        await rig.driver.handle(.requestStarted(id: "first"))
+        await rig.driver.handle(.requestFinished(id: "first"))
+        await rig.sleeper.waitForSleeps(4)
+        let idle = try await requireSleepIndex(rig, durationMs: 10_000)
+        rig.clock.set(19_000)
+        await rig.sleeper.wake(idle)
+        await rig.port.checking.wait()
+        #expect(await rig.driver.phase == .serving)
+        if requestWaiting {
+            await rig.driver.handle(.requestStarted(id: "waiting"))
+            await rig.driver.handle(.requestFinished(id: "waiting"))
+            await rig.sleeper.waitForSleeps(5)
+            #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+            #expect(await rig.driver.phase == .serving)
+            let nextIdle = try await requireSleepIndex(rig, durationMs: 4_000)
+            await rig.sleeper.wake(nextIdle)
+        }
+        await pong.open()
+        await rig.port.waitForCalls(2)
+        #expect(await rig.port.calls.last == .close(code: 1000, reason: "idle"))
+        await rig.driver.handle(linkState: .off)
+        #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .served)])
+    }
+
+    @Test(arguments: [PushWakeOutcome.paused, .retired, .failed, .idle])
+    func overlappingWakesFinishOncePerId(outcome: PushWakeOutcome) async {
+        let rig = makeRig(machine: PushWakeMachine(config: PushWakeConfig(maxBackgroundConnectAttempts: 0)))
+        for signal in [Self.wakeOne, Self.wakeTwo, Self.wakeOne] {
+            await rig.driver.handle(.pushReceived(signal, budgetMs: 25_000))
+        }
+        switch outcome {
+        case .paused: await rig.driver.handle(.ownerPaused)
+        case .retired: await rig.driver.handle(.enrolmentChanged(isEnrolled: false))
+        case .failed: await rig.driver.handle(.webSocketDisconnected(closeCode: nil, isUnauthorized: false))
+        default: await rig.driver.handle(.backgroundBudgetExpiring)
+        }
+        if outcome != .failed { #expect(rig.reports.items.isEmpty) }
+        await rig.driver.handle(linkState: .off)
+        await rig.driver.handle(linkState: .off)
+        #expect(rig.reports.items.suffix(2) == [
+            .wakeFinished(wakeId: "wake-1", outcome: outcome),
+            .wakeFinished(wakeId: "wake-2", outcome: outcome)
+        ])
+        #expect(rig.reports.items.count == (outcome == .retired ? 3 : 2))
+    }
+
+    @Test func lateExpiryCannotCloseTheForegroundSocket() async {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        await rig.driver.handle(.foregroundEntered)
+        await rig.driver.handle(.backgroundBudgetExpiring)
+        #expect(await rig.driver.phase == .serving)
+        #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .idle)])
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+    }
+
     @Test("A background wake connects, serves a request, closes when idle and reports served")
     func fullBackgroundWake() async throws {
         let rig = makeRig()

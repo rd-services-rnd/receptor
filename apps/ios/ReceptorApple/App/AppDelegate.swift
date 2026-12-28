@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             return .failed
         }
         let result = await assembly.wake.handlePush(PushWake.toPayload(userInfo))
-        await assembly.problems.check()
+        assembly.problems.checkSoon()
         return result
     }
 }

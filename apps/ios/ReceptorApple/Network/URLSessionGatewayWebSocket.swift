@@ -1,11 +1,21 @@
 import Foundation
 import ReceptorCore
 
-struct URLSessionGatewayWebSocket: GatewayWebSocketPort {
+final class URLSessionGatewayWebSocket: GatewayWebSocketPort, @unchecked Sendable {
+    private let lock = NSLock()
+    private weak var current: URLSessionWebSocketTask?
     private let session: URLSession
 
     init(session: URLSession = .shared) {
         self.session = session
+    }
+
+    func closeDuringExpiry() {
+        guard let task = lock.withLock({ current }) else { return }
+        let opening = task.delegate as? WebSocketOpening
+        let reason = PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget
+        task.cancel(with: .normalClosure, reason: Data(reason.utf8))
+        opening?.waitDuringExpiry()
     }
 
     func connect(
@@ -18,6 +28,7 @@ struct URLSessionGatewayWebSocket: GatewayWebSocketPort {
             request.addValue(value, forHTTPHeaderField: name)
         }
         let task = session.webSocketTask(with: request)
+        lock.withLock { current = task }
         task.maximumMessageSize = GatewayInput.maxFrameBytes
         do {
             try await WebSocketOpening.open(task)

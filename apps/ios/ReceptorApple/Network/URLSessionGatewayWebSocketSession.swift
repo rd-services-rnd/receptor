@@ -6,6 +6,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
     private var networkFailure = false
     private var isUnanswered = false
     var lostNetwork: Bool { lock.withLock { networkFailure || isUnanswered } }
+    private let opening: WebSocketOpening?
     private let task: URLSessionWebSocketTask
     private let lock = NSLock()
     private let ping = WebSocketPing()
@@ -18,6 +19,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         pingTimeout: Duration = WebSocketPing.answerTimeout
     ) {
         self.task = task
+        opening = task.delegate as? WebSocketOpening
         let header = (task.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Date")
         clockSkewMs = ConnectionEvent.clockSkewMs(dateHeader: header, nowMs: SystemClock().nowMs())
         pingTask = startPinging(intervalMs: pingIntervalMs, timeout: pingTimeout)
@@ -36,6 +38,10 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         }
     }
 
+    func confirmFrames() async -> Bool {
+        await ping.send(on: task, timeout: WebSocketPing.confirmationTimeout, requiresPong: true) == .answered
+    }
+
     func receive() async throws -> GatewayWebSocketEvent? {
         if lock.withLock({ hasReportedClose }) {
             return nil
@@ -43,6 +49,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         do {
             return try Self.toEvent(try await receiveMessage())
         } catch {
+            await stopPinging()
             try Task.checkCancellation()
             if lock.withLock({ isUnanswered }) {
                 throw GatewayWebSocketError.timeout
@@ -58,15 +65,17 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         }
     }
 
+    private func stopPinging() async {
+        pingTask?.cancel()
+        await ping.close()
+    }
+
     func close(code: Int, reason: String) async {
-        let pinging = lock.withLock {
-            hasReportedClose = true
-            return pingTask
-        }
-        pinging?.cancel()
-        ping.finish(.ended)
+        lock.withLock { hasReportedClose = true }
+        await stopPinging()
         let closeCode = URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure
         task.cancel(with: closeCode, reason: Data(reason.utf8))
+        await opening?.waitForCompletion()
     }
 
     private func receiveMessage() async throws -> URLSessionWebSocketTask.Message {
@@ -76,10 +85,11 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
             } onCancel: { [task] in
                 task.cancel(with: .goingAway, reason: nil)
             }
-            ping.finish(.answered)
             if case .string(WebSocketPing.answer) = message {
+                await ping.receivedFrame(isPong: true)
                 continue
             }
+            await ping.receivedFrame(isPong: false)
             return message
         }
     }

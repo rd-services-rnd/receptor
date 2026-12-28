@@ -8,6 +8,12 @@ final class PingSocketServer: Sendable {
     private let connections = Mutex<[NWConnection]>([])
     private let queue = DispatchQueue(label: "ping-socket-server")
     private let answersPings: Bool
+    private let pings = AsyncStream.makeStream(of: Void.self)
+
+    func waitForPing() async {
+        var iterator = pings.stream.makeAsyncIterator()
+        _ = await iterator.next()
+    }
 
     init(answersPings: Bool) throws {
         let parameters = NWParameters.tcp
@@ -21,7 +27,7 @@ final class PingSocketServer: Sendable {
         listener.newConnectionHandler = { [weak self, queue, answersPings] connection in
             self?.connections.withLock { $0.append(connection) }
             connection.start(queue: queue)
-            Self.receiveNext(connection, answersPings: answersPings)
+            Self.receiveNext(connection, answersPings: answersPings, pings: self?.pings.continuation)
         }
         let states = AsyncStream<NWListener.State> { continuation in
             listener.stateUpdateHandler = { continuation.yield($0) }
@@ -51,16 +57,19 @@ final class PingSocketServer: Sendable {
         connections.withLock { $0 }.forEach { Self.send(text, on: $0) }
     }
 
-    private static func receiveNext(_ connection: NWConnection, answersPings: Bool) {
+    private static func receiveNext(
+        _ connection: NWConnection, answersPings: Bool, pings: AsyncStream<Void>.Continuation?
+    ) {
         connection.receiveMessage { content, _, _, error in
             guard error == nil else {
                 connection.cancel()
                 return
             }
-            if answersPings, content == Data("ping".utf8) {
-                send("pong", on: connection)
+            if content == Data("ping".utf8) {
+                pings?.yield(())
+                if answersPings { send("pong", on: connection) }
             }
-            receiveNext(connection, answersPings: answersPings)
+            receiveNext(connection, answersPings: answersPings, pings: pings)
         }
     }
 

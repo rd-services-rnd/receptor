@@ -6,6 +6,7 @@ public actor GatewayExchange {
     public private(set) var hasStartedReply = false
     public nonisolated let uploadLimitBytes = GatewayBodyLimit.gatewayUpload.maxBytes
 
+    private let confirm: (@Sendable () async -> Bool)?
     private let send: @Sendable (GatewayFrame) async throws -> Void
     private var isSending = false
     private var sendWaiters: [CheckedContinuation<Void, Never>] = []
@@ -14,9 +15,11 @@ public actor GatewayExchange {
     public init(
         request: GatewayInput.Request,
         credit: ReplyCredit = ReplyCredit(),
+        confirm: (@Sendable () async -> Bool)? = nil,
         send: @escaping @Sendable (GatewayFrame) async throws -> Void
     ) {
         self.request = request
+        self.confirm = confirm
         self.credit = credit
         self.send = send
     }
@@ -159,8 +162,7 @@ public actor GatewayExchange {
     public func respondFailed() async throws {
         if hasStartedReply {
             try await sendInReply {
-                try await sendText(GatewayReply.buildEnd(id: request.id, isFailed: true))
-                RequestHistory.current?.finish(failed: true)
+                try await sendEnd(failed: true)
             }
         } else {
             try await sendWhole(
@@ -200,9 +202,14 @@ public actor GatewayExchange {
         try await operation()
     }
 
-    private func sendEnd() async throws {
-        try await sendText(GatewayReply.buildEnd(id: request.id, readUntrusted: readReport?()))
-        RequestHistory.current?.finish()
+    private func sendEnd(failed: Bool = false) async throws {
+        try await sendText(GatewayReply.buildEnd(id: request.id, isFailed: failed, readUntrusted: failed ? nil : readReport?()))
+        let ended = ContinuousClock.now
+        RequestHistory.current?.finish(failed: failed)
+        if let confirm {
+            let confirmed = await confirm()
+            RequestHistory.current?.recordConfirmation(confirmed, afterMs: ended.elapsedMs)
+        }
     }
 
     private func sendText(_ frame: String) async throws {

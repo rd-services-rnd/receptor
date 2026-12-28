@@ -40,6 +40,10 @@ public final class RequestHistory: Sendable {
         }
     }
 
+    func recordConfirmation(_ confirmed: Bool, afterMs: Int64) {
+        record(.replyConfirmation(requestId: id, confirmed: confirmed, afterMs: afterMs))
+    }
+
     func beginRenewal() {
         progress.withLock {
             guard !$0.ended else { return }

@@ -78,6 +78,8 @@ private actor SlowCancelSession: GatewayWebSocketSession {
         self.closeGate = closeGate
     }
 
+    func confirmFrames() async -> Bool { true }
+
     func send(_ frame: GatewayFrame) async throws {}
 
     func receive() async throws -> GatewayWebSocketEvent? {
