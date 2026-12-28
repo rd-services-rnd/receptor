@@ -18,6 +18,8 @@ export enum GatewaySite {
 }
 
 export const MCP_PATH = "/mcp";
+export const NAMED_TOOLS_PATH = "/tools/mcp";
+export const MCP_PATHS: readonly string[] = [MCP_PATH, NAMED_TOOLS_PATH];
 export const TOKEN_PATH = "/token";
 export const REGISTER_PATH = "/register";
 export const AUTHORIZE_PATH = "/authorize";
@@ -37,7 +39,7 @@ export const OWNER_PHONE_PARAM = "phone";
 export const DOWNLOAD_PATH_PREFIX = "/f/";
 export const UPLOAD_PATH_PREFIX = "/u/";
 
-export const PROTECTED_RESOURCE_PATH = "/.well-known/oauth-protected-resource/mcp";
+const PROTECTED_RESOURCE_PREFIX = "/.well-known/oauth-protected-resource";
 
 export enum DiscoveryDocument {
   Resource = "resource",
@@ -45,17 +47,32 @@ export enum DiscoveryDocument {
 }
 
 export const DISCOVERY_DOCUMENTS: Record<string, DiscoveryDocument> = {
-  "/.well-known/oauth-protected-resource": DiscoveryDocument.Resource,
-  [PROTECTED_RESOURCE_PATH]: DiscoveryDocument.Resource,
+  [PROTECTED_RESOURCE_PREFIX]: DiscoveryDocument.Resource,
+  [buildResourcePath(MCP_PATH)]: DiscoveryDocument.Resource,
+  [buildResourcePath(NAMED_TOOLS_PATH)]: DiscoveryDocument.Resource,
   "/.well-known/oauth-authorization-server": DiscoveryDocument.Server,
   "/.well-known/oauth-authorization-server/mcp": DiscoveryDocument.Server,
+  "/.well-known/oauth-authorization-server/tools/mcp": DiscoveryDocument.Server,
   "/.well-known/openid-configuration": DiscoveryDocument.Server,
 };
+
+export function buildResourcePath(mcpPath: string): string {
+  return PROTECTED_RESOURCE_PREFIX + mcpPath;
+}
+
+export function findResourceMcpPath(pathname: string): string {
+  return MCP_PATHS.find((path) => pathname === buildResourcePath(path)) ?? MCP_PATH;
+}
+
+export function isMcpResource(resource: string | null, origin: string): boolean {
+  return MCP_PATHS.some((path) => resource === origin + path);
+}
 
 export type GatewayPathInput = { kind: "path"; path: GatewayPath } | { kind: "wrong-method"; allow: string } | { kind: "missing" };
 
 const EXACT: Record<string, [string, GatewayPath][]> = {
   [MCP_PATH]: [["POST", GatewayPath.Mcp]],
+  [NAMED_TOOLS_PATH]: [["POST", GatewayPath.Mcp]],
   [TOKEN_PATH]: [["POST", GatewayPath.Token]],
   [REGISTER_PATH]: [["POST", GatewayPath.Register]],
 };
@@ -78,5 +95,5 @@ export function parseGatewayPath(method: string, pathname: string, site: Gateway
 const MCP_IN_BROWSER_TEXT = "This address is for your AI app, not a browser.\nTo connect the app to your phone, add this address to it.\n";
 
 export function buildWrongMethodReply(pathname: string, allow: string): Response {
-  return new Response(pathname === MCP_PATH ? MCP_IN_BROWSER_TEXT : `Use ${allow}`, { status: 405, headers: { Allow: allow } });
+  return new Response(MCP_PATHS.includes(pathname) ? MCP_IN_BROWSER_TEXT : `Use ${allow}`, { status: 405, headers: { Allow: allow } });
 }

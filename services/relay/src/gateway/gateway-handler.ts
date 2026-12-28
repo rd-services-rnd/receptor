@@ -1,12 +1,13 @@
 import { serveTransfer, TRANSFER_PATH } from "../sets/set-transfer.ts";
 import { serveSetMcp } from "../sets/set-routing.ts";
+import { ToolSurface } from "../sets/set-protocol.ts";
 import { exchangeSetGrant, isSetCredential, readSetAccess } from "../sets/set-oauth.ts";
 import { findSetSecret } from "../sets/set-seal.ts";
 import type { Env } from "../env.ts";
 import { buildTooLargeReply, readBodyText } from "./forward-input.ts";
 import { type GatewayTarget, findBearer } from "./gateway-route.ts";
 import { serveMissingPage, serveOwnerRequest } from "../owner/owner-entry.ts";
-import { GatewayPath, buildWrongMethodReply, parseGatewayPath } from "./gateway-path.ts";
+import { GatewayPath, NAMED_TOOLS_PATH, buildWrongMethodReply, parseGatewayPath } from "./gateway-path.ts";
 import { serveFileLink } from "./gateway-files.ts";
 import { serveClientDocument, serveDiscovery, serveRegister } from "./gateway-clients.ts";
 import { buildResourceChallenge } from "./gateway-discovery.ts";
@@ -30,7 +31,7 @@ export async function serveGateway(req: Request, url: URL, env: Env, target: Ext
   if (input.kind === "missing") return await serveMissingPage(req, url, env, target) ?? new Response("Not found", { status: 404 });
   if (input.kind === "wrong-method") return buildWrongMethodReply(url.pathname, input.allow);
   switch (input.path) {
-    case GatewayPath.Mcp: return serveMcp(req, env, origin);
+    case GatewayPath.Mcp: return serveMcp(req, env, origin, url.pathname);
     case GatewayPath.Token: return serveToken(req, url, env);
     case GatewayPath.Register: return serveRegisterBody(req, origin, routeKey);
     case GatewayPath.Client: return serveClientDocument(url.pathname, origin, routeKey);
@@ -48,16 +49,17 @@ async function serveRegisterBody(req: Request, origin: string, routeKey: string)
 
 const RECONNECT = "Reconnect";
 
-async function serveMcp(req: Request, env: Env, origin: string): Promise<Response> {
+async function serveMcp(req: Request, env: Env, origin: string, mcpPath: string): Promise<Response> {
+  const surface = mcpPath === NAMED_TOOLS_PATH ? ToolSurface.Named : ToolSurface.Commands;
   const secret = findSetSecret(env);
   const token = findBearer(req.headers.get("Authorization"));
-  if (!token) return buildUnauthorizedReply(origin);
-  if (!secret || !isSetCredential(token)) return buildUnauthorizedReply(origin, RECONNECT);
+  if (!token) return buildUnauthorizedReply(origin, mcpPath);
+  if (!secret || !isSetCredential(token)) return buildUnauthorizedReply(origin, mcpPath, RECONNECT);
   const grant = await readSetAccess(secret, origin, token);
-  if (!grant) return buildUnauthorizedReply(origin, RECONNECT);
+  if (!grant) return buildUnauthorizedReply(origin, mcpPath, RECONNECT);
   const body = await readBodyText(req);
   if (body === null) return buildTooLargeReply();
-  return await serveSetMcp(env, grant, await sha256Hex(token), req.headers, new URL(req.url), body, req.signal) ?? buildUnauthorizedReply(origin, RECONNECT);
+  return await serveSetMcp(env, grant, await sha256Hex(token), req.headers, new URL(req.url), body, req.signal, surface) ?? buildUnauthorizedReply(origin, mcpPath, RECONNECT);
 }
 
 async function serveToken(req: Request, url: URL, env: Env): Promise<Response> {
@@ -75,6 +77,6 @@ function buildInvalidGrantReply(description = "This code or token isn't for a ph
   return buildJsonReply({ error: "invalid_grant", error_description: description }, 400, NO_STORE);
 }
 
-function buildUnauthorizedReply(origin: string, description = "This token isn't for a phone on this address"): Response {
-  return buildJsonReply({ error: "invalid_token", error_description: description }, 401, { "WWW-Authenticate": buildResourceChallenge(origin) });
+function buildUnauthorizedReply(origin: string, mcpPath: string, description = "This token isn't for a phone on this address"): Response {
+  return buildJsonReply({ error: "invalid_token", error_description: description }, 401, { "WWW-Authenticate": buildResourceChallenge(origin, mcpPath) });
 }
