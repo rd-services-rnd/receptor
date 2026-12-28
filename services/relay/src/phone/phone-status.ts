@@ -30,6 +30,8 @@ function parsePlatform(value: unknown): PhonePlatform {
 }
 
 export interface PhoneSeen extends PhonePlatform {
+  deviceSets?: true;
+  namedApprovals?: true;
   lastSeenMs: number;
   appVersion: string | null;
   deviceName: string | null;
@@ -77,6 +79,8 @@ export function parseStoredPhoneSeen(value: unknown): PhoneSeen | null {
   if (!isJsonObject(value) || !isTime(value.lastSeenMs)) return null;
   return {
     ...parsePlatform(value.platform),
+    ...(value.deviceSets === true && { deviceSets: true }),
+    ...(value.namedApprovals === true && { namedApprovals: true }),
     lastSeenMs: value.lastSeenMs,
     appVersion: typeof value.appVersion === "string" ? parseAppVersion(value.appVersion) : null,
     deviceName: typeof value.deviceName === "string" ? parseDeviceName(value.deviceName) : null,

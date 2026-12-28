@@ -1,11 +1,12 @@
 import { CONNECTION_REF } from "../owner/connection-ref.ts";
-import { REFUSAL_HEADER } from "../approval/approval-reason.ts";
+import { APPROVAL_HEADER, REFUSAL_HEADER } from "../approval/approval-reason.ts";
 import { BinaryKind, buildBinaryFrame, parseBinaryFrame, REQUEST_ID_HEX_CHARS } from "./gateway-binary.ts";
 import { GatewayPurpose } from "./gateway-purpose.ts";
 import { isJsonObject } from "../shared/logic.ts";
 export const GATEWAY_FRAME_MAX_BYTES = 8 * 1024 * 1024;
 export const GATEWAY_SOCKET_PATH = "/gateway";
 export const GATEWAY_ACCOUNT_PARAM = "account";
+export const GATEWAY_POLL_PARAM = "poll";
 export const GATEWAY_PURPOSE_PARAM = "purpose";
 
 export { GatewayPurpose };
@@ -47,7 +48,7 @@ export type GatewayFrame = string | Uint8Array;
 export const CONNECTION_ENDED = "connection_ended";
 export type GatewayReplyInput = { kind: typeof CONNECTION_ENDED; ref: string } | { kind: "not-gateway" } | { kind: "too-large" } | { kind: "reply"; frame: GatewayReplyFrame };
 
-export type GatewayRequestInput = { kind: "request"; frame: string | ArrayBuffer } | { kind: "credit"; bytes: number } | { kind: "too-large" } | { kind: "wrong" };
+export type GatewayRequestInput = { kind: "request"; frame: string | ArrayBuffer; approval?: boolean } | { kind: "credit"; bytes: number } | { kind: "too-large" } | { kind: "wrong" };
 
 export function parseRequestId(value: unknown): string | null {
   return typeof value === "string" && REQUEST_ID.test(value) ? value : null;
@@ -105,7 +106,10 @@ export function parseRequestFrameFor(raw: string | ArrayBuffer, id: string): Gat
   try {
     const frame: unknown = JSON.parse(raw);
     if (!isJsonObject(frame) || frame.id !== id) return { kind: "wrong" };
-    if (frame.t === "req") return { kind: "request", frame: raw };
+    if (frame.t === "req") {
+      const approval = isJsonObject(frame.headers) && Object.hasOwn(frame.headers, APPROVAL_HEADER);
+      return { kind: "request", frame: raw, ...(approval && { approval }) };
+    }
     return frame.t === "credit" && isCreditBytes(frame.bytes) ? { kind: "credit", bytes: frame.bytes } : { kind: "wrong" };
   } catch {
     console.warn("Invalid gateway request frame");

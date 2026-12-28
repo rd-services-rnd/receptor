@@ -79,7 +79,7 @@ export function buildChoicePage(status: number, view: ChoiceView): Response {
   const listed = phones.filter(({ isUnderMore }) => !isUnderMore);
   const more = phones.filter(({ isUnderMore }) => isUnderMore);
   const rows = listed.map((phone) => buildChoice(phone, view)).join("") + (more.length === 0 ? ""
-    : `<details><summary class="choice">More phones</summary>${more.map((phone) => buildChoice(phone, view)).join("")}</details>`);
+    : `<details${listed.length === 0 ? " open" : ""}><summary class="choice">More phones</summary>${more.map((phone) => buildChoice(phone, view)).join("")}</details>`);
   const step = adding === null ? "" : buildHidden(ApprovalField.Step, adding.nonce) + buildHidden(ApprovalField.Action, ApprovalAction.Choose);
   const form = `<form method="post" action="${escapeHtml(action)}" ${ApprovalMark.Choice}>${step}<div class="choice-list">${rows}</div><button type="submit" class="btn primary">Continue</button></form>`;
   const cancel = adding === null ? "" : `<div class="actions">${buildActionForm(adding.nonce, ApprovalAction.Cancel, "Cancel", "btn")}</div>`;
