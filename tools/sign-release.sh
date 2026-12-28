@@ -9,20 +9,27 @@ fail() {
 usage() {
     cat >&2 <<'EOF'
 usage: tools/sign-release.sh <directory>
+       tools/sign-release.sh --check-only <directory>
 
 Signs every APK and app bundle in the directory with the release key, in place of
 the key each one was built with, then checks that each carries that key.
 It reads RECEPTOR_KEYSTORE (the keystore's path), RECEPTOR_KEYSTORE_PASSWORD,
 RECEPTOR_KEY_ALIAS, RELEASE_CERT_SHA256 and BUILD_TOOLS (the folder with apksigner).
+
+--check-only signs nothing and changes no file. It only checks the key, and reads
+just RELEASE_CERT_SHA256 and BUILD_TOOLS.
 EOF
     exit 2
 }
 
 require_settings() {
     local name
-    for name in RECEPTOR_KEYSTORE RECEPTOR_KEYSTORE_PASSWORD RECEPTOR_KEY_ALIAS RELEASE_CERT_SHA256 BUILD_TOOLS; do
+    for name in "$@"; do
         [ -n "${!name:-}" ] || fail "$name is not set"
     done
+}
+
+require_keystore() {
     [ -s "$RECEPTOR_KEYSTORE" ] || fail "the keystore is empty or missing"
 }
 
@@ -66,16 +73,29 @@ require_release_certificate() {
     [ "$actual" = "$RELEASE_CERT_SHA256" ] || fail "$file has an unexpected signing certificate"
 }
 
+check_only=false
+if [ "${1:-}" = --check-only ]; then
+    check_only=true
+    shift
+fi
 [ $# -eq 1 ] && [ -d "$1" ] || usage
-require_settings
+require_settings RELEASE_CERT_SHA256 BUILD_TOOLS
+if ! $check_only; then
+    require_settings RECEPTOR_KEYSTORE RECEPTOR_KEYSTORE_PASSWORD RECEPTOR_KEY_ALIAS
+    require_keystore
+fi
 require_tools
-signed=0
+files=0
 while IFS= read -r -d '' file; do
     case "$file" in
-        *.apk) sign_apk "$file"; require_release_certificate "$file" "$(list_apk_certificates "$file")" ;;
-        *.aab) sign_bundle "$file"; require_release_certificate "$file" "$(list_bundle_certificates "$file")" ;;
+        *.apk) $check_only || sign_apk "$file"; require_release_certificate "$file" "$(list_apk_certificates "$file")" ;;
+        *.aab) $check_only || sign_bundle "$file"; require_release_certificate "$file" "$(list_bundle_certificates "$file")" ;;
     esac
-    signed=$((signed + 1))
+    files=$((files + 1))
 done < <(find "$1" -type f \( -name '*.apk' -o -name '*.aab' \) -print0)
-[ "$signed" -gt 0 ] || fail "nothing to sign in $1"
-echo "sign-release: signed $signed files"
+[ "$files" -gt 0 ] || fail "no APKs or app bundles in $1"
+if $check_only; then
+    echo "sign-release: checked $files files"
+else
+    echo "sign-release: signed $files files"
+fi

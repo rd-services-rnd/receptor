@@ -7,7 +7,6 @@ if [[ ! -d "$site/node_modules/playwright-core" ]]; then
 fi
 "$site/build.sh"
 python3 - "$site" <<'PY'
-import os
 import re
 import sys
 import struct
@@ -17,6 +16,7 @@ from urllib.parse import unquote, urlsplit
 
 site = Path(sys.argv[1])
 roots = {"receptor.sh": site / "dist", "www.receptor.sh": site / "dist", "docs.receptor.sh": site / "dist-docs"}
+repository = re.search(r"^receptor\.repository=(.+)$", (site / "../apps/android/gradle.properties").read_text(), re.M).group(1)
 errors = []
 
 class Links(HTMLParser):
@@ -87,8 +87,6 @@ for host, root in (("receptor.sh", roots["receptor.sh"]), ("docs.receptor.sh", r
                 target = target_root / "index.html" if url.netloc else page
             else:
                 target = target_root / path.lstrip("/") if path.startswith("/") else page.parent / path
-            if path.startswith("/download/") and not os.environ.get("RECEPTOR_APK_DIR"):
-                continue
             candidates = (target, target.with_suffix(".html"), target / "index.html")
             target = next((candidate for candidate in candidates if candidate.is_file()), None)
             if target is None:
@@ -169,14 +167,15 @@ if install.is_file():
     for anchor in ("iphone", "android", "modules", "connection-service"):
         if anchor not in install_page.ids:
             errors.append(f"{install}: missing platform or setup anchor {anchor}")
-    for link in ("https://docs.receptor.sh/iphone", "/download/receptor.apk", "https://docs.receptor.sh/modules"):
+    for link in ("https://docs.receptor.sh/iphone", "https://docs.receptor.sh/modules"):
         if link not in install_page.links:
             errors.append(f"{install}: missing setup link {link}")
-    apk_names = {"receptor.apk", "receptor-connection.apk", "receptor-screen.apk", "receptor-pin-unlock.apk", "receptor-texts.apk"}
+    apk_names = {"receptor.apk", "receptor-code.apk", "receptor-screen.apk", "receptor-pin-unlock.apk", "receptor-texts.apk"}
     apk_names.update(f"sandbox-{network}{number}.apk" for network in ("offline", "online") for number in range(1, 5))
-    for name in apk_names:
-        if f"/download/{name}" not in install_page.links:
-            errors.append(f"{install}: missing download link {name}")
+    expected_downloads = sorted(f"https://github.com/{repository}/releases/latest/download/{name}" for name in apk_names)
+    downloads = sorted(link for link in install_page.links if "/download/" in link or link.endswith(".apk"))
+    if downloads != expected_downloads:
+        errors.append(f"{install}: downloads must be the {len(expected_downloads)} APKs on the latest release, found {downloads}")
     iphone = install_content.partition('id="iphone"')[2].partition('id="android"')[0]
     if "/download/" in iphone or "iOS 26" not in iphone:
         errors.append(f"{install}: iPhone setup must name its requirement and avoid APK downloads")
@@ -250,13 +249,6 @@ if not re.search(r"\.disclosure::-webkit-details-marker\s*\{\s*display:\s*none;"
 for stylesheet in (site / "src/assets").glob("*.css"):
     if re.search(r"content:\s*\"[⌄⌃▾▴▼▲˅˄∨]", stylesheet.read_text()):
         errors.append(f"{stylesheet}: draw chevrons with the disclosure component, not a text glyph")
-if os.environ.get("RECEPTOR_APK_DIR"):
-    downloads = roots["receptor.sh"] / "download"
-    names = {"receptor.apk", "receptor-connection.apk", "receptor-screen.apk", "receptor-pin-unlock.apk", "receptor-texts.apk"}
-    names.update(f"sandbox-{network}{number}.apk" for network in ("offline", "online") for number in range(1, 5))
-    for name in names:
-        if not (downloads / name).is_file():
-            errors.append(f"{downloads / name}: missing APK")
 if errors:
     print("\n".join(errors), file=sys.stderr)
     sys.exit(1)

@@ -45,27 +45,6 @@ insert_partials() {
 rm -rf "$out"
 mkdir -p "$out"
 cp -R "$src/assets/." "$out/"
-if [[ -n "${RECEPTOR_APK:-}" ]]; then
-  mkdir -p "$out/download"
-  cp "$RECEPTOR_APK" "$out/download/receptor.apk"
-fi
-if [[ -n "${RECEPTOR_CONNECTION_APK:-}" ]]; then
-  mkdir -p "$out/download"
-  cp "$RECEPTOR_CONNECTION_APK" "$out/download/receptor-connection.apk"
-fi
-if [[ -n "${RECEPTOR_APK_DIR:-}" ]]; then
-  mkdir -p "$out/download"
-  cp "$RECEPTOR_APK_DIR"/receptor-[0-9]*.apk "$out/download/receptor.apk"
-  cp "$RECEPTOR_APK_DIR"/receptor-connection-*.apk "$out/download/receptor-connection.apk"
-  cp "$RECEPTOR_APK_DIR/screen-release.apk" "$out/download/receptor-screen.apk"
-  cp "$RECEPTOR_APK_DIR/pin-release.apk" "$out/download/receptor-pin-unlock.apk"
-  cp "$RECEPTOR_APK_DIR/sms-release.apk" "$out/download/receptor-texts.apk"
-  for network in offline online; do
-    for number in 1 2 3 4; do
-      cp "$RECEPTOR_APK_DIR/sandbox-apks/sandbox-$network$number.apk" "$out/download/"
-    done
-  done
-fi
 body="$(mktemp)"
 nav="$(mktemp)"
 styles="$(mktemp)"

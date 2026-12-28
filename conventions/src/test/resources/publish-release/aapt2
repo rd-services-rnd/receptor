@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[ "$1 $2" = "dump badging" ]
+echo "package: name='app.example' versionCode='1' versionName='$(sed -n 2p "$3")' platformBuildVersionName='17'"

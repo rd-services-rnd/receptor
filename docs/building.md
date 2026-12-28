@@ -75,6 +75,20 @@ Then decide about the app ID, which for the main app is `app.receptor.broker`. T
 
 To have GitHub sign your builds of `main`, make a `release-signing` environment with three secrets: `RECEPTOR_KEYSTORE_B64` (the key file, base64 encoded), `RECEPTOR_KEYSTORE_PASSWORD` and `RECEPTOR_KEY_ALIAS`. In `.github/workflows/build.yml`, also change `RELEASE_CERT_SHA256` to the SHA-256 digest of your own certificate. Until you do both, the `sign` job fails and the other checks still run. The signed files go into a draft release, which only people who can change your repository can see.
 
+### Publish a release
+
+This is for maintainers. The [install page](https://receptor.sh/install) downloads the apps from the latest release on GitHub.
+
+Each build of `main` leaves its signed files in a draft release called `build-<version>`. Test those files on a phone first. Then set `BUILD_TOOLS` to your Android SDK's `build-tools/37.0.0` folder, sign in to `gh`, and run:
+
+```sh
+tools/publish-release.sh <version>
+```
+
+It checks that every APK has our certificate and the right version, gives each one the name the install page uses, and makes a draft release called `v<version>`. The draft also has the source code for bash and BusyBox, and `SHA256SUMS`. GitHub keeps the source code with the build for 14 days, so run the script before then.
+
+Only maintainers can see the draft. Look through it, then run the command the script printed to publish it. The install page offers the new version straight away.
+
 ## iPhone
 
 The rules and shared definitions build and test on a Mac or on Linux with Swift 6.4 or later:

@@ -2,7 +2,7 @@
 
 This page is for installing Receptor from APK files, the files Android apps are installed from. For an iPhone, follow the [iPhone guide](https://docs.receptor.sh/iphone).
 
-The download isn't open to everyone yet. Until it is, you can [build Receptor yourself](building.md).
+If you'd rather not use our files, you can [build Receptor yourself](building.md).
 
 Android asks you to allow installs from your browser or file manager the first time you open an APK. If [Google Play Protect](https://support.google.com/googleplay/answer/2812853) blocks one, stop there and don't work around it.
 
@@ -29,6 +29,8 @@ dd92e85c4b21bce08f3e1e14e3c321e83c18220a2649277afa05bba7d195b3a8
 ```
 
 If it's different, we didn't sign that file. An APK you built yourself will show your own key instead.
+
+Each [release on GitHub](https://github.com/rd-services-rnd/receptor/releases) also has a `SHA256SUMS` file with the checksum of every download.
 
 ## Add optional apps
 
