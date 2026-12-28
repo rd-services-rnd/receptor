@@ -2,6 +2,8 @@ package app.receptor.broker.ui.screens
 
 import app.receptor.uikit.control.Chip
 import app.receptor.uikit.control.FilledButton
+import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
@@ -10,6 +12,9 @@ import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.abilities.Abilities
@@ -70,6 +76,9 @@ internal fun SetupShare(
     val turnOn = countedStringResource(R.string.setup_turn_on_abilities_one, R.string.setup_turn_on_abilities_other, toEnable.size, toEnable.size)
     val shown = remember(facts, showsMore, shared) { SetupAbility.listShown(facts.features, showsMore, shared) }
 
+    val selectable = SetupFlow.listSelectable(Abilities.listFor(facts), shared, available)
+    val hasAll = selected.containsAll(selectable)
+
     if (pickingHidden) {
         HideAppsSheet(app, app.denyList.listHandHidden()) { pickingHidden = false }
     }
@@ -86,10 +95,19 @@ internal fun SetupShare(
     ) {
         val offersRecommended = SetupFlow.isRecommendedOffered(shared)
         Gap(Dimens.labelGap)
-        if (offersRecommended) {
-            Chip(stringResource(R.string.setup_recommended), recommended, { select(SetupFlow.selectRecommended(selected, recommended)) })
-            Gap(Dimens.itemGap)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, itemVerticalAlignment = Alignment.CenterVertically) {
+            if (offersRecommended) {
+                Chip(stringResource(R.string.setup_recommended), recommended, { select(SetupFlow.selectRecommended(selected, recommended)) })
+            }
+            Spacer(Modifier.weight(1f))
+            if (selectable.isNotEmpty()) {
+                QuietButton(stringResource(if (hasAll) R.string.clear_all else R.string.select_all), {
+                    showsMore = true
+                    select(if (hasAll) emptySet() else selected + selectable)
+                }, edge = QuietEdge.END)
+            }
         }
+        Gap(Dimens.itemGap)
         Group {
             shown.forEach { offered ->
                 item {
