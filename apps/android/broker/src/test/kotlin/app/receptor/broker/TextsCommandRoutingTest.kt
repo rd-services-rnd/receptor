@@ -33,13 +33,10 @@ import receptor.core.audit.MemoryAuditStore
 import receptor.core.cli.Call
 import receptor.core.cli.Caller
 import receptor.core.cli.CommandRegistry
-import receptor.core.cli.Io
 import receptor.core.cli.Outbound
-import receptor.core.cli.StdinLimit
 import receptor.core.events.EventKind
 import receptor.core.features.Feature
 import receptor.core.features.Features
-import receptor.core.files.PathKindResult
 import receptor.core.modules.ModuleAbility
 import receptor.core.modules.ModuleInterface.Standard
 import receptor.core.modules.ModuleProtocol
@@ -57,7 +54,6 @@ import receptor.core.policy.RequestKind
 import receptor.core.policy.Sessions
 import receptor.core.policy.Settings
 import receptor.core.prefs.StoredPerson
-import java.io.OutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -230,7 +226,7 @@ class TextsCommandRoutingTest {
 
     @Test fun `the base registry still refuses texts without a provider`() = runBlocking {
         val commands = BrokerCommands.registry(BrokerApp(), { Features.BASE }) { null }
-        val io = RecordingIo()
+        val io = TextsRoutingIo()
         val caller = Caller("agent", "Agent", "")
         assertEquals(Exit.USAGE, commands.dispatch(listOf("sms", "send", "Sam", "Hi"), caller, io))
         assertEquals(Exit.USAGE, commands.dispatch(listOf("sms", "allowed"), caller, io))
@@ -325,6 +321,18 @@ class TextsCommandRoutingTest {
         }
     }
 
+    @Test fun `the notice of an unasked text appears unless the text certainly was not sent`() = runBlocking {
+        val cases = mapOf<TextsRefusal?, List<Outbound>>(
+            null to listOf(Outbound.TEXTS), TextsRefusal.TIMEOUT to listOf(Outbound.TEXTS), TextsRefusal.FAILED to emptyList(),
+        )
+        for ((refusal, notices) in cases) Fixture().use { fixture ->
+            fixture.asking = emptySet()
+            fixture.sendRefusal = refusal
+            fixture.dispatch("sms", "send", "Sam", "Hello")
+            assertEquals(refusal to notices, refusal to fixture.unaskedNotices.toList())
+        }
+    }
+
     private class Fixture : AutoCloseable {
         private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         var endpoint = buildEndpoint()
@@ -332,11 +340,13 @@ class TextsCommandRoutingTest {
         val audit = AuditLog(MemoryAuditStore(), clock)
         val recentCodes = RecentCodes(clock)
         val sessions = Sessions(clock)
-        val io = RecordingIo()
+        val io = TextsRoutingIo()
         val sends = mutableListOf<TextsRequest.Send>()
         val queries = mutableListOf<TextsRequest.Query>()
         val requests = mutableListOf<RequestKind>()
         val steps = mutableListOf<String>()
+        var asking = setOf(Outbound.TEXTS)
+        val unaskedNotices = mutableListOf<Outbound>()
         var answer = Answer.APPROVED
         var onText: ((String) -> Unit)? = null
         var hasProvider = true
@@ -372,10 +382,10 @@ class TextsCommandRoutingTest {
             answer
         }, sessions, object : Settings {
             override val ownerName = "Owner"
-            override fun findAgent(connectionId: String) = AgentMode.TRUSTED.settings.copy(asking = setOf(Outbound.TEXTS))
+            override fun findAgent(connectionId: String) = AgentMode.TRUSTED.settings.copy(asking = asking)
             override fun isAgentPaused(connectionId: String) = false
             override fun ability(call: Call) = null
-            override fun sentUnasked(call: Call, kind: Outbound) = error("Unexpected unasked send")
+            override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = { unaskedNotices += kind }
         }, clock)
 
         private val commands = CommandRegistry({}, policy).apply {
@@ -399,7 +409,7 @@ class TextsCommandRoutingTest {
         private fun accept(request: ModuleTransaction): ModulePacket {
             val result = when (request.code) {
                 TextsCall.SEND.code -> {
-                    assertEquals(listOf("ask"), steps)
+                    assertEquals(if (asking.isEmpty()) emptyList() else listOf("ask"), steps)
                     steps += "submit"
                     sends += TextsCall.SEND.parseRequest(request.json)
                     sendRefusal?.let { return ModulePacket(ModuleProtocol.REFUSED, it.encode()) }
@@ -425,20 +435,6 @@ class TextsCommandRoutingTest {
         }
 
         override fun close() { scope.cancel() }
-    }
-
-    private class RecordingIo : Io {
-        val stdout = StringBuilder()
-        val stderr = StringBuilder()
-        override val clock = Clock { 0L }
-        override val cwd: String? = null
-        override val home: String? = null
-        override suspend fun out(text: String) { stdout.append(text) }
-        override suspend fun err(text: String) { stderr.append(text) }
-        override suspend fun stdin(): ByteArray = error("Unexpected input")
-        override suspend fun copyStdin(to: OutputStream, limit: StdinLimit): Long = error("Unexpected input")
-        override suspend fun readPathKind(path: String): PathKindResult = error("Unexpected file lookup")
-        override suspend fun writeFile(path: String, data: ByteArray): String = error("Unexpected file")
     }
 
     companion object {

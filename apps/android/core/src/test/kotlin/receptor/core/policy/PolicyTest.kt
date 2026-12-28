@@ -40,7 +40,7 @@ class PolicyTest {
             if (connectionId == "c1") c1.copy(asking = Outbound.entries.filter { asking[it] ?: true }.toSet()) else agents[connectionId]
         override fun ability(call: Call): CommandFailure? =
             if (abilityOff) receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Location is off.") else null
-        override fun sentUnasked(call: Call, kind: Outbound) { unasked += kind }
+        override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = {}.also { unasked += kind }
         override val ownerName = "Sam"
     }
     private val policy = Policy({ asked += it; onAsk(); answer }, sessions, settings, Clock { now })

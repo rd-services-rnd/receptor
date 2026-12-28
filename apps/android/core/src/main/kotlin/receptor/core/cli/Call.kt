@@ -39,6 +39,9 @@ class Call(
     var preparedChange: PreparedChange? = null
         internal set
 
+    var unaskedNotice: (() -> Unit)? = null
+        internal set
+
     var activitySubject: ActivitySubject? = null
 
     var firstAdmittedPackage: String? = null

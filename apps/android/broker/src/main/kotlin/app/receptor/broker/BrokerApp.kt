@@ -80,6 +80,7 @@ import app.receptor.broker.sandbox.stopShellAndSandboxesWhilePaused
 import receptor.core.audit.AuditLog
 import receptor.core.auth.AuthServer
 import receptor.core.cli.CommandRegistry
+import receptor.core.cli.Description
 import receptor.core.policy.Policy
 import receptor.core.policy.RiskyAbilityId
 import receptor.core.policy.Sessions
@@ -319,18 +320,9 @@ class BrokerApp : Application() {
             override fun findAgent(connectionId: String) = OwnerPermissions.findAgent(this@BrokerApp, connectionId)?.settings
             override fun isAgentPaused(connectionId: String) = agentPauses.isPaused(connectionId)
             override fun ability(call: Call): CommandFailure? = Abilities.check(this@BrokerApp, call)
-            override fun sentUnasked(call: Call, kind: Outbound) {
-                val d = BrokerLog.catchAndRecordFailure("Unasked action description failed") { call.command.describe(call) }.getOrNull()
-                val now = System.currentTimeMillis()
-                val recent = synchronized(unaskedTimes) {
-                    val list = unaskedTimes.getOrPut(kind) { ArrayDeque() }
-                    list.addLast(now)
-                    while (list.isNotEmpty() && now - list.first() > UNASKED_BURST_WINDOW_MS) list.removeFirst()
-                    list.size
-                }
-                if (recent > UNASKED_BURST_MORE_THAN) BrokerNotifications.burst(this@BrokerApp, call.caller.clientName, recent, kind)
-                else BrokerNotifications.sentUnasked(this@BrokerApp, call.caller.clientName, d?.done,
-                    d?.fields?.firstOrNull { it.first == "Message" }?.second, kind.noun)
+            override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit {
+                val description = BrokerLog.catchAndRecordFailure("Unasked action description failed") { call.command.describe(call) }.getOrNull()
+                return { BrokerLog.catchAndRecordFailure("Unasked action notice failed") { showUnaskedNotice(call.caller.clientName, description, kind) } }
             }
             override val ownerName get() = prefs.ownerName
         }
@@ -347,6 +339,19 @@ class BrokerApp : Application() {
         ModulePackageEvents.watch(this)
         screen.watchAndroidAccess()
         scope.launch { modules.rescan() }
+    }
+
+    private fun showUnaskedNotice(who: String, description: Description?, kind: Outbound) {
+        val now = System.currentTimeMillis()
+        val recent = synchronized(unaskedTimes) {
+            val times = unaskedTimes.getOrPut(kind) { ArrayDeque() }
+            times.addLast(now)
+            while (now - times.first() > UNASKED_BURST_WINDOW_MS) times.removeFirst()
+            times.size
+        }
+        if (recent > UNASKED_BURST_MORE_THAN) BrokerNotifications.burst(this, who, recent, kind)
+        else BrokerNotifications.sentUnasked(this, who, description?.done,
+            description?.fields?.firstOrNull { it.first == "Message" }?.second, kind.noun)
     }
 
     fun pause(from: String, action: AuditAction = AuditAction.ACCESS_PAUSE, shellChange: ShellChange = ShellChange.NOW) {
