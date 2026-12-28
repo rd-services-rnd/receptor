@@ -9,7 +9,7 @@ struct ListDetailTab<Item: Equatable, Sidebar: View, Detail: View>: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            list()
+            list().sidebarWidth()
         } detail: {
             detail()
         }

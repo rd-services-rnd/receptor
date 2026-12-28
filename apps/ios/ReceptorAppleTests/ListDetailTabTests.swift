@@ -8,9 +8,13 @@ struct ListDetailTabTests {
     private static let beforeTurnPt = CGSize(width: 600, height: 900)
     private static let afterTurnPt = CGSize(width: 669, height: 900)
 
-    private func isListShownAfterTurning(entry: Int?, systemChange: (UISplitViewController) -> Void) async throws -> Bool {
+    private func withSplit<Result>(
+        entry: Int?,
+        textSize: DynamicTypeSize = .large,
+        read: (UIViewController, UISplitViewController) async throws -> Result
+    ) async throws -> Result {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let page = UIHostingController(rootView: ListDetailTab(selection: entry) { List {} } detail: { Color.clear })
+        let page = UIHostingController(rootView: ListDetailTab(selection: entry) { List {} } detail: { Color.clear }.dynamicTypeSize(textSize))
         page.traitOverrides.horizontalSizeClass = .regular
         let holder = UIViewController()
         holder.addChild(page)
@@ -20,11 +24,16 @@ struct ListDetailTabTests {
         window.isHidden = false
         defer { window.isHidden = true }
         try await settle(page, sizePt: Self.beforeTurnPt)
-        let split = try #require(Self.findSplit(in: page))
-        systemChange(split)
-        try await settle(page, sizePt: Self.beforeTurnPt)
-        try await settle(page, sizePt: Self.afterTurnPt)
-        return split.displayMode != .secondaryOnly
+        return try await read(page, try #require(Self.findSplit(in: page)))
+    }
+
+    private func isListShownAfterTurning(entry: Int?, systemChange: (UISplitViewController) -> Void) async throws -> Bool {
+        try await withSplit(entry: entry) { page, split in
+            systemChange(split)
+            try await settle(page, sizePt: Self.beforeTurnPt)
+            try await settle(page, sizePt: Self.afterTurnPt)
+            return split.displayMode != .secondaryOnly
+        }
     }
 
     private func settle(_ page: UIViewController, sizePt: CGSize) async throws {
@@ -45,5 +54,12 @@ struct ListDetailTabTests {
 
     @Test func aListTheSystemOpenedLeavesAChosenEntryUncovered() async throws {
         #expect(try await !isListShownAfterTurning(entry: 1) { $0.show(.primary) })
+    }
+
+    @Test func theListIsWiderAtTheLargestText() async throws {
+        let standardPt = try await withSplit(entry: nil) { $1.primaryColumnWidth }
+        let largestPt = try await withSplit(entry: nil, textSize: .accessibility5) { $1.primaryColumnWidth }
+        #expect(standardPt < Dimens.sidebarAtLargeText)
+        #expect(largestPt == Dimens.sidebarAtLargeText)
     }
 }
