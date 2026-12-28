@@ -45,7 +45,7 @@ export async function askNextPhone(request: ApprovalRequest, approval: OpenAppro
   if (asking === null) return MOVED;
   const phone = await findPhone(request, step.phoneId);
   if (!phone) return fail(request, asking, "offline");
-  if (!await canApprove(request.env, request.session.accountId, step.phoneId)) return fail(request, asking, phone.isConnected ? "update_needed" : "offline");
+  if (!await canApprove(request.env, request.session.accountId, step.phoneId, { allowWake: true })) return fail(request, asking, phone.isConnected ? "update_needed" : "offline");
   const deadlineMs = Math.min(expiresAtMs, Date.now() + APPROVAL_TIMEOUT_MS);
   const connectionRef = flow.joining && await findConnectionRef(approval, step.phoneId);
   await saveQuestion(request, asking, null, deadlineMs);

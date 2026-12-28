@@ -1,3 +1,4 @@
+import { canApprove } from "../../src/approval/choosable-phones.ts";
 import { PhoneDO } from "../support/durable-objects.ts";
 import { isJsonObject } from "../../src/shared/logic.ts";
 import assert from "node:assert/strict";
@@ -146,4 +147,22 @@ test("a connected Android phone stays selected above an unavailable Android phon
   state.offline.add("000000000004");
   const html = await (await get(start)).text();
   assert.match(html, / checked[\s\S]*Work phone[\s\S]*<details><summary[^>]*>More phones[\s\S]* disabled[\s\S]*Studio/);
+});
+
+test("a stored iPhone seen before capabilities were recorded stays unavailable until it reconnects", async t => {
+  const { phoneRows, page, pushes, connectPhone, sleep } = await setup(t);
+  phoneRows.rows.set(StorageKey.Seen, { platform: "ios", lastSeenMs: Date.now(), appVersion: null, deviceName: null });
+  assert.match(await page(), /<details open>[\s\S]* disabled[\s\S]*Last seen/);
+  await sleep((await connectPhone(undefined, capable)).serverSocket);
+  assert.match(await page(), new RegExp('value="' + id + '" checked'));
+  assert.deepEqual(pushes, []);
+});
+
+test("the final approval check requires a live socket even for a wakeable phone", async t => {
+  const { env, connectPhone, sleep, pushes } = await setup(t);
+  const { serverSocket } = await connectPhone(undefined, capable);
+  assert.equal(await canApprove(env, OWNER, id), true);
+  await sleep(serverSocket);
+  assert.equal(await canApprove(env, OWNER, id), false);
+  assert.deepEqual(pushes, []);
 });
