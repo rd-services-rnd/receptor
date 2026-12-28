@@ -4,7 +4,7 @@ Receptor's own code is under the [MIT licence](LICENSE). It's built on these ope
 
 ## Programs inside the Android sandbox apps
 
-The sandbox apps include these programs, each as a separate file. [`apps/android/native/build.sh`](apps/android/native/build.sh) downloads the original source code, checks it, applies the changes in [`apps/android/native/patches`](apps/android/native/patches) and builds it. It also packs the matching source of bash and BusyBox, with that script and the changes, into `receptor-bash-busybox-source.tar.gz`, as their licences require.
+The sandbox apps include these programs, each as a separate file. [`apps/android/native/build.sh`](apps/android/native/build.sh) downloads the original source code, checks it, applies the changes in [`apps/android/native/patches`](apps/android/native/patches) and builds it. It also packs the matching source of bash and BusyBox, with that script and the changes, into `receptor-bash-busybox-source.tar.gz`, as their licences require. That file is beside the apps on each [Android release](https://github.com/rd-services-rnd/receptor/releases).
 
 Each sandbox app carries the licence texts in its `assets/licenses` folder, copied from [`apps/android/shellkit/src/main/assets/licenses`](apps/android/shellkit/src/main/assets/licenses).
 
