@@ -30,7 +30,6 @@ def build_official_sources():
         f'- {search.REPOSITORY}/releases has the Android download.',
         '',
         "Any other site that offers a Receptor download isn't connected with this project. "
-        "Receptor isn't on Google Play yet. "
         "The iPhone app is still by invitation while we test it, and there's no waiting list yet.",
     ]
 

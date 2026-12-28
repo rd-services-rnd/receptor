@@ -143,6 +143,8 @@ def check_sitemap(site):
     entries = ElementTree.parse(site.out / 'sitemap.xml').getroot()
     addresses = {entry.findtext(SITEMAP_NAMESPACE + 'loc'): entry.findtext(SITEMAP_NAMESPACE + 'lastmod') for entry in entries}
     assert len(addresses) == len(entries) and set(addresses) == {site.base + route for route in INDEXED[site.base]}
+    if site is search.MARKETING:
+        assert [urlsplit(address).path for address in addresses] == ['/', '/examples', '/pricing', '/install', '/hosted', '/security', '/privacy', '/terms']
     for page in search.list_indexed_pages(site):
         assert addresses[page.address] == find_expected_date(page), page.source
 
@@ -200,10 +202,11 @@ def check_marketing_text():
     assert index.startswith('# Receptor\n\n> Receptor is a free, open-source app')
     for address in ('https://receptor.sh ', 'https://docs.receptor.sh ', 'https://mcp.receptor.sh ', REPOSITORY + ' ', REPOSITORY + '/releases ', 'https://docs.receptor.sh/llms.txt'):
         assert address in index, address
-    for words in ("isn't connected with this project", "isn't on Google Play yet", 'still by invitation'):
-        assert words in index, words
-    install = (out / 'install.html').read_text()
-    assert "isn't on Google Play yet" in install and 'still by invitation while we test it' in install
+    invitation = "The iPhone app is still by invitation while we test it, and there's no waiting list yet."
+    assert "isn't connected with this project" in index and 'Google Play' not in index
+    assert invitation in index and invitation in (out / 'install.html').read_text()
+    listed = re.findall(r'^- \[.*?\]\((\S+?)\)', index.partition('## Pages')[2].partition('## Documentation')[0], re.M)
+    assert [Path(address).stem for address in listed] == ['index', 'examples', 'pricing', 'install', 'hosted', 'security']
     copied = {'index', 'examples', 'install', 'security', 'pricing'}
     assert {path.stem for path in out.glob('*.md')} == copied
     for page in search.list_indexed_pages(search.MARKETING):

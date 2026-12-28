@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 PLACEHOLDER = '{{search-head}}'
 NOT_FOUND = '404'
 UNLISTED = {NOT_FOUND, 'account/delete'}
+MARKETING_ORDER = ('index', 'examples', 'pricing', 'install', 'hosted', 'security', 'privacy', 'terms')
 CARD_WIDTH, CARD_HEIGHT = 1200, 630
 
 
@@ -82,7 +83,8 @@ def list_pages(site):
 
 
 def list_indexed_pages(site):
-    return [page for page in list_pages(site) if page.name not in UNLISTED]
+    pages = [page for page in list_pages(site) if page.name not in UNLISTED]
+    return sorted(pages, key=lambda page: MARKETING_ORDER.index(page.name)) if site is MARKETING else pages
 
 
 def run_git(folder, *arguments):
