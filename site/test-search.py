@@ -108,7 +108,9 @@ def check_structured_data(page, data, metas, heading):
     assert organization['name'] == 'Receptor' and organization['sameAs'] == app['sameAs'] == [REPOSITORY]
     assert (search.MARKETING.out / urlsplit(organization['logo']).path.lstrip('/')).is_file()
     assert app['downloadUrl'] == 'https://receptor.sh/install' and app['isAccessibleForFree'] is True and app['offers']['price'] == '0'
-    assert app['operatingSystem'] == 'Android 14 or later, iOS 26 or later'
+    assert app['operatingSystem'] == 'Android 14 or later'
+    assert app['description'].startswith('Receptor connects your Android phone to the AI you already use')
+    assert not re.search(r'iphone|ios|apple', json.dumps(app | {'publisher': ''}), re.I), 'The iPhone app is by invitation, so the app data leaves it out'
     assert app['license'] == REPOSITORY + '/blob/main/LICENSE' and (SITE.parent / 'LICENSE').is_file()
 
 
@@ -223,6 +225,17 @@ def read_words(name):
     return docs.clean(docs.plain(next(node for node in docs.walk(tree.root) if node.tag == 'body')))
 
 
+def check_iphone_needs_invitation():
+    pages = [page for site in (search.MARKETING, search.DOCS) for page in search.list_pages(site)]
+    for page in pages:
+        if re.search(r'iPhone', page.description) and re.search(r'\b(install|download|free|set up receptor|setting up receptor)\b', page.description, re.I):
+            assert 'invitation' in page.description, f'{page.source}: say that the iPhone app needs an invitation'
+    for copy in search.MARKETING.out.glob('*.md'):
+        text = copy.read_text()
+        if re.search(r'(install|download).{0,20}iPhone', text, re.I):
+            assert 'invitation' in text, copy
+
+
 def check_client_sentence():
     source, words = (search.MARKETING.out / 'index.html').read_text(), read_words('index')
     assert '<h1>Let your AI use your phone.</h1>' in source and words.count('MCP') == 1
@@ -246,6 +259,7 @@ for site in (search.MARKETING, search.DOCS):
 check_robots()
 check_dates_need_full_history()
 check_marketing_text()
+check_iphone_needs_invitation()
 check_client_sentence()
 check_scripts_stay_blocked()
 print('Search and link preview checks passed')

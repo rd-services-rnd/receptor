@@ -14,6 +14,7 @@ PLACEHOLDER = '{{search-head}}'
 NOT_FOUND = '404'
 UNLISTED = {NOT_FOUND, 'account/delete'}
 MARKETING_ORDER = ('index', 'examples', 'pricing', 'install', 'hosted', 'security', 'privacy', 'terms')
+OPEN_TO_EVERYONE = {'Android phone': 'Android 14 or later'}
 CARD_WIDTH, CARD_HEIGHT = 1200, 630
 
 
@@ -135,8 +136,12 @@ def build_organization():
     }
 
 
+def build_app_description():
+    return (f"Receptor connects your {' or '.join(OPEN_TO_EVERYONE)} to the AI you already use, "
+            'so you can get answers and take action in Claude or ChatGPT on the web.')
+
+
 def build_marketing_data():
-    home = next(page for page in list_pages(MARKETING) if page.name == 'index')
     organization = build_organization()
     publisher = {'@id': organization['@id']}
     return [
@@ -153,11 +158,11 @@ def build_marketing_data():
             '@type': 'SoftwareApplication',
             '@id': MARKETING.base + '/#app',
             'name': 'Receptor',
-            'description': home.description,
+            'description': build_app_description(),
             'url': MARKETING.base + '/',
             'downloadUrl': MARKETING.base + '/install',
             'applicationCategory': 'UtilitiesApplication',
-            'operatingSystem': 'Android 14 or later, iOS 26 or later',
+            'operatingSystem': ', '.join(OPEN_TO_EVERYONE.values()),
             'isAccessibleForFree': True,
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
             'license': REPOSITORY + '/blob/main/LICENSE',

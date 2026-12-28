@@ -39,7 +39,7 @@ A `{{name}}` line is replaced whole, so a partial always sits on its own line.
 - What the pages say about modes and risk levels matches `core/policy` (`AgentMode`, `RiskSummary`, `RiskyAbilityId`) and `core/features/Features` in the Android app, and `ModeOption` in the iPhone app. The iPhone has no risk level.
 - Every page needs its own title and a description of 110 to 155 characters. A guide's title is the same as its heading, and the docs layout adds " - Receptor docs".
 - After changing a guide's title, the homepage heading, the mark or `src/social-card.html`, run `node site/draw-images.mjs` with Google Sans installed and commit the images. Each image stores the title it shows, and `test-search.py` fails when that differs from the page.
-- Structured data and `llms.txt` claim only what the pages say today. No ratings or store links. When the iPhone app opens to everyone, change `build-llms.py` with the pages.
+- Structured data and `llms.txt` claim only what the pages say today. No ratings or store links. While the iPhone app needs an invitation, the app's structured data covers Android only. When it opens to everyone, change `build-llms.py` with the pages, and add `'iPhone': 'iOS 26 or later'` to `OPEN_TO_EVERYONE` in `build-search.py`. The checks in `test-search.py` change with it.
 - The not-found pages and `/account/delete` stay out of search: `UNLISTED` in `build-search.py` holds the list. A new route also joins `INDEXED` in `test-search.py`, and a marketing one joins `MARKETING_ORDER`, which follows the site's navigation.
 - `security.txt` expires. `test-search.py` fails 60 days before. Check that the contact still works, then set `Expires` to a date within a year.
 - No comments, no analytics, no third-party scripts or fonts.
