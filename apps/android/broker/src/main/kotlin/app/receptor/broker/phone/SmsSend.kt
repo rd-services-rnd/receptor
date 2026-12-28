@@ -107,7 +107,7 @@ class SmsSend internal constructor(
 
     private fun toUnconfirmedFailure(failure: CommandFailure) = CommandFailure(
         failure.code, "${failure.message} The text may have been sent.", failure.refusal,
-        "Check content://sms/sent before you send it again.",
+        "Check content://sms/sent before you send it again.", mayHaveHappened = true,
     )
 
     private fun findRecipient(call: Call): StoredPerson {

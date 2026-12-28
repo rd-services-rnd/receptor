@@ -3,6 +3,8 @@ package receptor.core.changes
 import kotlinx.coroutines.test.runTest
 import receptor.core.Exit
 import receptor.core.cli.Outbound
+import receptor.core.cli.Reason
+import receptor.core.cli.Reasons
 import receptor.core.policy.AgentMode
 import receptor.core.policy.Answer
 import receptor.core.policy.RequestKind
@@ -20,11 +22,15 @@ class ContactCommandsTest {
         val cards = mutableMapOf(sam.id to sam)
         val writes = mutableListOf<Any>()
         var isMissing = false
+        var isDeleteRefused = false
         override fun find(id: Long) = cards[id].takeUnless { isMissing }
         override fun findAccountForNew() = ContactAccount.ON_PHONE
         override fun add(draft: ContactDraft): Long = 8L.also { writes += draft }
         override fun edit(card: ContactCard, edits: ContactEdits) { writes += edits }
-        override fun delete(card: ContactCard) { writes += card.id }
+        override fun delete(card: ContactCard) {
+            if (isDeleteRefused) throw Reasons.fail(Reason.FAILED, "Couldn't delete it.")
+            writes += card.id
+        }
     }
 
     private val book = Book()
@@ -48,6 +54,13 @@ class ContactCommandsTest {
         assertEquals(emptyList(), phone.requests)
         assertEquals(listOf<Any>(7L, 7L, 7L), book.writes)
         assertEquals(List(3) { Outbound.CHANGES }, phone.unasked)
+    }
+
+    @Test fun `an unasked change that failed leaves no notice`() = runTest {
+        phone.mode = AgentMode.TRUSTED
+        book.isDeleteRefused = true
+        assertEquals(Exit.FAILED, phone.run("contacts", "delete", "7"))
+        assertEquals(emptyList(), phone.unasked)
     }
 
     @Test fun `after reading other people's words trusted asks and autopilot does not`() = runTest {

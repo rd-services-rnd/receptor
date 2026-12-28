@@ -30,7 +30,7 @@ class ChangeHarness(buildCommands: (() -> AuditLog) -> List<Command>) {
     private val policy = Policy({ requests += it; onAsk() }, sessions, object : Settings {
         override fun findAgent(connectionId: String) = mode.settings
         override fun isAgentPaused(connectionId: String) = false
-        override fun sentUnasked(call: Call, kind: Outbound) { unasked += kind }
+        override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = { unasked += kind }
     }, clock)
     private val registry = CommandRegistry({}, policy).apply { buildCommands { audit }.forEach(::add) }
 

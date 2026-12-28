@@ -28,6 +28,7 @@ class CommandFailure(
     val refusal: Reason? = null,
     val hint: String? = null,
     val blockingAbilitySwitch: AbilitySwitch? = null,
+    val mayHaveHappened: Boolean = false,
 ) : Exception(message) {
     val reason: String? get() = refusal?.key
 }
@@ -230,6 +231,7 @@ class CommandRegistry(
         if (args.flag("help")) { io.out(match.help()); return Exit.OK }
         val call = Call(match, args, caller, io, rest, recordInputFailure)
         var failure: CommandFailure? = null
+        var mayHaveHappened = true
         fun refuse(error: CommandFailure): Nothing {
             match.recordRefusal(call, error)
             throw error
@@ -240,12 +242,14 @@ class CommandRegistry(
             gate.admit(call)?.let(::refuse)
             match.run(call)
         } catch (e: UsageException) {
+            mayHaveHappened = false
             recordInputFailure("Command arguments failed")
             io.err("receptor ${match.name}: ${e.message}\nRun 'receptor ${match.name} --help'.\n")
             Exit.USAGE
         } catch (e: CommandFailure) {
             recordInputFailure("Command refused")
             failure = e
+            mayHaveHappened = e.mayHaveHappened
             io.err(failureText(match.name, e, call.json))
             e.code
         } catch (e: IoFailure) {
@@ -258,6 +262,8 @@ class CommandRegistry(
             recordInputFailure("Command execution failed")
             io.err("receptor ${match.name}: internal error: ${e.javaClass.simpleName}: ${e.message}\n")
             Exit.SOFTWARE
+        } finally {
+            if (mayHaveHappened) call.unaskedNotice?.invoke()
         }
         onResult?.invoke(call, code, failure)
         return code

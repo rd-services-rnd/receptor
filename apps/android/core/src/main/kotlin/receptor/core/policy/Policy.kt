@@ -80,7 +80,7 @@ interface Settings {
     fun findAgent(connectionId: String): AgentSettings?
     fun isAgentPaused(connectionId: String): Boolean
     fun ability(call: Call): CommandFailure? = null
-    fun sentUnasked(call: Call, kind: Outbound) {}
+    fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = {}
     val ownerName: String get() = OwnerName.DEFAULT
 }
 
@@ -193,7 +193,7 @@ class Policy(
         if (takePreApproval(call)) return null
         val kind = call.command.outbound(call)
         if (kind != null && !call.command.alwaysAsks(call) && !shouldAsk(agent, kind, sessions.of(call.caller.connectionId))) {
-            settings.sentUnasked(call, kind)
+            call.unaskedNotice = settings.prepareUnaskedNotice(call, kind)
             return null
         }
         return ask(call, if (kind != null) RequestKind.OUTBOUND else RequestKind.ALWAYS)

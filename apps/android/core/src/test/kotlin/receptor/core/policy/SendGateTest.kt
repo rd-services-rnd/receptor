@@ -39,7 +39,7 @@ class SendGateTest {
             asksAfterReading = gateOn,
         )
         override fun isAgentPaused(connectionId: String) = false
-        override fun sentUnasked(call: Call, kind: Outbound) { unasked += kind }
+        override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = {}.also { unasked += kind }
         override val ownerName = "Sam"
     }
     private var whileWaiting: () -> Unit = {}
