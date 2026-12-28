@@ -2,9 +2,11 @@
 
 Receptor's own code is under the [MIT licence](LICENSE). It's built on these open-source projects, and each of them keeps its own licence.
 
-## Programs inside the Android script apps
+## Programs inside the Android sandbox apps
 
-Receptor Code and the sandbox apps include these programs, each as a separate file. [`apps/android/native/build.sh`](apps/android/native/build.sh) downloads the original source code, checks it, applies the changes in [`apps/android/native/patches`](apps/android/native/patches) and builds it. That script and the addresses in it are how you get the matching source for bash and BusyBox, as their licences require.
+The sandbox apps include these programs, each as a separate file. [`apps/android/native/build.sh`](apps/android/native/build.sh) downloads the original source code, checks it, applies the changes in [`apps/android/native/patches`](apps/android/native/patches) and builds it. It also packs the matching source of bash and BusyBox, with that script and the changes, into `receptor-bash-busybox-source.tar.gz`, as their licences require.
+
+Each sandbox app carries the licence texts in its `assets/licenses` folder, copied from [`apps/android/shellkit/src/main/assets/licenses`](apps/android/shellkit/src/main/assets/licenses).
 
 | Program | Version | Licence | Source |
 | --- | --- | --- | --- |
@@ -16,7 +18,9 @@ Receptor Code and the sandbox apps include these programs, each as a separate fi
 | Oniguruma, part of jq | with jq | BSD 2-Clause | [kkos/oniguruma](https://github.com/kkos/oniguruma) |
 | SQLite | 3.54.0 | Public domain | [sqlite.org](https://www.sqlite.org/download.html) |
 | ripgrep | 15.2.0 | MIT or Unlicense | [BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep) |
+| Rust libraries, part of ripgrep | with ripgrep | MIT, some also BSD 3-Clause | Listed in [`ripgrep.txt`](apps/android/shellkit/src/main/assets/licenses/ripgrep.txt) |
 | PCRE2, part of ripgrep | with ripgrep | BSD 3-Clause | [PCRE2Project/pcre2](https://github.com/PCRE2Project/pcre2) |
+| Go's standard library, part of `receptor` | 1.26.11 | BSD 3-Clause | [go.dev](https://go.dev/dl/) |
 
 bash and BusyBox run as separate programs, so their licences cover those two programs and not the rest of Receptor.
 

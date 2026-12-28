@@ -12,6 +12,7 @@ captures/
 
 # Native builds (apps/android/native/build.sh)
 apps/android/native/out/
+apps/android/native/sources/
 apps/android/native/work/
 
 # Relay Worker (services/relay/)
