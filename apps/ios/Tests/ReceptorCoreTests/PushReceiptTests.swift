@@ -28,7 +28,7 @@ struct PushReceiptTests {
         let event = received(Self.receipt)
         let saved = try ConnectionHistory.report([event])
         #expect(try JSONDecoder().decode([ConnectionEvent].self, from: saved) == [event])
-        #expect(try DiagnosticsText.report([event]) == #"[{"atMs":10,"backgroundRefresh":"on","batteryPercent":60,"event":"wake_changed","isCharging":false,"isLowPowerOn":true,"pushDelayMs":1240,"pushKind":"background","wake":"push_received"}]"#)
+        #expect(try DiagnosticsText.line(event) == #"{"atMs":10,"backgroundRefresh":"on","batteryPercent":60,"event":"wake_changed","isCharging":false,"isLowPowerOn":true,"pushDelayMs":1240,"pushKind":"background","wake":"push_received"}"#)
         #expect(DiagnosticsText.label(event.event) == "Woken by push")
         #expect(DiagnosticsText.durationMs(event.event) == nil)
     }

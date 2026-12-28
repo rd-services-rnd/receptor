@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         ConnectionLog.shared.record(.processStarted(lastStop: .unknown))
+        Task.detached(priority: .utility) { SharedReports.deleteLeftovers() }
         launcher.onStart = {
             if SigningTeam.current.canReceivePush {
                 application.registerForRemoteNotifications()

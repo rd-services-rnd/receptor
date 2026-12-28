@@ -41,7 +41,7 @@ public actor ConnectionJournal {
         guard save([]) else { return .writeFailed }
         clearedAt = cutoff
         loaded = true
-        history = ConnectionHistory()
+        history.clear()
         dirty = false
         flushTask?.cancel()
         flushTask = nil
@@ -55,10 +55,10 @@ public actor ConnectionJournal {
         if let clearedAt, queuedAt <= clearedAt { return }
         let now = clock.nowMs()
         guard refresh(nowMs: now) else { return }
-        let count = history.entries.count
+        let count = history.rows.count
         let accepted = history.append(entry, nowMs: now)
         scheduleExpiry()
-        if dirty || history.entries.count < count {
+        if dirty || history.rows.count < count {
             flush()
         } else if accepted && !appendLine(entry) {
             dirty = true
@@ -67,10 +67,14 @@ public actor ConnectionJournal {
     }
 
     public func snapshot() -> [ConnectionEvent] {
-        guard refresh(nowMs: clock.nowMs()) else { return history.entries }
+        listRows().map(\.event)
+    }
+
+    public func listRows() -> [HistoryRow] {
+        guard refresh(nowMs: clock.nowMs()) else { return history.rows }
         scheduleExpiry()
         if dirty { flush() }
-        return history.entries
+        return history.rows
     }
 
     private func refresh(nowMs now: Int64) -> Bool {
@@ -78,12 +82,12 @@ public actor ConnectionJournal {
             guard let stored = load() else { return false }
             loaded = true
             history.update(stored, nowMs: now)
-            dirty = stored.count != history.entries.count
+            dirty = stored.count != history.rows.count
             return true
         }
-        let count = history.entries.count
+        let count = history.rows.count
         history.update([], nowMs: now)
-        if count != history.entries.count { dirty = true }
+        if count != history.rows.count { dirty = true }
         return true
     }
 

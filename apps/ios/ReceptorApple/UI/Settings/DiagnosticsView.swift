@@ -1,42 +1,26 @@
 import ReceptorCore
 import SwiftUI
-import UniformTypeIdentifiers
-import UIKit
 
 struct DiagnosticsView: View {
     @State private var loaded = false
     @State private var clearing = false
     @State private var notice: String?
-    @State private var entries: [ConnectionEvent] = []
+    @State private var rows: [HistoryRow] = []
     @Environment(OwnerModel.self) private var owner
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         List {
-            Button(DiagnosticsText.copy) {
-                Task { await copyReport() }
-            }
-            .disabled(entries.isEmpty || clearing)
+            ShareReportButton(isEnabled: !rows.isEmpty && !clearing, notice: $notice)
             Button(DiagnosticsText.clear, role: .destructive) {
                 clearing = true
                 Task { await clearHistory() }
             }
-            .disabled(entries.isEmpty || clearing)
+            .disabled(rows.isEmpty || clearing)
             if let notice { Text(notice) }
             Section {
-                if loaded && entries.isEmpty { Text(DiagnosticsText.empty) }
-                ForEach(entries.reversed().enumerated(), id: \.offset) { _, item in
-                    DisclosureGroup {
-                        ScrollView(.horizontal) {
-                            Text(report([item]))
-                                .font(ReceptorType.second.monospaced())
-                                .lineLimit(1)
-                        }
-                    } label: {
-                        HistoryRowLabel(item: item)
-                    }
-                    .disclosureGroupStyle(.openingRow)
-                }
+                if loaded && rows.isEmpty { Text(DiagnosticsText.empty) }
+                ForEach(rows.reversed()) { HistoryRowView(row: $0) }
             } header: {
                 SectionTitle(title: DiagnosticsText.history)
             }
@@ -46,10 +30,10 @@ struct DiagnosticsView: View {
         .toolbarTitleDisplayMode(.inline)
         .task(id: phase) {
             while phase == .active && !Task.isCancelled {
-                let snapshot = await ConnectionLog.shared.journal.snapshot()
+                let latest = await ConnectionLog.shared.journal.listRows()
                 loaded = true
-                if !clearing && entries != snapshot {
-                    entries = snapshot
+                if !clearing && rows != latest {
+                    rows = latest
                     notice = nil
                 }
                 try? await Task.sleep(for: .seconds(2))
@@ -64,28 +48,7 @@ struct DiagnosticsView: View {
         let result = await ClearHistory.run(journal: ConnectionLog.shared.journal) { reason in
             await biometric.ask(reason: reason) == .approved
         }
-        if result == .cleared { entries = [] }
+        if result == .cleared { rows = [] }
         notice = ClearHistory.notice(result)
-    }
-
-    private func copyReport() async {
-        let snapshot = await ConnectionLog.shared.journal.snapshot()
-        guard let oldest = snapshot.map(\.atMs).min() else { return }
-        let expires = Date(timeIntervalSince1970: Double(oldest + ConnectionHistory.lifetimeMs) / 1000)
-        let text = report(snapshot)
-        guard !text.isEmpty else { return }
-        UIPasteboard.general.setItems(
-            [[UTType.utf8PlainText.identifier: text]],
-            options: [.localOnly: true, .expirationDate: min(expires, Date().addingTimeInterval(300))]
-        )
-    }
-
-    private func report(_ events: [ConnectionEvent]) -> String {
-        do {
-            return try DiagnosticsText.report(events)
-        } catch {
-            AppLog.record(.reportEncodingFailed)
-            return ""
-        }
     }
 }

@@ -5,6 +5,8 @@ enum AppLogEvent: String, Sendable {
     case historyWriteFailed = "Connection history write failed"
     case historyReadFailed = "Connection history read failed"
     case reportEncodingFailed = "Connection report encoding failed"
+    case reportNotMade = "Connection report not made"
+    case reportNotRemoved = "Connection report not removed"
     case sharingReadFailed = "Sharing choice unreadable"
     case sharingWriteFailed = "Sharing choice write failed"
     case keychainReadFailed = "Keychain read failed"

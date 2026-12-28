@@ -81,13 +81,33 @@ struct DiagnosticsTextTests {
         let saved = try ConnectionHistory.report(events)
         #expect(try JSONDecoder().decode([ConnectionEvent].self, from: saved) == events)
         #expect(DiagnosticsText.durationMs(connected.event) == 0)
-        let detail = try DiagnosticsText.report([receipt])
-        #expect(detail == #"[{"atMs":10,"event":"wake_changed","wake":"push_received"}]"#)
-        let copy = try DiagnosticsText.report(events)
-        let rows = try #require(JSONSerialization.jsonObject(with: Data(copy.utf8)) as? [[String: Any]])
+        let detail = try DiagnosticsText.line(receipt)
+        #expect(detail == #"{"atMs":10,"event":"wake_changed","wake":"push_received"}"#)
+        let report = try DiagnosticsText.report(events)
+        let rows = try #require(JSONSerialization.jsonObject(with: Data(report.utf8)) as? [[String: Any]])
         #expect(rows[0]["afterMs"] == nil)
         #expect(rows[1]["afterMs"] as? Int == 0)
         #expect(rows[2]["afterMs"] as? Int == 30)
+    }
+
+    @Test func theReportHoldsEachEventOnItsOwnLine() throws {
+        let events = (0..<3).map { ConnectionEvent(atMs: $0, event: .networkChanged(network: .wifi, isWorking: true)) }
+        let report = try DiagnosticsText.report(events)
+        let lines = report.split(separator: "\n").map(String.init)
+        #expect(lines.first == "[")
+        #expect(lines.last == "]")
+        #expect(try lines.dropFirst().dropLast().map { $0.hasSuffix(",") ? String($0.dropLast()) : $0 } == events.map(DiagnosticsText.line))
+        #expect(try JSONDecoder().decode([ConnectionEvent].self, from: Data(report.utf8)) == events)
+    }
+
+    @Test func aReportWithNoEventsIsStillJson() throws {
+        #expect(try JSONDecoder().decode([ConnectionEvent].self, from: Data(DiagnosticsText.report([]).utf8)).isEmpty)
+    }
+
+    @Test func theShareButtonsWords() {
+        #expect(DiagnosticsText.share == "Share report")
+        #expect(DiagnosticsText.making == "Making the report")
+        #expect(DiagnosticsText.shareFailed == "The report couldn’t be made. Try again.")
     }
 
     @Test func continuousElapsedTimeIncludesTheWholeSleepInterval() {

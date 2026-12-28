@@ -3,7 +3,9 @@ import ReceptorCore
 
 enum DiagnosticsText {
     static let title = "Diagnostics"
-    static let copy = "Copy report"
+    static let share = "Share report"
+    static let making = "Making the report"
+    static let shareFailed = "The report couldn’t be made. Try again."
     static let history = "Connection history"
     static let clear = "Clear history"
     static let cleared = "History cleared."
@@ -86,9 +88,23 @@ enum DiagnosticsText {
     }
 
     static func report(_ events: [ConnectionEvent]) throws -> String {
+        let encoder = buildEncoder()
+        let lines = try events.map { try line($0, encoder: encoder) }
+        return "[\n\(lines.joined(separator: ",\n"))\n]\n"
+    }
+
+    static func line(_ event: ConnectionEvent) throws -> String {
+        try line(event, encoder: buildEncoder())
+    }
+
+    private static func line(_ event: ConnectionEvent, encoder: JSONEncoder) throws -> String {
+        String(decoding: try encoder.encode(VisibleEvent(item: event)), as: UTF8.self)
+    }
+
+    private static func buildEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        return String(decoding: try encoder.encode(events.map(VisibleEvent.init)), as: UTF8.self)
+        return encoder
     }
 
     private struct VisibleEvent: Encodable {
