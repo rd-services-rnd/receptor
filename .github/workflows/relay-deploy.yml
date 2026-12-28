@@ -211,4 +211,4 @@ jobs:
           tar --sort=name --mtime="$DEPLOYED_AT" --owner=0 --group=0 --numeric-owner -cf dist/relay.tar -C dist worker client
           gh release create "$tag" dist/relay.tar dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Relay $DEPLOYED_AT" --notes-file notes.md --latest=false
+            --title "Relay $DEPLOYED_AT" --notes-file notes.md --prerelease --latest=false
