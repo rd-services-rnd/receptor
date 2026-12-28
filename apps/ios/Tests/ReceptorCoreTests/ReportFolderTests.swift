@@ -23,7 +23,7 @@ struct ReportFolderTests {
 
     @Test func theFileHoldsTheReport() async throws {
         let file = try await folder.create(events, at: date, zone: .gmt)
-        defer { try? folder.deleteAll() }
+        defer { try? FileManager.default.removeItem(at: folder.url) }
         #expect(file.url.lastPathComponent == "Receptor report 2026-12-27 15.05.json")
         #expect(try String(contentsOf: file.url, encoding: .utf8) == DiagnosticsText.report(events))
     }
@@ -31,18 +31,29 @@ struct ReportFolderTests {
     @Test func deletingOneReportLeavesAnotherMadeInTheSameMinute() async throws {
         let first = try await folder.create(events, at: date, zone: .gmt)
         let second = try await folder.create(events, at: date, zone: .gmt)
-        defer { try? folder.deleteAll() }
+        defer { try? FileManager.default.removeItem(at: folder.url) }
         try folder.delete(first)
         #expect(!FileManager.default.fileExists(atPath: first.url.path(percentEncoded: false)))
         #expect(FileManager.default.fileExists(atPath: second.url.path(percentEncoded: false)))
     }
 
     @Test func leftoversAreRemovedAndAnEmptyStartIsFine() async throws {
-        try folder.deleteAll()
+        try folder.deletePreviousLaunches()
         _ = try await folder.create(events, at: date, zone: .gmt)
         #expect(isThere)
-        try folder.deleteAll()
-        #expect(!isThere)
+        defer { try? FileManager.default.removeItem(at: folder.url) }
+        try ReportFolder(url: folder.url).deletePreviousLaunches()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.url.path(percentEncoded: false)).isEmpty)
+    }
+
+    @Test func delayedStartupCleanupPreservesCurrentReports() async throws {
+        let old = try await folder.create(events, at: date, zone: .gmt)
+        let launch = ReportFolder(url: folder.url)
+        let current = try await launch.create(events, at: date, zone: .gmt)
+        defer { try? FileManager.default.removeItem(at: folder.url) }
+        try launch.deletePreviousLaunches()
+        #expect(!FileManager.default.fileExists(atPath: old.url.path(percentEncoded: false)))
+        #expect(FileManager.default.fileExists(atPath: current.url.path(percentEncoded: false)))
     }
 
     @Test func aReportThatCannotBeWrittenThrows() async throws {

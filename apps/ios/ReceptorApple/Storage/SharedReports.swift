@@ -26,7 +26,7 @@ enum SharedReports {
 
     static func deleteLeftovers() {
         do {
-            try folder.deleteAll()
+            try folder.deletePreviousLaunches()
         } catch {
             AppLog.record(.reportNotRemoved)
         }

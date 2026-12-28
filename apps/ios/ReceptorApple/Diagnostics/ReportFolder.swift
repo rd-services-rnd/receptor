@@ -9,12 +9,13 @@ struct ReportFile: Identifiable, Sendable, Equatable {
 
 struct ReportFolder: Sendable {
     let url: URL
+    private let launchPrefix = UUID().uuidString + "-"
     var protection: Data.WritingOptions = []
 
     @concurrent
     func create(_ events: [ConnectionEvent], at date: Date, zone: TimeZone) async throws -> ReportFile {
         let bytes = Data(try DiagnosticsText.report(events).utf8)
-        let own = url.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let own = url.appending(path: launchPrefix + UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
         let file = ReportFile(url: own.appending(path: Self.buildName(at: date, zone: zone)))
         do {
@@ -30,9 +31,12 @@ struct ReportFolder: Sendable {
         try FileManager.default.removeItem(at: file.url.deletingLastPathComponent())
     }
 
-    func deleteAll() throws {
+    func deletePreviousLaunches() throws {
         guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return }
-        try FileManager.default.removeItem(at: url)
+        let folders = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
+        for folder in folders where !folder.lastPathComponent.hasPrefix(launchPrefix) {
+            try FileManager.default.removeItem(at: folder)
+        }
     }
 
     static func buildName(at date: Date, zone: TimeZone) -> String {
