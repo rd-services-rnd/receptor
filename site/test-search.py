@@ -265,6 +265,12 @@ def check_ai_guides():
         assert {'/connect', '/iphone', '/permissions', '/troubleshooting', '/connections#reconnect'} <= read_links(source), source
         assert f'/{name}' in read_links(search.DOCS.source.parent / 'partials/clients.html')
         assert f'https://docs.receptor.sh/{name}' in read_links(search.MARKETING.out / 'install.html')
+        assert 'choose one or more phones to connect' in source.read_text()
+    connectors = 'https://claude.ai/customize/connectors'
+    claude, chatgpt = ((search.DOCS.out / f'{name}.html').read_text() for name in ('claude', 'chatgpt'))
+    assert connectors in read_links(search.DOCS.out / 'claude.html') and connectors in read_links(search.DOCS.out / 'connections.html')
+    assert 'A free Claude account can have one custom connector' in claude and 'Team or Enterprise plan' in claude
+    assert 'Type @ in the message box and select Receptor' in chatgpt and 'only admins and owners can create it' in chatgpt
 
 
 def check_scripts_stay_blocked():
