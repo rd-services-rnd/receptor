@@ -53,10 +53,6 @@ struct ModePickerView: View {
 
 struct AgentGoneView: View {
     var body: some View {
-        ContentUnavailableView(
-            "This agent isn’t connected",
-            systemImage: "nosign"
-        )
-        .background(ReceptorPalette.bg)
+        NoticePage(symbolName: "nosign", title: "This agent isn’t connected")
     }
 }

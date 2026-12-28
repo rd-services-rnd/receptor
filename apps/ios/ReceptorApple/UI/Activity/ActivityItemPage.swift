@@ -53,7 +53,7 @@ struct ActivityItemPage: View {
     }
 
     private var gone: some View {
-        ContentUnavailableView(ActivityItemText.missing, systemImage: "questionmark.folder")
+        NoticePage(symbolName: "questionmark.folder", title: ActivityItemText.missing)
     }
 }
 

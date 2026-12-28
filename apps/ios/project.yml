@@ -89,6 +89,7 @@ targets:
       - path: ReceptorApple/Storage/SigningTeam.swift
       - path: ReceptorApple/Storage/StorageFolder.swift
       - path: ReceptorApple/Storage/AppLog.swift
+      - path: ReceptorApple/UI/Common/PastDay.swift
       - path: ReceptorApple/UI/Common/TimeText.swift
       - path: ReceptorApple/UI/Mark/ReceptorMark.swift
       - path: ReceptorApple/UI/Theme/ReceptorPalette.swift

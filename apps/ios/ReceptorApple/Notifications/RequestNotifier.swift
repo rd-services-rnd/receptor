@@ -19,6 +19,10 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         await center.findPermission()
     }
 
+    static func shouldAskOnOpening(hasAgents: Bool, isWelcomeShown: Bool) -> Bool {
+        hasAgents && !isWelcomeShown
+    }
+
     func askPermissionIfUndecided() async {
         guard await findPermission() == .notAsked else {
             return

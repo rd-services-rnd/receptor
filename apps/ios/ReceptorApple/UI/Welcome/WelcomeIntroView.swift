@@ -33,19 +33,21 @@ struct WelcomeIntroView: View {
             } header: {
                 SectionTitle(title: "You stay in control")
             }
+            ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                Button("Get started", action: onStart)
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                    .accessibilityIdentifier(ScreenIds.welcomeGetStarted)
-                Button("Finish later", action: onFinishLater)
-                    .buttonStyle(QuietButtonStyle())
-                    .accessibilityIdentifier(ScreenIds.welcomeFinishLater)
-            }
-        }
+        .listActionsAtStandardText { actions }
         .screenId(ScreenIds.welcome)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button("Get started", action: onStart)
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .accessibilityIdentifier(ScreenIds.welcomeGetStarted)
+        Button("Finish later", action: onFinishLater)
+            .buttonStyle(QuietButtonStyle())
+            .accessibilityIdentifier(ScreenIds.welcomeFinishLater)
     }
 }

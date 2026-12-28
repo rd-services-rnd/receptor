@@ -28,14 +28,11 @@ struct FileRequestSheet: View {
     }
 
     private var ended: some View {
-        VStack(spacing: Dimens.section) {
-            ContentUnavailableView("This request has ended", systemImage: "clock")
-            Button("Close") { dismiss() }
-                .buttonStyle(CapsuleButtonStyle(kind: .tonal))
-                .padding(.horizontal, Dimens.inset)
-                .accessibilityIdentifier(ScreenIds.shareFolderEnded)
-        }
-        .background(ReceptorPalette.bg)
+        EndedPage(
+            symbolName: "clock",
+            title: "This request has ended",
+            closeId: ScreenIds.shareFolderEnded
+        ) { dismiss() }
     }
 
     private func share(_ picked: PickedItem, for request: FileRequest) async -> String? {
@@ -59,7 +56,7 @@ struct AgentWordsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dimens.labelGap) {
-            SectionTitle(title: "\(agentName) asked for")
+            SectionTitle(title: "\(agentName) asked for").cardTextInset()
             Card {
                 Text(verbatim: words.quoted)
                     .font(ReceptorType.body)

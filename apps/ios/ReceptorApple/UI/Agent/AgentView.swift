@@ -103,21 +103,22 @@ struct AgentView: View {
                     ProofErrorRow(message: message)
                 }
             }
+            ListActionsAtLargeText { actions(agent) }
         }
         .receptorList(startsWith: .bareRow)
         .navigationTitle(agent.name)
         .navigationBarTitleDisplayMode(layout == .sidebar ? .inline : .large)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Dimens.itemGap) { stopButtons(agent) }
-                    VStack(spacing: Dimens.labelGap) { stopButtons(agent) }
-                }
-            }
-        }
+        .listActionsAtStandardText { actions(agent) }
         .shareSheet($shareAsk)
         .onHomeOpening { isDisconnectAsked = false }
         .screenId(ScreenIds.agent)
+    }
+
+    private func actions(_ agent: AgentSummary) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Dimens.itemGap) { stopButtons(agent) }
+            VStack(spacing: Dimens.labelGap) { stopButtons(agent) }
+        }
     }
 
     @ViewBuilder

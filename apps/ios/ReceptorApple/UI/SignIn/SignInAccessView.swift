@@ -61,23 +61,25 @@ struct SignInAccessView: View {
                     ProofErrorRow(message: message)
                 }
             }
+            ListActionsAtLargeText { actions }
         }
         .receptorList()
         .navigationTitle(pending.facts.title)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                Button(action: connect) {
-                    ProofLabel(verb: "Connect", biometry: model.biometry)
-                }
-                .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .disabled(isAsking)
-                .accessibilityIdentifier(ScreenIds.signInConnect)
-                Button("Don’t connect", action: onDecline)
-                    .buttonStyle(CapsuleButtonStyle(kind: .outline))
-                    .accessibilityIdentifier(ScreenIds.signInDecline)
-            }
-        }
+        .listActionsAtStandardText { actions }
         .screenId(ScreenIds.signInAccess)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button(action: connect) {
+            ProofLabel(verb: "Connect", biometry: model.biometry)
+        }
+        .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        .disabled(isAsking)
+        .accessibilityIdentifier(ScreenIds.signInConnect)
+        Button("Don’t connect", action: onDecline)
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
+            .accessibilityIdentifier(ScreenIds.signInDecline)
     }
 
     private var sharedOnPhone: [IosAbility] {

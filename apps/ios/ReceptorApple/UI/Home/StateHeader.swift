@@ -94,7 +94,7 @@ struct StateHeader: View {
 
     private var line: String {
         if case .paused(let atMs) = model.state.pause {
-            return "You paused access at \(TimeText.buildClock(atMs))."
+            return Self.buildPausedLine(atMs: atMs, nowMs: nowMs)
         }
         if case .unreachable(.failing(let message)) = access {
             return message
@@ -114,6 +114,12 @@ struct StateHeader: View {
         }
         let count = Plural.build(model.agents.count, "agent", "agents")
         return "\(count) · Last used \(TimeText.buildAgo(lastUsedMs, nowMs: nowMs))"
+    }
+
+    static func buildPausedLine(atMs: Int64, nowMs: Int64) -> String {
+        let isToday = PastDay.find(TimeText.toDate(atMs), now: TimeText.toDate(nowMs)) == .today
+        let moment = PastDay.buildClockWithDay(atMs, nowMs: nowMs)
+        return isToday ? "You paused access at \(moment)." : "You paused access \(moment)."
     }
 
     private func change(isOn: Bool) {

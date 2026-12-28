@@ -3,6 +3,8 @@ import Testing
 import ReceptorCore
 
 struct StatusSnapshotTests {
+    private static let dayMs: Int64 = 86_400_000
+    private static let melbourneMidnightMs: Int64 = 50_400_000
     private let updatedAtMs: Int64 = 1_000_000
 
     @Test func aMissingSnapshotReadsAsUnknown() {
@@ -35,17 +37,27 @@ struct StatusSnapshotTests {
         #expect(snapshot.countWaitingRequests(atMs: updatedAtMs) == 0)
     }
 
-    @Test func theWidgetChangesWhenEachRequestExpiresAndWhenTheSnapshotGoesStale() {
+    @Test func theWidgetChangesWhenEachRequestExpiresAtMidnightAndWhenTheSnapshotGoesStale() throws {
         let snapshot = StatusSnapshot(
             isPaused: false,
             requestExpiriesMs: [updatedAtMs + 60_000, updatedAtMs - 1],
             updatedAtMs: updatedAtMs
         )
 
-        #expect(snapshot.listChangeTimesMs(afterMs: updatedAtMs) == [
+        #expect(snapshot.listChangeTimesMs(afterMs: updatedAtMs, zone: .gmt) == [
             updatedAtMs + 60_000,
+            Self.dayMs,
             updatedAtMs + StatusSnapshot.staleAfterMs,
         ])
+        #expect(snapshot.listChangeTimesMs(afterMs: Self.dayMs, zone: .gmt) == [updatedAtMs + StatusSnapshot.staleAfterMs])
+        let melbourne = try #require(TimeZone(identifier: "Australia/Melbourne"))
+        #expect(snapshot.listChangeTimesMs(afterMs: updatedAtMs, zone: melbourne).contains(Self.melbourneMidnightMs))
+    }
+
+    @Test func aSnapshotFromMidnightChangesOnceWhenItGoesStale() {
+        let snapshot = StatusSnapshot(isPaused: false, requestExpiriesMs: [], updatedAtMs: Self.dayMs)
+
+        #expect(snapshot.listChangeTimesMs(afterMs: Self.dayMs, zone: .gmt) == [2 * Self.dayMs])
     }
 
     @Test func aSnapshotReplacesTheLastOneOnlyWhenTheStatusChangesOrAnHourHasPassed() {

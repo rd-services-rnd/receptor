@@ -13,8 +13,8 @@ struct ActivityFeed: View {
                 ForEach(day.entries, id: \.seq) { entry in
                     NavigationLink(value: ActivityRoute(seq: entry.seq)) {
                         ActivityRow(
-                            entry: entry,
                             line: ActivityLine.build(entry, agentName: model.findAgentName(actor: entry.actor)),
+                            time: TimeText.buildClock(entry.ts),
                             isWhoShown: !isFromOneAgent
                         )
                     }

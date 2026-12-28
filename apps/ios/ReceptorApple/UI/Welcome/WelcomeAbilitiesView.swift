@@ -30,23 +30,25 @@ struct WelcomeAbilitiesView: View {
                     SectionTitle(title: group.title)
                 }
             }
+            ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
         .titledByHeading(title)
         .toolbarBackground(ReceptorPalette.bg, for: .navigationBar)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         .moreBelow()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                Button("Review", action: onReview)
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                    .disabled(chosen.isEmpty)
-                    .accessibilityIdentifier(ScreenIds.welcomeReview)
-                Button("Skip for now", action: onSkip)
-                    .buttonStyle(QuietButtonStyle())
-                    .accessibilityIdentifier(ScreenIds.welcomeSkip)
-            }
-        }
+        .actionsAtStandardText { actions }
         .screenId(ScreenIds.welcomeAbilities)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        Button("Review", action: onReview)
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .disabled(chosen.isEmpty)
+            .accessibilityIdentifier(ScreenIds.welcomeReview)
+        Button("Skip for now", action: onSkip)
+            .buttonStyle(QuietButtonStyle())
+            .accessibilityIdentifier(ScreenIds.welcomeSkip)
     }
 }

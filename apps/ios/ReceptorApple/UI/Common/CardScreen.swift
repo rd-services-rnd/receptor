@@ -36,6 +36,10 @@ extension View {
             .frame(maxWidth: .infinity, minHeight: Dimens.row, alignment: .leading)
     }
 
+    func cardTextInset() -> some View {
+        padding(.horizontal, Dimens.unit)
+    }
+
     func sheetFitsContent() -> some View {
         presentationSizing(.form.fitted(horizontal: false, vertical: true))
     }

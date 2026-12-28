@@ -14,7 +14,7 @@ struct ShareFolderView<Header: View>: View {
 
     var body: some View {
         CardScreen {
-            ScreenHeading(title: title)
+            ScreenHeading(title: title).cardTextInset()
             header()
             Card {
                 IconRow(symbolName: IosAbility.files.symbolName, title: line).cardRow()
@@ -24,18 +24,20 @@ struct ShareFolderView<Header: View>: View {
                     ProofErrorRow(message: message).cardRow()
                 }
             }
+            PageActionsAtLargeText { actions }
         }
         .titledByHeading(title)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                FolderPickButtons(isDisabled: isSaving, onPick: use, onFailure: { message = ShareFolderText.notOpened })
-                Button(skipLabel, action: onSkip)
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(isSaving)
-                    .accessibilityIdentifier(ScreenIds.shareFolderSkip)
-            }
-        }
+        .actionsAtStandardText { actions }
         .screenId(ScreenIds.shareFolder)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        FolderPickButtons(isDisabled: isSaving, onPick: use, onFailure: { message = ShareFolderText.notOpened })
+        Button(skipLabel, action: onSkip)
+            .buttonStyle(QuietButtonStyle())
+            .disabled(isSaving)
+            .accessibilityIdentifier(ScreenIds.shareFolderSkip)
     }
 
     private func use(_ url: URL) {

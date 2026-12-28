@@ -12,8 +12,7 @@ struct SharedItemView: View {
         if let item = sharedFiles.findItem(itemId) {
             content(item)
         } else {
-            ContentUnavailableView("This was removed", systemImage: "folder.badge.minus")
-                .background(ReceptorPalette.bg)
+            NoticePage(symbolName: "folder.badge.minus", title: "This was removed")
         }
     }
 
@@ -42,20 +41,22 @@ struct SharedItemView: View {
                     ProofErrorRow(message: message)
                 }
             }
+            ListActionsAtLargeText { actions(item) }
         }
         .receptorList()
         .navigationTitle(item.name)
         .toolbarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                Button("Done") { dismiss() }
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                Button("Stop sharing") { remove(item) }
-                    .buttonStyle(CapsuleButtonStyle(kind: .destructive))
-                    .accessibilityIdentifier(ScreenIds.sharedItemRemove)
-            }
-        }
+        .listActionsAtStandardText { actions(item) }
         .screenId(ScreenIds.sharedItem)
+    }
+
+    @ViewBuilder
+    private func actions(_ item: SharedItem) -> some View {
+        Button("Done") { dismiss() }
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        Button("Stop sharing") { remove(item) }
+            .buttonStyle(CapsuleButtonStyle(kind: .destructive))
+            .accessibilityIdentifier(ScreenIds.sharedItemRemove)
     }
 
     private func agentToggle(_ agent: AgentSummary, item: SharedItem) -> some View {

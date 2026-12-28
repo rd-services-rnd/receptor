@@ -18,11 +18,13 @@ struct HealthTypeView: View {
             } else if let summary = trends.findSummary(type) {
                 content(summary)
             } else if trends.stage == .read {
-                ContentUnavailableView(HealthCopy.nothingToShow, systemImage: IosAbility.health.symbolName)
-                    .background(ReceptorPalette.bg)
+                NoticePage(
+                    symbolName: IosAbility.health.symbolName,
+                    title: HealthCopy.nothingToShow,
+                    line: HealthCopy.nothingToShowReason
+                )
             } else if trends.stage == .failed {
-                ContentUnavailableView(HealthCopy.readFailed, systemImage: IosAbility.health.symbolName)
-                    .background(ReceptorPalette.bg)
+                NoticePage(symbolName: IosAbility.health.symbolName, title: HealthCopy.readFailed)
             } else {
                 ProgressView(HealthCopy.reading)
             }

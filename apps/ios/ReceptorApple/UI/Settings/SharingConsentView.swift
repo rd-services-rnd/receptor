@@ -15,6 +15,7 @@ struct SharingConsentView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("Allow the AI services you connect to receive the data you share?")
                     .font(ReceptorType.body)
+                PageActionsAtLargeText { actions }
             }
             .foregroundStyle(ReceptorPalette.text)
             .multilineTextAlignment(.center)
@@ -26,17 +27,18 @@ struct SharingConsentView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(ReceptorPalette.bg)
         .moreBelow()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomActions {
-                if consent.saveFailed {
-                    Text(FirstRunConsentCopy.saveFailure)
-                }
-                Button("Allow") { choose(.allow) }
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                Button("Don’t allow") { choose(.deny) }
-                    .buttonStyle(CapsuleButtonStyle(kind: .outline))
-            }
+        .actionsAtStandardText { actions }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if consent.saveFailed {
+            Text(FirstRunConsentCopy.saveFailure)
         }
+        Button("Allow") { choose(.allow) }
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        Button("Don’t allow") { choose(.deny) }
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
     }
 
     private func choose(_ answer: SharingConsent.Choice) {

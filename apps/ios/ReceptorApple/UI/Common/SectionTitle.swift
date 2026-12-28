@@ -4,13 +4,17 @@ struct SectionTitle: View {
     let title: String
     var seeAll: (() -> Void)?
     var seeAllId: String?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Dimens.labelGap))
+            : AnyLayout(HStackLayout())
+        layout {
             Text(title)
                 .font(ReceptorType.sectionTitle)
                 .foregroundStyle(ReceptorPalette.text)
-            Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
             if let seeAll {
                 Button("See all", action: seeAll)
                     .font(ReceptorType.body)

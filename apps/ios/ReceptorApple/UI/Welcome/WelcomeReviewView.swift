@@ -42,20 +42,21 @@ struct WelcomeReviewView: View {
                     ProofErrorRow(message: message)
                 }
             }
+            ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
         .titledByHeading(title)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                Button(action: share) {
-                    ProofLabel(verb: "Share", biometry: model.biometry)
-                }
-                .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .disabled(isAsking)
-                .accessibilityIdentifier(ScreenIds.welcomeShare)
-            }
-        }
+        .listActionsAtStandardText { actions }
         .screenId(ScreenIds.welcomeSharing)
+    }
+
+    private var actions: some View {
+        Button(action: share) {
+            ProofLabel(verb: "Share", biometry: model.biometry)
+        }
+        .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        .disabled(isAsking)
+        .accessibilityIdentifier(ScreenIds.welcomeShare)
     }
 
     private var sharedItem: PickedItem? {

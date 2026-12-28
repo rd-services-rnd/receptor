@@ -54,20 +54,22 @@ struct SignInConnectedView: View {
                     SectionTitle(title: "Try asking \(result.name)")
                 }
             }
+            ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
-        .safeAreaInset(edge: .bottom) {
-            BottomActions {
-                if !textSize.isAccessibilitySize {
-                    noticesText
-                }
-                Button("Done", action: finish)
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                    .accessibilityIdentifier(ScreenIds.signInDone)
-            }
-        }
+        .listActionsAtStandardText { actions }
         .task { noticePermission = await notifier?.findPermission() }
         .screenId(ScreenIds.signInConnected)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if !textSize.isAccessibilitySize {
+            noticesText
+        }
+        Button("Done", action: finish)
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .accessibilityIdentifier(ScreenIds.signInDone)
     }
 
     @ViewBuilder

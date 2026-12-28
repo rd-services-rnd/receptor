@@ -4,6 +4,7 @@ import WidgetKit
 
 struct StatusWidgetView: View {
     let glance: StatusGlance
+    let nowMs: Int64
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dimens.stackGap) {
@@ -45,7 +46,7 @@ struct StatusWidgetView: View {
     }
 
     private func updated(_ updatedAtMs: Int64) -> some View {
-        Text("Updated \(TimeText.buildClock(updatedAtMs))")
+        Text("Updated \(PastDay.buildClockWithDay(updatedAtMs, nowMs: nowMs))")
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)
     }

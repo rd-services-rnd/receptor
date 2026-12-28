@@ -45,16 +45,14 @@ struct RequestSheet: View {
                 if let message {
                     ProofErrorRow(message: message)
                 }
-                if textSize.isAccessibilitySize {
-                    pauseButton
-                }
+                PageActionsAtLargeText { answers }
             }
             .padding(Dimens.inset)
             .frame(maxWidth: Dimens.readableWidth)
             .frame(maxWidth: .infinity)
         }
         .moreBelow(background: ReceptorPalette.surface)
-        .safeAreaInset(edge: .bottom, spacing: 0) { answers }
+        .actionsAtStandardText(background: ReceptorPalette.surface) { answers }
         .onAppear { model.shownAskId = request.id }
         .onDisappear {
             if model.shownAskId == request.id {
@@ -67,51 +65,40 @@ struct RequestSheet: View {
         }
     }
 
+    @ViewBuilder
     private var answers: some View {
-        BottomActions(background: ReceptorPalette.surface) {
-            if textSize.isAccessibilitySize, let item = request.onlyItem {
-                Text(verbatim: item)
-                    .font(ReceptorType.rowTitle)
-                    .foregroundStyle(ReceptorPalette.text)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityHidden(true)
-            }
-            Button(action: approve) {
-                ProofLabel(verb: request.approveVerb, biometry: model.biometry)
-            }
-            .buttonStyle(CapsuleButtonStyle(kind: .ink))
-            .overlay { ArmingFill(isArmed: isArmed).id(request.id) }
-            .disabled(!isArmed || isAsking)
-            .accessibilityIdentifier(ScreenIds.requestApprove)
-            Button("Don’t allow", action: decline)
-                .buttonStyle(CapsuleButtonStyle(kind: .outline))
-                .disabled(!isArmed || isAsking)
-                .accessibilityIdentifier(ScreenIds.requestDecline)
-            if !textSize.isAccessibilitySize {
-                pauseButton
-            }
+        if textSize.isAccessibilitySize, let item = request.onlyItem {
+            Text(verbatim: item)
+                .font(ReceptorType.rowTitle)
+                .foregroundStyle(ReceptorPalette.text)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
         }
-    }
-
-    private var pauseButton: some View {
+        Button(action: approve) {
+            ProofLabel(verb: request.approveVerb, biometry: model.biometry)
+        }
+        .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        .overlay { ArmingFill(isArmed: isArmed).id(request.id) }
+        .disabled(!isArmed || isAsking)
+        .accessibilityIdentifier(ScreenIds.requestApprove)
+        Button("Don’t allow", action: decline)
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
+            .disabled(!isArmed || isAsking)
+            .accessibilityIdentifier(ScreenIds.requestDecline)
         Button("Something wrong? Pause", action: pause)
             .buttonStyle(QuietButtonStyle())
             .accessibilityIdentifier(ScreenIds.requestPause)
     }
 
     private var ended: some View {
-        VStack(spacing: Dimens.section) {
-            ContentUnavailableView(
-                "This request has ended",
-                systemImage: "clock",
-                description: Text("You answered it, or time ran out.")
-            )
-            Button("Close") { dismiss() }
-                .buttonStyle(CapsuleButtonStyle(kind: .tonal))
-                .padding(.horizontal, Dimens.inset)
-                .accessibilityIdentifier(ScreenIds.requestEnded)
-        }
+        EndedPage(
+            symbolName: "clock",
+            title: "This request has ended",
+            line: "You answered it, or time ran out.",
+            background: ReceptorPalette.surface,
+            closeId: ScreenIds.requestEnded
+        ) { dismiss() }
     }
 
     private func approve() {

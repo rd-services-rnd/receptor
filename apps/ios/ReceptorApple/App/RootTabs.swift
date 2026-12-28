@@ -77,8 +77,8 @@ struct RootTabs: View {
             }
         }
         .environment(\.requestNotifier, notifier)
-        .task {
-            if !model.agents.isEmpty {
+        .task(id: isWelcomeShown) {
+            if RequestNotifier.shouldAskOnOpening(hasAgents: !model.agents.isEmpty, isWelcomeShown: isWelcomeShown) {
                 await notifier.askPermissionIfUndecided()
             }
         }
@@ -164,9 +164,13 @@ struct RootTabs: View {
         )
     }
 
+    private var isWelcomeShown: Bool {
+        !model.state.hasFinishedWelcome && !isWelcomeDeferred
+    }
+
     private var welcomeBinding: Binding<Bool> {
         Binding(
-            get: { !model.state.hasFinishedWelcome && !isWelcomeDeferred },
+            get: { isWelcomeShown },
             set: { isShown in
                 if !isShown {
                     isWelcomeDeferred = true

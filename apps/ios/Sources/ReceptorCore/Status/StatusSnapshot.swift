@@ -36,8 +36,10 @@ public struct StatusSnapshot: Codable, Equatable, Sendable {
         isPaused ? 0 : requestExpiriesMs.filter { $0 > atMs }.count
     }
 
-    public func listChangeTimesMs(afterMs: Int64) -> [Int64] {
+    public func listChangeTimesMs(afterMs: Int64, zone: TimeZone) -> [Int64] {
         let staleAtMs = updatedAtMs + Self.staleAfterMs
-        return (requestExpiriesMs + [staleAtMs]).filter { $0 > afterMs }.sorted()
+        let nextDay = CalendarDay.build(updatedAtMs, zone: zone).toNextDay().toStart(in: zone)
+        let nextDayMs = Int64(nextDay.timeIntervalSince1970 * 1000)
+        return Set(requestExpiriesMs + [nextDayMs, staleAtMs]).filter { $0 > afterMs && $0 <= staleAtMs }.sorted()
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 struct MoreBelow: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var isMotionReduced
     let background: Color
+    let isShown: Bool
     @State private var reach = ScrollReach.none
     @State private var position = ScrollPosition()
 
@@ -13,7 +14,7 @@ struct MoreBelow: ViewModifier {
                 self.reach = reach
             }
             .overlay(alignment: .bottom) {
-                if reach.hasMore {
+                if isShown && reach.hasMore {
                     cue
                 }
             }
@@ -42,7 +43,7 @@ struct MoreBelow: ViewModifier {
 }
 
 extension View {
-    func moreBelow(background: Color = ReceptorPalette.bg) -> some View {
-        modifier(MoreBelow(background: background))
+    func moreBelow(background: Color = ReceptorPalette.bg, isShown: Bool = true) -> some View {
+        modifier(MoreBelow(background: background, isShown: isShown))
     }
 }

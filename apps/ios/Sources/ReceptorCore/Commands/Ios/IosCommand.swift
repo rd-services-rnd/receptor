@@ -190,6 +190,12 @@ public enum IosCommand: String, CaseIterable, Sendable, Equatable, Hashable {
         return seen
     }
 
+    public static func find(argv: [String]) -> IosCommand? {
+        allCases
+            .filter { argv.starts(with: $0.words) }
+            .max { $0.words.count < $1.words.count }
+    }
+
     public static func listInGroup(_ group: String) -> [IosCommand] {
         allCases.filter { $0.group == group }
     }

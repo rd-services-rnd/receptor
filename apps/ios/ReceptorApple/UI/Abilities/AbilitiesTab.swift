@@ -11,8 +11,7 @@ struct AbilitiesTab: View {
             if let selection {
                 AbilityDetailView(ability: selection)
             } else {
-                ContentUnavailableView("Choose an ability", systemImage: AppTab.abilities.symbolName)
-                    .background(ReceptorPalette.bg)
+                NoticePage(symbolName: AppTab.abilities.symbolName, title: "Choose an ability")
             }
         }
     }
