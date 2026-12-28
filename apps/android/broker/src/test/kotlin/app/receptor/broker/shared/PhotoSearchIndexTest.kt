@@ -2,6 +2,7 @@ package app.receptor.broker.shared
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import receptor.core.cli.Reason
 import receptor.core.shared.PhotoLabel
 import receptor.core.shared.PhotoSearchAvailability.FAILED
@@ -119,7 +120,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         assertEquals(listOf(14_000L), analysisTimeoutsMs)
     }
 
-    @Test fun foregroundSearchStopsWaitingForSlowAnalysisAndReportsCoverage() = runBlocking {
+    @Test fun foregroundSearchStopsWaitingForSlowAnalysisAndReportsCoverage() = runTest {
         duringAnalysis = { delay(200) }
         val result = runPhotos("search", "--subject", "Cat")
         assertTrue(result.ids().isEmpty())
@@ -127,14 +128,14 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         assertTrue(storage.rows.isEmpty())
     }
 
-    @Test fun eachAnalysisGetsTheRemainingSearchBudget() = runBlocking {
+    @Test fun eachAnalysisGetsTheRemainingSearchBudget() = runTest {
         photos = listOf(first, photo(2))
         duringAnalysis = { nowMs += 2 }
         runPhotos("search", "--subject", "Cat")
         assertEquals(listOf(5L, 3L), analysisTimeoutsMs)
     }
 
-    @Test fun theBudgetReturnsCompletedMatchesAndExactCoverage() = runBlocking {
+    @Test fun theBudgetReturnsCompletedMatchesAndExactCoverage() = runTest {
         photos = listOf(first, photo(3), photo(2))
         duringAnalysis = { nowMs += 6 }
         val result = runPhotos("search", "--subject", "Cat")
@@ -300,7 +301,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         assertEquals(500L, storage.rows.getValue(first.id).takenAtMs)
     }
 
-    @Test fun laterModificationsDoNotHideEarlierCapturesOrUnfinishedWork() = runBlocking {
+    @Test fun laterModificationsDoNotHideEarlierCapturesOrUnfinishedWork() = runTest {
         fun time(day: String) = java.time.Instant.parse("2025-${day}T00:00:00Z").toEpochMilli()
         photos = listOf(first.copy(modifiedMs = time("12-01")), photo(2).copy(modifiedMs = time("12-02")),
             photo(3).copy(modifiedMs = time("10-31")))
