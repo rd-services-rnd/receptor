@@ -4,7 +4,6 @@ import ReceptorCore
 final class PushWakeWaiters {
     private struct Waiter {
         let wakeId: String
-        let first: ObjectIdentifier
         let answer: CheckedContinuation<PushWakeOutcome?, Never>
     }
 
@@ -12,7 +11,7 @@ final class PushWakeWaiters {
     var isEmpty: Bool { pending.isEmpty }
 
     func isPending(_ wakeId: String, startedBy grace: BackgroundGrace) -> Bool {
-        pending.values.contains { $0.wakeId == wakeId && $0.first == ObjectIdentifier(grace) }
+        pending[ObjectIdentifier(grace)]?.wakeId == wakeId
     }
 
     func wait(
@@ -23,9 +22,8 @@ final class PushWakeWaiters {
         guard !grace.expired else { return nil }
         return await withCheckedContinuation { answer in
             let key = ObjectIdentifier(grace)
-            let joined = pending.values.first { $0.wakeId == wakeId }
-            pending[key] = Waiter(wakeId: wakeId, first: joined?.first ?? key, answer: answer)
-            if joined == nil { start() }
+            pending[key] = Waiter(wakeId: wakeId, answer: answer)
+            start()
         }
     }
 
@@ -35,8 +33,10 @@ final class PushWakeWaiters {
         }
     }
 
-    func expire(_ key: ObjectIdentifier) -> Bool {
+    @discardableResult
+    func expire(_ key: ObjectIdentifier, beforeLastAnswer: () -> Void = {}) -> Bool {
         guard let waiter = pending.removeValue(forKey: key) else { return false }
+        if isEmpty { beforeLastAnswer() }
         waiter.answer.resume(returning: nil)
         return isEmpty
     }

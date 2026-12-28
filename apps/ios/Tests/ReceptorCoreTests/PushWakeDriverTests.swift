@@ -41,6 +41,41 @@ struct PushWakeDriverTests {
         try #require(await rig.sleeper.durations.lastIndex(of: durationMs))
     }
 
+    @Test func cancelledPartialUploadDoesNotStrandTheIdleSocket() async throws {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        await rig.sleeper.waitForSleeps(3)
+        await rig.port.setReceivingBody(true)
+        rig.clock.set(6_000)
+        await rig.sleeper.wake(try await requireSleepIndex(rig, durationMs: 5_000))
+        await rig.port.checking.wait()
+        await rig.port.setReceivingBody(false)
+        await rig.sleeper.waitForSleeps(4)
+        let retry = try await requireSleepIndex(rig, durationMs: 1_000)
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+        rig.clock.set(7_000)
+        await rig.sleeper.wake(retry)
+        await rig.port.waitForCalls(2)
+        #expect(await rig.port.calls.last == .close(code: 1000, reason: "idle"))
+        await rig.driver.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false))
+    }
+
+    @Test func alertForTheSameWakeExtendsTheDeadlineWithoutReconnecting() async throws {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.sleeper.waitForSleeps(2)
+        let first = try await requireSleepIndex(rig, durationMs: 22_000)
+        rig.clock.set(5_000)
+        let alert = PushWakeSignal(wakeId: Self.wakeOne.wakeId, kind: .alert)
+        await rig.driver.handle(.pushReceived(alert, budgetMs: 25_000))
+        await rig.sleeper.waitForSleeps(3)
+        await rig.sleeper.waitForCancel(of: first)
+        #expect(await rig.sleeper.durations.last == 22_000)
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
+        await rig.driver.handle(.ownerPaused)
+    }
+
     @Test(arguments: [true, false])
     func lateIdleCheckLetsEarlierRequestsCancelTheClose(requestWaiting: Bool) async throws {
         let rig = makeRig()

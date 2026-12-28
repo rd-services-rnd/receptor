@@ -33,8 +33,8 @@ extension HostedLink {
         reason: String = HostedLink.cancelledCloseReason,
         historyReason: ConnectionEvent.Reason
     ) -> Task<Void, Never>? {
-        activeSessionTask?.cancel()
         if let session = activeSession {
+            let receiving = activeSessionTask
             let cause: ConnectionEvent.Reason = switch reason {
             case PushWakeOpenWireNames.ProvisionalCloseReason.ownerPaused: .paused
             case PushWakeOpenWireNames.ProvisionalCloseReason.backgrounded,
@@ -45,8 +45,10 @@ extension HostedLink {
             activeSession = nil
             return Task {
                 await session.close(code: closeCode, reason: reason)
+                receiving?.cancel()
             }
         }
+        activeSessionTask?.cancel()
         return nil
     }
 

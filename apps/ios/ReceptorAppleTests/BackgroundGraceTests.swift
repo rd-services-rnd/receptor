@@ -25,6 +25,14 @@ struct BackgroundGraceTests {
         }
     }
 
+    @Test func expiryStartsCleanupBeforeEndingTheTask() {
+        let system = System()
+        let hold = system.grace()
+        hold.begin { #expect(system.ended.isEmpty) }
+        system.expiries[0]()
+        #expect(system.ended.count == 1)
+    }
+
     @Test func oldExpiryCannotEndANewTaskOrAnOverlappingWake() {
         let system = System()
         let scene = system.grace()
@@ -40,6 +48,24 @@ struct BackgroundGraceTests {
         #expect(system.ended.map(\.rawValue) == [1, 2])
         scene.end()
         #expect(system.ended.map(\.rawValue) == [1, 2, 3])
+    }
+
+    @Test func lastWakeStartsCloseBeforeReleasingItsHoldAndAnswering() async {
+        let system = System()
+        let hold = system.grace()
+        let waiters = PushWakeWaiters()
+        var closed = false
+        hold.begin {
+            waiters.expire(ObjectIdentifier(hold)) {
+                #expect(system.ended.isEmpty)
+                #expect(waiters.isEmpty)
+                closed = true
+            }
+        }
+        let result = await waiters.wait(for: "w", grace: hold) { system.expiries[0]() }
+        #expect(result == nil)
+        #expect(closed)
+        #expect(system.ended.count == 1)
     }
 
     @Test func expiryBeforeRegistrationReturnsStillReleasesExactlyOnce() {
@@ -113,7 +139,11 @@ struct BackgroundGraceTests {
             system.expiries[0]()
             waiters.finish("same", outcome: .served)
         }
-        let joined = await waiters.wait(for: "same", grace: second) { Issue.record("Duplicate connection") }
+        var forwarded = false
+        let joined = await waiters.wait(for: "same", grace: second) {
+            forwarded = waiters.isPending("same", startedBy: second)
+        }
+        #expect(forwarded)
         await expiry.value
         #expect(await initial.value == nil)
         #expect(joined == .served)

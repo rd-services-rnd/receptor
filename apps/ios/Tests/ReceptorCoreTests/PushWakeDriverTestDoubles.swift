@@ -20,10 +20,17 @@ actor RecordingWakePort: PushWakeLinkPort {
         pong = gate
     }
 
+    private var receivingBody = false
+
+    func setReceivingBody(_ value: Bool) {
+        receivingBody = value
+    }
+
     func canCloseIdleConnection() async -> Bool {
+        let idle = !receivingBody
         await checking.open()
         await pong?.wait()
-        return true
+        return idle
     }
 
     func holdCancelActiveRequests(until gate: TestGate) {

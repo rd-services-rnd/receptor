@@ -39,8 +39,8 @@ final class BackgroundGrace {
         let expire: Expiry = { [weak self, generation] in
             guard let self, self.generation == generation else { return }
             self.expired = true
-            self.end()
             onExpiry()
+            if self.generation == generation { self.end() }
         }
         taskId = start(expire)
         if taskId == .invalid {

@@ -12,6 +12,7 @@ final class HostedAddress {
     private(set) var linkState: HostedLinkState = .off
     private(set) var lastingFailure: String?
     private(set) var linkReading: LinkReading = .unknown
+    @ObservationIgnored let socket: URLSessionGatewayWebSocket
     @ObservationIgnored let link: HostedLink
     @ObservationIgnored let driver: PushWakeDriver
     @ObservationIgnored let tokens: PushTokenDelivery
@@ -20,7 +21,8 @@ final class HostedAddress {
     @ObservationIgnored private var failure: LinkFailure?
     @ObservationIgnored private var failureGrace: Task<Void, Never>?
 
-    private init(link: HostedLink, driver: PushWakeDriver, registrar: PushTokenRegistrar) {
+    private init(link: HostedLink, driver: PushWakeDriver, registrar: PushTokenRegistrar, socket: URLSessionGatewayWebSocket) {
+        self.socket = socket
         self.link = link
         self.driver = driver
         self.tokens = PushTokenDelivery(registrar: registrar)
@@ -71,13 +73,14 @@ final class HostedAddress {
         )
         let (states, stateSink) = AsyncStream.makeStream(of: (HostedLinkState, LinkedAccount.Change).self)
         let http = URLSessionGatewayHttp()
+        let socket = URLSessionGatewayWebSocket()
         let link = HostedLink(
             control: control,
             pass: pass,
             store: context.store,
             gateway: gateway,
             http: http,
-            webSocket: URLSessionGatewayWebSocket(),
+            webSocket: socket,
             recordFailure: AppLog.failureRecorder,
             socketHeaders: readSocketHeaders(),
             reconnect: .onDemand,
@@ -99,7 +102,7 @@ final class HostedAddress {
             bundleId: StorageNames.keychainService,
             environment: PushTokenRegistrar.environment(for: Bundle.main.object(forInfoDictionaryKey: "ReceptorAPSEnvironment") as? String)
         )
-        let address = HostedAddress(link: link, driver: driver, registrar: registrar)
+        let address = HostedAddress(link: link, driver: driver, registrar: registrar, socket: socket)
         address.stateFeed = Task { [weak address] in
             await busy.attach(driver)
             for await (state, change) in states {

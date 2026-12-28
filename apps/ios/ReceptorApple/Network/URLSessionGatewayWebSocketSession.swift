@@ -6,6 +6,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
     private var networkFailure = false
     private var isUnanswered = false
     var lostNetwork: Bool { lock.withLock { networkFailure || isUnanswered } }
+    private let opening: WebSocketOpening?
     private let task: URLSessionWebSocketTask
     private let lock = NSLock()
     private let ping = WebSocketPing()
@@ -18,6 +19,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         pingTimeout: Duration = WebSocketPing.answerTimeout
     ) {
         self.task = task
+        opening = task.delegate as? WebSocketOpening
         let header = (task.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Date")
         clockSkewMs = ConnectionEvent.clockSkewMs(dateHeader: header, nowMs: SystemClock().nowMs())
         pingTask = startPinging(intervalMs: pingIntervalMs, timeout: pingTimeout)
@@ -73,6 +75,7 @@ final class URLSessionGatewayWebSocketSession: GatewayWebSocketSession, @uncheck
         await stopPinging()
         let closeCode = URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure
         task.cancel(with: closeCode, reason: Data(reason.utf8))
+        await opening?.waitForCompletion()
     }
 
     private func receiveMessage() async throws -> URLSessionWebSocketTask.Message {

@@ -160,8 +160,8 @@ final class PushWake {
         ConnectionLog.shared.record(.wakeChanged(wake: .pushReceived, afterMs: 0, push: receipt))
         hold.begin { [weak self, key = ObjectIdentifier(hold)] in
             AppLog.record(.pushWakeOutOfTime)
-            guard let self, self.waiters.expire(key) else { return }
-            self.expireBackgroundBudget()
+            guard let self else { return }
+            self.waiters.expire(key) { self.expireBackgroundBudget() }
         }
         defer { hold.end() }
         AppLog.record(.pushWakeReceived)
@@ -247,6 +247,7 @@ final class PushWake {
 
     private func expireBackgroundBudget() {
         guard !isForeground, waiters.isEmpty, let address else { return }
+        address.socket.closeDuringExpiry()
         Task {
             guard !isForeground, waiters.isEmpty, self.address === address else { return }
             await address.driver.handle(.backgroundBudgetExpiring)
