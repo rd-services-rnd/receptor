@@ -91,6 +91,7 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.health.connect)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.coroutines.test)
     testImplementation(testFixtures(project(":core")))
     androidTestImplementation(testFixtures(project(":core")))
 }
