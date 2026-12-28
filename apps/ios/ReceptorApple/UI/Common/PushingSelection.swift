@@ -6,7 +6,7 @@ enum PushingSelection {
             get: { nil },
             set: { item in
                 if let item {
-                    path.wrappedValue.append(item)
+                    path.wrappedValue = NavigationPath([item])
                 }
             }
         )
