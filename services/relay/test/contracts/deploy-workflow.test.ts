@@ -25,3 +25,9 @@ test("every job that uses the built files checks them against their hashes first
     assert.ok(download > 0 && download < check && check < use, name);
   }
 });
+
+test("a relay release is never GitHub's latest release, which the install page downloads the app from", () => {
+  const command = jobOf("publish").match(/gh release create (?:.*\\\n)*.*/)?.[0] ?? assert.fail("no release command");
+  assert.match(command, / --prerelease(?=\s|$)/);
+  assert.match(command, / --latest=false(?=\s|$)/);
+});
