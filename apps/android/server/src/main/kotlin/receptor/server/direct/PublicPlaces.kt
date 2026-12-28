@@ -36,11 +36,9 @@ internal class PublicPlaces(private val maxStrangers: Int, private val maxAgents
 
         suspend fun <T> receive(read: suspend () -> T): T {
             setReceiving(true)
-            try {
-                return read()
-            } finally {
-                setReceiving(false)
-            }
+            val received = read()
+            if (received != null) setReceiving(false)
+            return received
         }
 
         private fun setReceiving(value: Boolean) = synchronized(this@PublicPlaces) { isReceiving = value }
