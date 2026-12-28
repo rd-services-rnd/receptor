@@ -6,7 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import app.receptor.broker.BrokerLog
+import java.io.File
+
+internal fun toOpenedFileUri(context: Context, file: File): Uri =
+    FileProvider.getUriForFile(context, "${context.packageName}.opened", file)
 
 fun openIntent(context: Context, intent: Intent, vararg fallbacks: Intent): Boolean =
     openIntent(intent, fallbacks.toList()) { launchFirst(context, it) }

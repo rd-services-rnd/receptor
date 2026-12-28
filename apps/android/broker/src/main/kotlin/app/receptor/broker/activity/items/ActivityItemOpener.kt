@@ -2,7 +2,7 @@ package app.receptor.broker.activity.items
 
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.FileProvider
+import app.receptor.broker.apps.toOpenedFileUri
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.BrokerLog
 import app.receptor.broker.apps.openIntent
@@ -36,7 +36,7 @@ internal class ActivityItemOpener(private val app: BrokerApp) {
 
     private fun buildFileIntent(file: File, mimeType: String): Intent =
         Intent(Intent.ACTION_VIEW)
-            .setDataAndType(FileProvider.getUriForFile(app, "${app.packageName}$AUTHORITY_SUFFIX", file), mimeType)
+            .setDataAndType(toOpenedFileUri(app, file), mimeType)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
     private suspend fun copyFromSandbox(opening: ActivityItemOpening.SandboxFile): File = withContext(Dispatchers.IO) {
@@ -63,7 +63,6 @@ internal class ActivityItemOpener(private val app: BrokerApp) {
     }
 
     private companion object {
-        const val AUTHORITY_SUFFIX = ".opened"
         const val COPIES = "opened"
     }
 }

@@ -1,7 +1,6 @@
 package app.receptor.broker.ui.screens.settings
 
 import app.receptor.broker.agents.listSignedOutAgentIds
-import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.ButtonPair
 import app.receptor.uikit.control.OutlinedButton
 import app.receptor.uikit.control.TonalButton
@@ -13,23 +12,27 @@ import app.receptor.uikit.page.Tone
 import app.receptor.uikit.page.Trailing
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
+import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.apps.openIntentOrAppInfo
 import app.receptor.broker.ui.*
 import receptor.core.abilities.AbilityId
-import receptor.core.history.HistoryEvent
 import receptor.core.auth.Connection
 import android.content.Intent
-import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.BrokerApp
@@ -41,6 +44,7 @@ import receptor.core.doctor.DeveloperOptions
 import receptor.core.doctor.DoctorReport
 import receptor.core.toAndList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
@@ -53,19 +57,6 @@ import receptor.core.doctor.ChildProcessLimit
 import app.receptor.broker.ui.screens.setup.batteryFree
 
 internal data class Check(val text: String, val tone: Tone, val fix: String? = null, val onFix: (() -> Unit)? = null)
-
-private const val REPORT_HISTORY_LIMIT = 500
-
-internal fun buildReportLines(
-    checks: List<Check>,
-    history: List<HistoryEvent>,
-    title: String,
-    format: (Check) -> String,
-) = buildString {
-    checks.forEach { appendLine(format(it)) }
-    appendLine(title)
-    history.takeLast(REPORT_HISTORY_LIMIT).forEach { appendLine(it.toRow()) }
-}
 
 private fun checks(app: BrokerApp, context: android.content.Context, nav: Nav, restart: () -> Unit): List<Check> {
     val out = mutableListOf<Check>()
@@ -205,11 +196,7 @@ private fun DiagnosisResult(app: BrokerApp, nav: Nav, run: DiagnosticsRun, diagn
                 nav.push(Route.ConnectionHistory)
             }
         }
-        item {
-            ListRow(stringResource(R.string.settings_copy_report), trailing = Trailing.Copy) {
-                copyReport(app, context, diagnosis.checks)
-            }
-        }
+        item { ShareReportRow(app, diagnosis.checks) }
         item {
             ListRow(stringResource(R.string.settings_copy_phone_check), trailing = Trailing.Copy) {
                 copy(context, context.getString(R.string.settings_copy_phone_check), diagnosis.phoneCheck)
@@ -218,19 +205,36 @@ private fun DiagnosisResult(app: BrokerApp, nav: Nav, run: DiagnosticsRun, diagn
     }
 }
 
-private fun copyReport(app: BrokerApp, context: android.content.Context, list: List<Check>) {
-    val text = buildString {
-        appendLine(versionLine(context, context.getString(R.string.settings_receptor), context.packageName))
-        appendLine(context.getString(R.string.settings_report_android, Build.VERSION.RELEASE, Build.VERSION.SDK_INT.toString(), Build.MANUFACTURER, Build.MODEL))
-        appendLine(context.getString(if (app.access.isPaused()) R.string.settings_report_paused else R.string.settings_report_on))
-        append(buildReportLines(list, app.connectionHistory.events.value, context.getString(R.string.connection_history_title)) {
-            val status = when (it.tone) {
-                Tone.Ok -> R.string.settings_report_ok
-                Tone.Ask -> KitR.string.settings_report_attention
-                Tone.Danger -> KitR.string.settings_report_problem
+@Composable
+private fun ShareReportRow(app: BrokerApp, checks: List<Check>) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var isSharing by remember(rememberResumeCount()) { mutableStateOf(false) }
+    var isMaking by remember { mutableStateOf(false) }
+    var hasFailed by remember { mutableStateOf(false) }
+    val making = stringResource(R.string.settings_making_report)
+    val failure = stringResource(R.string.settings_report_failed)
+    ListRow(
+        stringResource(R.string.settings_share_report),
+        Modifier.semantics {
+            liveRegion = LiveRegionMode.Polite
+            if (isMaking) stateDescription = making
+        },
+        subtitle = failure.takeIf { hasFailed },
+        subtitleTint = ReceptorTheme.colors.danger,
+        trailing = Trailing.Share,
+        enabled = !isMaking && !isSharing,
+    ) {
+        if (isMaking || isSharing) return@ListRow
+        isMaking = true
+        hasFailed = false
+        scope.launch {
+            try {
+                isSharing = shareReport(app, context, checks)
+                hasFailed = !isSharing
+            } finally {
+                isMaking = false
             }
-            context.getString(R.string.settings_report_check, context.getString(status), it.text)
-        })
+        }
     }
-    copy(context, context.getString(R.string.settings_diagnostics), text)
 }
