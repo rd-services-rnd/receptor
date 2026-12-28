@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="runtime_app_name">Receptor Code</string>
+    <string name="runtime_settings_failed">Couldn\'t open Android\'s settings</string>
+    <string name="runtime_try_again">Try again</string>
+    <string name="runtime_close">Close</string>
+</resources>

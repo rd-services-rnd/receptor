@@ -1,0 +1,38 @@
+<resources>
+    <string name="screen_module_title">Receptor Screen</string>
+    <string name="screen_service_description">Agents can read, tap and type in apps you allow.</string>
+    <string name="pill_using_phone">An agent is using this phone</string>
+    <string name="pill_named">%1$s is using this phone</string>
+    <string name="pill_stop">Stop</string>
+    <string name="apps_to_avoid">Apps to avoid</string>
+    <string name="save_selection">Save apps to avoid</string>
+    <string name="selection_failed">Couldn’t save your choice. Try again.</string>
+    <string name="avoid_lead">Screen won’t show or use these apps.</string>
+    <string name="avoid_needed">Screen control stays off until you save this list.</string>
+    <string name="avoid_unreadable">Your saved list can’t be read. Choose the apps again.</string>
+    <string name="avoid_scope">This list is only for Screen. Other abilities have their own settings.</string>
+    <string name="avoided_heading">Avoided</string>
+    <string name="other_apps_heading">Other apps</string>
+    <string name="all_apps_heading">Your apps</string>
+    <plurals name="avoid_save">
+        <item quantity="one">Save %1$d app</item>
+        <item quantity="other">Save %1$d apps</item>
+    </plurals>
+    <string name="avoid_save_none_first">Continue without avoiding any</string>
+    <string name="avoid_save_none">Save with none avoided</string>
+    <plurals name="avoided_missing">
+        <item quantity="one">%1$d avoided app is no longer installed.</item>
+        <item quantity="other">%1$d avoided apps are no longer installed.</item>
+    </plurals>
+    <string name="leave_title">Leave without saving?</string>
+    <string name="leave">Leave</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="pause_notices">Pause notices</string>
+    <string name="pause_notices_off">Off</string>
+    <string name="pause_notices_title">Know when Screen pauses</string>
+    <string name="screen_paused">Screen control paused</string>
+    <string name="disclosure_screen">Agents you connect can read the screen, take screenshots, tap and type in apps you allow.</string>
+    <string name="pause_notice">Screen pauses at password fields and in the apps you avoid.</string>
+    <string name="notice_turn_on">Turn on notices</string>
+    <string name="notice_later">Not now</string>
+</resources>

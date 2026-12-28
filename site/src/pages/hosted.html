@@ -1,0 +1,51 @@
+title: Receptor dashboard for iPhone and Android
+description: See which AI assistants can use your phone, check their activity and pause access from your browser.
+<link rel="stylesheet" href="/hosted.css">
+<section class="hosted-intro">
+<h1>Manage your phones from the web</h1>
+<p class="lead">The free dashboard shows which AI assistants are connected to your phone and what they’ve done. You can pause them from your browser.</p>
+</section>
+<section class="hosted-demo" aria-label="Dashboard demo">
+<fieldset class="demo-switcher">
+<legend>Demo account</legend>
+<input type="radio" name="dashboard-view" id="view-phones">
+<label for="view-phones">Phones</label>
+<input type="radio" name="dashboard-view" id="view-agents" checked>
+<label for="view-agents">Agents</label>
+<input type="radio" name="dashboard-view" id="view-activity">
+<label for="view-activity">Activity</label>
+<input type="radio" name="dashboard-view" id="view-usage">
+<label for="view-usage">Usage</label>
+<div class="demo-panel demo-phones">
+<a href="/media/dashboard/phones.png" aria-label="Open the full Phones screenshot"><picture><source media="(max-width: 700px)" srcset="/media/dashboard/phones-mobile.png" width="780" height="1120"><img src="/media/dashboard/phones.png" width="2400" height="1280" loading="lazy" alt="Receptor dashboard showing an iPhone and an Android phone, both connected"></picture></a>
+<div class="demo-copy"><p>Check the status of each connected phone.</p></div>
+</div>
+<div class="demo-panel demo-agents">
+<a href="/media/dashboard/agents.png" aria-label="Open the full Agents screenshot"><picture><source media="(max-width: 700px)" srcset="/media/dashboard/agents-mobile.png" width="780" height="1040"><img src="/media/dashboard/agents.png" width="2400" height="1280" alt="Receptor dashboard listing Claude, ChatGPT and Claude Code on one phone, each with a Pause button"></picture></a>
+<div class="demo-copy"><p>Pause one assistant and leave the others connected. Only you can turn access back on, from your phone.</p></div>
+</div>
+<div class="demo-panel demo-activity">
+<a href="/media/dashboard/activity.png" aria-label="Open the full Activity screenshot"><picture><source media="(max-width: 700px)" srcset="/media/dashboard/activity-mobile.png" width="780" height="1520"><img src="/media/dashboard/activity.png" width="2400" height="1280" loading="lazy" alt="Receptor dashboard listing what each assistant did on the phone and when"></picture></a>
+<div class="demo-copy"><p>See which assistant checked your calendars and when.</p></div>
+</div>
+<div class="demo-panel demo-usage">
+<a href="/media/dashboard/usage.png" aria-label="Open the full Usage screenshot"><picture><source media="(max-width: 700px)" srcset="/media/dashboard/usage-mobile.png" width="780" height="1060"><img src="/media/dashboard/usage.png" width="2400" height="1280" loading="lazy" alt="Receptor dashboard showing calls used today and data used this month"></picture></a>
+<div class="demo-copy"><p>See how many calls you have left today and how much data you have left this month.</p></div>
+</div>
+</fieldset>
+</section>
+<section class="hosted-tradeoffs" id="tradeoffs" aria-labelledby="tradeoffs-title">
+<div class="hosted-section-heading"><div><p class="hosted-eyebrow">Privacy and limits</p><h2 id="tradeoffs-title">Can Receptor see my requests?</h2></div><p>Usually, yes. Requests go through our server so that your AI can reach your phone from anywhere. On Android, you can use your own private network instead. Either way, the company behind your AI receives what it reads, so choose one you trust.</p></div>
+<div class="hosted-comparison">
+<table>
+<thead><tr><th scope="col">Question</th><th scope="col">Through our server</th><th scope="col">Your own network, on Android</th></tr></thead>
+<tbody>
+<tr><th scope="row">Which AI apps work?</th><td><span class="mobile-label">Through our server</span>Claude, ChatGPT and others, on the web or on your computer. There’s nothing else to set up.</td><td><span class="mobile-label">Your own network, on Android</span>An app that runs on your own computer, such as Claude Code, connected over <a href="https://docs.receptor.sh/android-mcp#tailscale">Tailscale</a>. Claude and ChatGPT on the web can’t reach a private Tailscale address.</td></tr>
+<tr><th scope="row">Can I manage it from a browser?</th><td><span class="mobile-label">Through our server</span>Yes. Pause or disconnect an assistant from any browser. You can disconnect one even when your phone is offline. Pausing and checking activity need it online.</td><td><span class="mobile-label">Your own network, on Android</span>No. Manage it on your phone.</td></tr>
+<tr><th scope="row">Who can read requests?</th><td><span class="mobile-label">Through our server</span>Traffic is encrypted in transit. Receptor and Cloudflare can read requests and replies. Receptor could act within the permissions you’ve granted. We keep usage counts and each phone’s name, platform, app version, last connection time and refusal counts. We don’t store the contents of requests or replies.</td><td><span class="mobile-label">Your own network, on Android</span>Requests go directly to your phone over your private network.</td></tr>
+<tr><th scope="row">What does it cost?</th><td><span class="mobile-label">Through our server</span>Free, up to a daily and monthly limit shared by all your phones. Paid plans with higher limits are coming soon. See <a href="/pricing">pricing</a>.</td><td><span class="mobile-label">Your own network, on Android</span>Free, with no limits from us.</td></tr>
+</tbody></table>
+</div>
+{{fair-use}}
+<p class="hosted-links actions"><a class="link-onward" href="https://docs.receptor.sh/connections">Connect your phone</a> <a class="link-onward" href="/security#data">Read about security and where data goes</a></p>
+</section>

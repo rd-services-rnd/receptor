@@ -1,0 +1,59 @@
+name: iPhone
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/ios/**"
+      - "protocol/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "apps/ios/**"
+      - "protocol/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  swift:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-bookworm@sha256:37ae0d69ba39e61cd452d1ec0f0767bbf79885a3a2049c7bb9cd81ada3831b5a
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Core and protocol tests
+        working-directory: apps/ios
+        run: swift test
+
+  app:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+
+      - name: Build the app and run its tests
+        working-directory: apps/ios
+        run: |
+          xcodegen generate --quiet
+          xcodebuild test -project Receptor.xcodeproj -scheme Receptor -configuration Debug \
+            -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2" \
+            -only-testing:ReceptorAppleTests -parallel-testing-enabled NO

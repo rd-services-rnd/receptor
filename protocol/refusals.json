@@ -1,0 +1,23 @@
+{
+  "declined": { "exit": "DENIED" },
+  "no-answer": { "exit": "RETRY_LATER" },
+  "asking-paused": { "exit": "RETRY_LATER" },
+  "busy": { "exit": "RETRY_LATER" },
+  "read-only": { "exit": "DENIED" },
+  "app-not-allowed": { "exit": "DENIED" },
+  "ability-off": { "exit": "DENIED" },
+  "not-in-people": { "exit": "DENIED" },
+  "hidden": { "exit": "DENIED" },
+  "never": { "exit": "DENIED" },
+  "not-found": { "exit": "FAILED" },
+  "ambiguous": { "exit": "FAILED" },
+  "paused": { "exit": "UNAVAILABLE" },
+  "unavailable": { "exit": "UNAVAILABLE" },
+  "failed": { "exit": "FAILED" },
+  "locked": { "exit": "DENIED" },
+  "no-pin": { "exit": "DENIED" },
+  "not-password-field": { "exit": "DENIED" },
+  "no-shell": { "exit": "DENIED" },
+  "no-sandbox": { "exit": "UNAVAILABLE" },
+  "sandbox-full": { "exit": "UNAVAILABLE" }
+}

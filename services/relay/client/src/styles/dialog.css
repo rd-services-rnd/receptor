@@ -1,0 +1,14 @@
+.dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 20px; border: 1px solid var(--divider); border-radius: 14px; color: var(--text); background: var(--surface); overflow: auto; }
+.dialog[open] { display: flex; flex-direction: column; gap: 14px; }
+.dialog::backdrop { background: rgb(0 0 0 / .5); }
+.dialog h2 { font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.dialog-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-wrap: anywhere; }
+.dialog form { display: flex; flex-direction: column; gap: 12px; }
+.dialog-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.dialog-acts .btn { min-height: 34px; }
+.acts-start { margin-right: auto; }
+.disconnect-list { max-height: min(320px, 40vh); overflow: auto; border: 1px solid var(--divider); border-radius: var(--r-small); }
+.disconnect-list li { padding: 7px 12px; border-bottom: 1px solid var(--divider); }
+.disconnect-list li:last-child { border-bottom: 0; }
+.disconnect-list .name { font-weight: 500; }
+.names { max-height: 200px; overflow: auto; padding-left: 18px; list-style: disc; }

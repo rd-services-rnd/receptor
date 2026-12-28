@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_back">Back</string>
+    <string name="common_done">Done</string>
+    <string name="common_collapse">Hide</string>
+    <string name="common_expand">Show</string>
+    <string name="common_collapsed">Collapsed</string>
+    <string name="common_expanded">Expanded</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="settings_report_attention">attention</string>
+    <string name="settings_report_problem">problem</string>
+    <string name="common_close">Close</string>
+    <string name="common_try_again">Try again</string>
+    <string name="common_open_security">Open Security</string>
+    <string name="common_fingerprint_problem_title">Use your fingerprint</string>
+    <string name="common_fingerprint_no_sensor">this phone has no usable fingerprint sensor</string>
+    <string name="common_fingerprint_sensor_unavailable">the sensor isn\'t available just now</string>
+    <string name="common_fingerprint_unavailable">Couldn\'t check your fingerprint.</string>
+    <string name="common_fingerprint_none_enrolled">No fingerprint is set up on this phone.</string>
+    <string name="common_fingerprint_lockout">Too many tries. Unlock your phone with its PIN, then try again.</string>
+    <string name="common_fingerprint_failed">Couldn\'t ask for your fingerprint: %1$s.</string>
+    <string name="common_screen_covered">Something is covering this screen</string>
+    <string name="common_screen_covered_fix">Close it, then try again.</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_finding">Finding your apps</string>
+    <string name="apps_none_match">No apps match</string>
+    <string name="access_heading">Android\'s permission</string>
+    <string name="access_on">On</string>
+    <string name="access_not_yet">Not yet</string>
+    <string name="access_refused">Android didn\'t allow it</string>
+    <string name="access_restricted_step">In App info, tap ⋮, then Allow restricted settings if it\'s there.</string>
+    <string name="access_open_app_info">Open App info</string>
+    <string name="access_settings_failed">Couldn\'t open Android\'s settings.</string>
+</resources>

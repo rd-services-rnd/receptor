@@ -1,0 +1,37 @@
+{
+  "sourceIsPublic": true,
+  "ending": "For each claim, say whether it holds up and quote what you based that on. Point out anything that is wrong, missing or unclear, and anything you couldn't check. If you can't open a page, say so and don't guess.",
+  "setup": {
+    "page": "pricing",
+    "guide": "docs/self-hosted-relay.md",
+    "heading": "Can I run it myself?",
+    "answer": "Yes, on Android, and we strongly encourage it. Running Receptor yourself, or from your own <a href=\"{repository}/fork\">fork</a>, is the way to get the most privacy, because we're no longer in the middle. The company behind your AI app still receives what it reads. If you run your own server on Cloudflare, Cloudflare could read your requests too. An iPhone can't do this yet, for the reason above.",
+    "help": "To get help, copy our setup prompt into an AI that can run commands on your computer, such as Claude Code or Codex. You can also <a href=\"{repository}/blob/main/{guide}\">follow the guide yourself</a>."
+  },
+  "pages": {
+    "security": {
+      "heading": "Can I check this myself?",
+      "answer": "Yes. Ask your own AI to read this page and tell you what holds up and what doesn't.",
+      "answerWithSource": "Yes. Ask your own AI to compare this page with <a href=\"{repository}\">our source code</a> and tell you what holds up and what doesn't.",
+      "task": "Receptor is an app that lets an AI use a phone. Read https://receptor.sh/security and https://receptor.sh/privacy, and check what they claim about safety and privacy.",
+      "source": "Compare those claims with the source code at {repository}.",
+      "finish": "Finish with the main risks of using it."
+    },
+    "pricing": {
+      "heading": "Is there a catch?",
+      "answer": "The main one is the limits above. When you reach one, your AI has to wait, and you can't pay for more until the paid plans open. Your requests also usually pass through our server. To check for anything else, ask your own AI to read this page and our terms.",
+      "answerWithSource": "The main one is the limits above. When you reach one, your AI has to wait, and you can't pay for more until the paid plans open. Your requests also usually pass through our server. To check for anything else, ask your own AI to compare this page with our terms and <a href=\"{repository}\">our source code</a>.",
+      "task": "Receptor is an app that lets an AI use a phone. Read https://receptor.sh/pricing and https://receptor.sh/terms, and check what they say about cost and limits.",
+      "source": "Compare the limits with the source code at {repository}.",
+      "finish": "Finish with anything that could cost me money or stop working."
+    },
+    "terms": {
+      "heading": "Can my AI explain this to me?",
+      "answer": "Yes. Ask it to read this page and point out anything one-sided or unusual.",
+      "answerWithSource": "Yes. Ask it to read this page, compare it with <a href=\"{repository}\">our source code</a> and point out anything one-sided or unusual.",
+      "task": "Receptor is an app that lets an AI use a phone. Read https://receptor.sh/terms and https://receptor.sh/privacy. Explain in plain words what I would be agreeing to, and point out anything one-sided or unusual.",
+      "source": "Then compare what they say about the app with the source code at {repository}.",
+      "finish": "Finish with the questions I should ask before I agree."
+    }
+  }
+}

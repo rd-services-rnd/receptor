@@ -1,0 +1,46 @@
+{
+  "tools": [
+    {
+      "name": "exec",
+      "title": "Run a command on one device",
+      "description": "On each device, run `receptor skill` first, then `receptor help`. Put the device in `device` and the command in `cmd`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "device": { "type": "string" },
+          "cmd": { "type": "string" },
+          "timeout_s": { "type": "integer", "minimum": 1, "maximum": 3600 },
+          "background": { "type": "boolean" },
+          "cwd": { "type": "string" }
+        },
+        "required": ["device", "cmd"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "view",
+      "title": "Look at a file on the phone",
+      "description": "Shows one image or a range of lines from a text file on the phone named in `device`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "device": { "type": "string" },
+          "path": { "type": "string" },
+          "lines": { "type": "string" },
+          "max_px": { "type": "integer", "minimum": 64, "maximum": 4096 },
+          "crop": { "type": "string" }
+        },
+        "required": ["device", "path"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

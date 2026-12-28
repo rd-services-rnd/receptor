@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { GATEWAY_ORIGIN } from "../support/owner-jwt.ts";
+import { checkoutPhone } from "../support/agent-sign-in.ts";
+import { signedIn, ids } from "../support/set-world.ts";
+import { readSetAccess } from "../../src/sets/set-oauth.ts";
+import { setObject } from "../../src/sets/set-object.ts";
+
+for (const dead of [false, true]) test(dead ? "signing in again after every phone signed out replaces the ended sign-in, and keeps the devices" : "a second sign-in keeps the set and device identities, and the first one works on", async () => {
+  const { get, start, env, secret, tokens, frames, send, approveAll, exchange } = await signedIn();
+  const original = (await readSetAccess(secret, GATEWAY_ORIGIN, tokens.access_token))!;
+  const set = setObject(env, original.id);
+  const before = await set.roster();
+  if (dead) for (const id of ids.slice(0, 2)) await set.signOut(id, (checkoutPhone(set, before!.account, id) as { tokenRef: string }).tokenRef);
+  const page = await (await get(start)).text();
+  assert.match(page, new RegExp(ids[0] + '" checked'));
+  const code = await approveAll();
+  const approval = JSON.parse(frames[0].frame.headers["x-receptor-approval"]);
+  assert.equal(approval.connectionRef, "agent" + ids[0]);
+  assert.ok(approval.ttlMs > 0);
+  assert.deepEqual(frames.filter(f => f.frame.path === "/token").map(({ id }) => id), ids.slice(0, 2));
+  if (!dead) assert.equal((await send("ping")).status, 200);
+  const next = await (await exchange(code)).json();
+  const grant = (await readSetAccess(secret, GATEWAY_ORIGIN, next.access_token))!;
+  assert.equal(grant.id, original.id);
+  assert.notEqual(grant.key, original.key);
+  assert.deepEqual(await set.roster(), before);
+  assert.equal((await send("ping")).status, dead ? 401 : 200);
+  assert.equal((await send("ping", {}, { Authorization: "Bearer " + next.access_token })).status, 200);
+  assert.deepEqual(await env.OWNER.get(env.OWNER.idFromName(before!.account)).listAgentSets(), [original.id]);
+});

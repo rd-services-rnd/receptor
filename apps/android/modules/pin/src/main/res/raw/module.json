@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "receptor.pin",
+  "settingsActivity": "app.receptor.module.pin.PinSettingsActivity",
+  "interfaces": ["screen.pin/1"],
+  "requires": ["screen/1"],
+  "guides": [{"topic": "pin", "interface": "screen.pin/1", "digest": "sha256:5d2364f2101583f2716c9ee3b257acf33d97e9adb007dd22d740e02d3669085e", "size": 236}],
+  "abilities": [
+    {
+      "id": "pin-unlock",
+      "title": "PIN Unlock",
+      "description": "Agents can unlock your phone and use PINs without seeing them.",
+      "interface": "screen.pin/1",
+      "tier": "act"
+    }
+  ],
+  "switches": [
+    {
+      "id": "unlock_pin",
+      "interface": "screen.pin/1",
+      "title": "Unlock with your PIN",
+      "description": "Agents you allow can unlock your phone without asking.",
+      "level": "highest"
+    }
+  ]
+}

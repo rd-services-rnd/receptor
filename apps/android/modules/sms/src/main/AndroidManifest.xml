@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Receptor keeps out what the UI libraries would add: a permission, a start-up provider and an exported receiver. -->
+    <permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+    <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <queries>
+        <package android:name="app.receptor.broker" />
+    </queries>
+    <application
+        android:description="@string/disclosure_texts"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_module"
+        android:label="@string/texts_module_title">
+        <activity
+            android:name=".TextsSettingsActivity"
+            android:exported="true"
+            android:permission="app.receptor.permission.CONTROL"
+            android:theme="@style/Theme.Receptor" />
+        <service
+            android:name=".TextsModuleService"
+            android:exported="true"
+            android:permission="app.receptor.permission.BIND_MODULE">
+            <intent-filter>
+                <action android:name="app.receptor.action.MODULE" />
+            </intent-filter>
+            <meta-data android:name="receptor.module" android:resource="@raw/module" />
+        </service>
+        <receiver
+            android:name=".SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" tools:node="remove" />
+        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" tools:node="remove" />
+    </application>
+</manifest>

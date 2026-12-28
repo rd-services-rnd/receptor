@@ -1,0 +1,62 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/design-system.md"
+      - "docs/self-hosted-relay.md"
+      - "apps/android/gradle.properties"
+      - "protocol/commands.json"
+      - ".github/workflows/site.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "site/**"
+      - "docs/design-system.md"
+      - "docs/self-hosted-relay.md"
+      - "apps/android/gradle.properties"
+      - "protocol/commands.json"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.22.1"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install the pinned browser
+        working-directory: site
+        run: |
+          npm ci
+          npx playwright-core install --with-deps --only-shell chromium
+
+      - name: Site tests
+        run: site/test.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: site-header-crops
+          retention-days: 14
+          if-no-files-found: ignore
+          path: site/dist-chrome/*.png

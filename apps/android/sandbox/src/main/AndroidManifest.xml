@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="app.receptor.permission.CONTROL"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="app.receptor.permission.BIND_MODULE"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <queries>
+        <package android:name="app.receptor.broker" />
+    </queries>
+
+    <application
+        android:name=".SandboxApp"
+        android:allowBackup="false"
+        android:extractNativeLibs="true"
+        android:icon="@mipmap/ic_module"
+        android:label="@string/sandbox_label">
+
+        <service
+            android:name=".SandboxModuleService"
+            android:exported="true"
+            android:permission="app.receptor.permission.BIND_MODULE">
+            <intent-filter>
+                <action android:name="app.receptor.action.MODULE" />
+            </intent-filter>
+            <meta-data android:name="receptor.module" android:resource="@raw/module" />
+        </service>
+    </application>
+</manifest>

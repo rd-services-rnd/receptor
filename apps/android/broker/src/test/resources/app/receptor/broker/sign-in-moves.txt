@@ -1,0 +1,511 @@
+start: "ask_me_first" | "read_only" | "careful" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"
+mode: "ask_me_first" | "read_only" | "careful" | "trusted" | "autopilot" | "full_access"
+slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDBOX
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "ask_me_first"; mode "ask_me_first"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "ask_me_first"; mode "ask_me_first"; slots OWN_SANDBOX
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "careful" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "read_only"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "careful" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "read_only"; slots OWN_SANDBOX
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "careful"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "careful"; slots OWN_SANDBOX
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "careful" | "full_access" | "custom_careful" | "custom_full_access"; mode "trusted"; slots FREE_INSTALLED | ONLINE_TAKEN
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "ask_me_first"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "ask_me_first"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "careful" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "trusted"; slots OWN_SANDBOX
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "careful" | "full_access" | "custom_careful" | "custom_full_access"; mode "autopilot"; slots FREE_INSTALLED | ONLINE_TAKEN
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "ask_me_first"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "careful" | "trusted" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "autopilot"; slots OWN_SANDBOX
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "ask_me_first" | "read_only" | "careful" | "trusted" | "autopilot" | "custom_careful" | "custom_trusted" | "custom_autopilot"; mode "full_access"; slots FREE_INSTALLED | OFFLINE_TAKEN
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "ask_me_first"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "ask_me_first"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[move files offline1 to online1, save]
+   start "ask_me_first" | "read_only" | "careful" | "trusted" | "autopilot" | "custom_careful" | "custom_trusted" | "custom_autopilot"; mode "full_access"; slots OWN_SANDBOX
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "read_only" | "careful" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "ask_me_first"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=ASK_ME_FIRST)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=true/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "read_only" | "careful" | "trusted" | "autopilot" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "ask_me_first"; slots OWN_SANDBOX
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "read_only"; mode "read_only"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "read_only"; mode "read_only"; slots OWN_SANDBOX
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "read_only"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "read_only"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "read_only"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "read_only"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Named(mode=READ_ONLY)/none/off/act=false/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "read_only"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "careful"; mode "careful"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "careful"; mode "careful"; slots OWN_SANDBOX
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "careful"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "careful"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "careful"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "careful"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Named(mode=CAREFUL)/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, TEXTS, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "careful"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "trusted"; mode "trusted"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "trusted"; mode "trusted"; slots OWN_SANDBOX
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "trusted" | "custom_trusted" | "custom_autopilot"; mode "autopilot"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "trusted"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "trusted"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "autopilot" | "custom_trusted" | "custom_autopilot"; mode "trusted"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "autopilot"; mode "autopilot"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "autopilot"; mode "autopilot"; slots OWN_SANDBOX
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "autopilot"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "autopilot"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "full_access"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "full_access"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "full_access"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "full_access"; mode "full_access"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[]
+   start "full_access"; mode "full_access"; slots OWN_SANDBOX
+
+=> record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "custom_careful"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "custom_careful"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "custom_careful"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "custom_careful"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Custom/none/off/act=true/apps=false/asking=[ANSWERS, CALLS, CHANGES, SHARES, WEBHOOKS]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "custom_careful"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Custom/offline/off/act=true/apps=false/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Custom/offline/off/act=true/apps=false/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "custom_trusted"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Custom/offline/off/act=true/apps=false/asking=[]/every=false/after=true/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "custom_trusted"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Custom/offline/allowed_sites/act=true/apps=true/asking=[TEXTS]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Custom/offline/allowed_sites/act=true/apps=true/asking=[TEXTS]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox, retry false]
+   start "custom_autopilot"; mode "full_access"; slots NOT_INSTALLED
+
+=> record=Custom/offline/allowed_sites/act=true/apps=true/asking=[TEXTS]/every=false/after=false/risky=[]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no online sandbox]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no online sandbox, save, retry true]
+   start "custom_autopilot"; mode "full_access"; slots ONLINE_TAKEN
+
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox, retry false]
+   start "custom_full_access"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
+
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=TRUSTED)/offline/off/act=true/apps=true/asking=[]/every=false/after=true/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "custom_full_access"; mode "trusted"; slots OFFLINE_TAKEN
+
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=Failed(failure=NO_SLOT) canRetry=true running=false
+   events=[no offline sandbox]
+   record=Named(mode=AUTOPILOT)/offline/allowed_sites/act=true/apps=true/asking=[]/every=false/after=false/risky=[]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=1) kept=null
+   progress=null canRetry=false running=false
+   events=[no offline sandbox, save, retry true]
+   start "custom_full_access"; mode "autopilot"; slots OFFLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=null kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "custom_full_access"; mode "full_access"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
+
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
+   progress=null canRetry=false running=false
+   events=[save]
+   start "custom_full_access"; mode "full_access"; slots OWN_SANDBOX

@@ -1,0 +1,9 @@
+{
+  "route": { "method": "GET", "path": "/health" },
+  "connectionFields": ["ref", "name", "client", "mode", "isPaused", "createdMs", "signedInMs", "lastGoodCallMs", "lastRefusal", "signIn", "callsToday"],
+  "signInFields": ["state", "reason", "refreshExpiresMs", "lastRefreshMs"],
+  "signInStates": ["valid", "ends_soon", "signed_out"],
+  "endsSoonDays": 3,
+  "phoneRefusals": ["signed_out_reused", "signed_out_idle", "revoked", "agent_paused", "phone_paused", "unknown_token", "signin_unfinished"],
+  "relayRefusals": ["offline", "no_answer", "earlier_install", "over_limit", "wake_timeout"]
+}

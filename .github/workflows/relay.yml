@@ -1,0 +1,77 @@
+name: Relay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/relay/**"
+      - "protocol/**"
+      - "site/src/pages/pricing.html"
+      - "apps/android/gradle.properties"
+      - "tools/update-feed.sh"
+      - "tools/setup-relay*.mjs"
+      - "tools/check-relay-setup.mjs"
+      - ".github/workflows/relay.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "services/relay/**"
+      - "protocol/**"
+      - "site/src/pages/pricing.html"
+      - "apps/android/gradle.properties"
+      - "tools/update-feed.sh"
+      - "tools/setup-relay*.mjs"
+      - "tools/check-relay-setup.mjs"
+      - ".github/workflows/relay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/relay
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.22.1"
+          cache: npm
+          cache-dependency-path: services/relay/package-lock.json
+
+      - name: Relay tests
+        run: npm ci && npm run typecheck && npm test
+
+      - name: Self-hosted setup
+        working-directory: tools
+        run: node --test setup-relay.test.mjs && node check-relay-setup.mjs
+
+      - name: The real Worker in a real browser
+        run: npx playwright-core install --only-shell chromium && npm run test:browser
+
+      - name: Relay bundle and dashboard files are reproducible
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          for build in a b; do
+            rm -rf dist-client
+            npx wrangler deploy -c wrangler.production.toml --dry-run --outdir "$RUNNER_TEMP/relay-$build"
+            cp -R dist-client "$RUNNER_TEMP/client-$build"
+          done
+          cmp "$RUNNER_TEMP/relay-a/index.js" "$RUNNER_TEMP/relay-b/index.js"
+          diff -r "$RUNNER_TEMP/client-a" "$RUNNER_TEMP/client-b"
+          sha256sum "$RUNNER_TEMP/relay-a/index.js"
+          (cd "$RUNNER_TEMP/client-a" && find . -type f -exec sha256sum {} +)
+          npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/independent"

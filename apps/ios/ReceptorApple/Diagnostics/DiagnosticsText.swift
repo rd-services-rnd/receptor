@@ -1,0 +1,102 @@
+import Foundation
+import ReceptorCore
+
+enum DiagnosticsText {
+    static let title = "Diagnostics"
+    static let copy = "Copy report"
+    static let history = "Connection history"
+    static let clear = "Clear history"
+    static let cleared = "History cleared."
+    static let clearFailed = "The history couldn’t be cleared. Try again."
+
+    static let empty = "Nothing recorded yet."
+    static let noInternet = "No internet"
+
+    static func label(_ event: ConnectionEvent.Kind) -> String {
+        switch event {
+        case .processStarted(let stop):
+            switch stop {
+            case .firstStart, .updated, .stoppedByOwner, .stoppedBySystem, .lowMemory, .crash, .notResponding, .unknown:
+                "App started"
+            }
+        case .socketOpened: "Phone connected"
+        case .socketClosed(let reason, _, _):
+            switch reason {
+            case .replaced: "Phone reconnected"
+            case .signedOut, .networkLost, .relayClosed, .failed, .paused, .backgrounded, .stopped: "Phone disconnected"
+            }
+        case .networkChanged(let network, let working):
+            networkLabel(network, working: working)
+        case .requestArrived(_, let route):
+            switch route {
+            case .mcp: "Agent request"
+            case .file: "File link"
+            case .controls: "Dashboard control"
+            case .signIn, .token, .activity, .health: "Request arrived"
+            }
+        case .replyStarted: "Reply started"
+        case .replyEnded(_, _, let outcome):
+            switch outcome {
+            case .ok: "Reply ended"
+            case .failed: "Answer failed"
+            case .timedOut: "No answer in time"
+            case .unreachable: "Phone disconnected during a request"
+            }
+        case .requestCancelled: "Request cancelled"
+        case .workChanged(_, let work):
+            switch work {
+            case .running: "Command running"
+            case .waitingForApproval: "Waiting for approval"
+            case .finished: "Command finished"
+            }
+        case .signInRenewal(let renewal):
+            switch renewal {
+            case .started: "Sign-in renewal started"
+            case .finished: "Sign-in renewal finished"
+            case .refused: "Sign-in renewal refused"
+            case .interrupted: "Sign-in renewal interrupted"
+            }
+        case .wakeChanged(let wake, _, _):
+            switch wake {
+            case .pushReceived: "Woken by push"
+            case .connected: "Connected after push"
+            case .backgroundTimeEnded: "Background time ended"
+            }
+        }
+    }
+
+    private static func networkLabel(_ network: ConnectionEvent.Network, working: Bool) -> String {
+        let name: String
+        switch network {
+        case .wifi: name = "Wi-Fi"
+        case .mobile: name = "Mobile data"
+        case .vpn: name = "VPN"
+        case .other: name = "Other network"
+        case .none: return "Phone offline"
+        }
+        return working ? name : "\(name) · \(noInternet)"
+    }
+
+    static func report(_ events: [ConnectionEvent]) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return String(decoding: try encoder.encode(events.map(VisibleEvent.init)), as: UTF8.self)
+    }
+
+    private struct VisibleEvent: Encodable {
+        let item: ConnectionEvent
+
+        func encode(to encoder: Encoder) throws {
+            try item.encode(to: encoder, includeWakeDelay: DiagnosticsText.durationMs(item.event) != nil)
+        }
+    }
+
+    static func durationMs(_ event: ConnectionEvent.Kind) -> Int64? {
+        switch event {
+        case .wakeChanged(.pushReceived, 0, _): nil
+        case .socketClosed(_, _, let ms), .replyStarted(_, let ms), .replyEnded(_, let ms, _),
+             .requestCancelled(_, let ms), .wakeChanged(_, let ms, _): ms
+        case .processStarted, .socketOpened, .networkChanged, .requestArrived, .workChanged, .signInRenewal: nil
+        }
+    }
+}

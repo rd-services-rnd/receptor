@@ -1,0 +1,24 @@
+package main
+
+const (
+	wireVersion           = 1
+	wireCommand           = "cmd"
+	frameOut              = "out"
+	frameErr              = "err"
+	frameExit             = "exit"
+	frameAskStdin         = "stdin"
+	frameStdinData        = "in"
+	frameStdinEnd         = "eof"
+	frameFileNew          = "fnew"
+	frameFileOpen         = "fopen"
+	frameFileData         = "fdata"
+	frameFileClose        = "fclose"
+	frameAskPathKind      = "pathkind"
+	framePathKind         = "kind"
+	wireSharedStorage     = "/storage"
+	wireSharedStorageLink = "/sdcard"
+	wirePathKindFile      = "file"
+	wirePathKindFolder    = "folder"
+	wirePathKindMissing   = "missing"
+	wirePathKindOther     = "other"
+)

@@ -1,0 +1,33 @@
+title: Automations on your phone
+description: Describe and manage a recurring job with Receptor.
+<h1>Automations on Android</h1>
+<p class="intro">An automation is a task your phone repeats for you. For example, it could count shop offers every evening or keep a note of when parcel texts arrive.</p>
+<h2 id="how">How it works</h2>
+<p>Describe the task to your AI. It writes a small program called a script. A rule called a trigger tells your phone when to run it. The phone can run the script even after you close the chat, and after a restart. Your AI isn't involved when it runs, so it doesn't use up your daily requests.</p>
+<h2 id="before">Before you start</h2>
+<ul>
+<li>Install the <a href="/modules#code">Code module</a>. It comes with separate apps called sandboxes, where the scripts run.</li>
+<li>In Receptor, choose the connected AI. Choose a <a href="/permissions#android">mode that lets it run scripts</a>. In Trusted, scripts can run but can't use the internet.</li>
+<li>Share only what the task needs. For example, to read notifications, the AI needs Notifications in Receptor and the app needs notification access in Android.</li>
+</ul>
+<p>In Trusted mode the AI can save a trigger without asking first. Receptor sends a notification afterwards. You can <a href="#stop">check and delete the trigger</a> on your phone.</p>
+<h2 id="create">Create and test a job</h2>
+<ol>
+<li>Describe the event or schedule, the intended result and any limits. For example, name a shop, the time and which notifications count as offers.</li>
+<li>Ask the AI to test with sample data first and make no changes. Review the script and the matches before allowing a job that dismisses, sends or deletes anything.</li>
+<li>Ask it to create a named trigger. If the phone asks, check the time, conditions and action before approving.</li>
+<li>Open the connected AI's page in Receptor, select Triggers and inspect the trigger. After it runs, check its last run and <a href="/activity">Activity</a> for the outcome.</li>
+</ol>
+<p>For example, ask about shop notifications.</p>
+<blockquote><p>At 7 each evening, count my Oak Market notifications with “offer” in them and send me a notification with the total. Show me a test with sample notifications first. Don’t dismiss or send anything, and ask me before you set it up.</p></blockquote>
+<p>Try three sample notifications. Give two of them the word “offer” and make one of those come from a different shop. The count should be one. Review the results and script before saving the trigger.</p>
+<p>The schedule is kept on the phone. Android may delay timed runs, especially if alarms and reminders access has not been granted. Check the recorded outcome rather than assuming it ran at the exact minute.</p>
+<h2 id="event">Run when an event arrives</h2>
+<p>For this SMS example, install and approve <a href="/modules#texts">Texts</a>, grant Android SMS permissions and share the ability with the AI. Ask it to test before saving a rule.</p>
+<blockquote><p>When I get a text with “parcel” in it, save the time it arrived on my phone. Don’t reply or forward it. Show me a test with sample texts first.</p></blockquote>
+<p>A sample containing “parcel” should match and one without it should not. Only the arrival time should be saved in a local file. Review the script and conditions, then ask it to save a named trigger. Send a test text only when you are ready, and check the trigger and Activity. Delete the trigger and the test file when finished.</p>
+<h2 id="stop">Stop a job</h2>
+<p>On the connected AI's page in Receptor, open Triggers, select the trigger and choose Delete trigger. You can also ask the AI to remove it, then check the list yourself. Pausing the AI is useful for an immediate stop while you investigate.</p>
+<h2 id="troubleshooting">If it does not run</h2>
+<p>Check the trigger's time and conditions, whether the AI is paused, whether Code and a suitable sandbox are available, and whether the required ability and Android permission are still granted. Check Activity for a skipped or failed run. See <a href="/troubleshooting">troubleshooting</a> for connection and permission checks.</p>
+<p class="next"><a class="link-onward" href="/activity">Review activity</a></p>

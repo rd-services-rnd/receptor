@@ -1,0 +1,41 @@
+{
+  "retentionDays": 7,
+  "maxEvents": 2000,
+  "common": ["event", "atMs"],
+  "events": {
+    "process_started": ["lastStop"],
+    "socket_opened": ["clockSkewMs"],
+    "socket_closed": ["reason", "closeCode", "lastedMs"],
+    "network_changed": ["network", "isWorking"],
+    "request_arrived": ["requestId", "route"],
+    "reply_started": ["requestId", "afterMs"],
+    "reply_ended": ["requestId", "durationMs", "outcome"],
+    "request_cancelled": ["requestId", "afterMs"],
+    "work_changed": ["requestId", "work"],
+    "sign_in_renewal": ["renewal"],
+    "module_called": ["module", "outcome", "durationMs"],
+    "power_changed": ["isBatterySaverOn", "isIdle"],
+    "wake_changed": ["wake", "afterMs"]
+  },
+  "nullable": ["requestId", "closeCode", "clockSkewMs"],
+  "platformOnly": { "android": ["power_changed", "module_called"], "ios": ["wake_changed"] },
+  "values": {
+    "lastStop": ["first_start", "updated", "stopped_by_owner", "stopped_by_system", "low_memory", "crash", "not_responding", "unknown"],
+    "reason": ["replaced", "signed_out", "network_lost", "relay_closed", "failed", "paused", "backgrounded", "stopped"],
+    "network": ["wifi", "mobile", "vpn", "other", "none"],
+    "route": ["mcp", "sign_in", "token", "activity", "health", "controls", "file"],
+    "outcome": ["ok", "failed", "timed_out", "unreachable"],
+    "work": ["running", "waiting_for_approval", "finished"],
+    "renewal": ["started", "finished", "refused", "interrupted"],
+    "module": ["screen", "pin", "texts", "code", "places"],
+    "wake": ["push_received", "connected", "background_time_ended"]
+  },
+  "pushReceipt": {
+    "fields": ["pushKind", "pushDelayMs", "isCharging", "batteryPercent", "isLowPowerOn", "backgroundRefresh"],
+    "values": { "pushKind": ["background", "alert"], "backgroundRefresh": ["on", "off", "restricted"] },
+    "meaning": "In wake_changed for push_received only, each left out when unknown. pushDelayMs is the phone's receive time minus the push's sentAtMs, negative when the clocks differ. batteryPercent is rounded to 10. isCharging is also true for a full battery on power."
+  },
+  "clockSkewMs": "Relay time minus phone time. Null when the handshake gave no time.",
+  "wakeAfterMs": "In wake_changed, afterMs is 0 for push_received. For connected it is the time since the push. For background_time_ended it is the time since the latest push, or since going into the background when there was no push.",
+  "requestId": "The 32 lowercase hex characters the relay sends in the req frame. Null when no request is behind the event."
+}

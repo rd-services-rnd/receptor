@@ -1,0 +1,104 @@
+phone: "open" | "Paused"
+clients: "room" | "full"
+metadata: "{}"
+   #1 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":null}"
+   #2 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":false}"
+   #3 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":17}"
+   #4 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":""}"
+   #5 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":"name"}"
+   #6 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":[]}"
+   #7 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":{}}"
+   #8 "{"redirect_uris":["https://client.example/callback"],"redirect_uris":[null,{},17,false,"https://client.example/callback"]}"
+   #9 "{"redirect_uris":["https://client.example/callback"],"grant_types":null}"
+   #10 "{"redirect_uris":["https://client.example/callback"],"grant_types":false}"
+   #11 "{"redirect_uris":["https://client.example/callback"],"grant_types":17}"
+   #12 "{"redirect_uris":["https://client.example/callback"],"grant_types":""}"
+   #13 "{"redirect_uris":["https://client.example/callback"],"grant_types":"name"}"
+   #14 "{"redirect_uris":["https://client.example/callback"],"grant_types":[]}"
+   #15 "{"redirect_uris":["https://client.example/callback"],"grant_types":{}}"
+   #16 "{"redirect_uris":["https://client.example/callback"],"grant_types":[null,{},17,false,"https://client.example/callback"]}"
+   #17 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":null}"
+   #18 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":false}"
+   #19 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":17}"
+   #20 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":""}"
+   #21 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":"name"}"
+   #22 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":[]}"
+   #23 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":{}}"
+   #24 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":[null,{},17,false,"https://client.example/callback"]}"
+   #25 "{"redirect_uris":["https://client.example/callback"],"client_name":null}"
+   #26 "{"redirect_uris":["https://client.example/callback"],"client_name":false}"
+   #27 "{"redirect_uris":["https://client.example/callback"],"client_name":17}"
+   #28 "{"redirect_uris":["https://client.example/callback"],"client_name":""}"
+   #29 "{"redirect_uris":["https://client.example/callback"],"client_name":"name"}"
+   #30 "{"redirect_uris":["https://client.example/callback"],"client_name":[]}"
+   #31 "{"redirect_uris":["https://client.example/callback"],"client_name":{}}"
+   #32 "{"redirect_uris":["https://client.example/callback"],"client_name":[null,{},17,false,"https://client.example/callback"]}"
+   #33 "{"redirect_uris":["http://remote.example/cb","https://valid.example/cb"]}"
+   #34 "{"redirect_uris":["https://client.example/callback"],"grant_types":["refresh_token"]}"
+   #35 "{"redirect_uris":["https://client.example/callback"],"grant_types":[null,{},"authorization_code"]}"
+   #36 "{"redirect_uris":["https://client.example/callback"],"token_endpoint_auth_method":"client_secret_basic","client_name":"   "}"
+   #37 "{"redirect_uris":["https://client.example/callback"],"client_name":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}"
+
+=> 400:{"error":"invalid_redirect_uri","error_description":"redirect_uris is required"}
+   stored: null
+   phone "open"; clients "room"; metadata "{}" | #1 | #2 | #3 | #4 | #5 | #6 | #7
+
+=> 400:{"error":"invalid_redirect_uri","error_description":"Redirect URI not allowed: 17"}
+   stored: null
+   phone "open"; clients "room"; metadata #8
+
+=> 201:{"client_id_issued_at":1,"client_name":"client.example","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+   stored: [client.example, [https://client.example/callback], false, 1000, false]
+   phone "open"; clients "room"; metadata #9 | #10 | #11 | #12 | #13 | #15 | #17 | #22 | #23 | #24 | #25 | #28 | #30 | #31 | #32 | #35
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Only the authorization_code grant is supported"}
+   stored: null
+   phone "open"; clients "room"; metadata #14 | #16 | #34
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Unsupported token_endpoint_auth_method: false"}
+   stored: null
+   phone "open"; clients "room"; metadata #18
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Unsupported token_endpoint_auth_method: 17"}
+   stored: null
+   phone "open"; clients "room"; metadata #19
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Unsupported token_endpoint_auth_method: "}
+   stored: null
+   phone "open"; clients "room"; metadata #20
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Unsupported token_endpoint_auth_method: name"}
+   stored: null
+   phone "open"; clients "room"; metadata #21
+
+=> 201:{"client_id_issued_at":1,"client_name":"false","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+   stored: [false, [https://client.example/callback], false, 1000, false]
+   phone "open"; clients "room"; metadata #26
+
+=> 201:{"client_id_issued_at":1,"client_name":"17","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+   stored: [17, [https://client.example/callback], false, 1000, false]
+   phone "open"; clients "room"; metadata #27
+
+=> 201:{"client_id_issued_at":1,"client_name":"name","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+   stored: [name, [https://client.example/callback], false, 1000, false]
+   phone "open"; clients "room"; metadata #29
+
+=> 400:{"error":"invalid_redirect_uri","error_description":"Redirect URI not allowed: http://remote.example/cb"}
+   stored: null
+   phone "open"; clients "room"; metadata #33
+
+=> 201:{"client_id_issued_at":1,"client_secret_expires_at":0,"client_name":"client.example","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"client_secret_basic"}
+   stored: [client.example, [https://client.example/callback], true, 1000, false]
+   phone "open"; clients "room"; metadata #36
+
+=> 201:{"client_id_issued_at":1,"client_name":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","redirect_uris":["https://client.example/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+   stored: [nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn, [https://client.example/callback], false, 1000, false]
+   phone "open"; clients "room"; metadata #37
+
+=> 400:{"error":"invalid_client_metadata","error_description":"Too many registered clients; remove some on the phone"}
+   stored: null
+   phone "open"; clients "full"
+
+=> 403:{"error":"access_denied","error_description":"Paused"}
+   stored: null
+   phone "Paused"

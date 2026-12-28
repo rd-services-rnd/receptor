@@ -1,0 +1,32 @@
+{
+  "name": "receptor-relay",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx client/bundler/index.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p client && tsc --noEmit -p test",
+    "test": "tsx --test 'test/**/*.test.ts'",
+    "test:browser": "tsx --test --test-concurrency=2 'test/browser/*.browser.ts'",
+    "test:e2e": "tsx --test 'test/e2e/*.e2e.ts'"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261112.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "22.20.8",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261110.1-beta",
+    "playwright-core": "1.63.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "wrangler": "4.160.1"
+  },
+  "dependencies": {
+    "oauth4webapi": "3.8.9",
+    "preact": "11.3.0"
+  },
+  "overrides": {
+    "ws": "8.23.4"
+  }
+}

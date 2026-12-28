@@ -1,0 +1,228 @@
+method: "auth.register" | "auth.authorize" | "auth.poll" | "auth.token" | "auth.available" | "requests.waiting" | "call.summary" | "auth.check" | "audit.record" | "files.share" | "files.upload" | "files.uploaded" | "trigger.next" | "trigger.result" | "runtime.heartbeat" | "unknown" | ""
+request: "no field" | "some fields" | "every field null" | "every field false" | "every field true" | "every field 17" | "every field -1" | "every field 1.9" | "every field """ | "every field "true"" | "every field "90000"" | "every field []" | "every field {}" | "every field "abc""
+
+=> [{}]
+   method "auth.register"
+   method "runtime.heartbeat"; request "no field"
+
+=> NullPointerException:null
+   method "auth.authorize" | "auth.token"; request "no field" | "every field null" | "every field []" | "every field {}"
+   method "auth.poll" | "auth.check" | "files.share" | "files.upload" | "files.uploaded"; request "no field" | "some fields" | "every field null" | "every field []" | "every field {}"
+
+=> [{a=true, b=, c=, d=3, e=x}, null, i, r]
+   method "auth.authorize"; request "some fields"
+
+=> [{}, null, false, false]
+   method "auth.authorize"; request "every field false"
+
+=> [{}, null, true, true]
+   method "auth.authorize"; request "every field true" | "every field "true""
+
+=> [{}, null, 17, 17]
+   method "auth.authorize"; request "every field 17"
+
+=> [{}, null, -1, -1]
+   method "auth.authorize"; request "every field -1"
+
+=> [{}, null, 1.9, 1.9]
+   method "auth.authorize"; request "every field 1.9"
+
+=> [{}, null, , ]
+   method "auth.authorize"; request "every field """
+
+=> [{}, null, 90000, 90000]
+   method "auth.authorize"; request "every field "90000""
+
+=> [{}, null, abc, abc]
+   method "auth.authorize"; request "every field "abc""
+
+=> [false]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field false"
+
+=> [true]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field true" | "every field "true""
+
+=> [17]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field 17"
+
+=> [-1]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field -1"
+
+=> [1.9]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field 1.9"
+
+=> []
+   method "auth.poll"; request "every field """
+   method "auth.available"
+   method "requests.waiting" | "call.summary"; request "no field" | "some fields" | "every field null" | "every field """ | "every field []" | "every field {}"
+
+=> [90000]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field "90000""
+
+=> [abc]
+   method "auth.poll" | "requests.waiting" | "call.summary"; request "every field "abc""
+
+=> [{a=false}, null, r]
+   method "auth.token"; request "some fields"
+
+=> [{}, (false, false), false]
+   method "auth.token"; request "every field false"
+
+=> [{}, (true, true), true]
+   method "auth.token"; request "every field true" | "every field "true""
+
+=> [{}, (17, 17), 17]
+   method "auth.token"; request "every field 17"
+
+=> [{}, (-1, -1), -1]
+   method "auth.token"; request "every field -1"
+
+=> [{}, (1.9, 1.9), 1.9]
+   method "auth.token"; request "every field 1.9"
+
+=> [{}, (, ), ]
+   method "auth.token"; request "every field """
+
+=> [{}, (90000, 90000), 90000]
+   method "auth.token"; request "every field "90000""
+
+=> [{}, (abc, abc), abc]
+   method "auth.token"; request "every field "abc""
+
+=> [false, false]
+   method "auth.check" | "files.share" | "files.upload"; request "every field false"
+
+=> [true, true]
+   method "auth.check" | "files.share" | "files.upload"; request "every field true" | "every field "true""
+
+=> [17, 17]
+   method "auth.check"; request "every field 17"
+
+=> [-1, -1]
+   method "auth.check"; request "every field -1"
+
+=> [1.9, 1.9]
+   method "auth.check"; request "every field 1.9"
+
+=> [, ]
+   method "auth.check"; request "every field """
+
+=> [90000, 90000]
+   method "auth.check"; request "every field "90000""
+
+=> [abc, abc]
+   method "auth.check"; request "every field "abc""
+
+=> [null, runtime., , ok]
+   method "audit.record"; request "no field" | "some fields" | "every field null" | "every field []" | "every field {}"
+
+=> [null, runtime.false, false, false]
+   method "audit.record"; request "every field false"
+
+=> [null, runtime.true, true, true]
+   method "audit.record"; request "every field true" | "every field "true""
+
+=> [null, runtime.17, 17, 17]
+   method "audit.record"; request "every field 17"
+
+=> [null, runtime.-1, -1, -1]
+   method "audit.record"; request "every field -1"
+
+=> [null, runtime.1.9, 1.9, 1.9]
+   method "audit.record"; request "every field 1.9"
+
+=> [null, runtime., , ]
+   method "audit.record"; request "every field """
+
+=> [null, runtime.90000, 90000, 90000]
+   method "audit.record"; request "every field "90000""
+
+=> [null, runtime.abc, abc, abc]
+   method "audit.record"; request "every field "abc""
+
+=> IllegalArgumentException:files.share without claim
+   method "files.share"; request "every field 17" | "every field -1" | "every field 1.9" | "every field """ | "every field "90000"" | "every field "abc""
+
+=> IllegalArgumentException:files.upload without claim
+   method "files.upload"; request "every field 17" | "every field -1" | "every field 1.9" | "every field """ | "every field "90000"" | "every field "abc""
+
+=> [false, false, false]
+   method "files.uploaded"; request "every field false"
+
+=> [true, true, true]
+   method "files.uploaded"; request "every field true" | "every field "true""
+
+=> [17, 17, 17]
+   method "files.uploaded"; request "every field 17"
+
+=> [-1, -1, -1]
+   method "files.uploaded"; request "every field -1"
+
+=> [1.9, 1.9, 1.9]
+   method "files.uploaded"; request "every field 1.9"
+
+=> [, , ]
+   method "files.uploaded"; request "every field """
+
+=> [90000, 90000, 90000]
+   method "files.uploaded"; request "every field "90000""
+
+=> [abc, abc, abc]
+   method "files.uploaded"; request "every field "abc""
+
+=> [50000]
+   method "trigger.next"; request "no field" | "some fields" | "every field null" | "every field false" | "every field true" | "every field 1.9" | "every field """ | "every field "true"" | "every field []" | "every field {}" | "every field "abc""
+
+=> [1000]
+   method "trigger.next"; request "every field 17" | "every field -1"
+
+=> [55000]
+   method "trigger.next"; request "every field "90000""
+
+=> IllegalArgumentException:trigger.result without a run id
+   method "trigger.result"
+
+=> [{"params":{"a":true,"b":null,"c":[],"d":3,"e":"x"},"form":{"a":false},"resource":"r","issuer":"i"}]
+   method "runtime.heartbeat"; request "some fields"
+
+=> [{"metadata":null,"params":null,"clientMetadata":null,"issuer":null,"resource":null,"pendingId":null,"form":null,"basicId":null,"basicSecret":null,"connection":null,"call":null,"token":null,"actor":null,"action":null,"detail":null,"outcome":null,"claim":null,"path":null,"bytes":null,"timeout_ms":null,"name":null}]
+   method "runtime.heartbeat"; request "every field null"
+
+=> [{"metadata":false,"params":false,"clientMetadata":false,"issuer":false,"resource":false,"pendingId":false,"form":false,"basicId":false,"basicSecret":false,"connection":false,"call":false,"token":false,"actor":false,"action":false,"detail":false,"outcome":false,"claim":false,"path":false,"bytes":false,"timeout_ms":false,"name":false}]
+   method "runtime.heartbeat"; request "every field false"
+
+=> [{"metadata":true,"params":true,"clientMetadata":true,"issuer":true,"resource":true,"pendingId":true,"form":true,"basicId":true,"basicSecret":true,"connection":true,"call":true,"token":true,"actor":true,"action":true,"detail":true,"outcome":true,"claim":true,"path":true,"bytes":true,"timeout_ms":true,"name":true}]
+   method "runtime.heartbeat"; request "every field true"
+
+=> [{"metadata":17,"params":17,"clientMetadata":17,"issuer":17,"resource":17,"pendingId":17,"form":17,"basicId":17,"basicSecret":17,"connection":17,"call":17,"token":17,"actor":17,"action":17,"detail":17,"outcome":17,"claim":17,"path":17,"bytes":17,"timeout_ms":17,"name":17}]
+   method "runtime.heartbeat"; request "every field 17"
+
+=> [{"metadata":-1,"params":-1,"clientMetadata":-1,"issuer":-1,"resource":-1,"pendingId":-1,"form":-1,"basicId":-1,"basicSecret":-1,"connection":-1,"call":-1,"token":-1,"actor":-1,"action":-1,"detail":-1,"outcome":-1,"claim":-1,"path":-1,"bytes":-1,"timeout_ms":-1,"name":-1}]
+   method "runtime.heartbeat"; request "every field -1"
+
+=> [{"metadata":1.9,"params":1.9,"clientMetadata":1.9,"issuer":1.9,"resource":1.9,"pendingId":1.9,"form":1.9,"basicId":1.9,"basicSecret":1.9,"connection":1.9,"call":1.9,"token":1.9,"actor":1.9,"action":1.9,"detail":1.9,"outcome":1.9,"claim":1.9,"path":1.9,"bytes":1.9,"timeout_ms":1.9,"name":1.9}]
+   method "runtime.heartbeat"; request "every field 1.9"
+
+=> [{"metadata":"","params":"","clientMetadata":"","issuer":"","resource":"","pendingId":"","form":"","basicId":"","basicSecret":"","connection":"","call":"","token":"","actor":"","action":"","detail":"","outcome":"","claim":"","path":"","bytes":"","timeout_ms":"","name":""}]
+   method "runtime.heartbeat"; request "every field """
+
+=> [{"metadata":"true","params":"true","clientMetadata":"true","issuer":"true","resource":"true","pendingId":"true","form":"true","basicId":"true","basicSecret":"true","connection":"true","call":"true","token":"true","actor":"true","action":"true","detail":"true","outcome":"true","claim":"true","path":"true","bytes":"true","timeout_ms":"true","name":"true"}]
+   method "runtime.heartbeat"; request "every field "true""
+
+=> [{"metadata":"90000","params":"90000","clientMetadata":"90000","issuer":"90000","resource":"90000","pendingId":"90000","form":"90000","basicId":"90000","basicSecret":"90000","connection":"90000","call":"90000","token":"90000","actor":"90000","action":"90000","detail":"90000","outcome":"90000","claim":"90000","path":"90000","bytes":"90000","timeout_ms":"90000","name":"90000"}]
+   method "runtime.heartbeat"; request "every field "90000""
+
+=> [{"metadata":[],"params":[],"clientMetadata":[],"issuer":[],"resource":[],"pendingId":[],"form":[],"basicId":[],"basicSecret":[],"connection":[],"call":[],"token":[],"actor":[],"action":[],"detail":[],"outcome":[],"claim":[],"path":[],"bytes":[],"timeout_ms":[],"name":[]}]
+   method "runtime.heartbeat"; request "every field []"
+
+=> [{"metadata":{},"params":{},"clientMetadata":{},"issuer":{},"resource":{},"pendingId":{},"form":{},"basicId":{},"basicSecret":{},"connection":{},"call":{},"token":{},"actor":{},"action":{},"detail":{},"outcome":{},"claim":{},"path":{},"bytes":{},"timeout_ms":{},"name":{}}]
+   method "runtime.heartbeat"; request "every field {}"
+
+=> [{"metadata":"abc","params":"abc","clientMetadata":"abc","issuer":"abc","resource":"abc","pendingId":"abc","form":"abc","basicId":"abc","basicSecret":"abc","connection":"abc","call":"abc","token":"abc","actor":"abc","action":"abc","detail":"abc","outcome":"abc","claim":"abc","path":"abc","bytes":"abc","timeout_ms":"abc","name":"abc"}]
+   method "runtime.heartbeat"; request "every field "abc""
+
+=> IllegalArgumentException:unknown method unknown
+   method "unknown"
+
+=> IllegalArgumentException:unknown method 
+   method ""

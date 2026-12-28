@@ -1,0 +1,6 @@
+<resources>
+    <color name="acting_background">@android:color/system_surface_container_highest_light</color>
+    <color name="acting_text">@android:color/system_on_surface_light</color>
+    <color name="acting_action">@android:color/system_primary_light</color>
+    <color name="acting_edge">@android:color/system_outline_light</color>
+</resources>

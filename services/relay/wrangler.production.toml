@@ -1,0 +1,101 @@
+# Deployed only by .github/workflows/relay-deploy.yml.
+name = "receptor-relay"
+main = "src/hosted/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["enable_request_signal"]
+workers_dev = false
+
+# The control host and the gateway host. Every deploy replaces the Worker's custom domains with this list.
+routes = [
+  { pattern = "api.receptorrelay.com", custom_domain = true },
+  { pattern = "mcp.receptor.sh", custom_domain = true },
+]
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "dist-client"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = ["/*", "!/assets/*"]
+
+[limits]
+cpu_ms = 30000
+
+[observability]
+enabled = true
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+[vars]
+APNS_TOPIC = "app.receptor.ios"
+APPLE_SIGN_IN_CLIENT_ID = "app.receptor.signin"
+APPLE_SIGN_IN_KEY_ID = "426G4Y3HTT"
+APPLE_SIGN_IN_TEAM_ID = "PKL8HLP63H"
+ZONE = "receptorrelay.com"
+CONTROL_LABEL = "api"
+GATEWAY_HOST = "mcp.receptor.sh"
+PLUS_REQUESTS_PER_DAY = "3000"
+PLUS_BYTES_PER_MONTH = "5000000000"
+PRO_REQUESTS_PER_DAY = "20000"
+PRO_BYTES_PER_MONTH = "25000000000"
+CHECKOUT_ENABLED = "false"
+PADDLE_ENVIRONMENT = "sandbox"
+SITE_ENABLED = "false"
+SOURCE_REPOSITORY_URL = "https://github.com/rd-services-rnd/receptor"
+CLERK_ISSUER = "https://clerk.receptor.sh"
+CLERK_JWKS_URL = "https://clerk.receptor.sh/.well-known/jwks.json"
+CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsucmVjZXB0b3Iuc2gk"
+# Secrets (wrangler secret put): RELAY_NARROW_KEY, GATEWAY_ROUTE_KEY; for removing Sign in with Apple, CLERK_SECRET_KEY and APPLE_SIGN_IN_PRIVATE_KEY; for the tier webhook, PADDLE_WEBHOOK_SECRET and BILLING_ACCOUNT_KEY
+
+[[durable_objects.bindings]]
+name = "PHONE"
+class_name = "PhoneDO"
+
+[[durable_objects.bindings]]
+name = "OWNER"
+class_name = "OwnerDO"
+
+[[durable_objects.bindings]]
+name = "LINK_CODES"
+class_name = "LinkCodesDO"
+
+[[durable_objects.bindings]]
+name = "AGENT_SET"
+class_name = "AgentSetDO"
+
+[[durable_objects.bindings]]
+name = "APNS_TOKEN"
+class_name = "ApnsTokenDO"
+
+[[analytics_engine_datasets]]
+binding = "CALL_TOTALS"
+dataset = "receptor_relay_calls"
+
+[[r2_buckets]]
+binding = "UPDATES"
+bucket_name = "receptor-updates"
+
+[[ratelimits]]
+name = "FILE_LINK_LIMITER"
+namespace_id = "5231"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["PhoneDO", "OwnerDO", "LinkCodesDO", "AgentSetDO"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["ApnsTokenDO"]

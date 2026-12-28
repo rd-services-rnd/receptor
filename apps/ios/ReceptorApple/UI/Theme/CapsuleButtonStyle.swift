@@ -1,0 +1,101 @@
+import SwiftUI
+
+enum CapsuleKind {
+    case ink
+    case tonal
+    case outline
+    case destructive
+}
+
+struct CapsuleButtonStyle: ButtonStyle {
+    let kind: CapsuleKind
+    var isFullWidth = true
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    static let pressedScale: CGFloat = 0.97
+    static let disabledOpacity: Double = 0.4
+    static let pressedOpacity: Double = 0.5
+    static let shape = RoundedRectangle(cornerRadius: Dimens.button / 2)
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ReceptorType.rowTitle)
+            .foregroundStyle(foreground)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Dimens.section)
+            .padding(.vertical, Dimens.labelGap)
+            .frame(maxWidth: isFullWidth ? .infinity : nil, minHeight: Dimens.button)
+            .background(Self.shape.fill(fill))
+            .overlay(Self.shape.strokeBorder(edge, lineWidth: Dimens.hairline))
+            .contentShape(Self.shape)
+            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
+            .opacity(isEnabled ? 1 : Self.disabledOpacity)
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .ink: ReceptorPalette.onInk
+        case .tonal, .outline: ReceptorPalette.text
+        case .destructive: ReceptorPalette.danger
+        }
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .ink: ReceptorPalette.ink
+        case .tonal: ReceptorPalette.tonal
+        case .outline, .destructive: .clear
+        }
+    }
+
+    private var edge: Color {
+        switch kind {
+        case .ink, .tonal: .clear
+        case .outline: ReceptorPalette.edge
+        case .destructive: ReceptorPalette.danger
+        }
+    }
+}
+
+struct PillButtonStyle: ButtonStyle {
+    static let horizontalPadding: CGFloat = 16
+    static let verticalPadding: CGFloat = 8
+    static let shape = RoundedRectangle(cornerRadius: Dimens.pill / 2)
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ReceptorType.sectionLabel)
+            .foregroundStyle(ReceptorPalette.text)
+            .padding(.horizontal, Self.horizontalPadding)
+            .padding(.vertical, Self.verticalPadding)
+            .frame(minHeight: Dimens.pill)
+            .background(Self.shape.fill(ReceptorPalette.tonal))
+            .contentShape(Self.shape)
+            .scaleEffect(configuration.isPressed ? CapsuleButtonStyle.pressedScale : 1)
+    }
+}
+
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ReceptorType.rowTitle)
+            .foregroundStyle(ReceptorPalette.text2)
+            .frame(maxWidth: .infinity, minHeight: Dimens.touch)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? CapsuleButtonStyle.pressedOpacity : 1)
+    }
+}
+
+struct RoundButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ReceptorType.rowTitle)
+            .foregroundStyle(ReceptorPalette.text)
+            .frame(width: Dimens.touch, height: Dimens.touch)
+            .background(Circle().fill(ReceptorPalette.surface))
+            .overlay(Circle().strokeBorder(ReceptorPalette.edge, lineWidth: Dimens.hairline))
+            .contentShape(Circle())
+            .scaleEffect(configuration.isPressed ? CapsuleButtonStyle.pressedScale : 1)
+    }
+}

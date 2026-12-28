@@ -1,0 +1,25 @@
+title: Set up Receptor on Android
+description: Install Receptor, connect an AI and try a request on Android.
+<h1>Set up Receptor on Android</h1>
+<p class="intro">Connect your Android phone to an AI you use, then choose what it can see and do.</p>
+<p>You need Android 14 or later, a fingerprint and a private invitation. It works with Claude, ChatGPT, Claude Code and other AI apps that can <a href="/connections#clients">connect to outside tools</a>. For an iPhone, use the <a href="/iphone">iPhone guide</a>.</p>
+<h2 id="install">Install and link your phone</h2>
+<p>Requests normally pass through our server. We don't keep what your AI asks or what your phone answers. The connection is encrypted on the way in and on the way out, but not end to end. So you're trusting us, and Cloudflare, which hosts our server, not to read what passes through, and us not to send requests in your AI's place. Connecting a new AI, or giving an AI more access, can only be done on your phone. <a href="https://receptor.sh/security">Read more about security</a>. On Android, you can also <a href="/connections#private">skip our server</a>.</p>
+<ol>
+<li>Use your invitation and the <a href="https://receptor.sh/install#android">Android install page</a> to install Receptor. Open it and tap Get started.</li>
+<li>Follow the setup steps. If you're on the home screen, tap Connect an agent. (Agent is the app's word for an AI you've connected.) Tap Sign in or sign up. Check the account, then tap Link with fingerprint.</li>
+</ol>
+<h2 id="connect">Connect your AI</h2>
+<p>Choose your AI app on the phone and keep Receptor open.</p>
+<ol>
+<li>In your AI app, on whichever device you use it, add the address shown on your phone. Use the <a href="/connections#clients">steps for your app</a>.</li>
+<li>Your AI app opens a sign-in page. Sign in and choose the phone to connect. The page shows a number. On your phone, tap the same number. Check the application and the destination shown on the phone.</li>
+<li>Choose the access mode. Read only is the default. Confirm the shared abilities and approve with your fingerprint. Approve only a connection you started.</li>
+</ol>
+<h2 id="try">Test the connection</h2>
+<p>In your AI app, send this message.</p>
+<blockquote><p>What access do you have on my phone?</p></blockquote>
+<p>Your AI should list what it can access. If it fails, open Receptor and check the connection, then see <a href="/troubleshooting">troubleshooting</a>.</p>
+<h2 id="notifications">Try notifications</h2>
+<p>For example, to summarise notifications, share Notifications with the connection in Receptor and grant Android notification access. Then ask the AI to summarise recent notifications. Notification content returned to the AI leaves your phone. Check <a href="/activity">Activity</a> on the phone for recorded actions.</p>
+<p class="next"><a class="link-onward" href="/permissions#android">Choose Android permissions</a></p>

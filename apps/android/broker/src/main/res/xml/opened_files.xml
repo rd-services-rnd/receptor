@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="agent" path="agents/" />
+    <cache-path name="copy" path="opened/" />
+    <external-path name="phone" path="." />
+</paths>

@@ -1,0 +1,157 @@
+import ReceptorCore
+import SwiftUI
+
+struct HomeView: View {
+    static let recentLimit = 5
+    private static let topId = "home.top"
+
+    @Environment(OwnerModel.self) private var model
+    @Environment(SharedFilesModel.self) private var sharedFiles
+    @Environment(AddressModel.self) private var address
+    @Environment(OwnerProblems.self) private var problems
+    @Environment(\.rootLayout) private var layout
+    let actions: HomeActions
+    let open: (HomeRoute) -> Void
+    @State private var isPauseChooserShown = false
+
+    var body: some View {
+        let nowMs = TimeText.nowMs()
+        let access = PhoneAccess.decide(isPaused: model.state.pause.isPaused, trouble: address.trouble)
+        List {
+            Section {
+                StateHeader(nowMs: nowMs, access: access) { isPauseChooserShown = true }
+                    .bareRow()
+                    .id(Self.topId)
+            }
+            if case .unreachable(.failing) = access {
+                Section {
+                    NavigationLink(value: HomeRoute.address) {
+                        IconRow(symbolName: "globe", title: AddressText.title)
+                    }
+                    .accessibilityIdentifier(ScreenIds.homeAddress)
+                }
+            }
+            CardStack { cards(access: access) }
+            agentsSection(nowMs: nowMs)
+            if model.state.usableDeviceAbilities.contains(.health) {
+                HomeHealthSection()
+            }
+            abilitiesSection
+            activitySection
+        }
+        .receptorList(startsWith: .bareRow)
+        .scrollsUpOnHomeOpening(to: Self.topId)
+        .tabTitle(.home)
+        .toolbar {
+            if layout == .tabs {
+                settingsLink
+            }
+        }
+        .sheet(isPresented: $isPauseChooserShown) {
+            PauseChooserSheet()
+        }
+        .onHomeOpening { isPauseChooserShown = false }
+        .onAppear {
+            model.refresh()
+            sharedFiles.refresh()
+        }
+        .screenId(ScreenIds.home)
+    }
+
+    @ViewBuilder
+    private func cards(access: PhoneAccess) -> some View {
+        if access == .unreachable(.notLinked) {
+            NotLinkedCard { open(.address) }
+        }
+        if !model.state.hasFinishedWelcome {
+            SetupBanner(onContinue: actions.showWelcome)
+        }
+        if let ask = model.pendingAsk {
+            RequestBanner(ask: ask, onReview: actions.showRequest)
+        }
+        ForEach(sharedFiles.openRequests) { request in
+            FileRequestBanner(
+                agentName: model.findAgentName(actor: request.connectionId) ?? ActivityLine.goneAgentName,
+                words: request.words,
+                onReview: { actions.showFileRequest(request.id) }
+            )
+        }
+        ForEach(model.agents.filter { $0.signIn == .signedOut }) { agent in
+            SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
+        }
+        ProblemCards(showActivity: actions.showActivity)
+        if problems.areNoticesRefused, model.state.hasFinishedWelcome {
+            NoticesOffCard()
+        }
+    }
+
+    private var settingsLink: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NavigationLink(value: HomeRoute.settings) {
+                Image(systemName: "gearshape")
+            }
+            .accessibilityLabel("Settings")
+            .accessibilityIdentifier(ScreenIds.homeSettings)
+        }
+    }
+
+    private func agentsSection(nowMs: Int64) -> some View {
+        Section {
+            if model.agents.isEmpty {
+                Text(EmptyText.noAgents)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+            ForEach(model.agents) { agent in
+                NavigationLink(value: HomeRoute.agent(agent.id)) {
+                    AgentRow(agent: agent, isPausedEverywhere: model.state.pause.isPaused, nowMs: nowMs)
+                }
+                .accessibilityIdentifier(ScreenIds.agentRow(agent.id))
+            }
+            NavigationLink(value: HomeRoute.connect) {
+                IconRow(symbolName: "plus", title: "Connect an agent")
+            }
+            .accessibilityIdentifier(ScreenIds.homeConnect)
+        } header: {
+            SectionTitle(title: "Agents")
+        }
+    }
+
+    private var abilitiesSection: some View {
+        Section {
+            ChevronButton(action: actions.showAbilities) {
+                Text(sharedSummary)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
+            }
+            .accessibilityIdentifier(ScreenIds.homeAbilities)
+        } header: {
+            SectionTitle(title: "Shared abilities")
+        }
+    }
+
+    private var sharedSummary: String {
+        let shared = AbilityGroup.sort(model.state.usableDeviceAbilities).map(\.label)
+        return shared.isEmpty ? "Nothing shared yet" : NameList.build(shared)
+    }
+
+    private var activitySection: some View {
+        Section {
+            if model.activity.isEmpty {
+                Text(EmptyText.noActivity)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+            ForEach(model.activity.prefix(Self.recentLimit), id: \.seq) { entry in
+                NavigationLink(value: ActivityRoute(seq: entry.seq)) {
+                    ActivityRow(
+                        entry: entry,
+                        line: ActivityLine.build(entry, agentName: model.findAgentName(actor: entry.actor))
+                    )
+                }
+            }
+        } header: {
+            SectionTitle(title: "Activity", seeAll: actions.showActivity, seeAllId: ScreenIds.homeActivity)
+        }
+    }
+}

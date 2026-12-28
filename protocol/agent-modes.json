@@ -1,0 +1,7 @@
+{
+  "modes": ["ask_me_first", "read_only", "careful", "trusted", "autopilot", "full_access"],
+  "custom": "custom",
+  "code": ["none", "offline", "online"],
+  "internet": ["off", "allowed_sites", "any_site"],
+  "statusKeys": { "mode": "mode", "code": "code", "internet": "internet" }
+}

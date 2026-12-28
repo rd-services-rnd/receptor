@@ -1,0 +1,54 @@
+{
+  "front": "app.receptor.runtime",
+  "slots": {
+    "offline1": { "package": "app.receptor.sandbox.offline1", "internet": false },
+    "offline2": { "package": "app.receptor.sandbox.offline2", "internet": false },
+    "offline3": { "package": "app.receptor.sandbox.offline3", "internet": false },
+    "offline4": { "package": "app.receptor.sandbox.offline4", "internet": false },
+    "online1": { "package": "app.receptor.sandbox.online1", "internet": true },
+    "online2": { "package": "app.receptor.sandbox.online2", "internet": true },
+    "online3": { "package": "app.receptor.sandbox.online3", "internet": true },
+    "online4": { "package": "app.receptor.sandbox.online4", "internet": true }
+  },
+  "storedKeys": {
+    "assignment": "sandbox_",
+    "retiring": "sandbox_stop_",
+    "kept": "sandbox_kept_",
+    "limit": "sandbox_limit_",
+    "prepared": "sandbox_prepared_",
+    "preparationTracked": "sandbox_preparation_imported"
+  },
+  "usageFields": ["totalBytes", "runningJobs", "fileCount"],
+  "limits": ["1gb", "2gb", "5gb"],
+  "routing": {
+    "grant": { "method": "grant.create", "front": ["grant", "exec_mode"], "sandbox": ["grant", "exec_mode", "slot"], "refused": ["refused", "text"] },
+    "scriptTriggerSlot": "slot",
+    "fileRouteFields": ["slot", "assignment"]
+  },
+  "binder": {
+    "descriptor": "app.receptor.ISandbox",
+    "accepted": 1,
+    "refused": 0,
+    "calls": {
+      "run": { "code": 1, "takes_fd": true, "replies_json": false, "replies_fd": false },
+      "view": { "code": 2, "takes_fd": true, "replies_json": true, "replies_fd": false },
+      "read_file": { "code": 3, "takes_fd": false, "replies_json": false, "replies_fd": true },
+      "stop_all": { "code": 4, "takes_fd": false, "replies_json": false, "replies_fd": false },
+      "wipe": { "code": 5, "takes_fd": false, "replies_json": false, "replies_fd": false },
+      "usage": { "code": 6, "takes_fd": false, "replies_json": true, "replies_fd": false },
+      "write_file": { "code": 7, "takes_fd": false, "replies_json": false, "replies_fd": true, "file_already_exists": 2 },
+      "discard_file": { "code": 8, "takes_fd": true, "replies_json": false, "replies_fd": false },
+      "export_home": { "code": 9, "takes_fd": false, "replies_json": false, "replies_fd": true },
+      "import_home": { "code": 10, "takes_fd": true, "replies_json": false, "replies_fd": false },
+      "egress_attach": { "code": 11, "takes_fd": false, "replies_json": false, "replies_fd": false, "takes_binder": true }
+    },
+    "egress": {
+      "callback_descriptor": "app.receptor.IEgressCallback",
+      "pass_socket_code": 1,
+      "socket_relative_path": ".receptor/net.sock",
+      "proxy_variable": "ALL_PROXY"
+    },
+    "run_frames": ["tick", "job", "job_ended", "result"],
+    "view_outcomes": ["outside", "missing", "folder", "unreadable", "undecodable", "binary", "input_refused", "image", "text"]
+  }
+}

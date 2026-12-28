@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center"
+    android:background="@drawable/acting_pill" android:elevation="@dimen/acting_lift"
+    android:paddingStart="@dimen/acting_inset" android:paddingEnd="@dimen/acting_end_inset"
+    android:paddingTop="0dp" android:paddingBottom="0dp">
+    <TextView android:id="@+id/acting_label" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:gravity="center"
+        android:maxLines="1" android:textColor="@color/acting_text"
+        android:textSize="@dimen/acting_type"/>
+    <Button android:id="@+id/acting_stop" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:minHeight="@dimen/acting_touch"
+        android:minWidth="@dimen/acting_touch" android:background="@drawable/acting_stop"
+        android:stateListAnimator="@null"
+        android:text="@string/pill_stop" android:textAllCaps="false" android:fontFamily="sans-serif-medium"
+        android:paddingStart="@dimen/acting_action_inset" android:paddingEnd="@dimen/acting_action_inset"
+        android:paddingTop="0dp" android:paddingBottom="0dp"
+        android:textColor="@color/acting_action" android:textSize="@dimen/acting_type"/>
+</LinearLayout>

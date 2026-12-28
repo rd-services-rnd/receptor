@@ -1,0 +1,46 @@
+title: Permissions and control
+description: Choose what your connected AI can do and review its activity.
+<h1>Permissions and control</h1>
+<p class="intro">You decide which phone abilities to share with each connected AI. Start with the access needed for the task and widen it when you are ready. You can <a href="/activity#stop">pause or disconnect access</a> at any time.</p>
+<h2 id="layers">Who decides what my AI can see?</h2>
+<p>You do, on your phone. First, Android or iOS asks whether Receptor may use something. For example, Android may ask to let Receptor access contacts. If you agree, Receptor can read your contacts. You then choose which AIs can read them.</p>
+<p>A mode is a preset for one AI. It sets whether the AI may make changes and when it must ask you. Android also has independent switches for sensitive abilities. Installing an <a href="/modules">optional module</a>, allowing an operating system permission, sharing an ability and choosing a mode are separate steps.</p>
+<h2 id="android">Android modes</h2>
+<p>Information from other people can include instructions you did not give. For example, a notification could tell the AI to share a private file. In Ask me first, Careful and Trusted, an AI that has read someone else's words has to ask you before it sends anything or changes a contact or calendar event. Once you approve a request, that covers everything it has read so far, and Receptor asks again after it reads something new. Autopilot and Full access don't ask. Check the destination and content in any request before you approve it.</p>
+<p>The optional <a href="/modules#code">Code module</a> lets an AI run scripts, small programs that run on your phone. Some modes also let those scripts reach sites on the internet. New connections start in Read only. On the AI's page in Receptor, choose a mode. Moving to a more permissive mode requires your fingerprint. Trusted and Autopilot appear once you've set up the Code module. Full access needs the Screen module as well.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it allows</th></tr></thead><tbody>
+<tr><th scope="row">Read only</th><td>Reads what you've shared, without asking you each time. It can't change anything.</td></tr>
+<tr><th scope="row">Ask me first</th><td>Asks before reads and actions. It can check its own access without asking. If several commands are submitted together as a batch, they may ask once.</td></tr>
+<tr><th scope="row">Careful</th><td>Makes changes in allowed apps. It asks your permission to send a text, make a call, reply to a notification, change a contact or calendar event, share a file by link or set up a rule that sends phone events to another service.</td></tr>
+<tr><th scope="row">Trusted</th><td>Uses apps you have not hidden and runs code on the phone without internet access. If it has read content from another person, it asks your permission for an outgoing action such as a text or file link, or to change a contact or calendar event.</td></tr>
+<tr><th scope="row">Autopilot</th><td>Acts without asking, including outgoing actions such as texts. Code runs on the phone and can reach the sites you allow.</td></tr>
+<tr><th scope="row">Full access</th><td>Acts without asking, can use sensitive abilities you have switched on, and runs code on the phone with access to any site. Code can send data over that network without a separate approval.</td></tr>
+<tr><th scope="row">Custom</th><td>Has a switch for each thing the other modes decide. Giving more needs your fingerprint.</td></tr>
+</tbody></table></div>
+<h3 id="sending">Actions that reach outside the phone</h3>
+<p>Some actions affect people or things outside the phone. For example, an AI might send a text, make a call, delete an item or share a file or location. These actions are recorded in Activity, and whether Receptor asks first depends on the AI's settings. Code with unrestricted network access can send data directly without a separate Activity entry for that transfer.</p>
+<h3 id="apps">Actions in apps</h3>
+<p>With Screen and the necessary access, an AI can read and act inside apps. For example, it could tap a button in a permitted app to send a message or delete something without the same approval check as a text sent through Receptor. An allowed app may reach people beyond the contacts you allow for Receptor's own calls and texts. For each app you allow, you can choose whether AIs ask before they tap or type. Hide apps you do not want used and review Screen's Apps to avoid list.</p>
+<h3 id="risk">Sensitive abilities</h3>
+<p>Some access needs its own fingerprint-protected switch. The AI must also be in Full access, or be a Custom AI you gave that ability to. Examples include password fields, Settings, hidden apps and unlocking with your PIN. These switches stay on until you turn them off. Camera has its own switch, and you must also share it with each AI that may use it.</p>
+<h2 id="risk-level">How risky is my setup?</h2>
+<p>On Android, Receptor works out one risk level for the whole phone. The riskiest thing you've turned on sets it. When something raises the level, Receptor's Home screen names it. To see the level at any time, open Abilities, then Risky abilities.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Risk level</th><th scope="col">What sets it</th></tr></thead><tbody>
+<tr><th scope="row">Standard</th><td>Every AI is in Read only, Ask me first or Careful, and no sensitive abilities are on.</td></tr>
+<tr><th scope="row">Raised</th><td>An AI is in Trusted, or you've let one send some things without asking.</td></tr>
+<tr><th scope="row">High</th><td>An AI is in Autopilot or Full access, or you've switched on reading one-time codes, sending them on or typing in password fields.</td></tr>
+<tr><th scope="row">Severe</th><td>You've switched on Android's Settings or permission screens, or saved a PIN for an app.</td></tr>
+<tr><th scope="row">Highest</th><td>You've switched on the camera, apps you've hidden, unlocking with your PIN or Receptor's own screens and requests.</td></tr>
+</tbody></table></div>
+<p>To lower it, tap Back to Careful on the Home screen. That moves every AI with more access than Careful back to Careful. It doesn't turn off sensitive abilities, so review those too.</p>
+<p>The level is about what AIs are allowed to do. Even at Standard, an AI can read what you've shared with it. An iPhone doesn't show a risk level, because it doesn't have the modes or abilities that would raise it.</p>
+<h2 id="iphone">iPhone modes</h2>
+<p>Choose a mode for each AI on the phone and share each ability separately. A new connection starts in Read only. See <a href="/iphone">iPhone setup</a> for permissions and Shortcuts.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it allows</th></tr></thead><tbody>
+<tr><th scope="row">Read only</th><td>Reads what you've shared, without asking you each time. It can't change anything.</td></tr>
+<tr><th scope="row">Careful</th><td>Can make changes. It asks before every change, such as adding a calendar event or running a shortcut.</td></tr>
+<tr><th scope="row">Ask me first</th><td>Asks before reads and changes.</td></tr>
+</tbody></table></div>
+<h2 id="privacy">Who can see what my AI reads?</h2>
+<p>The company behind your AI can. Requests and replies also go through our server, so Receptor and Cloudflare could read them. On Android, you can <a href="/connections#private">skip our server</a>. Read more about <a href="https://receptor.sh/security">security</a>.</p>
+<p class="next"><a class="link-onward" href="/activity">Check activity and stop access</a></p>

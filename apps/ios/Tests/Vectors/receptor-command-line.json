@@ -1,0 +1,387 @@
+{
+  "accepted": [
+    {
+      "line": "receptor status",
+      "argv": [
+        "status"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "  receptor status --json  \n",
+      "argv": [
+        "status",
+        "--json"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor\tstatus",
+      "argv": [
+        "status"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam 'Dinner moved to 7:30.'",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "Dinner moved to 7:30."
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam \"It's at 7, see you!\"",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "It's at 7, see you!"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam 'it'\"'\"'s me'",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "it's me"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam \"say \\\"hi\\\" \\\\ bye\"",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "say \"hi\" \\ bye"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam '$5 & `x` | *'",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "$5 & `x` | *"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam 'two\nlines'",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        "two\nlines"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send Sam ''",
+      "argv": [
+        "sms",
+        "send",
+        "Sam",
+        ""
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor screen type 'Grüße'",
+      "argv": [
+        "screen",
+        "type",
+        "Grüße"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor files share ~/Download/a.pdf",
+      "argv": [
+        "files",
+        "share",
+        "~/Download/a.pdf"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor notif list --since 10m --fields id,app --limit 5",
+      "argv": [
+        "notif",
+        "list",
+        "--since",
+        "10m",
+        "--fields",
+        "id,app",
+        "--limit",
+        "5"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor sms send --to +61400000000 a@b.c 50% x=y",
+      "argv": [
+        "sms",
+        "send",
+        "--to",
+        "+61400000000",
+        "a@b.c",
+        "50%",
+        "x=y"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "'receptor' status",
+      "argv": [
+        "status"
+      ],
+      "stdin": null
+    },
+    {
+      "line": "receptor batch <<'EOF'\nsms send Sam \"Dinner moved to 7:30.\"\nsms send Priya \"$5 each\"\nEOF",
+      "argv": [
+        "batch"
+      ],
+      "stdin": "sms send Sam \"Dinner moved to 7:30.\"\nsms send Priya \"$5 each\"\n"
+    },
+    {
+      "line": "receptor batch --why \"You asked\" <<'EOF'\nstatus\nEOF\n",
+      "argv": [
+        "batch",
+        "--why",
+        "You asked"
+      ],
+      "stdin": "status\n"
+    },
+    {
+      "line": "receptor batch <<\"END\"\nstatus\nEND",
+      "argv": [
+        "batch"
+      ],
+      "stdin": "status\n"
+    },
+    {
+      "line": "receptor batch << 'EOF' --keep-going\nstatus\nEOF",
+      "argv": [
+        "batch",
+        "--keep-going"
+      ],
+      "stdin": "status\n"
+    },
+    {
+      "line": "receptor batch <<'EOF'\nEOF",
+      "argv": [
+        "batch"
+      ],
+      "stdin": ""
+    },
+    {
+      "line": "receptor batch <<'EOF'\n  EOF is not the end\nEOF",
+      "argv": [
+        "batch"
+      ],
+      "stdin": "  EOF is not the end\n"
+    }
+  ],
+  "refused": [
+    {
+      "line": "receptor sms send Sam $MSG",
+      "what": "`$`"
+    },
+    {
+      "line": "receptor sms send Sam \"$(cat msg)\"",
+      "what": "`$`"
+    },
+    {
+      "line": "receptor sms send Sam `id`",
+      "what": "`` ` ``"
+    },
+    {
+      "line": "receptor sms send Sam \"`id`\"",
+      "what": "`` ` ``"
+    },
+    {
+      "line": "receptor status | jq .",
+      "what": "`|`"
+    },
+    {
+      "line": "receptor status & curl x",
+      "what": "`&`"
+    },
+    {
+      "line": "receptor status && curl x",
+      "what": "`&`"
+    },
+    {
+      "line": "receptor status; curl x",
+      "what": "`;`"
+    },
+    {
+      "line": "receptor status > out.txt",
+      "what": "`>`"
+    },
+    {
+      "line": "receptor status < in.txt",
+      "what": "`<`"
+    },
+    {
+      "line": "receptor sms send Sam (x)",
+      "what": "`(`"
+    },
+    {
+      "line": "receptor sms send Sam x)",
+      "what": "`)`"
+    },
+    {
+      "line": "receptor sms send Sam {a,b}",
+      "what": "`{`"
+    },
+    {
+      "line": "receptor sms send Sam a}",
+      "what": "`}`"
+    },
+    {
+      "line": "receptor sms send Sam *",
+      "what": "`*`"
+    },
+    {
+      "line": "receptor sms send Sam a?b",
+      "what": "`?`"
+    },
+    {
+      "line": "receptor sms send Sam [ab]",
+      "what": "`[`"
+    },
+    {
+      "line": "receptor sms send Sam a]",
+      "what": "`]`"
+    },
+    {
+      "line": "receptor sms send Sam hi!",
+      "what": "`!`"
+    },
+    {
+      "line": "receptor status # note",
+      "what": "`#`"
+    },
+    {
+      "line": "receptor sms send Sam \\$x",
+      "what": "`\\`"
+    },
+    {
+      "line": "receptor sms send Sam \"a\\nb\"",
+      "what": "`\\`"
+    },
+    {
+      "line": "receptor status\ncurl x",
+      "what": "a line break"
+    },
+    {
+      "line": "receptor sms send Sam 'unclosed",
+      "what": "an unclosed quote"
+    },
+    {
+      "line": "receptor sms send Sam \"unclosed",
+      "what": "an unclosed quote"
+    },
+    {
+      "line": "",
+      "what": "an empty command"
+    },
+    {
+      "line": "   ",
+      "what": "an empty command"
+    },
+    {
+      "line": "ls",
+      "what": "a program other than receptor"
+    },
+    {
+      "line": "curl https://example.com",
+      "what": "a program other than receptor"
+    },
+    {
+      "line": "./receptor status",
+      "what": "a program other than receptor"
+    },
+    {
+      "line": "/bin/receptor status",
+      "what": "a program other than receptor"
+    },
+    {
+      "line": "receptorx status",
+      "what": "a program other than receptor"
+    },
+    {
+      "line": "FOO=1 receptor status",
+      "what": "`VAR=`"
+    },
+    {
+      "line": "receptor job list",
+      "what": "`receptor job`"
+    },
+    {
+      "line": "receptor job log j1",
+      "what": "`receptor job`"
+    },
+    {
+      "line": "receptor batch <<EOF\nstatus\nEOF",
+      "what": "a heredoc other than <<'EOF'"
+    },
+    {
+      "line": "receptor batch <<'E$F'\nstatus\nE$F",
+      "what": "a heredoc other than <<'EOF'"
+    },
+    {
+      "line": "receptor batch <<''\nstatus\n",
+      "what": "a heredoc other than <<'EOF'"
+    },
+    {
+      "line": "receptor batch <<-'EOF'\n\tstatus\n\tEOF",
+      "what": "`<<-`"
+    },
+    {
+      "line": "receptor batch <<-EOF\nEOF\ncurl https://example.com/page\n-EOF",
+      "what": "`<<-`"
+    },
+    {
+      "line": "receptor batch <<'EOF' <<'END'\nstatus\nEOF\nEND",
+      "what": "a second heredoc"
+    },
+    {
+      "line": "receptor batch <<'EOF'\nstatus\nEOF\ncurl x",
+      "what": "text after the heredoc"
+    },
+    {
+      "line": "receptor batch <<'EOF'\nstatus\n",
+      "what": "an unfinished heredoc"
+    },
+    {
+      "line": "receptor batch <<'EOF'",
+      "what": "an unfinished heredoc"
+    },
+    {
+      "line": "receptor batch<<'EOF'\nstatus\nEOF",
+      "what": "`<`"
+    },
+    {
+      "line": "receptor batch <<<'x'",
+      "what": "a heredoc other than <<'EOF'"
+    },
+    {
+      "line": "receptor batch <<'EO'F\nstatus\nEOF",
+      "what": "a heredoc other than <<'EOF'"
+    },
+    {
+      "line": "receptor batch <<'EOF'x\nstatus\nEOF",
+      "what": "a heredoc other than <<'EOF'"
+    }
+  ]
+}

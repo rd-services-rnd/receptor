@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="https://docs.receptor.sh{{route}}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/docs.css">
+<link rel="stylesheet" href="/links.css">
+<script defer src="/device.js"></script>
+<script defer src="/search-index.js"></script>
+<script defer src="/search.js"></script>
+</head>
+<body class="docs">
+<a class="skip" href="#content">Skip to content</a>
+<header class="docs-header">
+{{brand}}
+<span aria-hidden="true">/</span>
+<a class="docs-home" href="https://docs.receptor.sh/">Docs</a>
+<button id="search" class="docs-search-open" type="button" hidden aria-haspopup="dialog"><span>Search</span> <kbd>Ctrl K</kbd></button>
+</header>
+<div class="docs-frame">
+<aside class="docs-sidebar"><nav aria-label="Documentation">
+{{docs-nav}}
+</nav></aside>
+<details class="docs-mobile"><summary class="disclosure">Browse docs</summary><nav aria-label="Documentation on mobile">
+{{docs-nav}}
+</nav></details>
+<main id="content" class="docs-content" tabindex="-1">
+{{body}}
+</main>
+</div>
+{{global-footer}}
+<dialog class="docs-search" aria-labelledby="search-title">
+<div class="docs-search-head"><label id="search-title" for="docs-search-input">Search documentation</label><button type="button" class="docs-search-close" aria-label="Close search">×</button></div>
+<input id="docs-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="docs-search-results" aria-expanded="true" autocomplete="off" placeholder="Search guides and commands">
+<p class="docs-search-status" role="status" aria-live="polite"></p>
+<ul id="docs-search-results" role="listbox" aria-label="Search results"></ul>
+</dialog>
+</body>
+</html>

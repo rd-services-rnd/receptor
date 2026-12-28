@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "app.receptor.module.places",
+  "settingsActivity": "app.receptor.module.places.PlacesSettingsActivity",
+  "interfaces": ["places/1"],
+  "guides": [{"topic": "places", "interface": "places/1", "digest": "sha256:c73c5a2f5016ce1c1fba5a78f3b5f4ae4f1dc8aea6eba9fbb9775f32e86c1c9d", "size": 373}],
+  "abilities": [
+    {
+      "id": "places",
+      "title": "Places",
+      "description": "Records where your phone has been, so agents can look it up.",
+      "interface": "places/1",
+      "tier": "act"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "tools": [
+    {
+      "name": "exec",
+      "modes": {
+        "shell": { "title": "Run a shell command on the phone" },
+        "receptor": { "title": "Run a receptor command on the phone" }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cmd": { "type": "string" },
+          "timeout_s": { "type": "integer", "minimum": 1, "maximum": 3600 },
+          "background": { "type": "boolean" },
+          "cwd": { "type": "string" }
+        },
+        "required": ["cmd"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "view",
+      "title": "Look at a file on the phone",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "lines": { "type": "string" },
+          "max_px": { "type": "integer", "minimum": 64, "maximum": 4096 },
+          "crop": { "type": "string" }
+        },
+        "required": ["path"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

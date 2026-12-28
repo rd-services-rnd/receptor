@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="grants_usage_access_line">Turn on Permit access to app usage data.</string>
+</resources>

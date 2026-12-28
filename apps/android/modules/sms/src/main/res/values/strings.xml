@@ -1,0 +1,15 @@
+<resources>
+    <string name="texts_module_title">Receptor Texts</string>
+    <string name="disclosure_texts">Agents you connect can read your texts and send texts to people you allow.</string>
+    <string name="texts_read">Read texts</string>
+    <string name="texts_receive">Receive texts</string>
+    <string name="texts_send">Send texts</string>
+    <string name="texts_default_sim">Default SIM for texts</string>
+    <string name="texts_sim_set">Set</string>
+    <string name="texts_sim_not_set">Not set</string>
+    <string name="texts_allow">Allow texts</string>
+    <string name="texts_refused_step">Tap Permissions and allow SMS.</string>
+    <string name="texts_sim_needed">To send texts, choose a default SIM.</string>
+    <string name="texts_open_sim_settings">Open SIM settings</string>
+    <string name="texts_choose_in_receptor">Choose what agents can do in Receptor.</string>
+</resources>

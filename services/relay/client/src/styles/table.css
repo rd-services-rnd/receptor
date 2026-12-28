@@ -1,0 +1,43 @@
+.table { width: 100%; border-collapse: collapse; }
+.table th { height: 32px; padding: 0 12px; text-align: left; font-size: 12px; font-weight: 500; color: var(--text2); white-space: nowrap; background: var(--raised); border-bottom: 1px solid var(--divider); }
+.table td { height: 38px; padding: 6px 12px; vertical-align: middle; border-bottom: 1px solid var(--divider); overflow-wrap: anywhere; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; white-space: nowrap; }
+.table .when, .table .nowrap, .table .num-left { white-space: nowrap; }
+.table .main-cell { min-width: 120px; }
+.table .main-cell > a, .table .main-cell > button, .table .main-cell > .name { font-weight: 500; }
+.table .main-cell > a { text-decoration: none; }
+.table .main-cell > a:hover { text-decoration: underline; }
+.table .tick { position: relative; width: 40px; padding-right: 0; }
+.table .tick label { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 12px; cursor: pointer; }
+.row { position: relative; }
+.row:hover td, .row:has(.row-link:focus-visible) td { background: var(--raised); }
+.row-link { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.row-link::after { content: ""; position: absolute; inset: 0; }
+.row-link:focus-visible { outline: none; }
+.row:has(.row-link:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.row .tick { z-index: 1; }
+.row.chosen td { background: var(--select); }
+.row.chosen td:first-child { box-shadow: inset 2px 0 0 var(--text); }
+.phones-cell { min-width: 96px; max-width: 260px; }
+.table td:has(> .state) { min-width: 140px; }
+.detail-cell { max-width: 380px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actor-cell { max-width: 200px; }
+.outcome { color: var(--text2); }
+.outcome.danger { color: var(--danger); font-weight: 500; }
+.acts-cell { width: 1%; }
+.row-acts { display: flex; justify-content: flex-end; gap: 6px; }
+.fold { display: none; }
+.main-cell .fold .state { font-size: 13px; }
+.table-box { container: table / inline-size; }
+@container table (max-width: 860px) { .wider { display: none; } }
+@container table (max-width: 620px) {
+  .wide { display: none; }
+  .fold { display: block; }
+  .table .time-cell { width: 1%; }
+}
+@container table (max-width: 480px) {
+  .table th, .table td { padding-inline: 10px; }
+  .identity { display: inline; margin-left: 6px; }
+  .identity .host { display: none; }
+}

@@ -1,0 +1,21 @@
+title: Set up Receptor on iPhone
+description: Connect an AI to your iPhone and try a request.
+<h1>Set up Receptor on iPhone</h1>
+<p class="intro">Connect your iPhone to an AI you use, then choose what it can see and do.</p>
+<p>You need a private invitation and iOS 26 or later. Set up Face ID or Touch ID to approve connections. Open the link in your invitation to install Receptor. It works with Claude, ChatGPT, Claude Code and other AI apps that can <a href="/connections#clients">connect to outside tools</a>. For Android, see <a href="/connect">Android setup</a>.</p>
+<h2 id="connect">Link your phone and connect your AI</h2>
+<p>Requests normally pass through our server. We don't keep what your AI asks or what your phone answers. The connection is encrypted on the way in and on the way out, but not end to end. So you're trusting us, and Cloudflare, which hosts our server, not to read what passes through, and us not to send requests in your AI's place. Connecting a new AI, or giving an AI more access, can only be done on your phone. <a href="https://receptor.sh/security">Read more about security</a>.</p>
+<ol>
+<li>On your iPhone, open Receptor and tap Connect an agent. (Agent is the app's word for an AI you've connected.) If asked, review Data sharing with AI. Choose Allow to continue. Tap Sign in or sign up. Check the account, then confirm that you want to link this iPhone to it.</li>
+<li>Choose your AI app and keep Receptor open. On the device where you use the AI, add the address shown on your phone using the <a href="/connections#clients">steps for your app</a>.</li>
+<li>Your AI app opens a sign-in page. Sign in and choose your phone. The page shows a number. On the iPhone, tap the same number, check the request and choose the access you want. Approve only a connection you started. Confirm with Face ID or Touch ID.</li>
+</ol>
+<h2 id="try">Test the connection</h2>
+<p>In your AI app, send this message.</p>
+<blockquote><p>What access do you have on my phone?</p></blockquote>
+<p>Your AI should list what it can access. You don't need to leave Receptor open after this. iPhones put apps to sleep, and our server wakes Receptor when your AI needs it. If a request does fail, open Receptor and try again. See <a href="/troubleshooting">troubleshooting</a> if the problem continues.</p>
+<p>For example, share Calendar with the connection, grant iOS calendar access and ask "What is on my calendar this week?" Calendar information returned to the AI leaves your phone. See <a href="/activity">Activity</a> for recorded actions and <a href="/permissions#iphone">iPhone permissions</a> for sharing choices.</p>
+<h2 id="shortcuts">Use Shortcuts</h2>
+<p>You can share individual Apple Shortcuts with a connection. Receptor must be open on the iPhone and asks you before each run. It opens the shortcut in the Shortcuts app and cannot see the result.</p>
+<h2 id="more">Is it the same on Android?</h2>
+<p>Not quite. An Android phone can do more, such as read notifications and use apps for you. Compare <a href="/platforms">iPhone and Android</a>.</p>

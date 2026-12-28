@@ -1,0 +1,107 @@
+{
+  "discovery": {
+    "path": "/.well-known/receptor-relay",
+    "version": 1,
+    "fields": ["version", "origin", "publicKey"]
+  },
+  "gateway": {
+    "frameField": "t",
+    "frames": {
+      "req": { "from": "relay", "fields": ["id", "method", "path", "headers", "body"], "optionalFields": ["bodyBytes"] },
+      "cancel": { "from": "relay", "fields": ["id"] },
+      "credit": { "from": "relay", "fields": ["id", "bytes"] },
+      "limit": { "from": "relay", "fields": ["limit", "used", "allowed", "resetsInSeconds"] },
+      "route": { "from": "relay", "fields": ["prefix"] },
+      "owner": { "from": "relay", "fields": ["linked"], "optionalFields": ["account"] },
+      "connection_ended": { "from": "phone", "fields": ["ref"] },
+      "head": { "from": "phone", "fields": ["id", "status", "headers"] },
+      "chunk": { "from": "phone", "fields": ["id", "data"] },
+      "end": { "from": "phone", "fields": ["id"], "optionalFields": ["failed"], "optionalFieldValues": { "failed": true } }
+    },
+    "binaryFrames": {
+      "kindBytes": 1,
+      "idBytes": 16,
+      "kinds": {
+        "requestBody": { "from": "relay", "code": 1 },
+        "replyBody": { "from": "phone", "code": 2 }
+      }
+    },
+    "requestBodyMaxBytes": 4194304,
+    "replyWindowBytes": 1048576,
+    "bytesPerMegabyte": 1000000,
+    "uploadLimitText": "Uploads through the Receptor address can be up to {mb} MB.",
+    "usageLimits": ["requests-per-day", "bytes-per-month"],
+    "requestHeaders": ["authorization", "accept", "content-type", "content-length", "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name"],
+    "phoneRoutes": [
+      { "method": "POST", "path": "/mcp" },
+      { "method": "GET", "path": "/authorize" },
+      { "method": "GET", "path": "/authorize/wait" },
+      { "method": "POST", "path": "/token" },
+      { "method": "GET", "path": "/activity" },
+      { "method": "GET", "path": "/health" },
+      { "method": "POST", "path": "/narrow" },
+      { "method": "GET", "path": "/f/{token}/{name?}" },
+      { "method": "GET", "path": "/u/{token}" },
+      { "method": "POST", "path": "/u/{token}/{name?}" },
+      { "method": "PUT", "path": "/u/{token}/{name?}" }
+    ]
+  },
+  "control": {
+    "clerkWebhook": { "method": "POST", "path": "/v1/clerk/webhook" },
+    "phoneCalls": [
+      { "method": "POST", "path": "/v1/enrol" },
+      { "method": "GET", "path": "/v1/phone" },
+      { "method": "DELETE", "path": "/v1/phone" },
+      { "method": "POST", "path": "/v1/phone/link-code" }
+    ],
+    "deletedCloseCode": 4002,
+    "phoneSocketHeaders": ["receptor-app-version", "receptor-device-name"]
+  },
+  "updates": {
+    "phoneCalls": [
+      { "method": "GET", "path": "/v1/updates/latest" },
+      { "method": "GET", "path": "/v1/updates/apk/{build}" },
+      { "method": "GET", "path": "/v1/updates/runtime/{build}" },
+      { "method": "GET", "path": "/v1/updates/sandbox/{slot}/{build}" }
+    ],
+    "feedObject": "latest.json",
+    "apkObject": "apk/receptor-{build}.apk",
+    "runtimeApkObject": "apk/runtime-{build}.apk",
+    "sandboxApkObject": "apk/sandbox-{slot}-{build}.apk",
+    "sandboxApkInput": "sandbox-{slot}.apk",
+    "sandboxApkFields": ["size", "sha256"],
+    "feedFields": ["version", "build", "commit", "date", "notes", "size", "sha256", "runtime", "sandboxes"],
+    "noFeedError": "no_feed",
+    "maxBuild": 2100000000,
+    "maxApkBytes": 134217728,
+    "maxNotes": 5,
+    "maxNoteChars": 200
+  },
+  "narrowing": {
+    "kinds": ["pause", "revoke", "disconnect_all", "pause_agent", "sign_out"],
+    "fields": ["seq", "kind", "ref", "signature"],
+    "resultField": "result",
+    "results": ["applied", "refused"]
+  },
+  "pushWake": {
+    "phoneCalls": [
+      { "method": "PUT", "path": "/v1/phone/push-token" },
+      { "method": "DELETE", "path": "/v1/phone/push-token" }
+    ],
+    "platformHeader": "receptor-platform",
+    "platforms": ["android", "ios"],
+    "tokenFields": ["platform", "apnsToken", "apnsEnv", "bundleId"],
+    "apnsEnvironments": ["production", "sandbox"],
+    "payloadFields": {
+      "aps": "aps",
+      "contentAvailable": "content-available",
+      "wake": "wake",
+      "wakeKind": "wakeKind",
+      "sentAtMs": "sentAtMs"
+    },
+    "wakeKinds": ["background", "alert"],
+    "wakeTimeoutMs": 20000,
+    "silentGraceMs": 6000,
+    "wakeDebounceMs": 5000
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "heartbeat": {
+    "connections": "front_home_connections"
+  },
+  "fileReply": {
+    "connection": "front_connection"
+  }
+}

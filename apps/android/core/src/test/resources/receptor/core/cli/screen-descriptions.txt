@@ -1,0 +1,467 @@
+command: "tap" | "type" | "swipe" | "scroll" | "key" | "dump" | "find" | "wait-for" | "shot" | "unknown"
+arguments: [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]
+   #9 ["--desc=label", "--contains=part"]
+remembered: null
+   #1 Node(text=Save, description=null, className=android.widget.Button)
+   #2 Node(text=, description=Description, className=CheckBox)
+   #3 Node(text=null, description=Label, className=EditText)
+   #4 Node(text=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, description=null, className=null)
+   #5 Node(text=x, description=null, className=CheckBoxButton)
+app: "Clock" | "the app in front"
+
+=> Description(title=Tap in Clock, fields=[], done=Tapped in Clock, app=Clock, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered null | #2; app "Clock"
+
+=> Description(title=Tap in the app in front, fields=[], done=Tapped in the app in front, app=the app in front, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Tap “Save” (button) in Clock, fields=[(On, “Save” (button))], done=Tapped “Save” (button) in Clock, app=Clock, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #1; app "Clock"
+
+=> Description(title=Tap “Save” (button) in the app in front, fields=[(On, “Save” (button))], done=Tapped “Save” (button) in the app in front, app=the app in front, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #1; app "the app in front"
+
+=> Description(title=Tap “Label” (field) in Clock, fields=[(On, “Label” (field))], done=Tapped “Label” (field) in Clock, app=Clock, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #3; app "Clock"
+
+=> Description(title=Tap “Label” (field) in the app in front, fields=[(On, “Label” (field))], done=Tapped “Label” (field) in the app in front, app=the app in front, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #3; app "the app in front"
+
+=> Description(title=Tap “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa” in Clock, fields=[(On, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”)], done=Tapped “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa” in Clock, app=Clock, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #4; app "Clock"
+
+=> Description(title=Tap “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa” in the app in front, fields=[(On, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”)], done=Tapped “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa” in the app in front, app=the app in front, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #4; app "the app in front"
+
+=> Description(title=Tap “x” (button) in Clock, fields=[(On, “x” (button))], done=Tapped “x” (button) in Clock, app=Clock, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #5; app "Clock"
+
+=> Description(title=Tap “x” (button) in the app in front, fields=[(On, “x” (button))], done=Tapped “x” (button) in the app in front, app=the app in front, change=null)
+   command "tap"; arguments [] | ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | [""] | ["hello", "world"] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--into=Field", "one", "two"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #5; app "the app in front"
+
+=> Description(title=Tap “” in Clock, fields=[(On, “”)], done=Tapped “” in Clock, app=Clock, change=null)
+   command "tap"; arguments ["--text=", "--desc=label"]; remembered null | #2; app "Clock"
+
+=> Description(title=Tap “” in the app in front, fields=[(On, “”)], done=Tapped “” in the app in front, app=the app in front, change=null)
+   command "tap"; arguments ["--text=", "--desc=label"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Tap “label” in Clock, fields=[(On, “label”)], done=Tapped “label” in Clock, app=Clock, change=null)
+   command "tap"; arguments #9; remembered null | #2; app "Clock"
+
+=> Description(title=Tap “label” in the app in front, fields=[(On, “label”)], done=Tapped “label” in the app in front, app=the app in front, change=null)
+   command "tap"; arguments #9; remembered null | #2; app "the app in front"
+
+=> Description(title=Tap something with “part” in Clock, fields=[(On, something with “part”)], done=Tapped something with “part” in Clock, app=Clock, change=null)
+   command "tap"; arguments ["--contains=part", "--res=id"]; remembered null | #2; app "Clock"
+
+=> Description(title=Tap something with “part” in the app in front, fields=[(On, something with “part”)], done=Tapped something with “part” in the app in front, app=the app in front, change=null)
+   command "tap"; arguments ["--contains=part", "--res=id"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Tap the element id in Clock, fields=[(On, the element id)], done=Tapped the element id in Clock, app=Clock, change=null)
+   command "tap"; arguments ["--res=id"]; remembered null | #2; app "Clock"
+
+=> Description(title=Tap the element id in the app in front, fields=[(On, the element id)], done=Tapped the element id in the app in front, app=the app in front, change=null)
+   command "tap"; arguments ["--res=id"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Tap a point in Clock, fields=[(At, a point on the screen (1, 2))], done=Tapped a point in Clock, app=Clock, change=null)
+   command "tap"; arguments ["--at=1,2", "--text=label"]; app "Clock"
+
+=> Description(title=Tap a point in the app in front, fields=[(At, a point on the screen (1, 2))], done=Tapped a point in the app in front, app=the app in front, change=null)
+   command "tap"; arguments ["--at=1,2", "--text=label"]; app "the app in front"
+
+=> Description(title=Tap a point in Clock, fields=[(At, a point on the screen (bad))], done=Tapped a point in Clock, app=Clock, change=null)
+   command "tap"; arguments ["--at=bad"]; app "Clock"
+
+=> Description(title=Tap a point in the app in front, fields=[(At, a point on the screen (bad))], done=Tapped a point in the app in front, app=the app in front, change=null)
+   command "tap"; arguments ["--at=bad"]; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--at=bad"] | ["--gone", "words"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--at=bad"] | ["--gone", "words"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Save” (button)), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #1; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Save” (button)), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #1; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Label” (field)), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #3; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Label” (field)), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #3; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #4; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #4; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “x” (button)), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #5; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “x” (button)), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments [] | ["n1"] | ["down"] | ["up"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--gone", "words"]; remembered #5; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Text, up)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["n1", "up"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Text, up)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["n1", "up"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Save” (button)), (Text, up)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #1; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Save” (button)), (Text, up)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #1; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Label” (field)), (Text, up)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #3; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Label” (field)), (Text, up)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #3; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, up)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #4; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, up)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #4; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “x” (button)), (Text, up)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #5; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “x” (button)), (Text, up)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["n1", "up"]; remembered #5; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Text, world)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["hello", "world"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Text, world)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["hello", "world"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Save” (button)), (Text, world)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #1; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Save” (button)), (Text, world)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #1; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Label” (field)), (Text, world)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #3; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Label” (field)), (Text, world)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #3; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, world)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #4; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, world)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #4; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “x” (button)), (Text, world)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #5; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “x” (button)), (Text, world)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["hello", "world"]; remembered #5; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “”), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--text=", "--desc=label"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “”), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--text=", "--desc=label"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “label”), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments #9 | ["--at=1,2", "--text=label"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “label”), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments #9 | ["--at=1,2", "--text=label"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, something with “part”), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--contains=part", "--res=id"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, something with “part”), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--contains=part", "--res=id"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, the element id), (Text, )], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--res=id"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, the element id), (Text, )], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--res=id"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Field”), (Text, one two)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--into=Field", "one", "two"]; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Field”), (Text, one two)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--into=Field", "one", "two"]; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Text, text)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered null | #2; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Text, text)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered null | #2; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Save” (button)), (Text, text)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #1; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Save” (button)), (Text, text)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #1; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “Label” (field)), (Text, text)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #3; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “Label” (field)), (Text, text)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #3; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, text)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #4; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa”), (Text, text)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #4; app "the app in front"
+
+=> Description(title=Type in Clock, fields=[(Into, “x” (button)), (Text, text)], done=Typed in Clock, app=Clock, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #5; app "Clock"
+
+=> Description(title=Type in the app in front, fields=[(Into, “x” (button)), (Text, text)], done=Typed in the app in front, app=the app in front, change=null)
+   command "type"; arguments ["--id=n1", "text"]; remembered #5; app "the app in front"
+
+=> Description(title=Swipe in Clock, fields=[], done=Swiped in Clock, app=Clock, change=null)
+   command "swipe"; app "Clock"
+
+=> Description(title=Swipe in the app in front, fields=[], done=Swiped in the app in front, app=the app in front, change=null)
+   command "swipe"; app "the app in front"
+
+=> Description(title=Swipe in Clock, fields=[(Direction, down)], done=Scrolled down in Clock, app=Clock, change=null)
+   command "scroll"; arguments [] | ["n1"] | ["down"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--id=n1", "text"] | ["--gone", "words"]; app "Clock"
+
+=> Description(title=Swipe in the app in front, fields=[(Direction, down)], done=Scrolled down in the app in front, app=the app in front, change=null)
+   command "scroll"; arguments [] | ["n1"] | ["down"] | ["home"] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"] | ["--id=n1", "text"] | ["--gone", "words"]; app "the app in front"
+
+=> Description(title=Swipe in Clock, fields=[(Direction, up)], done=Scrolled up in Clock, app=Clock, change=null)
+   command "scroll"; arguments ["n1", "up"] | ["up"]; app "Clock"
+
+=> Description(title=Swipe in the app in front, fields=[(Direction, up)], done=Scrolled up in the app in front, app=the app in front, change=null)
+   command "scroll"; arguments ["n1", "up"] | ["up"]; app "the app in front"
+
+=> Description(title=Swipe in Clock, fields=[(Direction, world)], done=Scrolled world in Clock, app=Clock, change=null)
+   command "scroll"; arguments ["hello", "world"]; app "Clock"
+
+=> Description(title=Swipe in the app in front, fields=[(Direction, world)], done=Scrolled world in the app in front, app=the app in front, change=null)
+   command "scroll"; arguments ["hello", "world"]; app "the app in front"
+
+=> Description(title=Swipe in Clock, fields=[(Direction, two)], done=Scrolled two in Clock, app=Clock, change=null)
+   command "scroll"; arguments ["--into=Field", "one", "two"]; app "Clock"
+
+=> Description(title=Swipe in the app in front, fields=[(Direction, two)], done=Scrolled two in the app in front, app=the app in front, change=null)
+   command "scroll"; arguments ["--into=Field", "one", "two"]; app "the app in front"
+
+=> Description(title=Press , fields=[], done=Pressed , app=Clock, change=null)
+   command "key"; arguments [] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"]; app "Clock"
+
+=> Description(title=Press , fields=[], done=Pressed , app=the app in front, change=null)
+   command "key"; arguments [] | [""] | ["--text=", "--desc=label"] | #9 | ["--contains=part", "--res=id"] | ["--res=id"] | ["--at=1,2", "--text=label"] | ["--at=bad"]; app "the app in front"
+
+=> Description(title=Press N1, fields=[], done=Pressed N1, app=Clock, change=null)
+   command "key"; arguments ["n1"] | ["n1", "up"]; app "Clock"
+
+=> Description(title=Press N1, fields=[], done=Pressed N1, app=the app in front, change=null)
+   command "key"; arguments ["n1"] | ["n1", "up"]; app "the app in front"
+
+=> Description(title=Press Down, fields=[], done=Pressed Down, app=Clock, change=null)
+   command "key"; arguments ["down"]; app "Clock"
+
+=> Description(title=Press Down, fields=[], done=Pressed Down, app=the app in front, change=null)
+   command "key"; arguments ["down"]; app "the app in front"
+
+=> Description(title=Press Up, fields=[], done=Pressed Up, app=Clock, change=null)
+   command "key"; arguments ["up"]; app "Clock"
+
+=> Description(title=Press Up, fields=[], done=Pressed Up, app=the app in front, change=null)
+   command "key"; arguments ["up"]; app "the app in front"
+
+=> Description(title=Press Home, fields=[], done=Pressed Home, app=Clock, change=null)
+   command "key"; arguments ["home"]; app "Clock"
+
+=> Description(title=Press Home, fields=[], done=Pressed Home, app=the app in front, change=null)
+   command "key"; arguments ["home"]; app "the app in front"
+
+=> Description(title=Press Hello, fields=[], done=Pressed Hello, app=Clock, change=null)
+   command "key"; arguments ["hello", "world"]; app "Clock"
+
+=> Description(title=Press Hello, fields=[], done=Pressed Hello, app=the app in front, change=null)
+   command "key"; arguments ["hello", "world"]; app "the app in front"
+
+=> Description(title=Press One, fields=[], done=Pressed One, app=Clock, change=null)
+   command "key"; arguments ["--into=Field", "one", "two"]; app "Clock"
+
+=> Description(title=Press One, fields=[], done=Pressed One, app=the app in front, change=null)
+   command "key"; arguments ["--into=Field", "one", "two"]; app "the app in front"
+
+=> Description(title=Press Text, fields=[], done=Pressed Text, app=Clock, change=null)
+   command "key"; arguments ["--id=n1", "text"]; app "Clock"
+
+=> Description(title=Press Text, fields=[], done=Pressed Text, app=the app in front, change=null)
+   command "key"; arguments ["--id=n1", "text"]; app "the app in front"
+
+=> Description(title=Press Words, fields=[], done=Pressed Words, app=Clock, change=null)
+   command "key"; arguments ["--gone", "words"]; app "Clock"
+
+=> Description(title=Press Words, fields=[], done=Pressed Words, app=the app in front, change=null)
+   command "key"; arguments ["--gone", "words"]; app "the app in front"
+
+=> Description(title=Read the screen, fields=[], done=Read the screen in Clock, app=Clock, change=null)
+   command "dump"; app "Clock"
+
+=> Description(title=Read the screen, fields=[], done=Read the screen in the app in front, app=the app in front, change=null)
+   command "dump"; app "the app in front"
+
+=> Description(title=Look for something in Clock, fields=[], done=Looked for something in Clock, app=Clock, change=null)
+   command "find"; arguments [] | [""] | ["--at=bad"] | ["--into=Field", "one", "two"]; app "Clock"
+   command "find"; arguments ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | ["hello", "world"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #1 | #2 | #3 | #4 | #5; app "Clock"
+
+=> Description(title=Look for something in the app in front, fields=[], done=Looked for something in the app in front, app=the app in front, change=null)
+   command "find"; arguments [] | [""] | ["--at=bad"] | ["--into=Field", "one", "two"]; app "the app in front"
+   command "find"; arguments ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | ["hello", "world"] | ["--id=n1", "text"] | ["--gone", "words"]; remembered #1 | #2 | #3 | #4 | #5; app "the app in front"
+
+=> Description(title=Look for “n1” in Clock, fields=[], done=Looked for “n1” in Clock, app=Clock, change=null)
+   command "find"; arguments ["n1"] | ["n1", "up"] | ["--id=n1", "text"]; remembered null; app "Clock"
+
+=> Description(title=Look for “n1” in the app in front, fields=[], done=Looked for “n1” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["n1"] | ["n1", "up"] | ["--id=n1", "text"]; remembered null; app "the app in front"
+
+=> Description(title=Look for “down” in Clock, fields=[], done=Looked for “down” in Clock, app=Clock, change=null)
+   command "find"; arguments ["down"]; remembered null; app "Clock"
+
+=> Description(title=Look for “down” in the app in front, fields=[], done=Looked for “down” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["down"]; remembered null; app "the app in front"
+
+=> Description(title=Look for “up” in Clock, fields=[], done=Looked for “up” in Clock, app=Clock, change=null)
+   command "find"; arguments ["up"]; remembered null; app "Clock"
+
+=> Description(title=Look for “up” in the app in front, fields=[], done=Looked for “up” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["up"]; remembered null; app "the app in front"
+
+=> Description(title=Look for “home” in Clock, fields=[], done=Looked for “home” in Clock, app=Clock, change=null)
+   command "find"; arguments ["home"]; remembered null; app "Clock"
+
+=> Description(title=Look for “home” in the app in front, fields=[], done=Looked for “home” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["home"]; remembered null; app "the app in front"
+
+=> Description(title=Look for “hello” in Clock, fields=[], done=Looked for “hello” in Clock, app=Clock, change=null)
+   command "find"; arguments ["hello", "world"]; remembered null; app "Clock"
+
+=> Description(title=Look for “hello” in the app in front, fields=[], done=Looked for “hello” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["hello", "world"]; remembered null; app "the app in front"
+
+=> Description(title=Look for “” in Clock, fields=[], done=Looked for “” in Clock, app=Clock, change=null)
+   command "find"; arguments ["--text=", "--desc=label"]; app "Clock"
+
+=> Description(title=Look for “” in the app in front, fields=[], done=Looked for “” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["--text=", "--desc=label"]; app "the app in front"
+
+=> Description(title=Look for “label” in Clock, fields=[], done=Looked for “label” in Clock, app=Clock, change=null)
+   command "find"; arguments #9 | ["--at=1,2", "--text=label"]; app "Clock"
+
+=> Description(title=Look for “label” in the app in front, fields=[], done=Looked for “label” in the app in front, app=the app in front, change=null)
+   command "find"; arguments #9 | ["--at=1,2", "--text=label"]; app "the app in front"
+
+=> Description(title=Look for something with “part” in Clock, fields=[], done=Looked for something with “part” in Clock, app=Clock, change=null)
+   command "find"; arguments ["--contains=part", "--res=id"]; app "Clock"
+
+=> Description(title=Look for something with “part” in the app in front, fields=[], done=Looked for something with “part” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["--contains=part", "--res=id"]; app "the app in front"
+
+=> Description(title=Look for the element id in Clock, fields=[], done=Looked for the element id in Clock, app=Clock, change=null)
+   command "find"; arguments ["--res=id"]; app "Clock"
+
+=> Description(title=Look for the element id in the app in front, fields=[], done=Looked for the element id in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["--res=id"]; app "the app in front"
+
+=> Description(title=Look for “words” in Clock, fields=[], done=Looked for “words” in Clock, app=Clock, change=null)
+   command "find"; arguments ["--gone", "words"]; remembered null; app "Clock"
+
+=> Description(title=Look for “words” in the app in front, fields=[], done=Looked for “words” in the app in front, app=the app in front, change=null)
+   command "find"; arguments ["--gone", "words"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for something in Clock, fields=[], done=Waited for something in Clock, app=Clock, change=null)
+   command "wait-for"; arguments [] | [""] | ["--at=bad"] | ["--into=Field", "one", "two"]; app "Clock"
+   command "wait-for"; arguments ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | ["hello", "world"] | ["--id=n1", "text"]; remembered #1 | #2 | #3 | #4 | #5; app "Clock"
+
+=> Description(title=Wait for something in the app in front, fields=[], done=Waited for something in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments [] | [""] | ["--at=bad"] | ["--into=Field", "one", "two"]; app "the app in front"
+   command "wait-for"; arguments ["n1"] | ["n1", "up"] | ["down"] | ["up"] | ["home"] | ["hello", "world"] | ["--id=n1", "text"]; remembered #1 | #2 | #3 | #4 | #5; app "the app in front"
+
+=> Description(title=Wait for “n1” in Clock, fields=[], done=Waited for “n1” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["n1"] | ["n1", "up"] | ["--id=n1", "text"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “n1” in the app in front, fields=[], done=Waited for “n1” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["n1"] | ["n1", "up"] | ["--id=n1", "text"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for “down” in Clock, fields=[], done=Waited for “down” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["down"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “down” in the app in front, fields=[], done=Waited for “down” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["down"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for “up” in Clock, fields=[], done=Waited for “up” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["up"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “up” in the app in front, fields=[], done=Waited for “up” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["up"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for “home” in Clock, fields=[], done=Waited for “home” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["home"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “home” in the app in front, fields=[], done=Waited for “home” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["home"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for “hello” in Clock, fields=[], done=Waited for “hello” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["hello", "world"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “hello” in the app in front, fields=[], done=Waited for “hello” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["hello", "world"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for “” in Clock, fields=[], done=Waited for “” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["--text=", "--desc=label"]; app "Clock"
+
+=> Description(title=Wait for “” in the app in front, fields=[], done=Waited for “” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["--text=", "--desc=label"]; app "the app in front"
+
+=> Description(title=Wait for “label” in Clock, fields=[], done=Waited for “label” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments #9 | ["--at=1,2", "--text=label"]; app "Clock"
+
+=> Description(title=Wait for “label” in the app in front, fields=[], done=Waited for “label” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments #9 | ["--at=1,2", "--text=label"]; app "the app in front"
+
+=> Description(title=Wait for something with “part” in Clock, fields=[], done=Waited for something with “part” in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["--contains=part", "--res=id"]; app "Clock"
+
+=> Description(title=Wait for something with “part” in the app in front, fields=[], done=Waited for something with “part” in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["--contains=part", "--res=id"]; app "the app in front"
+
+=> Description(title=Wait for the element id in Clock, fields=[], done=Waited for the element id in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["--res=id"]; app "Clock"
+
+=> Description(title=Wait for the element id in the app in front, fields=[], done=Waited for the element id in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["--res=id"]; app "the app in front"
+
+=> Description(title=Wait for “words” to go in Clock, fields=[], done=Waited for “words” to go in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["--gone", "words"]; remembered null; app "Clock"
+
+=> Description(title=Wait for “words” to go in the app in front, fields=[], done=Waited for “words” to go in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["--gone", "words"]; remembered null; app "the app in front"
+
+=> Description(title=Wait for something to go in Clock, fields=[], done=Waited for something to go in Clock, app=Clock, change=null)
+   command "wait-for"; arguments ["--gone", "words"]; remembered #1 | #2 | #3 | #4 | #5; app "Clock"
+
+=> Description(title=Wait for something to go in the app in front, fields=[], done=Waited for something to go in the app in front, app=the app in front, change=null)
+   command "wait-for"; arguments ["--gone", "words"]; remembered #1 | #2 | #3 | #4 | #5; app "the app in front"
+
+=> Description(title=Take a screenshot, fields=[], done=Took a screenshot of Clock, app=Clock, change=null)
+   command "shot"; app "Clock"
+
+=> Description(title=Take a screenshot, fields=[], done=Took a screenshot of the app in front, app=the app in front, change=null)
+   command "shot"; app "the app in front"
+
+=> null
+   command "unknown"

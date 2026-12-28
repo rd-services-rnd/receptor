@@ -1,0 +1,36 @@
+# Gradle and Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+.idea/
+*.iml
+
+# Native builds (apps/android/native/build.sh)
+apps/android/native/out/
+apps/android/native/work/
+
+# Relay Worker (services/relay/)
+node_modules/
+.wrangler/
+services/relay/dist-client/
+.dev.vars
+
+# Personal words the comment check bans on this machine only
+conventions/local-banned-words.txt
+.kotlin/
+
+# Design screenshots stay on the machine that took them
+docs/ux/shots/
+
+# Swift and iOS (apps/ios/)
+apps/ios/.build/
+apps/ios/.swiftpm/
+apps/ios/**/*.xcodeproj/
+apps/ios/*.xcworkspace/
+apps/ios/DeviceTeam.xcconfig
+apps/ios/PaidTeam.xcconfig

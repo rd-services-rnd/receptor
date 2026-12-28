@@ -1,0 +1,39 @@
+{
+  "refresh": { "previous": "replay", "older": "revoke" },
+  "listing": {
+    "key": "devices",
+    "required": ["device", "name", "os", "status"],
+    "optional": ["last_seen"],
+    "statuses": ["online", "asleep", "offline", "waiting_approval", "signed_out", "update_needed"]
+  },
+  "failures": { "device-offline": "UNAVAILABLE", "device-signed-out": "UNAVAILABLE", "wake_timeout": "UNAVAILABLE", "over_limit": "UNAVAILABLE" },
+  "gateway": {
+    "platformHeader": "receptor-platform",
+    "connectionRefField": "connection_ref",
+    "supportHeader": "x-receptor-device-sets",
+    "taintHeader": "x-receptor-read-on",
+    "endField": "readUntrusted"
+  },
+  "approval": {
+    "header": "x-receptor-approval",
+    "refusalHeader": "x-receptor-refusal",
+    "version": "1",
+    "fields": ["id", "name", "ttlMs", "connectionRef"],
+    "receipt": "200 /authorize/wait?id=",
+    "receiptTimeoutMs": 10000,
+    "approvalTimeoutMs": 180000,
+    "reasons": ["offline", "update_needed", "pairing_closed", "no_receipt", "approval_expired", "client_unreadable", "paused", "declined", "expired", "over_limit", "invalid_reply"],
+    "json": {
+      "accept": "application/json",
+      "statusField": "status",
+      "statuses": ["waiting", "answered", "refused"],
+      "fields": { "waiting": ["id"], "answered": ["location"], "refused": [] },
+      "optionalFields": { "waiting": ["matchNumber"], "refused": ["reason"] }
+    }
+  },
+  "transfer": { "path": "/f/device.", "proof": "x-receptor-transfer", "source": "x-receptor-source", "filename": "x-receptor-filename" },
+  "files": {
+    "fetch": { "name": "files fetch", "flags": { "to": true }, "audit": "files.fetch" },
+    "share": { "name": "files share", "flags": { "device": true } }
+  }
+}

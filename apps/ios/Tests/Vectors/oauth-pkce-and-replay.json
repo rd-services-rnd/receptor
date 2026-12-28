@@ -1,0 +1,50 @@
+{
+  "pkce": [
+    {"verifier": "", "sha256Base64Url": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU", "sha256Hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+    {"verifier": "verifier", "sha256Base64Url": "iMnq5o6zALKXGivsnlom_0F5_WYda32GHkxlV7mq7hQ", "sha256Hex": "88c9eae68eb300b2971a2bec9e5a26ff4179fd661d6b7d861e4c6557b9aaee14"},
+    {"verifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "sha256Base64Url": "FgtOQz44TgXlN9xZtGf3yyQD8CFNsVxdtYhio_EVbS4", "sha256Hex": "160b4e433e384e05e537dc59b467f7cb2403f0214db15c5db58862a3f1156d2e"},
+    {"verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk", "sha256Base64Url": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", "sha256Hex": "13d31e961a1ad8ec2f16b10c4c982e0876a878ad6df144566ee1894acb70f9c3"},
+    {"verifier": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._~", "sha256Base64Url": "_IwWJgAze59fHDPLwB084y7wcGV925rpkaEoftetbdM", "sha256Hex": "fc8c162600337b9f5f1c33cbc01d3ce32ef070657ddb9ae991a1287ed7ad6dd3"}
+  ],
+  "replay": [
+    {"usedRefreshToken": "refresh-1", "successorAccessHash": "6762f65455db85eb39ce6ed04355d710bd03b5d0316aef92dc0846cd5dd72b56", "successorRefreshHash": "f865a88f563b9fbc4c224f6fbabd2ec9f810efefc61b212bda20ee64a6fb2840", "accessToken": "access-2", "refreshToken": "refresh-2", "sealedReply": "m+7T0rW+SVtnbSVImfGJFgs9gJq20WhGOdOad5ESR6FrbA=="},
+    {"usedRefreshToken": "rt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "successorAccessHash": "b9ee443bfb6559ae29143cdbbd23de42c855bfd267bf0a097e7073b4e9eb386a", "successorRefreshHash": "997102e559fe13087572606dcfceed82a854f9fc4731ff875cbe06eca438f5f3", "accessToken": "at_1234567890", "refreshToken": "rt_0987654321", "sealedReply": "O4N3Yp/N8iDNO2sn+vLlVYJKBIOj2frgLT2XQhoDYf1bFqFfU3nSeCeIBQ=="},
+    {"usedRefreshToken": "unicode-refresh-é-☃", "successorAccessHash": "890cc4116f37a81d9ccbfd0fbf4b31b918f8a2804c85acde8b41f7ebc8e7b9c5", "successorRefreshHash": "377dab02da5b9effe6f30064c0dd717ef0891a2e478feb325351a73937b4194a", "accessToken": "access-ü", "refreshToken": "refresh-λ", "sealedReply": "zw3T/eOORRbwhN47YaeOPDnpbdt0lCs+vF6/Fn9ipSONrC0p"}
+  ],
+  "uriCases": [
+    "",
+    "not a uri",
+    "https://",
+    "https://client.example/cb",
+    "HTTPS://client.example/cb",
+    "https://client.example/cb#fragment",
+    "http://localhost/cb",
+    "http://localhost:1234/cb",
+    "http://localhost:5678/cb",
+    "http://LOCALHOST:1234/cb",
+    "http://127.0.0.1/cb?a=1",
+    "http://127.0.0.1:80/cb?a=1",
+    "http://127.0.0.1/cb?a=2",
+    "http://127.0.0.1/cb#fragment",
+    "http://[::1]:1234/cb",
+    "http://[::1]:5678/cb",
+    "http://[::1]/cb",
+    "http://remote.example/cb",
+    "HTTP://localhost/cb",
+    "com.example:/callback",
+    "com.example:callback",
+    "com.example:callback#fragment",
+    "custom:callback",
+    "file:/path",
+    "data:text/plain,hello",
+    "javascript:alert(1)",
+    "https://client.example/%zz",
+    "//client.example/cb",
+    "http://localhost/cb?",
+    "http://localhost/cb",
+    "http://localhost:80/cb",
+    "http://localhost/cb/",
+    "https://bad host/cb"
+  ],
+  "uriMatrixSha256": "911ce24347a3327844d758e334a0ebe19b4dd186e608016606c84746935eab88"
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "../client/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node", "@cloudflare/workers-types"]
+  },
+  "include": ["worker-globals.d.ts", "client", "browser", "e2e"]
+}

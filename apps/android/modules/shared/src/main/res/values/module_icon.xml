@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="module_background">#10231C</color>
+    <color name="module_ink">#F3F6F4</color>
+    <color name="module_accent">#7BD9A4</color>
+</resources>

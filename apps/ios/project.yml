@@ -1,0 +1,174 @@
+name: Receptor
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  bundleIdPrefix: app.receptor
+configs:
+  Debug: debug
+  Release: release
+  Device: release
+  AppStore: release
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+packages:
+  Receptor:
+    path: .
+targets:
+  Receptor:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ReceptorApple
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios
+        PRODUCT_NAME: Receptor
+        RECEPTOR_APS_ENVIRONMENT: development
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ReceptorApple/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Receptor
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Receptor asks for Face ID before an agent gets wider access or a request is approved.
+        INFOPLIST_KEY_NSCameraUsageDescription: An agent you choose can take a photo only when you approve each one.
+        INFOPLIST_KEY_NSContactsUsageDescription: Agents you choose can read your contacts. They can add, edit or delete one only when you approve.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Agents you choose can read your calendars. They can add, edit or delete an event only when you approve.
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Agents you choose can read your reminders. They can change one only when you approve.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Receptor gives an agent your location only when you have shared Location with it.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Receptor shares the photos you choose with agents you connect.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save photos and videos from your agents.
+        INFOPLIST_KEY_NSMotionUsageDescription: Receptor shares motion readings with agents only when you have shared Motion with them.
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Receptor shows your averages and trends. It also sends the types you allow, such as steps, workouts, sleep, heart rate, blood pressure, blood glucose, weight and nutrition, to the AI service you connect, so it can answer your health and fitness questions.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Receptor adds weight, body fat, workouts and nutrition that your AI service asks to add, only when you approve each request.
+        INFOPLIST_KEY_UIFileSharingEnabled: YES
+        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
+        CODE_SIGN_ENTITLEMENTS: ReceptorApple/Receptor.entitlements
+      configs:
+        Debug:
+          INFOPLIST_KEY_NSLocalNetworkUsageDescription: Receptor serves agents on this device over a local address.
+        AppStore:
+          RECEPTOR_APS_ENVIRONMENT: production
+        Device:
+          RECEPTOR_APS_ENVIRONMENT: ""
+          PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios.dev
+          CODE_SIGN_ENTITLEMENTS: ReceptorApple/ReceptorDevice.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: RECEPTOR_PERSONAL_TEAM
+    configFiles:
+      AppStore: Paid.xcconfig
+      Release: Paid.xcconfig
+      Device: Device.xcconfig
+    dependencies:
+      - package: Receptor
+        product: ReceptorProtocol
+      - package: Receptor
+        product: ReceptorCore
+      - target: ReceptorWidgets
+  ReceptorWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ReceptorWidgets
+        excludes:
+          - Info.plist
+      - path: ReceptorApple/Capabilities/Intents/PauseReceptorIntent.swift
+      - path: ReceptorApple/Storage/StorageNames.swift
+      - path: ReceptorApple/Storage/SigningTeam.swift
+      - path: ReceptorApple/Storage/StorageFolder.swift
+      - path: ReceptorApple/Storage/AppLog.swift
+      - path: ReceptorApple/UI/Common/TimeText.swift
+      - path: ReceptorApple/UI/Mark/ReceptorMark.swift
+      - path: ReceptorApple/UI/Theme/ReceptorPalette.swift
+      - path: ReceptorApple/UI/Theme/ReceptorType.swift
+      - path: ReceptorApple/UI/Theme/Dimens.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios.widgets
+        PRODUCT_NAME: ReceptorWidgets
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ReceptorWidgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Receptor
+        SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: ReceptorWidgets/ReceptorWidgets.entitlements
+      configs:
+        Device:
+          PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios.dev.widgets
+          CODE_SIGN_ENTITLEMENTS: ReceptorWidgets/ReceptorWidgetsDevice.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: RECEPTOR_PERSONAL_TEAM
+    configFiles:
+      AppStore: Paid.xcconfig
+      Release: Paid.xcconfig
+      Device: Device.xcconfig
+    dependencies:
+      - package: Receptor
+        product: ReceptorCore
+  ReceptorAppleTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ReceptorAppleTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios.tests
+    dependencies:
+      - target: Receptor
+  ReceptorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: ReceptorUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.ios.uitests
+        TEST_TARGET_NAME: Receptor
+    dependencies:
+      - target: Receptor
+schemes:
+  Receptor:
+    build:
+      targets:
+        Receptor: all
+    test:
+      targets:
+        - ReceptorAppleTests
+        - ReceptorUITests
+  Receptor Paid:
+    build:
+      targets:
+        Receptor: all
+    run:
+      config: Release
+    archive:
+      config: AppStore
+  Receptor Device:
+    build:
+      targets:
+        Receptor: all
+    run:
+      config: Device
+    profile:
+      config: Device
+    analyze:
+      config: Device
+    archive:
+      config: Device

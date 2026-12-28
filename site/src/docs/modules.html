@@ -1,0 +1,29 @@
+title: Receptor modules
+description: Install optional Android modules for screen access, texts and code.
+<h1>Optional Android modules</h1>
+<p class="intro">You can add abilities to Receptor by installing extra Android apps called modules. An APK is an Android app installation file. Install only the modules you need, then review them in Receptor under Settings → Modules. Approve their declared access with your fingerprint.</p>
+<p>Android permissions, sharing with each connected AI, and the AI's <a href="/permissions#android">mode</a> control use of the modules.</p>
+<p>To stop using a module, revoke its approval in Settings → Modules or uninstall it using Android. Review Activity and the affected abilities afterwards. Updates may require you to review a changed module again.</p>
+<h2 id="screen">Screen</h2>
+<p>Screen lets an AI read, tap and type in apps. For example, it could fill in a form. Install <a href="https://receptor.sh/install#module-screen">Receptor Screen</a>, review it in Settings → Modules, enable its Android accessibility service and share Screen with the AI.</p>
+<p>Check that Screen appears as approved and that the AI can answer when you ask what is on the screen of an allowed app. Choose Apps to avoid in Screen and hide any other apps you do not want the AI to use. A permitted app can contact people or change information using its own controls. Secure windows and sensitive fields can prevent screen access. See <a href="/permissions#apps">actions in apps</a>.</p>
+<p>While an AI is using an app, a small label at the top of the screen shows its name. Tap Stop there to pause that AI. It stays paused until you resume it in Receptor.</p>
+<h2 id="texts">Texts</h2>
+<p>Texts adds reading and sending SMS messages. Install <a href="https://receptor.sh/install#module-texts">Receptor Texts</a>, review it in Settings → Modules, allow the Android SMS permissions and share the ability with the AI. Check the module is approved and ask your AI to find a message you are happy to share. Screen accessibility is not needed. You choose who the AI can text and when it must ask first. Receptor records sent texts in Activity.</p>
+<h2 id="code">Code</h2>
+<p>Code lets a connected AI run scripts on the phone. Each AI runs its processes and keeps its workspace in a sandbox, a separate Android app. Running scripts and reaching sites are separate choices.</p>
+<ol>
+<li>Install <a href="https://receptor.sh/install#connection-service">Receptor Code and all eight sandbox apps</a>. Android can only keep scripts apart if they run in different apps, so each sandbox is its own small app. Four can use the internet and four can't.</li>
+<li>Review Code in Settings → Modules and approve it with your fingerprint. Choose Trusted, Autopilot or Full access on the AI's page, or turn on code in Custom. See <a href="/permissions#android">modes</a>.</li>
+<li>Check the AI's page for its sandbox.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th scope="col">Mode</th><th scope="col">Sandbox and internet access</th></tr></thead><tbody>
+<tr><th scope="row">Trusted</th><td>Uses an offline sandbox. Scripts cannot reach the internet.</td></tr>
+<tr><th scope="row">Autopilot</th><td>Uses an offline sandbox. Scripts can reach allowed sites through Receptor.</td></tr>
+<tr><th scope="row">Full access</th><td>Uses an online sandbox with direct access to any site.</td></tr>
+</tbody></table></div>
+<p>There are four offline and four online slots. Each code-running AI needs a suitable free slot. If those slots are occupied, another AI must wait until one is freed. Code can use phone abilities shared with the AI through Receptor.</p>
+<p>Sandbox workspaces can contain files and scripts. Removing a sandbox app can remove its app data, so keep any files you need first.</p>
+<h2 id="pin-unlock">PIN Unlock</h2>
+<p>PIN Unlock stores saved PINs and works with Screen to enter them. Install and review <a href="https://receptor.sh/install#pin-unlock">PIN Unlock</a> and <a href="https://receptor.sh/install#module-screen">Screen</a>. Save a PIN in PIN Unlock after approving the modules. Check the chosen app and settings in PIN Unlock before use. Forget a saved PIN there when it is no longer needed. Saved app PIN use normally asks for your fingerprint, unless you choose to allow use at any time. Unlocking the phone with a saved lock-screen PIN needs the separate Unlock with your PIN switch. The AI must also be in Full access, or be a Custom AI you gave that ability to. It can then unlock without asking each time. Enable it only if you want that access.</p>
+<p class="next"><a class="link-onward" href="/automations">Set up an automation</a></p>

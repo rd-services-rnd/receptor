@@ -1,0 +1,50 @@
+{
+  "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBK3GWdv/fbVlOhhPMkYbFDiGXmAn3LY5YfxHIvOCQIvVlaCzbq0FmUy3/p+ApwE8lBjuiOYFd2PWCcdVX1/okw==",
+  "relayVector": {
+    "phoneId": "0123456789ab",
+    "seq": 42,
+    "kind": "revoke",
+    "ref": "abcd2345",
+    "statement": "receptor-relay-v1\nnarrow\n0123456789ab\n42\nrevoke\nabcd2345",
+    "signature": "luY22Fvufw2ducDx-5g-d9P-EjBZMY64edr0ldY5b6dzLcqSgw0eOSz1drytQj34tWjURElojaSN3cW4KPYU8A",
+    "highSSignature": "luY22Fvufw2ducDx-5g-d9P-EjBZMY64edr0ldY5b6eM0jVsfPLhx9MKiUNSvcIHB34maV2vEOBl3AUK020QYQ"
+  },
+  "signedCases": [
+    {
+      "phoneId": "0123456789ab",
+      "seq": 1,
+      "kind": "pause",
+      "ref": "",
+      "statement": "receptor-relay-v1\nnarrow\n0123456789ab\n1\npause\n",
+      "signature": "9T0-1M4Imt71BmaJ5FxqVpiu4S7RYAkMdeQDegXfYz8wJLL2OO-FUJEpo_StBHhuxnFaXGi-k1qHMg6pYREnNA",
+      "wireJson": "{\"seq\":1,\"kind\":\"pause\",\"ref\":\"\",\"signature\":\"9T0-1M4Imt71BmaJ5FxqVpiu4S7RYAkMdeQDegXfYz8wJLL2OO-FUJEpo_StBHhuxnFaXGi-k1qHMg6pYREnNA\"}"
+    },
+    {
+      "phoneId": "0123456789ab",
+      "seq": 2,
+      "kind": "revoke",
+      "ref": "conn1234",
+      "statement": "receptor-relay-v1\nnarrow\n0123456789ab\n2\nrevoke\nconn1234",
+      "signature": "t6QvwRAZevMA5QWGsNh8mRBD9ncbfyNJvFtClsLjn3JokHVxF2ESFKAXe5IZ5nm1lB9CEQEfEQ5ryvjs4G-8XA",
+      "wireJson": "{\"seq\":2,\"kind\":\"revoke\",\"ref\":\"conn1234\",\"signature\":\"t6QvwRAZevMA5QWGsNh8mRBD9ncbfyNJvFtClsLjn3JokHVxF2ESFKAXe5IZ5nm1lB9CEQEfEQ5ryvjs4G-8XA\"}"
+    },
+    {
+      "phoneId": "0123456789ab",
+      "seq": 3,
+      "kind": "disconnect_all",
+      "ref": "",
+      "statement": "receptor-relay-v1\nnarrow\n0123456789ab\n3\ndisconnect_all\n",
+      "signature": "ESYNitsyAh-xBDheWWCuqTNzqM1htE1xoEHJzttYxmMPfHUqTlGPiU4jcKUTnVDWZmvQ3s5u3xNBG6hGojdDNw",
+      "wireJson": "{\"seq\":3,\"kind\":\"disconnect_all\",\"ref\":\"\",\"signature\":\"ESYNitsyAh-xBDheWWCuqTNzqM1htE1xoEHJzttYxmMPfHUqTlGPiU4jcKUTnVDWZmvQ3s5u3xNBG6hGojdDNw\"}"
+    },
+    {
+      "phoneId": "0123456789ab",
+      "seq": 4,
+      "kind": "pause_agent",
+      "ref": "agent99",
+      "statement": "receptor-relay-v1\nnarrow\n0123456789ab\n4\npause_agent\nagent99",
+      "signature": "E6R_Yl9IBMKPmu5QC5L6f_Mnrt6C7RNScwjjlDMYZ-8TytJnAKUuKQQUxMJWVbO5m8JgJ_bQkhwcSrnDmybq3w",
+      "wireJson": "{\"seq\":4,\"kind\":\"pause_agent\",\"ref\":\"agent99\",\"signature\":\"E6R_Yl9IBMKPmu5QC5L6f_Mnrt6C7RNScwjjlDMYZ-8TytJnAKUuKQQUxMJWVbO5m8JgJ_bQkhwcSrnDmybq3w\"}"
+    }
+  ]
+}

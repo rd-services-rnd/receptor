@@ -1,0 +1,46 @@
+title: Android MCP server
+description: Connect an MCP client to Android with or without a Receptor account.
+<h1>Android MCP server</h1>
+<p class="intro">Receptor provides a Model Context Protocol (MCP) server that lets an AI client request phone operations. The phone owner approves the connection and controls its access.</p>
+<p>Receptor for Android is available by private invitation. You need Android 14 or later and a fingerprint. <a href="https://receptor.sh/install#android">Install Receptor</a> and complete setup. The base app works without the optional Code module. For iPhone, follow the <a href="/iphone">iPhone guide</a>. The <a href="/developers">developer guide</a> introduces both platforms.</p>
+<h2 id="hosted">Connect over the internet</h2>
+<ol>
+<li>Follow <a href="/connect">Set up Android</a> to sign in and link your phone.</li>
+<li>In your MCP client's remote server or connector setup, add <code>https://mcp.receptor.sh/mcp</code> and follow its sign-in prompts.</li>
+<li>Keep the connection screen open on your phone. Choose your phone in the client, match the number and approve with your fingerprint.</li>
+</ol>
+<p>See <a href="/connections#clients">client setup instructions</a> for Claude, ChatGPT and other clients.</p>
+<p>This address works with AI apps in the cloud, such as Claude on the web. Requests and replies pass through Receptor and Cloudflare, which could read them. See <a href="https://receptor.sh/security">security</a>.</p>
+<h2 id="other-ways">Other ways to connect</h2>
+<p>On Android, you can also connect without a Receptor account. An iPhone always uses our server.</p>
+<p>Tap Connect an agent, then Other ways to connect on the sign-in screen. If you already have an address, tap See all beside Agents on the home screen. In Connections, tap Other ways to connect under How they reach it.</p>
+<h3 id="tailscale">Tailscale</h3>
+<ol>
+<li>Connect Tailscale on the phone and the computer running your MCP client, using the same Tailscale network.</li>
+<li>In Other ways to connect, choose Tailscale to see the phone's private address.</li>
+<li>Add the address shown on the phone to your client. For example, Claude Code can use the command shown on the phone, in this form.</li>
+</ol>
+<pre><code>claude mcp add --transport http phone --scope user http://&lt;phone-tailscale-ip&gt;:8977/mcp</code></pre>
+<p>Replace the placeholder with the phone's Tailscale address. Open Claude Code, run <code>/mcp</code> and choose <code>phone</code> to sign in. Match the number and approve on the phone. Claude and ChatGPT cloud connectors cannot reach a private Tailscale address. Use a client on your Tailscale network and keep the private port off the public internet.</p>
+<h3 id="own-address">Your own web address</h3>
+<p>Use a trusted computer on the phone's Tailscale network as a forwarder. Give the phone its own fixed public name and forward the whole site to <code>http://&lt;phone-ip&gt;:8978</code>. Restrict access to port 8978 to that computer in your Tailscale policy. Keep the public Host header intact. Keep the forwarder running and do not publish port 8977 or forward a router port directly to the phone.</p>
+<p>Whoever terminates HTTPS can read requests, replies and credentials and act as a connected agent. Choose a provider you trust. Disable request capture, caching and logs of headers, bodies and query strings. Limit abusive traffic at the public edge.</p>
+<p>In Other ways to connect, choose Your own web address. Enter the HTTPS address, tap Save address and confirm with your fingerprint. Tap Check this address. Copy the address ending in <code>/mcp</code> into your client. Keep Receptor open while you sign in and approve the connection.</p>
+<p>If your client needs a key, tap Create access key. Save it in the client's secret store and send it only as a Bearer token.</p>
+<h3 id="own-server">Your own Receptor server</h3>
+<p>Whoever runs the server can read requests and replies. In Other ways to connect, choose Your own Receptor server. Scan the code or paste the setup link from your server. Check the host and code against your computer. Tap Use this server and confirm with your fingerprint. Follow the sign-in steps on your phone.</p>
+<h3 id="terminal">Terminal app on this phone</h3>
+<p>In Other ways to connect, tap Use a terminal app on this phone. Copy the address into an MCP client running on the same phone, for example in Termux. The Claude and ChatGPT apps can't use this address.</p>
+<p>Start signing in from the client within five minutes of leaving Receptor. Return to Receptor, match the number and approve with your fingerprint. If time runs out, return to Terminal app on this phone. Start sign-in again from your client.</p>
+<h2 id="tool-calls">MCP tool calls</h2>
+<p><code>exec</code> runs a command. <code>view</code> presents an allowed file. These examples are the <code>params</code> objects for MCP <code>tools/call</code> requests, not complete JSON-RPC messages. A client normally constructs the request and handles sign-in for you.</p>
+<h3 id="direct-call">Direct Android connection</h3>
+<pre><code>{"name":"exec","arguments":{"cmd":"receptor status"}}
+{"name":"view","arguments":{"path":"/path/to/allowed/file.txt","lines":"1-20"}}</code></pre>
+<h3 id="hosted-call">Through our server</h3>
+<p>A device handle is the identifier the hosted server assigns to a phone in your connection. Choose one from the server's <code>initialize</code> instructions or <code>server/discover</code> response. Include it in every hosted tool call. <code>tools/list</code> returns the tools and input schemas. Replace the handle and file path in this example with values available to your connection.</p>
+<pre><code>{"name":"exec","arguments":{"device":"&lt;device-handle&gt;","cmd":"receptor status"}}
+{"name":"view","arguments":{"device":"&lt;device-handle&gt;","path":"/path/to/allowed/file.txt","lines":"1-20"}}</code></pre>
+<p>For a hosted connection, <code>receptor devices</code> through <code>exec</code> lists device handles and statuses. Supply a current handle even for that call. If a handle is stale, refresh the server instructions and choose a listed device. If the device is offline, open Receptor on the phone and check its connection before trying again. A direct connection targets the phone at its address and does not take a device handle.</p>
+<p><code>view</code> can read files only within the calling agent's permitted file roots. Use an allowed path returned by a command. A path outside those roots is refused.</p>
+<p>A status call reports access and available abilities. If a call is refused, read its reason and any suggested fix, and let the owner decide whether to change access. See <a href="/commands">command discovery</a> and <a href="/permissions">permissions</a>. Without code access, <code>exec</code> runs one Receptor command at a time. If a call that could have side effects times out, check <a href="/activity">Activity</a> before trying again.</p>

@@ -1,0 +1,3 @@
+CLERK_ISSUER=https://fond-spider-1678.clerk.accounts.dev
+CLERK_JWKS_URL=https://fond-spider-1678.clerk.accounts.dev/.well-known/jwks.json
+CLERK_PUBLISHABLE_KEY=pk_test_Zm9uZC1zcGlkZXItMTY3OC5jbGVyay5hY2NvdW50cy5kZXYk

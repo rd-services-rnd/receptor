@@ -1,0 +1,28 @@
+title: Build with Receptor
+description: Connect an MCP client and build a useful phone workflow.
+<h1>Build with Receptor</h1>
+<p class="intro">Receptor lets an AI application use your phone through the Model Context Protocol (MCP). An MCP client is an application that connects to an MCP server and calls its tools. The phone owner approves each connection and chooses what its agent can do.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need a supported phone, Receptor installed and an MCP client that can add a remote server. Follow the <a href="/iphone">iPhone guide</a> or the <a href="/android-mcp">Android MCP server guide</a> to install and connect. Android needs Android 14 or later and a fingerprint. iPhone needs iOS 26 or later. Both are available by private invitation.</p>
+<h2 id="request-path">How a request travels</h2>
+<ol class="request-flow" aria-label="Hosted request path">
+<li><strong>AI client</strong><span>Calls an MCP tool</span></li>
+<li><strong>Our server</strong><span>Routes the request to a selected phone</span></li>
+<li><strong>Phone</strong><span>Checks access and returns a result</span></li>
+</ol>
+<p><a href="https://receptor.sh/hosted">Our server</a> works with AI apps in the cloud and provides a dashboard. Requests and replies pass through Receptor and Cloudflare, which could read them. On Android, a client on the same private Tailscale network can connect directly. Android also offers Your own web address through infrastructure you operate. Its HTTPS provider can read traffic and credentials.</p>
+<h2 id="first-call">Make a first call</h2>
+<ol>
+<li>Connect your client and approve it on the phone. Read only is a useful starting mode.</li>
+<li>Ask the client to run <code>receptor status</code> using <code>exec</code>, the MCP tool that runs commands. The result reports access and the agent's available abilities.</li>
+<li>Run <code>receptor skill</code> for guidance, then use <code>receptor help</code> and command help to discover what is available.</li>
+</ol>
+<h3 id="request-example">Example hosted request</h3>
+<p>First complete client sign-in and phone approval. The client sends its access token in the Authorization header. A device handle is the identifier the hosted server assigns to a phone in your connection. Use the handle returned in the server's instructions. After MCP initialisation, a client using protocol version <code>2025-11-25</code> can send this JSON-RPC body to the hosted MCP address with <code>MCP-Protocol-Version: 2025-11-25</code>.</p>
+<pre><code>{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"exec","arguments":{"device":"&lt;device-handle&gt;","cmd":"receptor status"}}}</code></pre>
+<p>A successful result contains command output and exit code 0. For example, the Android response has a <code>structuredContent</code> object with <code>exit_code</code>, <code>output</code>, <code>truncated</code>, <code>output_path</code> and <code>duration_ms</code>. Its output includes access and abilities. A tool error can set <code>isError</code> and include a refusal or an offline reason. Check that result, rather than treating a successful HTTP response as a successful command.</p>
+<p>The MCP server exposes two tools. <code>exec</code> runs a command and <code>view</code> presents an allowed file. On iPhone, <code>exec</code> accepts one Receptor command. On Android, an agent without code access also runs one Receptor command at a time. Shell scripts require the optional <a href="/modules#code">Code components</a> and a mode that permits code: Trusted or above, or Custom with code turned on. See <a href="/permissions#android">Android modes</a>.</p>
+<p>A direct Android connection identifies the phone without a device handle. See <a href="/android-mcp#tool-calls">tool call examples</a> and the <a href="/commands">command reference</a>.</p>
+<h2 id="access">Handle access and refusals</h2>
+<p>Phone permissions, the owner's sharing choices and the agent's mode all affect a call. A refusal is a result to show the owner, not a reason to retry with another route. Read the reason and any suggested fix, then let the owner decide whether to change access on the phone. Check the result before reporting that an action succeeded. If a call that could have side effects times out, check <a href="/activity">Activity</a> before trying again. See <a href="/permissions">permissions</a> and <a href="/automations">Android automations</a>.</p>
+<p>For example, <code>receptor notif list</code> on Android needs Notifications shared and Android notification access. Notification content returned to the client leaves the phone for the AI service.</p>

@@ -1,0 +1,137 @@
+name: Broker device checks
+
+on:
+  pull_request:
+    paths:
+      - "apps/android/broker/src/main/kotlin/app/receptor/broker/upgrade/**"
+      - "apps/android/broker/src/main/kotlin/app/receptor/broker/storage/BrokerSchema*.kt"
+      - "apps/android/broker/src/test/resources/schema-fixtures/**"
+      - "apps/android/broker/src/androidTest/**"
+      - "apps/android/broker/src/debug/**"
+      - "apps/android/broker/src/main/kotlin/app/receptor/broker/ui/**"
+      - "apps/android/broker/src/main/kotlin/app/receptor/broker/approval/**"
+      - "apps/android/broker/src/main/res/**"
+      - "apps/android/uikit/**"
+      - "apps/android/modules/pin/**"
+      - "apps/android/modules/screen/**"
+      - "apps/android/modules/sms/**"
+      - "apps/android/modules/places/**"
+      - "apps/android/runtime/src/main/kotlin/app/receptor/runtime/PermissionActivity.kt"
+      - "apps/android/runtime/src/androidTest/**"
+      - "apps/android/gradle/libs.versions.toml"
+      - ".github/workflows/device-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: device-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/android/cli/.go-version
+          cache: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0 platform-tools emulator system-images;android-36;aosp_atd;x86_64"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Debug APKs
+        working-directory: apps/android
+        run: |
+          ./gradlew -Preceptor.relayNarrowKey= :broker:assembleDebug :broker:assembleDebugAndroidTest :modules:pin:assembleDebug :modules:pin:assembleDebugAndroidTest :modules:screen:assembleDebug :modules:screen:assembleDebugAndroidTest :modules:sms:assembleDebug :modules:sms:assembleDebugAndroidTest :modules:places:assembleDebug :modules:places:assembleDebugAndroidTest :runtime:assembleDebug :runtime:assembleDebugAndroidTest
+          ./gradlew --stop
+
+      - name: Make room for the emulator's data
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+
+      - name: Start the emulator
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          set -euo pipefail
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo no | avdmanager create avd --name upgrade --package "system-images;android-36;aosp_atd;x86_64" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd upgrade -no-window -no-audio -no-boot-anim -no-snapshot -cores 2 -memory 3072 -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator=$!
+          sleep 10
+          kill -0 "$emulator"
+          timeout 300 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+
+      - name: Install the debug apps
+        working-directory: apps/android
+        run: |
+          for apk in broker/build/outputs/apk/{debug/broker-debug,androidTest/debug/broker-debug-androidTest}.apk; do
+            adb install -r "$apk"
+          done
+
+      - name: Every instrumentation
+        run: |
+          set -euo pipefail
+          runners=$(adb shell pm list instrumentation app.receptor.broker | tr -d '\r' | sed -n 's/^instrumentation:\([^ ]*\) .*/\1/p')
+          test "$(wc -l <<< "$runners")" -ge 7
+          runners="$runners app.receptor.module.pin.test/app.receptor.module.pin.PinPictureInstrumentation app.receptor.module.screen.test/app.receptor.module.screen.ScreenPictureInstrumentation app.receptor.module.screen.test/app.receptor.module.screen.LeaveDialogInstrumentation app.receptor.module.sms.test/app.receptor.module.sms.TextsPictureInstrumentation app.receptor.module.places.test/app.receptor.module.places.PlacesPictureInstrumentation app.receptor.runtime.test/app.receptor.runtime.PermissionInstrumentation"
+          failed=0
+          for runner in $runners; do
+            echo "::group::${runner##*.}"
+            package=${runner%%.test/*}
+            if [[ "$package" != app.receptor.broker ]]; then
+              module=${package##*.}
+              project=apps/android/modules/$module
+              if [[ "$module" = runtime ]]; then project=apps/android/runtime; fi
+              for apk in "$project/build/outputs/apk"/{debug/$module-debug,androidTest/debug/$module-debug-androidTest}.apk; do
+                adb install -r "$apk"
+              done
+            fi
+            adb shell pm clear "$package"
+            timeout 900 adb shell am instrument -w -r "$runner" < /dev/null | tr -d '\r' | tee "$RUNNER_TEMP/checks.txt" || true
+            echo "::endgroup::"
+            if ! grep -qx 'INSTRUMENTATION_CODE: -1' "$RUNNER_TEMP/checks.txt"; then
+              echo "::error::${runner##*.} failed"
+              failed=1
+            fi
+            if [[ "$runner" = *PictureInstrumentation ]]; then
+              mkdir -p "$RUNNER_TEMP/pictures/$package"
+              adb exec-out run-as "$package" tar -C files/pictures -cf - . | tar -C "$RUNNER_TEMP/pictures/$package" -xf - || failed=1
+            fi
+          done
+          exit "$failed"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: changed-pictures
+          retention-days: 14
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+
+      - name: Show the logs of a failed run
+        if: failure()
+        run: |
+          free -m
+          df -h "$RUNNER_TEMP"
+          tail -50 "$RUNNER_TEMP/emulator.log" || true
+          timeout 30 adb shell 'dumpsys window displays | grep -E "mCurrentFocus|mFocusedApp"; dumpsys activity lastanr | head -20' || true
+          timeout 30 adb logcat -d -s ReceptorBroker ReceptorUpgradeTest ReceptorBoundaryTest ReceptorSmokeTest AndroidRuntime Watchdog || true

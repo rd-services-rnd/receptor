@@ -1,0 +1,836 @@
+# tap: target
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--at: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--nth: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing what to tap: --text, an element id or --at x,y
+   arguments []; --at null; --nth null | "0" | "-1"
+
+=> UsageException: --nth needs a whole number, got ''
+   --at null; --nth ""
+
+=> UsageException: --nth needs a whole number, got 'bad'
+   --at null; --nth "bad"
+
+=> UsageException: --nth needs a whole number, got '1.5s'
+   --at null; --nth "1.5s"
+
+=> UsageException: --nth needs a whole number, got '7d'
+   --at null; --nth "7d"
+
+=> UsageException: --nth needs a whole number, got '8d'
+   --at null; --nth "8d"
+
+=> UsageException: --nth needs a whole number, got '9223372036854775807s'
+   --at null; --nth "9223372036854775807s"
+
+=> CommandFailure: exit 2: points look like 540,1200
+   --at "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> element:n1
+   arguments ["n1"] | ["n1", "sideways"]; --at null; --nth null | "0" | "-1"
+
+=> element:1,2
+   arguments ["1,2", "3,4"]; --at null; --nth null | "0" | "-1"
+
+=> element:down
+   arguments ["down"]; --at null; --nth null | "0" | "-1"
+
+=> element:back
+   arguments ["back"]; --at null; --nth null | "0" | "-1"
+
+=> element:all
+   arguments ["all"]; --at null; --nth null | "0" | "-1"
+
+=> element:abcdef
+   arguments ["abcdef"]; --at null; --nth null | "0" | "-1"
+
+# type: target
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--into: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--wait: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing the text, with --into LABEL
+   arguments []; --into null
+
+=> field::5000
+   --into ""; --wait null
+
+=> UsageException: durations look like 5s, 500ms or 2m
+   --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --wait "" | "bad" | "7d" | "8d"
+
+=> field::0
+   --into ""; --wait "0" | "-1"
+
+=> field::1500
+   --into ""; --wait "1.5s"
+
+=> field::600000
+   --into ""; --wait "9223372036854775807s"
+
+=> field:bad:5000
+   --into "bad"; --wait null
+
+=> field:bad:0
+   --into "bad"; --wait "0" | "-1"
+
+=> field:bad:1500
+   --into "bad"; --wait "1.5s"
+
+=> field:bad:600000
+   --into "bad"; --wait "9223372036854775807s"
+
+=> field:0:5000
+   --into "0"; --wait null
+
+=> field:0:0
+   --into "0"; --wait "0" | "-1"
+
+=> field:0:1500
+   --into "0"; --wait "1.5s"
+
+=> field:0:600000
+   --into "0"; --wait "9223372036854775807s"
+
+=> field:-1:5000
+   --into "-1"; --wait null
+
+=> field:-1:0
+   --into "-1"; --wait "0" | "-1"
+
+=> field:-1:1500
+   --into "-1"; --wait "1.5s"
+
+=> field:-1:600000
+   --into "-1"; --wait "9223372036854775807s"
+
+=> field:1.5s:5000
+   --into "1.5s"; --wait null
+
+=> field:1.5s:0
+   --into "1.5s"; --wait "0" | "-1"
+
+=> field:1.5s:1500
+   --into "1.5s"; --wait "1.5s"
+
+=> field:1.5s:600000
+   --into "1.5s"; --wait "9223372036854775807s"
+
+=> field:7d:5000
+   --into "7d"; --wait null
+
+=> field:7d:0
+   --into "7d"; --wait "0" | "-1"
+
+=> field:7d:1500
+   --into "7d"; --wait "1.5s"
+
+=> field:7d:600000
+   --into "7d"; --wait "9223372036854775807s"
+
+=> field:8d:5000
+   --into "8d"; --wait null
+
+=> field:8d:0
+   --into "8d"; --wait "0" | "-1"
+
+=> field:8d:1500
+   --into "8d"; --wait "1.5s"
+
+=> field:8d:600000
+   --into "8d"; --wait "9223372036854775807s"
+
+=> field:9223372036854775807s:5000
+   --into "9223372036854775807s"; --wait null
+
+=> field:9223372036854775807s:0
+   --into "9223372036854775807s"; --wait "0" | "-1"
+
+=> field:9223372036854775807s:1500
+   --into "9223372036854775807s"; --wait "1.5s"
+
+=> field:9223372036854775807s:600000
+   --into "9223372036854775807s"; --wait "9223372036854775807s"
+
+=> element:n1
+   arguments ["n1"] | ["n1", "sideways"]; --into null
+
+=> element:1,2
+   arguments ["1,2", "3,4"]; --into null
+
+=> element:down
+   arguments ["down"]; --into null
+
+=> element:back
+   arguments ["back"]; --into null
+
+=> element:all
+   arguments ["all"]; --into null
+
+=> element:abcdef
+   arguments ["abcdef"]; --into null
+
+# type: text
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--into: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--wait: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> CommandFailure: exit 2: missing text
+   arguments []
+   arguments ["n1"] | ["down"] | ["back"] | ["all"] | ["abcdef"]; --into null
+
+=> n1
+   arguments ["n1"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> 3,4
+   arguments ["1,2", "3,4"]; --into null
+
+=> 1,2 3,4
+   arguments ["1,2", "3,4"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> down
+   arguments ["down"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> sideways
+   arguments ["n1", "sideways"]; --into null
+
+=> n1 sideways
+   arguments ["n1", "sideways"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> back
+   arguments ["back"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> all
+   arguments ["all"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> abcdef
+   arguments ["abcdef"]; --into "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+# swipe: points
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ms: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--wait: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing start point
+   arguments []
+
+=> CommandFailure: exit 2: points look like 540,1200
+   arguments ["n1"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+
+=> (ScreenPoint(x=1, y=2), ScreenPoint(x=3, y=4))
+   arguments ["1,2", "3,4"]
+
+# swipe: duration
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ms: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--wait: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> 300
+   --ms null
+
+=> UsageException: --ms needs a whole number, got ''
+   --ms ""
+
+=> UsageException: --ms needs a whole number, got 'bad'
+   --ms "bad"
+
+=> 0
+   --ms "0"
+
+=> -1
+   --ms "-1"
+
+=> UsageException: --ms needs a whole number, got '1.5s'
+   --ms "1.5s"
+
+=> UsageException: --ms needs a whole number, got '7d'
+   --ms "7d"
+
+=> UsageException: --ms needs a whole number, got '8d'
+   --ms "8d"
+
+=> UsageException: --ms needs a whole number, got '9223372036854775807s'
+   --ms "9223372036854775807s"
+
+# scroll: target
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--until: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing up or down
+   arguments [] | ["n1"] | ["back"] | ["all"] | ["abcdef"]
+
+=> 1,2:false
+   arguments ["1,2", "3,4"]
+
+=> null:true
+   arguments ["down"]
+
+=> n1:false
+   arguments ["n1", "sideways"]
+
+# scroll: repeats
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--until: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> once
+   --until null
+
+=> :10:10
+   --until ""; --max null
+
+=> UsageException: --max needs a whole number, got ''
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max ""
+
+=> UsageException: --max needs a whole number, got 'bad'
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max "bad"
+
+=> :0:1
+   --until ""; --max "0"
+
+=> :-1:1
+   --until ""; --max "-1"
+
+=> UsageException: --max needs a whole number, got '1.5s'
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max "1.5s"
+
+=> UsageException: --max needs a whole number, got '7d'
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max "7d"
+
+=> UsageException: --max needs a whole number, got '8d'
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max "8d"
+
+=> UsageException: --max needs a whole number, got '9223372036854775807s'
+   --until "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --max "9223372036854775807s"
+
+=> bad:10:10
+   --until "bad"; --max null
+
+=> bad:0:1
+   --until "bad"; --max "0"
+
+=> bad:-1:1
+   --until "bad"; --max "-1"
+
+=> 0:10:10
+   --until "0"; --max null
+
+=> 0:0:1
+   --until "0"; --max "0"
+
+=> 0:-1:1
+   --until "0"; --max "-1"
+
+=> -1:10:10
+   --until "-1"; --max null
+
+=> -1:0:1
+   --until "-1"; --max "0"
+
+=> -1:-1:1
+   --until "-1"; --max "-1"
+
+=> 1.5s:10:10
+   --until "1.5s"; --max null
+
+=> 1.5s:0:1
+   --until "1.5s"; --max "0"
+
+=> 1.5s:-1:1
+   --until "1.5s"; --max "-1"
+
+=> 7d:10:10
+   --until "7d"; --max null
+
+=> 7d:0:1
+   --until "7d"; --max "0"
+
+=> 7d:-1:1
+   --until "7d"; --max "-1"
+
+=> 8d:10:10
+   --until "8d"; --max null
+
+=> 8d:0:1
+   --until "8d"; --max "0"
+
+=> 8d:-1:1
+   --until "8d"; --max "-1"
+
+=> 9223372036854775807s:10:10
+   --until "9223372036854775807s"; --max null
+
+=> 9223372036854775807s:0:1
+   --until "9223372036854775807s"; --max "0"
+
+=> 9223372036854775807s:-1:1
+   --until "9223372036854775807s"; --max "-1"
+
+# key: key
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--role: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--nth: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing key
+   arguments []
+
+=> CommandFailure: exit 2: unknown key 'n1'
+   arguments ["n1"] | ["n1", "sideways"]
+
+=> CommandFailure: exit 2: unknown key '1,2'
+   arguments ["1,2", "3,4"]
+
+=> CommandFailure: exit 2: unknown key 'down'
+   arguments ["down"]
+
+=> BACK
+   arguments ["back"]
+
+=> CommandFailure: exit 2: unknown key 'all'
+   arguments ["all"]
+
+=> CommandFailure: exit 2: unknown key 'abcdef'
+   arguments ["abcdef"]
+
+# wait-for: query
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--text: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--timeout: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> CommandFailure: exit 2: say what to wait for: --text, --contains or <text>
+   arguments []; --text null
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text ""; --timeout null
+
+=> UsageException: durations look like 5s, 500ms or 2m
+   arguments []; --text "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"; --timeout "" | "bad" | "7d" | "8d"
+   arguments ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]; --timeout "" | "bad" | "7d" | "8d"
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text ""; --timeout "0" | "-1"
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text ""; --timeout "1.5s"
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text ""; --timeout "9223372036854775807s"
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "bad"; --timeout null
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "bad"; --timeout "0" | "-1"
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "bad"; --timeout "1.5s"
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "bad"; --timeout "9223372036854775807s"
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "0"; --timeout null
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "0"; --timeout "0" | "-1"
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "0"; --timeout "1.5s"
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "0"; --timeout "9223372036854775807s"
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "-1"; --timeout null
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "-1"; --timeout "0" | "-1"
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "-1"; --timeout "1.5s"
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "-1"; --timeout "9223372036854775807s"
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "1.5s"; --timeout null
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "1.5s"; --timeout "0" | "-1"
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "1.5s"; --timeout "1.5s"
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "1.5s"; --timeout "9223372036854775807s"
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "7d"; --timeout null
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "7d"; --timeout "0" | "-1"
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "7d"; --timeout "1.5s"
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "7d"; --timeout "9223372036854775807s"
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "8d"; --timeout null
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "8d"; --timeout "0" | "-1"
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "8d"; --timeout "1.5s"
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "8d"; --timeout "9223372036854775807s"
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=null):15000
+   --text "9223372036854775807s"; --timeout null
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=null):0
+   --text "9223372036854775807s"; --timeout "0" | "-1"
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=null):1500
+   --text "9223372036854775807s"; --timeout "1.5s"
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=null):600000
+   --text "9223372036854775807s"; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=n1, desc=null, res=null, role=null, nth=null):15000
+   arguments ["n1"]; --text null; --timeout null
+
+=> Selector(text=null, contains=n1, desc=null, res=null, role=null, nth=null):0
+   arguments ["n1"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=n1, desc=null, res=null, role=null, nth=null):1500
+   arguments ["n1"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=n1, desc=null, res=null, role=null, nth=null):600000
+   arguments ["n1"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=1,2 3,4, desc=null, res=null, role=null, nth=null):15000
+   arguments ["1,2", "3,4"]; --text null; --timeout null
+
+=> Selector(text=null, contains=1,2 3,4, desc=null, res=null, role=null, nth=null):0
+   arguments ["1,2", "3,4"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=1,2 3,4, desc=null, res=null, role=null, nth=null):1500
+   arguments ["1,2", "3,4"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=1,2 3,4, desc=null, res=null, role=null, nth=null):600000
+   arguments ["1,2", "3,4"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=down, desc=null, res=null, role=null, nth=null):15000
+   arguments ["down"]; --text null; --timeout null
+
+=> Selector(text=null, contains=down, desc=null, res=null, role=null, nth=null):0
+   arguments ["down"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=down, desc=null, res=null, role=null, nth=null):1500
+   arguments ["down"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=down, desc=null, res=null, role=null, nth=null):600000
+   arguments ["down"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=n1 sideways, desc=null, res=null, role=null, nth=null):15000
+   arguments ["n1", "sideways"]; --text null; --timeout null
+
+=> Selector(text=null, contains=n1 sideways, desc=null, res=null, role=null, nth=null):0
+   arguments ["n1", "sideways"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=n1 sideways, desc=null, res=null, role=null, nth=null):1500
+   arguments ["n1", "sideways"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=n1 sideways, desc=null, res=null, role=null, nth=null):600000
+   arguments ["n1", "sideways"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=back, desc=null, res=null, role=null, nth=null):15000
+   arguments ["back"]; --text null; --timeout null
+
+=> Selector(text=null, contains=back, desc=null, res=null, role=null, nth=null):0
+   arguments ["back"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=back, desc=null, res=null, role=null, nth=null):1500
+   arguments ["back"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=back, desc=null, res=null, role=null, nth=null):600000
+   arguments ["back"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=all, desc=null, res=null, role=null, nth=null):15000
+   arguments ["all"]; --text null; --timeout null
+
+=> Selector(text=null, contains=all, desc=null, res=null, role=null, nth=null):0
+   arguments ["all"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=all, desc=null, res=null, role=null, nth=null):1500
+   arguments ["all"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=all, desc=null, res=null, role=null, nth=null):600000
+   arguments ["all"]; --text null; --timeout "9223372036854775807s"
+
+=> Selector(text=null, contains=abcdef, desc=null, res=null, role=null, nth=null):15000
+   arguments ["abcdef"]; --text null; --timeout null
+
+=> Selector(text=null, contains=abcdef, desc=null, res=null, role=null, nth=null):0
+   arguments ["abcdef"]; --text null; --timeout "0" | "-1"
+
+=> Selector(text=null, contains=abcdef, desc=null, res=null, role=null, nth=null):1500
+   arguments ["abcdef"]; --text null; --timeout "1.5s"
+
+=> Selector(text=null, contains=abcdef, desc=null, res=null, role=null, nth=null):600000
+   arguments ["abcdef"]; --text null; --timeout "9223372036854775807s"
+
+# find: selector
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--text: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--nth: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> CommandFailure: exit 2: say what to find: --text, --contains, --desc or --res
+   --text null; --nth null | "0" | "-1"
+
+=> UsageException: --nth needs a whole number, got ''
+   --nth ""
+
+=> UsageException: --nth needs a whole number, got 'bad'
+   --nth "bad"
+
+=> UsageException: --nth needs a whole number, got '1.5s'
+   --nth "1.5s"
+
+=> UsageException: --nth needs a whole number, got '7d'
+   --nth "7d"
+
+=> UsageException: --nth needs a whole number, got '8d'
+   --nth "8d"
+
+=> UsageException: --nth needs a whole number, got '9223372036854775807s'
+   --nth "9223372036854775807s"
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=null)
+   --text ""; --nth null
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=0)
+   --text ""; --nth "0"
+
+=> Selector(text=, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text ""; --nth "-1"
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "bad"; --nth null
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "bad"; --nth "0"
+
+=> Selector(text=bad, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "bad"; --nth "-1"
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "0"; --nth null
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "0"; --nth "0"
+
+=> Selector(text=0, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "0"; --nth "-1"
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "-1"; --nth null
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "-1"; --nth "0"
+
+=> Selector(text=-1, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "-1"; --nth "-1"
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "1.5s"; --nth null
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "1.5s"; --nth "0"
+
+=> Selector(text=1.5s, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "1.5s"; --nth "-1"
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "7d"; --nth null
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "7d"; --nth "0"
+
+=> Selector(text=7d, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "7d"; --nth "-1"
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "8d"; --nth null
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "8d"; --nth "0"
+
+=> Selector(text=8d, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "8d"; --nth "-1"
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=null)
+   --text "9223372036854775807s"; --nth null
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=0)
+   --text "9223372036854775807s"; --nth "0"
+
+=> Selector(text=9223372036854775807s, contains=null, desc=null, res=null, role=null, nth=-1)
+   --text "9223372036854775807s"; --nth "-1"
+
+# share: path
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ttl: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max-mb: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing path
+   arguments []
+
+=> /n1
+   arguments ["n1"] | ["n1", "sideways"]
+
+=> /1,2
+   arguments ["1,2", "3,4"]
+
+=> /down
+   arguments ["down"]
+
+=> /back
+   arguments ["back"]
+
+=> /all
+   arguments ["all"]
+
+=> /abcdef
+   arguments ["abcdef"]
+
+# share: lifetime
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ttl: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max-mb: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> 3600000
+   --ttl null
+
+=> UsageException: '' isn't a duration like 30m, 2h or 7d
+   --ttl ""
+
+=> UsageException: 'bad' isn't a duration like 30m, 2h or 7d
+   --ttl "bad"
+
+=> 0
+   --ttl "0"
+
+=> UsageException: '-1' isn't a duration like 30m, 2h or 7d
+   --ttl "-1"
+
+=> UsageException: '1.5s' isn't a duration like 30m, 2h or 7d
+   --ttl "1.5s"
+
+=> 604800000
+   --ttl "7d"
+
+=> CommandFailure: exit 2: --ttl can be at most 7d
+   --ttl "8d"
+
+=> UsageException: Duration is too long
+   --ttl "9223372036854775807s"
+
+# receive: lifetime
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ttl: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max-mb: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> 3600000
+   --ttl null
+
+=> UsageException: '' isn't a duration like 30m, 2h or 7d
+   --ttl ""
+
+=> UsageException: 'bad' isn't a duration like 30m, 2h or 7d
+   --ttl "bad"
+
+=> 0
+   --ttl "0"
+
+=> UsageException: '-1' isn't a duration like 30m, 2h or 7d
+   --ttl "-1"
+
+=> UsageException: '1.5s' isn't a duration like 30m, 2h or 7d
+   --ttl "1.5s"
+
+=> 604800000
+   --ttl "7d"
+
+=> CommandFailure: exit 2: --ttl can be at most 7d
+   --ttl "8d"
+
+=> UsageException: Duration is too long
+   --ttl "9223372036854775807s"
+
+# receive: limit
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--ttl: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--max-mb: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> 500000000
+   --max-mb null
+
+=> UsageException: --max-mb needs a whole number, got ''
+   --max-mb ""
+
+=> UsageException: --max-mb needs a whole number, got 'bad'
+   --max-mb "bad"
+
+=> 1000000
+   --max-mb "0" | "-1"
+
+=> UsageException: --max-mb needs a whole number, got '1.5s'
+   --max-mb "1.5s"
+
+=> UsageException: --max-mb needs a whole number, got '7d'
+   --max-mb "7d"
+
+=> UsageException: --max-mb needs a whole number, got '8d'
+   --max-mb "8d"
+
+=> UsageException: --max-mb needs a whole number, got '9223372036854775807s'
+   --max-mb "9223372036854775807s"
+
+# revoke: target
+
+arguments: [] | ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"] | ["all"] | ["abcdef"]
+--role: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+--nth: null | "" | "bad" | "0" | "-1" | "1.5s" | "7d" | "8d" | "9223372036854775807s"
+
+=> UsageException: missing link id (from 'receptor files links') or 'all'
+   arguments []
+
+=> CommandFailure: exit 2: give at least 6 characters of the id
+   arguments ["n1"] | ["1,2", "3,4"] | ["down"] | ["n1", "sideways"] | ["back"]
+
+=> all
+   arguments ["all"]
+
+=> abcdef
+   arguments ["abcdef"]
+

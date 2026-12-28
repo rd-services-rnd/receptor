@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "app.receptor.module.code",
+  "interfaces": ["code/1"],
+  "guides": [{"topic": "code", "interface": "code/1", "digest": "sha256:69d707dbed1ea5c55ef466ff30b4368ead7b0835d72f72314ef996be348c68f1", "size": 292}],
+  "abilities": [
+    {
+      "id": "code",
+      "title": "Code",
+      "description": "Agents can run code, each in its own sandbox.",
+      "interface": "code/1",
+      "tier": "act"
+    }
+  ],
+  "grants": [
+    {
+      "id": "code",
+      "interface": "code/1",
+      "title": "Run code",
+      "description": "Each agent runs code in its own sandbox.",
+      "choices": [
+        {"id": "none", "title": "Off"},
+        {"id": "offline", "title": "Offline"},
+        {"id": "online", "title": "Online"}
+      ]
+    },
+    {
+      "id": "internet",
+      "interface": "code/1",
+      "title": "Internet access",
+      "description": "Code can send data to sites you allow.",
+      "choices": [
+        {"id": "off", "title": "Off"},
+        {"id": "allowed_sites", "title": "Allowed sites"},
+        {"id": "any_site", "title": "Any site"}
+      ]
+    }
+  ]
+}

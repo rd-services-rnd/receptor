@@ -1,0 +1,77 @@
+title: Receptor security
+description: See what your AI can access, where your data goes and how to control access to your phone.
+<link rel="stylesheet" href="/access.css">
+<section class="legal security">
+<div class="security-intro"><h1>Security</h1>
+<p>You choose what each AI can see and do on your phone.</p></div>
+<nav aria-label="On this page">
+<a href="#modes">What can my AI do?</a>
+<a href="#risk">How risky is my setup?</a>
+<a href="#stolen">What if someone gets into my AI account?</a>
+<a href="#stop">How do I stop it?</a>
+<a href="#data">Who can see my data?</a>
+<a href="#check">Can I check this myself?</a>
+<a href="#report">Report a problem</a>
+</nav>
+<div>
+<h2 id="modes">What can my AI do?</h2>
+<p>You decide, by choosing a mode for each AI. A mode is a preset for what the AI can do and when it has to ask you. A new AI starts in Read only.</p>
+<div class="mode-table"><table>
+<thead><tr><th scope="col">Mode</th><th scope="col">What the AI can do</th><th scope="col">Risk level on Android</th></tr></thead>
+<tbody>
+<tr><th scope="row">Read only</th><td>Read what you've shared, without asking each time. It can't change anything.</td><td>Standard</td></tr>
+<tr><th scope="row">Ask me first</th><td>Read or change things, but only after you approve each step.</td><td>Standard</td></tr>
+<tr><th scope="row">Careful</th><td>Read without asking and make changes. An iPhone asks you before each change. Android asks before a text, call, reply or shared file goes out, and before it changes a contact or calendar event.</td><td>Standard</td></tr>
+<tr><th scope="row">Trusted<br><span>Android</span></th><td>Run scripts offline and, with Receptor Screen, use any app you haven't hidden. It asks before sending anything once it has read another person's words, such as an email.</td><td>Raised</td></tr>
+<tr><th scope="row">Autopilot<br><span>Android</span></th><td>Work without asking, texts included. Scripts can reach sites you allow.</td><td>High</td></tr>
+<tr><th scope="row">Full access<br><span>Android</span></th><td>Work without asking, use the sensitive abilities you've switched on, and run scripts that can reach any site.</td><td>High or above</td></tr>
+</tbody>
+</table></div>
+<p>Trusted, Autopilot and Full access need Receptor Code, an extra Android app that runs small programs, called scripts. Full access also needs Receptor Screen, which lets an AI tap and type in your other apps. Giving an AI more access takes your fingerprint or face, so it can't do that itself.</p>
+<p>Receptor Screen needs extra care, because a tap inside another app can send, buy or delete something. In Careful, Receptor asks before an AI first uses an app, but not before each tap.</p>
+<p><a class="link-onward" href="https://docs.receptor.sh/permissions">How permissions and modes work</a></p>
+<h2 id="risk">How risky is my setup?</h2>
+<p>On Android, Receptor works that out for you. It gives your phone a risk level: Standard, Raised, High, Severe or Highest. The riskiest thing you've turned on sets the level.</p>
+<p>An AI's mode can raise it as far as High. Sensitive abilities, which you switch on separately, can raise it further. Letting an AI fill in password fields makes it High, letting it change Android's settings makes it Severe, and the camera makes it Highest.</p>
+<p>When something raises the level, Receptor's Home screen tells you what it is. One button moves any AI with more access than Careful down to Careful.</p>
+<p>Standard doesn't mean private. Whatever your AI reads still goes to the company behind it. An iPhone doesn't show a risk level, because it doesn't have the modes or abilities that would raise it.</p>
+<h2 id="stolen">What if someone gets into my AI account?</h2>
+<p>They can only do what you've let that AI do. Keeping each AI in a mode you're comfortable with is up to you.</p>
+<p>If it happens, pause or disconnect the AI in Receptor straight away. That stops anything new, but it can't take back what they've already read. Then change the password for your AI account and turn on two-step sign-in.</p>
+<h2 id="stop">How do I stop it?</h2>
+<p>Open Receptor and pause one AI or all of them. On Android, the Receptor tile in Quick Settings pauses everything and stops any programs they started. If you don't have your phone, <a href="https://mcp.receptor.sh/">the dashboard</a> shows online phones, connections and activity, and lets you pause or disconnect AIs remotely. You can disconnect an AI even when the phone is offline, but you can't pause it until the phone is back online. Only your phone can connect an AI, increase its access or lift a pause.</p>
+<p><a class="link-onward" href="https://docs.receptor.sh/activity">Pause access and review activity</a></p>
+<h2 id="data">Who can see my data?</h2>
+<p>The company behind your AI sees whatever your AI reads, so choose one you trust.</p>
+<p>Requests also pass through our server. We don't keep what your AI asks or what your phone answers, only counts and basic details such as your phone's name and when it last connected. The connection is encrypted on the way in and on the way out, but not end to end. So you're trusting us, and Cloudflare, which hosts our server, not to read what passes through, and us not to send requests in your AI's place. Connecting a new AI, or giving an AI more access, can only be done on your phone. The <a href="/privacy">privacy policy</a> lists everything we keep.</p>
+<p>On Android, you can connect over Tailscale, a private network for your own devices. Then requests go straight to your phone and skip our server. <a href="/hosted#tradeoffs">Compare the two</a>. An iPhone always uses our server.</p>
+{{check-prompt}}
+<h2>More about Android</h2>
+<details><summary id="asks">Android approvals and permissions</summary>
+<p>You decide which abilities and Android permissions to grant. Some actions ask for your fingerprint, depending on the AI's mode and your settings. In Careful mode, Receptor asks before sending a text, making a call, replying to a notification, changing a contact or calendar event, sharing a file or setting up an automation that sends data out.</p>
+<p>Activity is the record on your phone of requests and actions. AIs can't edit Activity, and they can't change Receptor's settings unless you turn that on for an AI. Receptor records actions such as sending a text or deleting a file through its own commands. Receptor cannot limit how another app uses its Android permissions. <a href="https://docs.receptor.sh/activity">Review Activity</a>.</p>
+<p>Risky abilities, such as access to codes, password fields, Settings and hidden apps, need your fingerprint to turn on and are available only to AIs in Full access or Custom AIs you gave them to. They stay on until you turn them off. Camera has a separate switch and per-AI grant.</p>
+</details>
+<details><summary id="apps">Screen control</summary>
+<p>Receptor Screen lets an AI read, tap and type in apps. In Careful mode, you approve each app once with your fingerprint. Inside an approved app, actions may happen without another request. For example, a tap can send, pay or delete.</p>
+<p>In Trusted, Autopilot and Full access modes, AIs can use any app you haven’t hidden. Receptor hides one-time codes, but it can miss unusual formats. Only an AI you gave that ability to can use your lock-screen PIN, after you enable it with your fingerprint. <a href="https://docs.receptor.sh/permissions#apps">Learn about actions in apps</a>.</p>
+</details>
+<details><summary id="code">Running code on Android</summary>
+<p>Receptor Code gives each AI its own isolated workspace to run programs. An AI can run code offline in Trusted mode, reach sites you allow in Autopilot, or reach any site in Full access.</p>
+<p>Activity records the command that starts the code, not what the code does. Once a site is allowed, Receptor doesn't check what code sends to it. When code can reach any site, it can send data anywhere without a prompt or Activity entry. <a href="https://docs.receptor.sh/modules#code">Set up Code</a>.</p>
+</details>
+<details><summary id="install">Installing Android APKs</summary>
+<p>Play Protect is Android's own safety check. If it blocks a Receptor file, stop and tell us. If an update fails, don't uninstall the app, because that deletes its data.</p>
+</details>
+<h2 id="codes">Can it see my bank codes?</h2>
+<p>Not normally. On Android, Receptor hides one-time codes in texts, notifications and on the screen, but it can miss an unusual one. An iPhone doesn't share texts or notifications at all.</p>
+<p>Your banking app is up to you. If you install Receptor Screen, hide your banking, wallet and password apps before you let an AI use the screen.</p>
+<h2 id="work">Can I use it on a work phone?</h2>
+<p>Ask your employer first. What your AI reads goes to the company behind it, and that can include clients', patients' or colleagues' details.</p>
+<h2 id="fair">Are there limits?</h2>
+{{fair-use}}
+<p>At the limit, access resumes when the day or month resets in UTC.</p>
+<h2 id="report">I found a security problem. Who do I tell?</h2>
+<p>Email <a href="mailto:privacy@receptor.sh">privacy@receptor.sh</a> and put "Security" in the subject. Please keep it private until it's fixed, and leave out passwords, PINs and personal data.</p>
+</div>
+</section>

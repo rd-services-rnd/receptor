@@ -1,0 +1,28 @@
+{
+  "types": [
+    {"name": "steps", "platforms": ["android", "ios"], "dailyUnit": "steps"},
+    {"name": "heart_rate", "platforms": ["android", "ios"], "dailyUnit": "bpm"},
+    {"name": "resting_heart_rate", "platforms": ["android", "ios"], "dailyUnit": "bpm"},
+    {"name": "heart_rate_variability", "platforms": ["android", "ios"], "dailyUnit": "ms"},
+    {"name": "sleep", "platforms": ["android", "ios"], "dailyUnit": "h"},
+    {"name": "exercise", "platforms": ["android", "ios"], "dailyUnit": "min"},
+    {"name": "distance", "platforms": ["android", "ios"], "dailyUnit": "m"},
+    {"name": "active_calories", "platforms": ["android", "ios"], "dailyUnit": "kcal"},
+    {"name": "total_calories", "platforms": ["android", "ios"], "dailyUnit": "kcal"},
+    {"name": "floors", "platforms": ["android", "ios"], "dailyUnit": "floors"},
+    {"name": "elevation", "platforms": ["android"], "onlyBecause": "Apple Health has no such type. Both apps read floors climbed."},
+    {"name": "speed", "platforms": ["android", "ios"]},
+    {"name": "power", "platforms": ["android", "ios"]},
+    {"name": "weight", "platforms": ["android", "ios"], "dailyUnit": "kg"},
+    {"name": "height", "platforms": ["android", "ios"]},
+    {"name": "body_fat", "platforms": ["android", "ios"], "dailyUnit": "%"},
+    {"name": "blood_pressure", "platforms": ["android", "ios"]},
+    {"name": "blood_glucose", "platforms": ["android", "ios"]},
+    {"name": "oxygen_saturation", "platforms": ["android", "ios"]},
+    {"name": "respiratory_rate", "platforms": ["android", "ios"]},
+    {"name": "body_temperature", "platforms": ["android", "ios"]},
+    {"name": "vo2_max", "platforms": ["android", "ios"], "dailyUnit": "ml/kg/min"},
+    {"name": "hydration", "platforms": ["android", "ios"], "dailyUnit": "l"},
+    {"name": "nutrition", "platforms": ["android", "ios"], "dailyUnit": "kcal"}
+  ]
+}

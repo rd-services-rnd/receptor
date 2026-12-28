@@ -1,0 +1,15 @@
+{
+  "protocolVersion": "2026-07-28",
+  "extension": "io.modelcontextprotocol/skills",
+  "methods": ["skills/list", "skills/get", "resources/list", "resources/read"],
+  "mimeType": "text/markdown",
+  "topics": {
+    "basics": "skill://receptor-basics/SKILL.md",
+    "errors": "skill://receptor-errors/SKILL.md",
+    "screen": "skill://receptor-screen/SKILL.md",
+    "pin": "skill://receptor-pin/SKILL.md",
+    "texts": "skill://receptor-texts/SKILL.md",
+    "places": "skill://receptor-places/SKILL.md",
+    "code": "skill://receptor-code/SKILL.md"
+  }
+}

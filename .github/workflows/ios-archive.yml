@@ -1,0 +1,29 @@
+name: iOS archive check
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Marketing version
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - name: Check unsigned archive
+        env:
+          CI_VERSION: ${{ inputs.version }}
+        run: apps/ios/distribute.sh check

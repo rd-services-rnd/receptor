@@ -1,0 +1,621 @@
+{
+  "mark": "[code hidden]",
+  "cases": [
+    {
+      "name": "verification_code_sentence",
+      "input": "Your verification code is 482913. Don't share it.",
+      "showsCodes": false,
+      "codesResult": "Your verification code is [code hidden]. Don't share it.",
+      "hideCodesResult": "Your verification code is [code hidden]. Don't share it.",
+      "wouldHideCode": true
+    },
+    {
+      "name": "spaced_sign_in_code",
+      "input": "482 913 is your Google sign-in code",
+      "showsCodes": false,
+      "codesResult": "[code hidden] is your Google sign-in code",
+      "hideCodesResult": "[code hidden] is your Google sign-in code",
+      "wouldHideCode": true
+    },
+    {
+      "name": "hyphen_log_in_code",
+      "input": "Use 4829-1311 to log in to Myki",
+      "showsCodes": false,
+      "codesResult": "Use [code hidden] to log in to Myki",
+      "hideCodesResult": "Use [code hidden] to log in to Myki",
+      "wouldHideCode": true
+    },
+    {
+      "name": "pin_uppercase",
+      "input": "Your PIN is 9921",
+      "showsCodes": false,
+      "codesResult": "Your PIN is [code hidden]",
+      "hideCodesResult": "Your PIN is [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "alnum_hyphen",
+      "input": "Security code: G7K-29Q",
+      "showsCodes": false,
+      "codesResult": "Security code: [code hidden]",
+      "hideCodesResult": "Security code: [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "ordinary_address_and_price",
+      "input": "Dinner at 7 at 123 Smith St, bring $45",
+      "showsCodes": false,
+      "codesResult": "Dinner at 7 at 123 Smith St, bring $45",
+      "hideCodesResult": "Dinner at 7 at 123 Smith St, bring $45",
+      "wouldHideCode": false
+    },
+    {
+      "name": "ordinary_meeting_time_and_room",
+      "input": "Meeting moved to 1530, room 4012",
+      "showsCodes": false,
+      "codesResult": "Meeting moved to 1530, room 4012",
+      "hideCodesResult": "Meeting moved to 1530, room 4012",
+      "wouldHideCode": false
+    },
+    {
+      "name": "code_review_with_digits",
+      "input": "Code review at 1530",
+      "showsCodes": false,
+      "codesResult": "Code review at [code hidden]",
+      "hideCodesResult": "Code review at [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "shows_codes_true_preserves_pin",
+      "input": "Your PIN is 9921",
+      "showsCodes": true,
+      "codesResult": "Your PIN is 9921",
+      "hideCodesResult": "Your PIN is [code hidden]",
+      "wouldHideCode": false
+    },
+    {
+      "name": "shows_codes_true_preserves_alnum",
+      "input": "Security code: G7K-29Q",
+      "showsCodes": true,
+      "codesResult": "Security code: G7K-29Q",
+      "hideCodesResult": "Security code: [code hidden]",
+      "wouldHideCode": false
+    },
+    {
+      "name": "null_input_shows_false",
+      "input": null,
+      "showsCodes": false,
+      "codesResult": null,
+      "hideCodesResult": null,
+      "wouldHideCode": false
+    },
+    {
+      "name": "null_input_shows_true",
+      "input": null,
+      "showsCodes": true,
+      "codesResult": null,
+      "hideCodesResult": null,
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_percent_adjacent_4_digits",
+      "input": "Code: 5000%",
+      "showsCodes": false,
+      "codesResult": "Code: [code hidden]%",
+      "hideCodesResult": "Code: [code hidden]%",
+      "wouldHideCode": true
+    },
+    {
+      "name": "unit_percent_spaced_4_digits",
+      "input": "Code: 5000 %",
+      "showsCodes": false,
+      "codesResult": "Code: [code hidden] %",
+      "hideCodesResult": "Code: [code hidden] %",
+      "wouldHideCode": true
+    },
+    {
+      "name": "unit_percent_followed_by_word_char",
+      "input": "Code: 5000%a",
+      "showsCodes": false,
+      "codesResult": "Code: 5000%a",
+      "hideCodesResult": "Code: 5000%a",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_am_adjacent",
+      "input": "Code at 1000am",
+      "showsCodes": false,
+      "codesResult": "Code at 1000am",
+      "hideCodesResult": "Code at 1000am",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_am_spaced",
+      "input": "Code at 1000 am",
+      "showsCodes": false,
+      "codesResult": "Code at 1000 am",
+      "hideCodesResult": "Code at 1000 am",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_pm_uppercase_alnum_match",
+      "input": "Code at 1000PM",
+      "showsCodes": false,
+      "codesResult": "Code at [code hidden]",
+      "hideCodesResult": "Code at [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "unit_pm_lowercase_spaced",
+      "input": "Code at 1000 pm",
+      "showsCodes": false,
+      "codesResult": "Code at 1000 pm",
+      "hideCodesResult": "Code at 1000 pm",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_kg",
+      "input": "Code: 1234kg",
+      "showsCodes": false,
+      "codesResult": "Code: 1234kg",
+      "hideCodesResult": "Code: 1234kg",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_km",
+      "input": "Code: 1234 km",
+      "showsCodes": false,
+      "codesResult": "Code: 1234 km",
+      "hideCodesResult": "Code: 1234 km",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_min",
+      "input": "Code valid 5000min",
+      "showsCodes": false,
+      "codesResult": "Code valid 5000min",
+      "hideCodesResult": "Code valid 5000min",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_mins",
+      "input": "Code valid 5000 mins",
+      "showsCodes": false,
+      "codesResult": "Code valid 5000 mins",
+      "hideCodesResult": "Code valid 5000 mins",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_hour",
+      "input": "Code valid 2000hour",
+      "showsCodes": false,
+      "codesResult": "Code valid 2000hour",
+      "hideCodesResult": "Code valid 2000hour",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_hours",
+      "input": "Code valid 2000 hours",
+      "showsCodes": false,
+      "codesResult": "Code valid 2000 hours",
+      "hideCodesResult": "Code valid 2000 hours",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_day",
+      "input": "Code valid 3000day",
+      "showsCodes": false,
+      "codesResult": "Code valid 3000day",
+      "hideCodesResult": "Code valid 3000day",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_days",
+      "input": "Code valid 3000 days",
+      "showsCodes": false,
+      "codesResult": "Code valid 3000 days",
+      "hideCodesResult": "Code valid 3000 days",
+      "wouldHideCode": false
+    },
+    {
+      "name": "decimal_dot_before_and_after",
+      "input": "Code version 1234.56 and 12.3456",
+      "showsCodes": false,
+      "codesResult": "Code version 1234.56 and 12.3456",
+      "hideCodesResult": "Code version 1234.56 and 12.3456",
+      "wouldHideCode": false
+    },
+    {
+      "name": "decimal_comma_before_and_after",
+      "input": "Code price 1234,56 and 12,3456",
+      "showsCodes": false,
+      "codesResult": "Code price 1234,56 and 12,3456",
+      "hideCodesResult": "Code price 1234,56 and 12,3456",
+      "wouldHideCode": false
+    },
+    {
+      "name": "date_slash_and_time_colon",
+      "input": "Code date 14/12/2026 time 12:34:56",
+      "showsCodes": false,
+      "codesResult": "Code date 14/12/2026 time 12:34:56",
+      "hideCodesResult": "Code date 14/12/2026 time 12:34:56",
+      "wouldHideCode": false
+    },
+    {
+      "name": "date_hyphen_eight_digits",
+      "input": "Code date 2026-12-14",
+      "showsCodes": false,
+      "codesResult": "Code date [code hidden]",
+      "hideCodesResult": "Code date [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "spanish_codigo_lowercase",
+      "input": "Su código es 123456",
+      "showsCodes": false,
+      "codesResult": "Su código es [code hidden]",
+      "hideCodesResult": "Su código es [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "spanish_codigo_uppercase_ascii_case",
+      "input": "CÓDIGO 123456",
+      "showsCodes": false,
+      "codesResult": "CÓDIGO 123456",
+      "hideCodesResult": "CÓDIGO 123456",
+      "wouldHideCode": false
+    },
+    {
+      "name": "danish_kode",
+      "input": "Din kode er 654321",
+      "showsCodes": false,
+      "codesResult": "Din kode er [code hidden]",
+      "hideCodesResult": "Din kode er [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "french_code_de",
+      "input": "Votre code de confirmation est 987654",
+      "showsCodes": false,
+      "codesResult": "Votre code de confirmation est [code hidden]",
+      "hideCodesResult": "Votre code de confirmation est [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "spinning_not_pin",
+      "input": "spinning wheel 1234",
+      "showsCodes": false,
+      "codesResult": "spinning wheel 1234",
+      "hideCodesResult": "spinning wheel 1234",
+      "wouldHideCode": false
+    },
+    {
+      "name": "pinning_not_pin",
+      "input": "pinning 1234",
+      "showsCodes": false,
+      "codesResult": "pinning 1234",
+      "hideCodesResult": "pinning 1234",
+      "wouldHideCode": false
+    },
+    {
+      "name": "lowercase_alnum_not_matched",
+      "input": "Security code: g7k-29q",
+      "showsCodes": false,
+      "codesResult": "Security code: g7k-29q",
+      "hideCodesResult": "Security code: g7k-29q",
+      "wouldHideCode": false
+    },
+    {
+      "name": "non_ascii_word_and_digits",
+      "input": "Code café1234 and ١٢٣٤ and éAB12CD",
+      "showsCodes": false,
+      "codesResult": "Code café[code hidden] and ١٢٣٤ and é[code hidden]",
+      "hideCodesResult": "Code café[code hidden] and ١٢٣٤ and é[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "vertical_tab_whitespace_boundary",
+      "input": "OTP: AB12CD\u000bEF34GH",
+      "showsCodes": false,
+      "codesResult": "OTP: [code hidden]\u000b[code hidden]",
+      "hideCodesResult": "OTP: [code hidden]\u000b[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "google_prefix",
+      "input": "G-482913 is your Google verification code.",
+      "showsCodes": false,
+      "codesResult": "G-[code hidden] is your Google verification code.",
+      "hideCodesResult": "G-[code hidden] is your Google verification code.",
+      "wouldHideCode": true
+    },
+    {
+      "name": "google_prefix_other_digits",
+      "input": "G-123456 is your Google verification code.",
+      "showsCodes": false,
+      "codesResult": "G-[code hidden] is your Google verification code.",
+      "hideCodesResult": "G-[code hidden] is your Google verification code.",
+      "wouldHideCode": true
+    },
+    {
+      "name": "lowercase_prefix",
+      "input": "Code g-123456",
+      "showsCodes": false,
+      "codesResult": "Code g-[code hidden]",
+      "hideCodesResult": "Code g-[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "colon_before",
+      "input": "Your code is:482913",
+      "showsCodes": false,
+      "codesResult": "Your code is:[code hidden]",
+      "hideCodesResult": "Your code is:[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "colon_after",
+      "input": "482913: your login code",
+      "showsCodes": false,
+      "codesResult": "[code hidden]: your login code",
+      "hideCodesResult": "[code hidden]: your login code",
+      "wouldHideCode": true
+    },
+    {
+      "name": "link_path",
+      "input": "Log in at https://example.com/482913",
+      "showsCodes": false,
+      "codesResult": "Log in at https://example.com/[code hidden]",
+      "hideCodesResult": "Log in at https://example.com/[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "slash_after",
+      "input": "Code 482913/",
+      "showsCodes": false,
+      "codesResult": "Code [code hidden]/",
+      "hideCodesResult": "Code [code hidden]/",
+      "wouldHideCode": true
+    },
+    {
+      "name": "dot_before",
+      "input": "Code .482913",
+      "showsCodes": false,
+      "codesResult": "Code .[code hidden]",
+      "hideCodesResult": "Code .[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "en_dash_group",
+      "input": "Your code is 482–913",
+      "showsCodes": false,
+      "codesResult": "Your code is [code hidden]",
+      "hideCodesResult": "Your code is [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "non_breaking_hyphen_group",
+      "input": "Your code is 482‑913",
+      "showsCodes": false,
+      "codesResult": "Your code is [code hidden]",
+      "hideCodesResult": "Your code is [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "no_break_space_group",
+      "input": "Your code is 482 913",
+      "showsCodes": false,
+      "codesResult": "Your code is [code hidden]",
+      "hideCodesResult": "Your code is [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "narrow_no_break_space_group",
+      "input": "Your code is 482 913",
+      "showsCodes": false,
+      "codesResult": "Your code is [code hidden]",
+      "hideCodesResult": "Your code is [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "em_dash_is_not_a_group",
+      "input": "Your code is 482—913",
+      "showsCodes": false,
+      "codesResult": "Your code is 482—913",
+      "hideCodesResult": "Your code is 482—913",
+      "wouldHideCode": false
+    },
+    {
+      "name": "date_slash_expiry",
+      "input": "Your code expires 21/12/2026",
+      "showsCodes": false,
+      "codesResult": "Your code expires 21/12/2026",
+      "hideCodesResult": "Your code expires 21/12/2026",
+      "wouldHideCode": false
+    },
+    {
+      "name": "date_year_first_and_time",
+      "input": "Login at 2026/12/21 10:30:15",
+      "showsCodes": false,
+      "codesResult": "Login at 2026/12/21 10:30:15",
+      "hideCodesResult": "Login at 2026/12/21 10:30:15",
+      "wouldHideCode": false
+    },
+    {
+      "name": "price_with_comma",
+      "input": "Security deposit $1,250.00",
+      "showsCodes": false,
+      "codesResult": "Security deposit $1,250.00",
+      "hideCodesResult": "Security deposit $1,250.00",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_mins_expiry",
+      "input": "Code valid for 1500 mins",
+      "showsCodes": false,
+      "codesResult": "Code valid for 1500 mins",
+      "hideCodesResult": "Code valid for 1500 mins",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_mixed_case",
+      "input": "Code valid for 1500 MiNs",
+      "showsCodes": false,
+      "codesResult": "Code valid for 1500 MiNs",
+      "hideCodesResult": "Code valid for 1500 MiNs",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_start_of_longer_word",
+      "input": "Code 1500 minutes",
+      "showsCodes": false,
+      "codesResult": "Code [code hidden] minutes",
+      "hideCodesResult": "Code [code hidden] minutes",
+      "wouldHideCode": true
+    },
+    {
+      "name": "unit_then_accented_letter",
+      "input": "Code 1500 miné",
+      "showsCodes": false,
+      "codesResult": "Code 1500 miné",
+      "hideCodesResult": "Code 1500 miné",
+      "wouldHideCode": false
+    },
+    {
+      "name": "unit_after_no_break_space",
+      "input": "Code 1500 mins",
+      "showsCodes": false,
+      "codesResult": "Code [code hidden] mins",
+      "hideCodesResult": "Code [code hidden] mins",
+      "wouldHideCode": true
+    },
+    {
+      "name": "unit_after_vertical_tab",
+      "input": "Code 1500\u000bmins",
+      "showsCodes": false,
+      "codesResult": "Code 1500\u000bmins",
+      "hideCodesResult": "Code 1500\u000bmins",
+      "wouldHideCode": false
+    },
+    {
+      "name": "underscore_before",
+      "input": "Code _482913",
+      "showsCodes": false,
+      "codesResult": "Code _482913",
+      "hideCodesResult": "Code _482913",
+      "wouldHideCode": false
+    },
+    {
+      "name": "underscore_after",
+      "input": "Code 482913_",
+      "showsCodes": false,
+      "codesResult": "Code 482913_",
+      "hideCodesResult": "Code 482913_",
+      "wouldHideCode": false
+    },
+    {
+      "name": "letter_before",
+      "input": "Code x482913",
+      "showsCodes": false,
+      "codesResult": "Code x482913",
+      "hideCodesResult": "Code x482913",
+      "wouldHideCode": false
+    },
+    {
+      "name": "accented_letter_after",
+      "input": "Code 482913é",
+      "showsCodes": false,
+      "codesResult": "Code [code hidden]é",
+      "hideCodesResult": "Code [code hidden]é",
+      "wouldHideCode": true
+    },
+    {
+      "name": "arabic_digit_before_colon",
+      "input": "Code ١:482913",
+      "showsCodes": false,
+      "codesResult": "Code ١:[code hidden]",
+      "hideCodesResult": "Code ١:[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "arabic_digits",
+      "input": "Code ٤٨٢٩١٣",
+      "showsCodes": false,
+      "codesResult": "Code ٤٨٢٩١٣",
+      "hideCodesResult": "Code ٤٨٢٩١٣",
+      "wouldHideCode": false
+    },
+    {
+      "name": "fullwidth_digits",
+      "input": "Code ４８２９１３",
+      "showsCodes": false,
+      "codesResult": "Code ４８２９１３",
+      "hideCodesResult": "Code ４８２９１３",
+      "wouldHideCode": false
+    },
+    {
+      "name": "combining_mark_after_digit",
+      "input": "Code 482913́",
+      "showsCodes": false,
+      "codesResult": "Code [code hidden]́",
+      "hideCodesResult": "Code [code hidden]́",
+      "wouldHideCode": true
+    },
+    {
+      "name": "combining_mark_after_colon",
+      "input": "Code:́482913",
+      "showsCodes": false,
+      "codesResult": "Code:́[code hidden]",
+      "hideCodesResult": "Code:́[code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "emoji_before",
+      "input": "🔑482913 is your code",
+      "showsCodes": false,
+      "codesResult": "🔑[code hidden] is your code",
+      "hideCodesResult": "🔑[code hidden] is your code",
+      "wouldHideCode": true
+    },
+    {
+      "name": "long_s_in_hint",
+      "input": "ſecurity 482913",
+      "showsCodes": false,
+      "codesResult": "ſecurity 482913",
+      "hideCodesResult": "ſecurity 482913",
+      "wouldHideCode": false
+    },
+    {
+      "name": "kelvin_sign_in_hint",
+      "input": "Kode 482913",
+      "showsCodes": false,
+      "codesResult": "Kode 482913",
+      "hideCodesResult": "Kode 482913",
+      "wouldHideCode": false
+    },
+    {
+      "name": "pin_then_accented_letter",
+      "input": "piné 482913",
+      "showsCodes": false,
+      "codesResult": "piné [code hidden]",
+      "hideCodesResult": "piné [code hidden]",
+      "wouldHideCode": true
+    },
+    {
+      "name": "nine_digits",
+      "input": "Code 482913482",
+      "showsCodes": false,
+      "codesResult": "Code 482913482",
+      "hideCodesResult": "Code 482913482",
+      "wouldHideCode": false
+    },
+    {
+      "name": "crlf_before",
+      "input": "Code\r\n482913",
+      "showsCodes": false,
+      "codesResult": "Code\r\n[code hidden]",
+      "hideCodesResult": "Code\r\n[code hidden]",
+      "wouldHideCode": true
+    }
+  ]
+}

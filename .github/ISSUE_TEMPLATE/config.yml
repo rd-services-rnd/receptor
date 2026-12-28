@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/rd-services-rnd/receptor/blob/main/SECURITY.md
+    about: Please don't open a public issue. This page says how to reach us privately.
+  - name: Help with using Receptor
+    url: https://docs.receptor.sh
+    about: How to install it, connect an AI and fix common problems.

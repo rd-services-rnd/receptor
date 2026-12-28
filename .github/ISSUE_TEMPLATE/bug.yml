@@ -1,0 +1,36 @@
+name: Something isn't working
+description: Tell us what went wrong, and how to see it for ourselves.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Issues are public, so please leave out names, messages, addresses, codes and anything else private. If you think you've found a security problem, [tell us privately](https://github.com/rd-services-rnd/receptor/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      description: The shortest list of steps you know. "It only happened once" is fine too.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Your phone, and its Android or iOS version
+      description: Skip this if the problem is on the website or in the code.
+      placeholder: Pixel 9, Android 16
+  - type: input
+    id: version
+    attributes:
+      label: Your Receptor version
+      description: It's in Settings in the app. Skip this if the problem is on the website or in the code.
+  - type: input
+    id: ai
+    attributes:
+      label: Which AI app were you using?
+      placeholder: Claude, ChatGPT, Codex or none

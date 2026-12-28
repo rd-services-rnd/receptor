@@ -1,0 +1,348 @@
+{
+  "discovery": {
+    "action": "app.receptor.action.MODULE",
+    "permission": "app.receptor.permission.BIND_MODULE",
+    "metaData": "receptor.module",
+    "protectionLevel": "signature"
+  },
+  "declaration": {
+    "maxBytes": 16384,
+    "maxDepth": 16,
+    "schema": {
+      "type": "object",
+      "required": ["version", "id", "interfaces", "abilities"],
+      "additionalProperties": true,
+      "properties": {
+        "version": { "type": "integer", "const": 1, "x-jsonToken": "decimal-integer" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+(?![\\s\\S])" },
+        "guides": {
+          "type": "array", "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["topic", "interface", "digest", "size"],
+            "properties": {
+              "topic": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+              "interface": { "type": "string", "enum": ["screen/1", "screen.pin/1", "texts/1", "places/1", "code/1"] },
+              "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+              "size": { "type": "integer", "minimum": 1, "maximum": 8192 }
+            }
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*/[1-9][0-9]*(?![\\s\\S])",
+            "x-maxMajor": 2147483647
+          }
+        },
+        "abilities": {
+          "type": "array",
+          "maxItems": 32,
+          "x-uniqueBy": "id",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "description", "interface", "tier"],
+            "additionalProperties": true,
+            "properties": {
+              "id": { "type": "string", "maxLength": 48, "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*(?![\\s\\S])" },
+              "title": { "type": "string", "maxLength": 80, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+(?![\\s\\S])", "x-nonBlank": true },
+              "description": { "type": "string", "maxLength": 240, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+(?![\\s\\S])", "x-nonBlank": true },
+              "interface": { "type": "string", "maxLength": 64, "x-reference": "interfaces" },
+              "tier": { "type": "string", "enum": ["read", "act", "outbound"] }
+            }
+          }
+        },
+        "requires": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*/[1-9][0-9]*(?![\\s\\S])",
+            "x-maxMajor": 2147483647
+          }
+        },
+        "settingsActivity": { "type": "string", "maxLength": 255 },
+        "switches": {
+          "type": "array", "maxItems": 16, "x-uniqueBy": "id",
+          "items": {
+            "type": "object", "required": ["id", "interface", "title", "description", "level"],
+            "properties": {
+              "id": { "type": "string", "maxLength": 48 },
+              "interface": { "type": "string", "x-reference": "interfaces" },
+              "title": { "type": "string", "maxLength": 80 },
+              "description": { "type": "string", "maxLength": 240 },
+              "level": { "type": "string", "enum": ["raised", "high", "severe", "highest"] }
+            }
+          }
+        },
+        "grants": {
+          "type": "array", "maxItems": 16, "x-uniqueBy": "id",
+          "items": {
+            "type": "object", "required": ["id", "interface", "title", "description", "choices"],
+            "properties": {
+              "id": { "type": "string", "enum": ["code", "internet"] },
+              "interface": { "type": "string", "const": "code/1" },
+              "title": { "type": "string", "maxLength": 80 },
+              "description": { "type": "string", "maxLength": 240 },
+              "choices": {
+                "type": "array", "maxItems": 8, "x-uniqueBy": "id",
+                "items": {
+                  "type": "object", "required": ["id", "title"],
+                  "properties": {
+                    "id": { "type": "string", "maxLength": 48 },
+                    "title": { "type": "string", "maxLength": 80 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "slot": {
+          "type": "string",
+          "enum": ["offline1", "offline2", "offline3", "offline4", "online1", "online2", "online3", "online4"],
+          "x-requiresInterface": "code/1"
+        }
+      }
+    }
+  },
+  "transport": {
+    "accepted": 1,
+    "refused": 0,
+    "refusalField": "reason",
+    "bindTimeoutMs": 10000,
+    "callTimeoutMs": 5000,
+    "requestMaxBytes": 65536,
+    "replyMaxBytes": 131072,
+    "eventMaxBytes": 16384,
+    "eventMaxPerSecond": 10
+  },
+  "interfaces": {
+    "screen/1": {
+      "name": "screen",
+      "major": 1,
+      "descriptor": "app.receptor.IScreenModule",
+      "reservedCodes": [12],
+      "limits": {
+        "snapshotMaxNodes": 2048,
+        "nodeTextMaxCodePoints": 1024,
+        "nodeClassMaxCodePoints": 256,
+        "windowMaxLocales": 8,
+        "windowMaxTexts": 256,
+        "windowTextMaxCodePoints": 1024,
+        "selectorTextMaxCodePoints": 256,
+        "typeTextMaxCodePoints": 4096,
+        "gestureMaxPoints": 32,
+        "gestureMaxDurationMs": 60000,
+        "waitMaxMs": 60000,
+        "pngMaxBytes": 33554432,
+        "imageMaxEdgePx": 4096
+      },
+      "calls": {
+        "snapshot": { "code": 1, "tier": "read", "request": { "package": "string", "keyboard": "boolean?" }, "reply": "Snapshot" },
+        "press": { "code": 2, "tier": "act", "request": { "package": "string", "target": "Point or NodeRef", "kind": "PressKind" }, "reply": {} },
+        "gesture": { "code": 3, "tier": "act", "timeoutMs": 61000, "request": { "package": "string", "points": "Point[]", "durationMs": "integer" }, "reply": {} },
+        "type": { "code": 4, "tier": "act", "request": { "package": "string", "target": "NodeRef", "text": "string", "append": "boolean", "secret": "boolean?" }, "reply": {} },
+        "key": { "code": 5, "tier": "act", "request": { "package": "string", "key": "ScreenKey" }, "reply": {} },
+        "wait_for": { "code": 6, "tier": "read", "timeoutMs": 61000, "request": { "package": "string", "selector": "Selector", "timeoutMs": "integer", "gone": "boolean" }, "reply": { "match": "Match or null" } },
+        "find": { "code": 7, "tier": "read", "request": { "package": "string", "selector": "Selector" }, "reply": "Match" },
+        "screenshot": { "code": 8, "tier": "read", "timeoutMs": 10000, "request": { "package": "string" }, "reply": { "width": "integer", "height": "integer", "windows": "Window[]" }, "repliesFd": true },
+        "front_app": { "code": 9, "tier": "read", "request": {}, "reply": { "package": "string or null" } },
+        "show_acting": { "code": 10, "tier": "act", "request": { "package": "string or null", "active": "boolean", "agentName": "optional string" }, "reply": {}, "takesBinder": true },
+        "watch": { "code": 11, "tier": "read", "request": {}, "reply": {}, "takesBinder": true },
+        "prepare_pin": { "code": 13, "tier": "act", "request": {"package": "string", "field": "NodeRef", "keys": "NodeRef[]"}, "reply": {} },
+        "open_capture": { "code": 14, "tier": "act", "request": {}, "reply": {}, "takesPendingIntent": true },
+        "open_activity": { "code": 15, "tier": "act", "request": { "package": "string" }, "reply": {}, "takesPendingIntent": true },
+        "setup_status": { "code": 16, "tier": "read", "request": {}, "reply": { "version": "integer", "avoidList": "AvoidList" } }
+      },
+      "shapes": {
+        "AvoidList": ["saved", "not_saved", "unreadable"],
+        "Point": { "x": "integer", "y": "integer" },
+        "Bounds": { "left": "integer", "top": "integer", "right": "integer", "bottom": "integer" },
+        "NodeRef": { "snapshotId": "string", "id": "integer" },
+        "Node": {
+          "id": "integer",
+          "parent": "integer or null",
+          "package": "string",
+          "bounds": "Bounds",
+          "flags": "NodeFlag[]",
+          "text": "string?",
+          "desc": "string?",
+          "res": "string?",
+          "role": "string?",
+          "class": "string?",
+          "hint": "string?",
+          "labelFor": "integer or null?"
+        },
+        "NodeFlag": ["clickable", "long_clickable", "scrollable", "editable", "password", "visible", "focused", "enabled", "checkable", "checked", "selected"],
+        "Snapshot": { "snapshotId": "string", "nodes": "Node[]", "windows": "Window[]" },
+        "Window": { "id": "integer", "type": "WindowType", "package": "string or null", "active": "boolean", "locales": "string[]", "texts": "string[]", "fields": "Field[]?" },
+        "WindowType": ["application", "input_method", "system", "accessibility_overlay", "split_divider"],
+        "Field": { "res": "string or null", "class": "string or null", "bounds": "Bounds" },
+        "Match": { "snapshotId": "string", "node": "Node" },
+        "Selector": { "text": "string?", "contains": "string?", "desc": "string?", "res": "string?", "role": "string?", "nth": "integer?" },
+        "PressKind": ["tap", "long", "scroll_forward", "scroll_backward"],
+        "ScreenKey": ["back", "home", "recents", "notifications", "quick-settings", "lock"]
+      }
+    },
+    "screen.pin/1": {
+      "name": "screen.pin",
+      "major": 1,
+      "descriptor": "app.receptor.IPinModule",
+      "reservedCodes": [2, 3],
+      "limits": {
+        "placeTtlMs": 30000,
+        "placeMaxChars": 64,
+        "labelMaxCodePoints": 80,
+        "savedMaxEntries": 128,
+        "pinMinDigits": 4,
+        "pinMaxDigits": 16
+      },
+      "settingsPage": {"extra": "app.receptor.extra.PIN_PAGE", "lockScreen": "lock_screen"},
+      "calls": {
+        "find_pin_place": {
+          "code": 1,
+          "tier": "act",
+          "request": {"package": "string", "nodes": "Node[]", "windows": "Window[]"},
+          "reply": {"field": "Field", "keys": "integer[]", "label": "string", "ask": "boolean", "place": "string"}
+        },
+        "forget_pin": {
+          "code": 4,
+          "tier": "act",
+          "request": {"target": "string or lock_screen"},
+          "reply": {}
+        },
+        "type_pin": { "code": 6, "tier": "act", "request": {"place": "string"}, "reply": {}, "takesBinder": true },
+        "list_pins": {
+          "code": 5,
+          "tier": "read",
+          "request": {},
+          "reply": {"pins": "PinEntry[]"}
+        }
+      },
+      "shapes": {
+        "PinEntry": {"target": "string or lock_screen", "ask": "boolean"}
+      }
+    },
+    "texts/1": {
+      "name": "texts",
+      "major": 1,
+      "descriptor": "app.receptor.ITextsModule",
+      "limits": { "addressMaxCodePoints": 64, "bodyMaxCodePoints": 4096, "queryMaxRows": 100, "queryMaxColumns": 32, "queryCellMaxCodePoints": 4096 },
+      "calls": {
+        "send": { "code": 1, "tier": "outbound", "timeoutMs": 10000, "request": { "to": "string", "body": "string" }, "reply": {} },
+        "query": { "code": 2, "tier": "read", "request": { "uri": "string", "projection": "string[]", "selection": "string or null", "selectionArgs": "string[]", "limit": "integer", "sortOrder": "string or null?" }, "reply": { "rows": "object[]" } },
+        "watch": { "code": 3, "tier": "read", "request": {}, "reply": {}, "takesBinder": true }
+      }
+    },
+    "places/1": {
+      "name": "places",
+      "major": 1,
+      "descriptor": "app.receptor.IPlacesModule",
+      "calls": {
+        "watch": { "code": 1, "tier": "act", "request": { "fences": "PlacesFence[]", "everyMs": "integer or null" }, "reply": {}, "takesBinder": true }
+      },
+      "shapes": {
+        "PlacesFence": { "id": "integer", "lat": "number", "lon": "number", "radiusM": "number" },
+        "Crossing": { "id": "integer", "entering": "boolean" },
+        "Fix": { "lat": "number", "lon": "number", "timeMs": "integer", "provider": "string or null", "accuracyM": "number or null", "altitudeM": "number or null", "speedMps": "number or null", "bearing": "number or null" }
+      }
+    },
+    "code/1": {
+      "name": "code",
+      "major": 1,
+      "descriptor": "app.receptor.ISandbox",
+      "service": "app.receptor.sandbox.SandboxModuleService",
+      "sandboxProtocol": "sandboxes.json#/binder",
+      "limits": {
+        "requestMaxBytes": 393216,
+        "runMaxTimeoutMs": 3600000,
+        "runFrameMaxBytes": 524288,
+        "triggerEventMaxChars": 100000,
+        "viewMaxBytes": 8388608,
+        "viewTextMaxBytes": 16384,
+        "fileIdleTimeoutMs": 30000,
+        "fileDeadlineMs": 3600000
+      },
+      "calls": {
+        "run": { "sandboxCall": "run", "request": { "cmd": "string", "cwd": "string?", "timeoutMs": "integer", "background": "boolean?", "trigger": "SandboxTrigger?", "usesEgressProxy": "boolean?" }, "appendBinder": "attach" },
+        "view": { "sandboxCall": "view", "request": { "path": "string", "lines": "string?", "max_px": "integer?", "crop": "string?" }, "reply": "ViewOutcome" },
+        "read_file": { "sandboxCall": "read_file", "request": { "path": "string" } },
+        "stop_all": { "sandboxCall": "stop_all", "request": {} },
+        "wipe": { "sandboxCall": "wipe", "request": {}, "timeoutMs": 60000 },
+        "usage": { "sandboxCall": "usage", "request": {}, "reply": { "totalBytes": "integer", "runningJobs": "integer", "fileCount": "integer" } },
+        "write_file": { "sandboxCall": "write_file", "request": { "path": "string" } },
+        "discard_file": { "sandboxCall": "discard_file", "request": { "path": "string" } },
+        "export_home": { "sandboxCall": "export_home", "request": {} },
+        "import_home": { "sandboxCall": "import_home", "request": {}, "timeoutMs": 3600000 },
+        "egress_attach": { "sandboxCall": "egress_attach", "request": {} }
+      },
+      "shapes": { "SandboxTrigger": { "name": "string", "event": "string" } },
+      "attach": {
+        "descriptor": "app.receptor.IAttach",
+        "calls": {
+          "open_command": { "code": 4, "takesFd": true, "accepted": 1, "refused": 0, "hello": { "v": 1, "op": "cmd", "argv": "string[]", "cwd": "string?" } }
+        }
+      },
+      "runtime": {
+        "service": "app.receptor.runtime.CodeModuleService",
+        "descriptor": "app.receptor.ISandbox",
+        "codeRange": { "min": 100, "max": 199 },
+        "reservedCodes": [100, 101, 102, 103, 104, 105],
+        "accepted": 1,
+        "refused": 0,
+        "calls": {
+          "open_egress_lease": {
+            "code": 110,
+            "request": { "slot": "string", "uid": "integer", "assignment": "string" },
+            "takesBinder": true,
+            "reply": "app.receptor.IEgressCallback"
+          },
+          "close_egress_lease": {
+            "code": 111,
+            "request": { "slot": "string", "assignment": "string" },
+            "reply": {}
+          }
+        },
+        "egressHostCallback": {
+          "descriptor": "app.receptor.IEgressHostCallback",
+          "calls": {
+            "policy": { "code": 1, "request": {}, "reply": "EgressPolicyReply" },
+            "ask": { "code": 2, "request": { "host": "string", "port": "integer", "command": "string?", "call": "string?" }, "reply": "EgressAskReply" },
+            "report": { "code": 3, "request": "EgressReportPayload", "reply": {} }
+          }
+        }
+      }
+    }
+  },
+  "app.receptor.IPinSink": {
+    "type": { "code": 1, "request": {"pin": "string"}, "reply": {} }
+  },
+  "callback": {
+    "descriptor": "app.receptor.IModuleCallback",
+    "oneway": true,
+    "events": {
+      "front_changed": { "code": 1, "fields": { "package": "string or null" } },
+      "text_received": { "code": 2, "fields": { "from": "string", "body": "string", "receivedMs": "integer" } },
+      "places_update": { "code": 4, "fields": { "crossing": "Crossing or null", "fix": "Fix or null" } },
+      "acting_stopped": { "code": 3, "fields": {} }
+    }
+  },
+  "refusals": {
+    "invalid": { "exit": "USAGE" },
+    "moved": { "exit": "FAILED" },
+    "not-found": { "exit": "FAILED" },
+    "ambiguous": { "exit": "FAILED" },
+    "failed": { "exit": "FAILED" },
+    "busy": { "exit": "RETRY_LATER" },
+    "unavailable": { "exit": "UNAVAILABLE" },
+    "timeout": { "exit": "TIMEOUT" }
+  },
+  "audit": { "on": "module.on", "off": "module.off", "blocked": "module.blocked" }
+}

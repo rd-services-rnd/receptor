@@ -1,0 +1,755 @@
+{
+    "binaryBuildCases": [
+        {
+            "kind": 1,
+            "id": "0123456789abcdef0123456789abcdef",
+            "payloadBase64": "AAH/f4AK",
+            "frameBase64": "AQEjRWeJq83vASNFZ4mrze8AAf9/gAo="
+        },
+        {
+            "kind": 2,
+            "id": "0123456789abcdef0123456789abcdef",
+            "payloadBase64": "AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK+2vcTL0tng5+71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyuQ==",
+            "frameBase64": "AgEjRWeJq83vASNFZ4mrze8ABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5"
+        },
+        {
+            "kind": 1,
+            "id": "00000000000000000000000000000001",
+            "payloadBase64": "",
+            "frameBase64": "AQAAAAAAAAAAAAAAAAAAAAE="
+        }
+    ],
+    "binaryParseCases": [
+        {
+            "frameBase64": "AQEjRWeJq83vASNFZ4mrze8AAf9/gAo=",
+            "parsedFrame": {
+                "kind": 1,
+                "id": "0123456789abcdef0123456789abcdef",
+                "payloadBase64": "AAH/f4AK"
+            },
+            "parsedInput": {
+                "kind": "body",
+                "id": "0123456789abcdef0123456789abcdef",
+                "bytesBase64": "AAH/f4AK"
+            },
+            "inputFailures": []
+        },
+        {
+            "frameBase64": "AgAAAAAAAAAAAAAAAAAAAAEABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5",
+            "parsedFrame": {
+                "kind": 2,
+                "id": "00000000000000000000000000000001",
+                "payloadBase64": "AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK+2vcTL0tng5+71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyuQ=="
+            },
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "frameBase64": "",
+            "parsedFrame": null,
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "frameBase64": "AQEjRWeJq83vASNFZ4mrzQ==",
+            "parsedFrame": null,
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "frameBase64": "AAEjRWeJq83vASNFZ4mrze8AAf9/gAo=",
+            "parsedFrame": null,
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "frameBase64": "AwEjRWeJq83vASNFZ4mrze8AAf9/gAo=",
+            "parsedFrame": null,
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "frameBase64": "/wEjRWeJq83vASNFZ4mrze8AAf9/gAo=",
+            "parsedFrame": null,
+            "parsedInput": {
+                "kind": "invalid"
+            },
+            "inputFailures": [
+                "Invalid gateway frame"
+            ]
+        }
+    ],
+    "textInputCases": [
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/mcp\",\"headers\":{\"Authorization\":\"Bearer abc\",\"Accept\":\"application/json\",\"Cookie\":\"c=1\",\"X-Forwarded-Host\":\"evil.example\"},\"body\":\"{}\"}",
+            "parsed": {
+                "kind": "request",
+                "id": "0123456789abcdef0123456789abcdef",
+                "method": "POST",
+                "path": "/mcp",
+                "query": {},
+                "headers": {
+                    "authorization": "Bearer abc",
+                    "accept": "application/json"
+                },
+                "bodyText": "{}",
+                "bodySizeBytes": 2
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"GET\",\"path\":\"/authorize?client_id=a%20b&plus=x+y&state=s&state=t&empty\",\"headers\":{},\"body\":\"\"}",
+            "parsed": {
+                "kind": "request",
+                "id": "0123456789abcdef0123456789abcdef",
+                "method": "GET",
+                "path": "/authorize",
+                "query": {
+                    "client_id": "a b",
+                    "plus": "x y",
+                    "state": "s",
+                    "empty": ""
+                },
+                "headers": {},
+                "bodyText": "",
+                "bodySizeBytes": 0
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"PUT\",\"path\":\"/u/token/a.txt\",\"headers\":{\"Content-Length\":\"3\"},\"body\":\"\"}",
+            "parsed": {
+                "kind": "request",
+                "id": "0123456789abcdef0123456789abcdef",
+                "method": "PUT",
+                "path": "/u/token/a.txt",
+                "query": {},
+                "headers": {
+                    "content-length": "3"
+                },
+                "bodyText": "",
+                "bodySizeBytes": 0
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/mcp\",\"headers\":{},\"body\":\"é€😀\"}",
+            "parsed": {
+                "kind": "request",
+                "id": "0123456789abcdef0123456789abcdef",
+                "method": "POST",
+                "path": "/mcp",
+                "query": {},
+                "headers": {},
+                "bodyText": "é€😀",
+                "bodySizeBytes": 9
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/u/t\",\"headers\":{},\"body\":\"\",\"bodyBytes\":6}",
+            "parsed": {
+                "kind": "awaitsBody",
+                "bodyBytes": 6,
+                "headId": "0123456789abcdef0123456789abcdef",
+                "headMethod": "POST",
+                "headPath": "/u/t",
+                "headQuery": {},
+                "headHeaders": {}
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"DELETE\",\"path\":\"/mcp\",\"headers\":{},\"body\":\"\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"mcp\",\"headers\":{},\"body\":\"\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"GET\",\"path\":\"/a#b\",\"headers\":{},\"body\":\"\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"GET\",\"path\":\"/authorize?x=%zz\",\"headers\":{},\"body\":\"\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/mcp\",\"headers\":{\"accept\":{\"x\":1}},\"body\":\"\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/u/t\",\"headers\":{},\"body\":\"\",\"bodyBytes\":0}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/u/t\",\"headers\":{},\"body\":\"\",\"bodyBytes\":1.5}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"req\",\"id\":\"0123456789abcdef0123456789abcdef\",\"method\":\"POST\",\"path\":\"/u/t\",\"headers\":{},\"body\":\"text\",\"bodyBytes\":6}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"cancel\",\"id\":\"0123456789abcdef0123456789abcdef\"}",
+            "parsed": {
+                "kind": "cancel",
+                "id": "0123456789abcdef0123456789abcdef"
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"cancel\",\"id\":\"short\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"credit\",\"id\":\"0123456789abcdef0123456789abcdef\",\"bytes\":1}",
+            "parsed": {
+                "kind": "credit",
+                "id": "0123456789abcdef0123456789abcdef",
+                "bytes": 1
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"credit\",\"id\":\"0123456789abcdef0123456789abcdef\",\"bytes\":1048576}",
+            "parsed": {
+                "kind": "credit",
+                "id": "0123456789abcdef0123456789abcdef",
+                "bytes": 1048576
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"credit\",\"id\":\"0123456789abcdef0123456789abcdef\",\"bytes\":0}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"credit\",\"id\":\"0123456789abcdef0123456789abcdef\",\"bytes\":1048577}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"credit\",\"id\":\"0123456789abcdef0123456789abcdef\",\"bytes\":99999999999999999999}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"limit\",\"limit\":\"requests-per-day\",\"used\":2000,\"allowed\":2000,\"resetsInSeconds\":3600}",
+            "parsed": {
+                "kind": "usageLimit",
+                "limit": "requests-per-day",
+                "used": 2000,
+                "allowed": 2000,
+                "resetsInSeconds": 3600
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"limit\",\"limit\":\"bytes-per-month\",\"used\":1000000001,\"allowed\":1000000000,\"resetsInSeconds\":86400}",
+            "parsed": {
+                "kind": "usageLimit",
+                "limit": "bytes-per-month",
+                "used": 1000000001,
+                "allowed": 1000000000,
+                "resetsInSeconds": 86400
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"limit\",\"limit\":\"tokens-per-hour\",\"used\":1,\"allowed\":1,\"resetsInSeconds\":1}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"limit\",\"limit\":\"requests-per-day\",\"used\":-1,\"allowed\":1,\"resetsInSeconds\":1}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"route\",\"prefix\":\"0123456789ab.cccccccccccccccccccccccccccccccc.\"}",
+            "parsed": {
+                "kind": "route",
+                "prefix": "0123456789ab.cccccccccccccccccccccccccccccccc."
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"route\",\"prefix\":\"0123456789AB.cccccccccccccccccccccccccccccccc.\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"owner\",\"linked\":true}",
+            "parsed": {
+                "kind": "owner",
+                "isLinked": true
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"owner\",\"linked\":false}",
+            "parsed": {
+                "kind": "owner",
+                "isLinked": false
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"owner\",\"linked\":\"false\"}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"owner\",\"linked\":0}",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "{\"t\":\"head\",\"id\":\"0123456789abcdef0123456789abcdef\"}",
+            "parsed": {
+                "kind": "ignored"
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"chunk\",\"id\":\"0123456789abcdef0123456789abcdef\",\"data\":\"x\"}",
+            "parsed": {
+                "kind": "ignored"
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"end\",\"id\":\"0123456789abcdef0123456789abcdef\"}",
+            "parsed": {
+                "kind": "ignored"
+            },
+            "failures": []
+        },
+        {
+            "text": "{\"t\":\"teleport\",\"id\":\"0123456789abcdef0123456789abcdef\"}",
+            "parsed": {
+                "kind": "ignored"
+            },
+            "failures": []
+        },
+        {
+            "text": "{}",
+            "parsed": {
+                "kind": "ignored"
+            },
+            "failures": []
+        },
+        {
+            "text": "not json",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        },
+        {
+            "text": "[]",
+            "parsed": {
+                "kind": "invalid"
+            },
+            "failures": [
+                "Invalid gateway frame"
+            ]
+        }
+    ],
+    "replies": {
+        "normalFrames": [
+            "{\"t\":\"head\",\"id\":\"0123456789abcdef0123456789abcdef\",\"status\":200,\"headers\":{\"content-type\":\"application/json\"}}",
+            "{\"t\":\"chunk\",\"id\":\"0123456789abcdef0123456789abcdef\",\"data\":\"hello é😀\"}",
+            "{\"t\":\"end\",\"id\":\"0123456789abcdef0123456789abcdef\"}"
+        ],
+        "emptyFrames": [
+            "{\"t\":\"head\",\"id\":\"0123456789abcdef0123456789abcdef\",\"status\":202,\"headers\":{}}",
+            "{\"t\":\"end\",\"id\":\"0123456789abcdef0123456789abcdef\"}"
+        ],
+        "endOk": "{\"t\":\"end\",\"id\":\"0123456789abcdef0123456789abcdef\"}",
+        "endFailed": "{\"t\":\"end\",\"id\":\"0123456789abcdef0123456789abcdef\",\"failed\":true}",
+        "binaryChunkBase64": "AgEjRWeJq83vASNFZ4mrze8AAf9/gAo="
+    },
+    "routeCases": [
+        {
+            "input": "0123456789ab.cccccccccccccccccccccccccccccccc.",
+            "accepted": true,
+            "routedSample": "0123456789ab.cccccccccccccccccccccccccccccccc.link-token_1"
+        },
+        {
+            "input": "",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": "0123456789ab.",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": "0123456789ab.cccccccccccccccccccccccccccccccc",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": "0123456789ab.cccccccccccccccccccccccccccccccc.x",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": " 0123456789ab.cccccccccccccccccccccccccccccccc.",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": "0123456789ab.cccccccccccccccccccccccccccccccc.\n",
+            "accepted": false,
+            "routedSample": null
+        },
+        {
+            "input": "0123456789ab.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.",
+            "accepted": false,
+            "routedSample": null
+        }
+    ],
+    "linkCodeReplyCases": [
+        {
+            "status": 200,
+            "body": "{\"code\":\"ABCD-EFGH-JKMN\",\"expiresInSeconds\":600}",
+            "parsed": {
+                "kind": "issued",
+                "code": "ABCD-EFGH-JKMN",
+                "expiresInSeconds": 600,
+                "wire": {
+                    "result": "issued",
+                    "code": "ABCD-EFGH-JKMN",
+                    "expiresInSeconds": 600
+                }
+            }
+        },
+        {
+            "status": 401,
+            "body": "Unknown phone",
+            "parsed": {
+                "kind": "refused",
+                "wire": {
+                    "result": "refused"
+                }
+            }
+        },
+        {
+            "status": 404,
+            "body": "Not found",
+            "parsed": {
+                "kind": "gatewayOff",
+                "wire": {
+                    "result": "off"
+                }
+            }
+        },
+        {
+            "status": 500,
+            "body": "",
+            "parsed": {
+                "kind": "failed",
+                "wire": {
+                    "result": "failed"
+                }
+            }
+        },
+        {
+            "status": 200,
+            "body": "{\"code\":\"ABCD-EFGH-JKMO\",\"expiresInSeconds\":600}",
+            "parsed": {
+                "kind": "failed",
+                "wire": {
+                    "result": "failed"
+                }
+            }
+        },
+        {
+            "status": 200,
+            "body": "{\"code\":\"ABCD-EFGH-JKMN\",\"expiresInSeconds\":0}",
+            "parsed": {
+                "kind": "failed",
+                "wire": {
+                    "result": "failed"
+                }
+            }
+        },
+        {
+            "status": 200,
+            "body": "{\"code\":\"ABCD-EFGH-JKMN\",\"expiresInSeconds\":86401}",
+            "parsed": {
+                "kind": "failed",
+                "wire": {
+                    "result": "failed"
+                }
+            }
+        }
+    ],
+    "socketHeaderCases": [
+        {
+            "inputAppVersion": "0.3.975",
+            "inputDeviceName": "Pixel 9",
+            "appVersion": "0.3.975",
+            "deviceName": "Pixel 9",
+            "pairs": [
+                {
+                    "name": "receptor-app-version",
+                    "value": "0.3.975"
+                },
+                {
+                    "name": "receptor-device-name",
+                    "value": "Pixel 9"
+                }
+            ]
+        },
+        {
+            "inputAppVersion": null,
+            "inputDeviceName": " Sam’s   Pixel ‮",
+            "appVersion": null,
+            "deviceName": "Sams Pixel",
+            "pairs": [
+                {
+                    "name": "receptor-device-name",
+                    "value": "Sams Pixel"
+                }
+            ]
+        },
+        {
+            "inputAppVersion": null,
+            "inputDeviceName": "Galaxy\nTab",
+            "appVersion": null,
+            "deviceName": "Galaxy Tab",
+            "pairs": [
+                {
+                    "name": "receptor-device-name",
+                    "value": "Galaxy Tab"
+                }
+            ]
+        },
+        {
+            "inputAppVersion": null,
+            "inputDeviceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "appVersion": null,
+            "deviceName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "pairs": [
+                {
+                    "name": "receptor-device-name",
+                    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+            ]
+        },
+        {
+            "inputAppVersion": null,
+            "inputDeviceName": "📱 ‮",
+            "appVersion": null,
+            "deviceName": null,
+            "pairs": []
+        },
+        {
+            "inputAppVersion": " 0.3",
+            "inputDeviceName": null,
+            "appVersion": null,
+            "deviceName": null,
+            "pairs": []
+        },
+        {
+            "inputAppVersion": "0.3 beta",
+            "inputDeviceName": null,
+            "appVersion": null,
+            "deviceName": null,
+            "pairs": []
+        },
+        {
+            "inputAppVersion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "inputDeviceName": null,
+            "appVersion": null,
+            "deviceName": null,
+            "pairs": []
+        },
+        {
+            "inputAppVersion": "1.0\n",
+            "inputDeviceName": null,
+            "appVersion": null,
+            "deviceName": null,
+            "pairs": []
+        }
+    ],
+    "accountCases": {
+        "accepted": [
+            {
+                "input": "owner@example.com",
+                "expected": "owner@example.com"
+            },
+            {
+                "input": "  owner@example.com \n",
+                "expected": "owner@example.com"
+            },
+            {
+                "input": "o'brien+receptor@example.com",
+                "expected": "o'brien+receptor@example.com"
+            },
+            {
+                "input": "a@b",
+                "expected": "a@b"
+            },
+            {
+                "input": "!@~",
+                "expected": "!@~"
+            },
+            {
+                "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b",
+                "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b"
+            }
+        ],
+        "refused": [
+            "",
+            "   ",
+            "@",
+            "ab",
+            "a@",
+            "@a",
+            "@@@",
+            "owner.example.com",
+            "@example.com",
+            "owner@",
+            "a@b@c",
+            "a@@b",
+            "@a@",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b",
+            "own er@example.com",
+            "own\ter@example.com",
+            "own\ner@example.com",
+            "owner\u0000@example.com",
+            "owner@example.com",
+            "аdmin@example.com",
+            "admin@exаmple.com",
+            "admin@еxample.com",
+            "אב@example.com",
+            "owner@اب.com",
+            "ownerㅤ@example.com",
+            "owner⠀@example.com",
+            "own­er@example.com",
+            "own؜er@example.com",
+            "ünï@exämple.com",
+            "own​er@example.com",
+            "own‎er@example.com",
+            "own‮er@example.com",
+            "owner@example.com‮",
+            "own⁦er@example.com",
+            "own﻿er@example.com",
+            "own er@example.com",
+            "own er@example.com",
+            "owner@example.com",
+            "own er@example.com",
+            "owner＠example.com",
+            "ｏwner@example.com",
+            "a😀@b.c",
+            "名前@例え.jp"
+        ]
+    }
+}

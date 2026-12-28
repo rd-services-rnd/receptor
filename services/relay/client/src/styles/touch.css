@@ -1,0 +1,11 @@
+@media (max-width: 599px) {
+  .btn, .dialog-acts .btn, .plan-act .btn, .filter, .tab, .nav-link, input[type="text"], input[type="search"], .field input, select { min-height: 44px; }
+  .btn.icon-only { width: 44px; }
+  .btn.icon-only.quiet { margin-inline: -7px; }
+  .table .btn { min-height: 36px; }
+  .read-line .btn, .strip .btn { margin-block: -12px; }
+  .tab { display: inline-flex; align-items: center; padding-block: 0; }
+  .menu-button .btn, .drawer-head .btn { margin-block: -10px; }
+  .check { min-height: 44px; align-items: center; }
+  .table th.tick { height: 44px; }
+}

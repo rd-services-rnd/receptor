@@ -1,0 +1,9 @@
+{
+  "storedKey": "agent_ability:<connection id>:<ability key>",
+  "audit": {
+    "actor": "owner",
+    "on": "ability.on",
+    "off": "ability.off",
+    "detail": "<agent>: <ability name>"
+  }
+}

@@ -1,0 +1,30 @@
+title: Receptor pricing for iPhone and Android
+description: What Receptor costs on iPhone and Android, and how much you can use it for free.
+<section class="pricing-page stack">
+<h1>Pricing</h1>
+<h2>Do I need to pay?</h2>
+<p>No. The free plan connects your AI to your phone over the internet and includes the <a href="/hosted">web dashboard</a>. Two paid plans are coming for people who want to use it more. Your AI app may charge separately.</p>
+<div class="pricing-comparison">
+<table>
+<caption>Receptor plans</caption>
+<thead><tr><td></td><th scope="col">Free</th><th scope="col">Plus<br><span>Coming soon</span></th><th scope="col">Pro<br><span>Coming soon</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Monthly price</th><td>US$0</td><td>US$3.99</td><td>US$12.99</td></tr>
+<tr><th scope="row">Yearly price</th><td>US$0</td><td>US$39.99</td><td>US$129.99</td></tr>
+<tr><th scope="row">Requests per day</th><td>{{free-requests}}</td><td>3,000</td><td>20,000</td></tr>
+<tr><th scope="row">Data per month</th><td>{{free-data}}</td><td>5 GB</td><td>25 GB</td></tr>
+<tr><th scope="row">Dashboard</th><td>Included</td><td>Included</td><td>Included</td></tr>
+</tbody>
+</table>
+</div>
+<p>Prices include tax. Up to 10 phones per account share one allowance. If you share files by link, those have their own limit of 500 downloads and uploads a day.</p>
+<p>We don't sell your data or show ads. Receptor has no investors, so the paid plans will help cover our running costs as more people use it.</p>
+<details class="pricing-faq"><summary>What counts as a request?</summary><p>Each time your AI asks your phone for something, that's one request. A single question can use several.</p><p>For example, if you ask which concert dates you’re free for, your AI might need to find the screenshot you saved, read the dates and check your calendar.</p></details>
+<div class="pricing-notes">
+<div><h2>What if I run out?</h2><p>If you run out of requests, your AI can't reach your phone until the next day. If you run out of data, it has to wait until the first of the month. Both start again at midnight UTC. Open Usage in the <a href="https://mcp.receptor.sh/">dashboard</a> to see how much you have left and when your daily allowance resets.</p></div>
+<div><h2>Can I use it without limits?</h2><p>Yes, on Android, if your AI app runs on your own computer. Connect the two over <a href="https://docs.receptor.sh/android-mcp#tailscale">Tailscale</a>, a private network for your own devices, and nothing goes through our server.</p><p>An iPhone can't do this yet. iPhones put apps to sleep, and Apple only lets an app's own developer wake it, so our server has to do that. We're working on a solution.</p></div>
+</div>
+{{setup-prompt}}
+{{check-prompt}}
+<p><a class="link-onward" href="/hosted#tradeoffs">Who can see my requests?</a></p>
+</section>

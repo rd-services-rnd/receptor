@@ -1,0 +1,58 @@
+.platform-setup {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--margin));
+  margin: 0 auto;
+  padding: 0 var(--margin);
+}
+
+.install-intro + .platform-setup { margin-top: var(--space-8); }
+.platform-setup > summary {
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  font-size: var(--type-title);
+}
+.platform-setup > section { margin: var(--space-6) 0 var(--space-8); }
+
+.legal h1 + p {
+  margin-top: var(--item-gap);
+}
+
+.legal details {
+  margin-top: var(--item-gap);
+}
+
+.legal summary {
+  padding: var(--space-4) 0;
+}
+
+.legal summary + * {
+  margin-top: var(--item-gap);
+}
+
+.security-intro {
+  grid-column: 1 / -1;
+  max-width: 850px;
+  margin-bottom: var(--column-gap);
+}
+
+.examples-intro .example-nav {
+  margin-top: var(--item-gap);
+}
+
+.platform-setup > summary span {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.mode-table { overflow-x: auto; margin-top: 24px; border-radius: var(--r-group); background: var(--surface); }
+.mode-table + p { margin-top: 24px; }
+.mode-table table { width: 100%; }
+.mode-table th:first-child { width: 24%; }
+.mode-table th:last-child { width: 22%; }
+.mode-table tbody th { font-weight: 500; }
+.mode-table th span { color: var(--text2); font-size: var(--type-small); font-weight: 400; }
+.mode-table tbody tr:last-child > * { border-bottom: 0; }
+
+@media (max-width: 600px) {
+  .mode-table th, .mode-table td { padding: var(--space-3) var(--space-2); font-size: var(--type-small); line-height: 1.45; }
+}

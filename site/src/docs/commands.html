@@ -1,0 +1,39 @@
+title: Receptor commands
+description: Find iPhone and Android commands, permissions and exit codes.
+<h1>Commands</h1>
+<p class="intro">Commands are requests an AI sends to Receptor through the MCP <code>exec</code> tool. You can ask in ordinary language or ask your client to run a specific command.</p>
+<p>iPhone accepts one Receptor command per <code>exec</code> call. Android also supports shell commands when <a href="/modules#code">Code</a> is installed and the agent is in Trusted mode or above. See <a href="/permissions#android">Android modes</a>.</p>
+<h2 id="both-platforms">Discover commands on both platforms</h2><pre><code>receptor status
+receptor skill
+receptor perms</code></pre>
+<p>Run <code>receptor status</code> first to see access and available abilities. Run <code>receptor skill</code> for guidance and <code>receptor perms</code> to inspect access. Results depend on the phone and the agent.</p>
+<h2 id="iphone">iPhone examples</h2><div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>receptor calendar list</code></td><td>List shared calendars</td></tr><tr><td><code>receptor reminders lists</code></td><td>List reminders lists</td></tr><tr><td><code>receptor shortcuts list</code></td><td>List owner-shared shortcuts</td></tr><tr><td><code>receptor sensor list</code></td><td>List sensors</td></tr></tbody></table></div>
+<p>Abilities need the owner's sharing choices and any iOS permissions. Use <code>--help</code> for command options.</p>
+<h2 id="android">Android discovery and diagnostics</h2>
+<pre><code>receptor skill
+receptor help
+receptor status
+receptor perms
+receptor doctor</code></pre>
+<p>Skill gives the agent guidance. Help lists command groups. Status reports connection state, perms reports access and doctor checks for problems. Add <code>--help</code> to a command for options.</p>
+<h2 id="android-reads">Read shared information on Android</h2>
+<pre><code>receptor notif list
+receptor events types
+receptor events list
+receptor screen dump</code></pre>
+<p>Notification listing needs Notifications shared with the agent and Android notification access. Events are filtered by shared abilities. Screen dump needs the Screen module, accessibility access and the agent's Screen grant. Reading can send personal information to the AI service.</p>
+<h2 id="jobs">Manage an Android scheduled job</h2>
+<pre><code>receptor trigger list
+receptor trigger remove &lt;name-or-id&gt;</code></pre>
+<p>A script trigger needs Code and an eligible mode. See <a href="/automations">automations</a> for setup and testing. Other groups in help include <code>files</code>, <code>loc</code>, <code>cam</code>, <code>sms</code>, <code>call</code>, <code>health</code>, <code>app</code> and <code>batch</code>. Each ability has its own grants.</p>
+<h2 id="catalogue">Command catalogue</h2>
+<p>The catalogue groups commands by platform. Availability also depends on the installed components, permissions and the agent's access. Run a command with <code>--help</code> for syntax and options, and check its result for output or a refusal. Commands that send, call, delete or share are recorded in Activity.</p>
+{{command-catalogue}}
+<h2 id="refusals">Refusals and exit codes</h2>
+<p>Read only blocks actions such as dismissing notifications. Sensitive screens and abilities have separate owner controls. Sending, calling, deleting and sharing can require approval and are recorded. Read the refusal reason and any suggested fix. Let the owner decide whether to change access on the phone. Check the result before reporting that an action succeeded. If a call that could have side effects times out, check <a href="/activity">Activity</a> before trying again.</p>
+<ul>
+<li><code>0</code> means success. <code>1</code> means failure and <code>2</code> means invalid usage.</li>
+<li><code>69</code> means unavailable, <code>70</code> a software error and <code>75</code> retry later.</li>
+<li><code>77</code> means denied and <code>124</code> means timed out.</li>
+</ul>
+<p>Use <code>view</code> to present an allowed file returned by a command. See <a href="/android-mcp#tool-calls">tool calls</a> and <a href="/permissions">permissions and control</a>.</p>

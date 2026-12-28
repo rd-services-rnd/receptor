@@ -1,0 +1,177 @@
+package receptor.core.connect
+
+import kotlin.reflect.KClass
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ConnectClientTest {
+    @Test fun theChooserListsClaudeChatGptClaudeCodeAndAnotherClientInThatOrder() {
+        assertEquals(
+            listOf("Claude", "ChatGPT", "Claude Code", "An app that accepts an MCP address"),
+            ConnectClient.entries.map { it.displayName },
+        )
+    }
+
+    @Test fun eachClientNeedsTheKindOfStepsItReallyHas() {
+        val kinds: Map<ConnectClient, KClass<out ClientSteps>> = mapOf(
+            ConnectClient.CLAUDE to ClientSteps.Walkthrough::class,
+            ConnectClient.CHATGPT to ClientSteps.Walkthrough::class,
+            ConnectClient.CLAUDE_CODE to ClientSteps.Command::class,
+            ConnectClient.OTHER to ClientSteps.Address::class,
+        )
+        assertEquals(ConnectClient.entries.toSet(), kinds.keys)
+        kinds.forEach { (client, kind) -> assertEquals(kind, client.steps::class, client.name) }
+    }
+
+    @Test fun theNamedClientsAreAskedByTheirOwnNameAndAnotherClientIsCalledYourAgent() {
+        assertEquals(
+            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            ConnectClient.entries.map { it.agentName },
+        )
+    }
+
+    @Test fun theNameOfTheClientThatConnectedIsAskedAndTheChosenAppOnlyStandsInWhenItHasNone() {
+        assertEquals(
+            List(ConnectClient.entries.size) { "Claude Desktop" },
+            ConnectClient.entries.map { it.toAskedName("Claude Desktop") },
+        )
+        assertEquals(
+            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            ConnectClient.entries.map { it.toAskedName("") },
+        )
+    }
+
+    @Test fun claudeAddsACustomConnectorFromSettings() {
+        val steps = ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough
+        assertEquals(
+            listOf("In Claude, open Settings, then Connectors, then Add custom connector.", "Paste this address:"),
+            steps.beforeAddress,
+        )
+        assertEquals(listOf("Choose Connect."), steps.afterAddress)
+    }
+
+    @Test fun chatGptAddsACustomMcpServerFromPlugins() {
+        val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
+        assertEquals(
+            listOf("In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.", "Name it, then paste this address:"),
+            steps.beforeAddress,
+        )
+        assertEquals(
+            listOf("Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin."),
+            steps.afterAddress,
+        )
+    }
+
+    @Test fun everyWalkthroughEndsItsFirstPartWithPastingTheAddress() {
+        ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().forEach {
+            assertTrue(it.beforeAddress.last().endsWith("paste this address:", ignoreCase = true), it.beforeAddress.last())
+        }
+    }
+
+    @Test fun claudeCodeRunsTheAddCommandWithTheAddress() {
+        val steps = ConnectClient.CLAUDE_CODE.steps as ClientSteps.Command
+        assertEquals("Run this in a terminal:", steps.intro)
+        assertEquals(
+            "claude mcp add --transport http phone --scope user https://mcp.receptor.sh/mcp",
+            steps.toCommand("https://mcp.receptor.sh/mcp"),
+        )
+    }
+
+    @Test fun claudeCodeThenAsksForTheSignInThatTheCommandDoesNotDo() {
+        val steps = ConnectClient.CLAUDE_CODE.steps as ClientSteps.Command
+        assertEquals("Then open Claude Code, run /mcp and choose phone to sign in.", steps.signIn)
+    }
+
+    @Test fun theTailscalePageAsksForTheSameSignIn() {
+        assertEquals("Then open Claude Code, run /mcp and choose phone to sign in.", ClaudeCodeCommand.SIGN_IN_STEP)
+    }
+
+    @Test fun theSignInStepNamesTheServerTheCommandAdds() {
+        val steps = ConnectClient.CLAUDE_CODE.steps as ClientSteps.Command
+        val addedName = steps.toCommand("https://mcp.receptor.sh/mcp").substringAfter("--transport http ").substringBefore(" ")
+        assertEquals("phone", addedName)
+        assertTrue(steps.signIn.contains("choose $addedName to sign in"), steps.signIn)
+    }
+
+    @Test fun theCommandForATailnetAddressNamesTheServerPhone() {
+        assertEquals(
+            "claude mcp add --transport http phone --scope user http://pixel.example.ts.net:8977/mcp",
+            ClaudeCodeCommand.toAddServer("http://pixel.example.ts.net:8977/mcp"),
+        )
+    }
+
+    @Test fun anotherClientAsksTheOwnerToPasteTheAddress() {
+        val steps = ConnectClient.OTHER.steps as ClientSteps.Address
+        assertEquals("Paste this address into your app.", steps.line)
+    }
+
+
+    @Test fun everyClientHasReconnectInstructionsForTheServerItAlreadyHas() {
+        assertEquals(
+            ReconnectSteps(
+                steps = listOf(
+                    "In Claude, open Settings, then Connectors.",
+                    "Choose your Receptor connector, then Reconnect.",
+                ),
+                note = "On mobile, if you don't see Reconnect, open claude.ai in a browser.",
+            ),
+            ConnectClient.CLAUDE.reconnectSteps,
+        )
+        assertEquals(
+            ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
+            ConnectClient.CHATGPT.reconnectSteps,
+        )
+        assertEquals(
+            ReconnectSteps(steps = listOf("In Claude Code, run /mcp and choose phone to sign in again.")),
+            ConnectClient.CLAUDE_CODE.reconnectSteps,
+        )
+        assertEquals(
+            ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
+            ConnectClient.OTHER.reconnectSteps,
+        )
+        ConnectClient.entries.forEach { client ->
+            assertTrue(client.reconnectSteps.steps.all { it.isNotBlank() }, client.name)
+            if (client != ConnectClient.CLAUDE) assertNull(client.reconnectSteps.note, client.name)
+        }
+    }
+
+    @Test fun theClaudeCodeReconnectStepNamesTheServerTheCommandAdds() {
+        val addedName = ClaudeCodeCommand.toAddServer("https://mcp.receptor.sh/mcp").substringAfter("--transport http ").substringBefore(" ")
+        assertTrue(ClaudeCodeCommand.RECONNECT_STEP.contains("choose $addedName to sign in again"), ClaudeCodeCommand.RECONNECT_STEP)
+    }
+
+    @Test fun theNamesClaudeAndClaudeCodeRegisterWithFindTheirOwnApps() {
+        assertEquals(ConnectClient.CLAUDE, ConnectClient.fromClientName("Claude"))
+        assertEquals(ConnectClient.CLAUDE_CODE, ConnectClient.fromClientName("Claude Code"))
+    }
+
+    @Test fun claudeCodeWinsOverClaudeWhereverItsWordsAppear() {
+        listOf("Claude Code", "Claude Code (phone)", "claude-code", "CLAUDE CODE", "Anthropic Claude Code").forEach {
+            assertEquals(ConnectClient.CLAUDE_CODE, ConnectClient.fromClientName(it), it)
+        }
+    }
+
+    @Test fun claudeIsFoundInTheOtherNamesItsAppsMaySend() {
+        listOf("claude.ai", "Claude Desktop", "Claude for iOS", "https://claude.ai/oauth/mcp-oauth-client-metadata").forEach {
+            assertEquals(ConnectClient.CLAUDE, ConnectClient.fromClientName(it), it)
+        }
+    }
+
+    @Test fun chatGptIsFoundByItsOwnNameOrByOpenAi() {
+        listOf("ChatGPT", "chatgpt", "OpenAI", "OpenAI ChatGPT", "ChatGPT Connectors", "https://chatgpt.com/connector").forEach {
+            assertEquals(ConnectClient.CHATGPT, ConnectClient.fromClientName(it), it)
+        }
+    }
+
+    @Test fun aNameWithNoKnownAppIsAnotherMcpClient() {
+        listOf("", "MCP Inspector", "Cursor", "Claudette", "codeclaude", "client-7f3a").forEach {
+            assertEquals(ConnectClient.OTHER, ConnectClient.fromClientName(it), it)
+        }
+    }
+
+    @Test fun everyAppIsFoundFromItsOwnDisplayName() {
+        ConnectClient.entries.forEach { assertEquals(it, ConnectClient.fromClientName(it.displayName), it.name) }
+    }
+}

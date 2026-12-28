@@ -1,0 +1,27 @@
+title: Troubleshoot Receptor
+description: Fix connection and permission problems and check the result.
+<h1>Troubleshooting</h1>
+<p class="intro">If a request times out, check <a href="/activity">Activity</a> before you try again. Your phone may already have completed it.</p>
+<h2 id="offline">My phone says it's offline</h2>
+<p>Check that your phone is on and connected to the internet. On iPhone, open Receptor again. On Android, open Receptor, then Settings and Diagnostics, and follow any suggested fixes.</p>
+<h2 id="iphone">My iPhone doesn't answer</h2>
+<p>Open Receptor on the phone and check it is online and not paused. iPhones put apps to sleep. Our server normally wakes Receptor in time, but if it doesn't, try the request again with Receptor open.</p>
+<h2 id="android">My Android phone won't connect</h2>
+<p>Check the phone is online and Receptor is not paused. In Receptor, open Settings, then Diagnostics, and follow any suggested fixes.</p>
+<p>If the AI app asks you to sign in again, reconnect its existing Receptor connection. For example, in Claude Code run <code>/mcp</code> and choose <code>phone</code>. Approve only a request you started. If the address stopped working, open Receptor on your phone and link it to your account again. The <a href="https://mcp.receptor.sh/">dashboard</a> can show the hosted phone's status.</p>
+<h2 id="approval">I didn't get a sign-in request, or the number is different</h2>
+<p>Keep Receptor open and check the phone is online. If the number on the phone does not match the sign-in page, do not approve it. If sign-in expired, start sign-in again from the AI app. Approve only the matching request you started.</p>
+<h2 id="limits">It says I've reached a limit</h2>
+<p>You've used your free requests for today or your data for this month. The <a href="https://mcp.receptor.sh/">dashboard</a> shows when you can use it again. See <a href="https://receptor.sh/pricing">what's included</a>.</p>
+<h2 id="permission">My phone refused a request</h2>
+<p>Check the ability is shared in Receptor and with the connection, then grant the required Android or iOS permission. On Android, a privately installed app can have restricted accessibility or notification access. Follow Receptor's guide to the access page, dismiss the dialog, allow restricted settings in App info, then return to turn on access. See <a href="/permissions">permissions</a>.</p>
+<h2 id="modules">Reading the screen, texts or running code doesn't work</h2>
+<p>Check it is installed and reviewed in Settings, then Modules. To run code, install all eight sandbox apps and choose an access mode that permits code. See <a href="/modules#code">Code setup</a>. If Receptor says there is no room for another AI, check the sandbox slots before trying again. See <a href="/modules">Android modules</a>.</p>
+<h2 id="private">My AI can't reach the phone over Tailscale</h2>
+<p>For Tailscale, check it is connected on both devices and that the AI app can reach the phone on the private network. Copy the current address from the phone. Follow <a href="/android-mcp#tailscale">Tailscale setup</a>.</p>
+<h2 id="updates">An update didn't install</h2>
+<p>On Android, check your phone has enough storage and is online, then follow the <a href="https://receptor.sh/install#updates">update instructions</a>. If Android shows an error, keep the message for support. On iPhone, use the update instructions in your invitation.</p>
+<h2 id="scheduled">A scheduled task didn't run</h2>
+<p>Check the schedule and whether the connection and phone are paused. Open Receptor and check <a href="/activity">Activity</a> for the recorded outcome. Review <a href="/automations">automation setup</a>.</p>
+<h2 id="help">Still need help?</h2>
+<p>Email <a href="mailto:privacy@receptor.sh">privacy@receptor.sh</a>. Tell us your phone, what you were trying to do and the error message. Leave out anything personal.</p>

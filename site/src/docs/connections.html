@@ -1,0 +1,27 @@
+title: Connect an AI app
+description: Learn how Receptor connects an AI app to your phone.
+<h1>Connect your AI to your phone</h1>
+<p class="intro">Link your phone, then connect the app where you chat with your AI.</p>
+<h2 id="clients">Add Receptor to an AI app</h2>
+<p>First set up your phone with <a href="/iphone">iPhone setup</a> or <a href="/connect">Android setup</a>. Then add this address to your AI app. It's the same for everyone, so you can copy it from here.</p>
+<pre><code>https://mcp.receptor.sh/mcp</code></pre>
+<p> Keep Receptor open and follow the steps below. Sign in and approve the matching request on your phone.</p>
+<p>This works through <a href="https://modelcontextprotocol.io/docs/getting-started/intro">MCP</a>, a standard way for AI apps to use other tools. Your AI app may call Receptor a connector, a plugin or an MCP server.</p>
+{{clients}}
+<h2 id="address">What is the address for?</h2>
+<p>It's a web address that tells your AI app where to find your phone. Your AI app sends requests to our server, and our server passes them to your phone. Having the address isn't enough to get in: you sign in to your Receptor account and approve each AI app on the phone.</p>
+<p>The company behind your AI receives what it reads. We don't keep what your AI asks or what your phone answers. The connection is encrypted on the way in and on the way out, but not end to end. So you're trusting us, and Cloudflare, which hosts our server, not to read what passes through, and us not to send requests in your AI's place. Connecting a new AI, or giving an AI more access, can only be done on your phone. Read more about <a href="https://receptor.sh/hosted#tradeoffs">who can see your requests</a> and <a href="https://receptor.sh/pricing">what's free</a>.</p>
+<p>In the <a href="https://mcp.receptor.sh/">dashboard</a>, you can see phones and activity, pause access or disconnect an AI. To approve a connection, grant more access or resume a paused connection, use your phone.</p>
+<h2 id="phones">Can I connect more than one phone?</h2>
+<p>Yes. Sign in to the same Receptor account on each phone. During the AI app's sign-in, select the devices you want to connect, then approve the matching request on each phone. Each phone controls its own sharing and approvals. When making a request, you can specify a phone by name.</p>
+<h2 id="private">Can I skip your server?</h2>
+<p>On Android, yes, if your AI app runs on your own computer. Connect both to <a href="https://tailscale.com/docs/concepts/what-is-tailscale">Tailscale</a>, a private network for your own devices, and requests go straight to your phone. Claude and ChatGPT on the web can't reach a private network. An iPhone always uses our server. See <a href="/android-mcp#tailscale">Tailscale setup</a> or <a href="/android-mcp#other-ways">other ways to connect on Android</a>.</p>
+<h2 id="reconnect">How do I reconnect my AI app?</h2>
+<p>To sign in again:</p>
+<ul>
+<li>In Claude, open Settings, then Connectors. Choose the Receptor connector and select Reconnect. If Reconnect is missing on mobile, open Claude in a browser.</li>
+<li>In ChatGPT, open the Receptor plugin or connector and sign in again.</li>
+<li>In Claude Code, run <code>/mcp</code> and choose the server you added.</li>
+</ul>
+<p>Match the number and approve the sign-in on your phone.</p>
+<p>After approval, try a first request on <a href="/connect#try">Android</a> or <a href="/iphone#try">iPhone</a>. If sign-in fails, see <a href="/troubleshooting">troubleshooting</a>.</p>

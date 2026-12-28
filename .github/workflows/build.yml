@@ -1,0 +1,428 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/android/**"
+      - "protocol/**"
+      - ".github/workflows/build.yml"
+      - "tools/build-version.sh"
+      - "tools/sign-release.sh"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "apps/android/**"
+      - "protocol/**"
+      - ".github/workflows/build.yml"
+      - "tools/build-version.sh"
+      - "tools/sign-release.sh"
+  workflow_dispatch:
+    inputs:
+      sign_release:
+        description: "Sign this branch build with the release key (needs the owner's approval in the branch-signing environment)"
+        type: boolean
+        default: false
+      publish_feed:
+        description: "Publish this main build to the update feed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Every build gets a throwaway key. The sign job replaces it with the release key, on main and on branch builds the owner approves.
+jobs:
+  gradle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/android/cli/.go-version
+          cache: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: runner.environment == 'github-hosted'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        if: runner.environment == 'github-hosted' && github.event.pull_request.draft != true
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: runner.environment == 'github-hosted'
+        with:
+          cache-provider: basic
+
+      - name: Convention tests
+        run: apps/android/gradlew -p conventions test
+
+      - name: JVM tests
+        working-directory: apps/android
+        run: ./gradlew :core:test :shell:test :server:test
+
+      - name: Android unit tests
+        if: github.event.pull_request.draft != true
+        working-directory: apps/android
+        run: ./gradlew :androidkit:testDebugUnitTest :uikit:testDebugUnitTest :broker:testDebugUnitTest :sandbox:testOffline1DebugUnitTest :runtime:testDebugUnitTest :modules:pin:testDebugUnitTest :modules:places:testDebugUnitTest :modules:screen:testDebugUnitTest :modules:sms:testDebugUnitTest
+
+      - name: Instrumented test compilation
+        if: github.event.pull_request.draft != true
+        working-directory: apps/android
+        run: ./gradlew :broker:compileDebugAndroidTestKotlin :runtime:compileDebugAndroidTestKotlin
+
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/android/cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/android/cli/.go-version
+          cache: ${{ runner.environment == 'github-hosted' }}
+          cache-dependency-path: apps/android/cli/go.mod
+
+      - run: go vet ./... && go test ./...
+        env:
+          GOTOOLCHAIN: local
+
+  apk:
+    needs: [gradle, cli]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - name: Build number
+        id: version
+        run: tools/build-version.sh | tee -a "$GITHUB_OUTPUT" | sed -e 's/^build=/RECEPTOR_BUILD=/' -e 's/^version=/RECEPTOR_VERSION=/' >> "$GITHUB_ENV"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/android/cli/.go-version
+          cache: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: runner.environment == 'github-hosted'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        if: runner.environment == 'github-hosted'
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0 ndk;30.0.16248370"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: runner.environment == 'github-hosted'
+        with:
+          cache-provider: basic
+
+      # apps/android/native/work isn't cached, so a cache hit skips the NDK build step outright.
+      - id: native
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/android/native/out
+          key: native-${{ hashFiles('apps/android/native/build.sh', 'apps/android/native/support.sh', 'apps/android/native/patches/**') }}
+
+      # Source tarballs outlive build.sh changes, so an upstream outage doesn't fail a rebuild.
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/android/native/work/dl
+          key: native-dl-${{ hashFiles('apps/android/native/build.sh') }}
+          restore-keys: native-dl-
+
+      - name: Native binaries
+        if: steps.native.outputs.cache-hit != 'true'
+        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370" apps/android/native/build.sh
+
+      - name: Check that every native binary is there
+        run: |
+          for tool in bash curl jq sqlite3 rg busybox; do
+            test -s "apps/android/native/out/arm64-v8a/lib$tool.so" || { echo "::error::lib$tool.so is missing"; exit 1; }
+          done
+
+      - name: Build the base, runtime, sandbox and module APKs
+        working-directory: apps/android
+        run: |
+          ./gradlew :broker:assembleRelease :runtime:assembleRelease :sandbox:assembleRelease \
+            :modules:screen:assembleRelease :modules:pin:assembleRelease :modules:sms:assembleRelease :modules:places:assembleRelease
+          cp broker/build/outputs/apk/release/broker-release.apk "$GITHUB_WORKSPACE/receptor-$RECEPTOR_VERSION.apk"
+          cp runtime/build/outputs/apk/release/runtime-release.apk "$GITHUB_WORKSPACE/receptor-connection-$RECEPTOR_VERSION.apk"
+
+      - name: Collect module APKs
+        run: |
+          for module in screen pin sms places; do
+            cp "apps/android/modules/$module/build/outputs/apk/release/$module-release.apk" .
+          done
+
+      - name: Build the bundles for Google Play
+        working-directory: apps/android
+        run: |
+          ./gradlew :broker:bundleRelease :runtime:bundleRelease
+          cp broker/build/outputs/bundle/release/broker-release.aab "$GITHUB_WORKSPACE/receptor-$RECEPTOR_VERSION.aab"
+          cp runtime/build/outputs/bundle/release/runtime-release.aab "$GITHUB_WORKSPACE/receptor-connection-$RECEPTOR_VERSION.aab"
+
+      - name: Check the merged base manifest for media read permissions
+        run: |
+          permissions=$("$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "receptor-$RECEPTOR_VERSION.apk")
+          if grep -Fq 'android.permission.READ_MEDIA_' <<< "$permissions"; then
+            echo "::error::The base app must not request media read permissions"
+            exit 1
+          fi
+
+      - name: Check that ML Kit can create its registrars
+        run: tools/check-registrars.sh "receptor-$RECEPTOR_VERSION.apk" "$ANDROID_HOME/build-tools/37.0.0"
+
+      - name: Check sandbox APK permissions
+        run: |
+          mkdir -p sandbox-apks
+          aapt2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
+          template=$(jq -er '.updates.sandboxApkInput' protocol/relay.json)
+          slots=$(jq -er '.slots | to_entries[] | [.key, .value.internet] | @tsv' protocol/sandboxes.json)
+          while IFS=$'\t' read -r slot expected; do
+            apk="apps/android/sandbox/build/outputs/apk/$slot/release/sandbox-$slot-release.apk"
+            permissions=$("$aapt2" dump permissions "$apk")
+            actual=false
+            if grep -Fxq "uses-permission: name='android.permission.INTERNET'" <<< "$permissions"; then
+              actual=true
+            fi
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::$slot INTERNET permission is $actual, expected $expected"
+              exit 1
+            fi
+            cp "$apk" "sandbox-apks/${template//\{slot\}/$slot}"
+          done <<< "$slots"
+
+      - name: Debug APKs for Test Lab
+        if: vars.FIREBASE_TEST_LAB_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
+        working-directory: apps/android
+        run: ./gradlew :broker:assembleDebug :broker:assembleDebugAndroidTest
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: vars.FIREBASE_TEST_LAB_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
+        with:
+          name: test-lab-apks
+          retention-days: 3
+          path: |
+            apps/android/broker/build/outputs/apk/debug/broker-debug.apk
+            apps/android/broker/build/outputs/apk/androidTest/debug/broker-debug-androidTest.apk
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-apks
+          retention-days: 14
+          path: |
+            receptor-*.apk
+            screen-release.apk
+            pin-release.apk
+            sms-release.apk
+            places-release.apk
+            sandbox-apks/*.apk
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-aabs
+          retention-days: 14
+          path: |
+            receptor-*.aab
+
+  sign:
+    needs: apk
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.sign_release && vars.BRANCH_SIGNING_READY == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref == 'refs/heads/main' && 'release-signing' || 'branch-signing' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: runner.environment == 'github-hosted'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        if: runner.environment == 'github-hosted'
+        with:
+          packages: "build-tools;37.0.0"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-apks
+          path: signed/apks
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-aabs
+          path: signed/aabs
+
+      - name: Sign with the release key
+        env:
+          KEYSTORE_B64: ${{ secrets.RECEPTOR_KEYSTORE_B64 }}
+          RECEPTOR_KEYSTORE_PASSWORD: ${{ secrets.RECEPTOR_KEYSTORE_PASSWORD }}
+          RECEPTOR_KEY_ALIAS: ${{ secrets.RECEPTOR_KEY_ALIAS }}
+          RELEASE_CERT_SHA256: dd92e85c4b21bce08f3e1e14e3c321e83c18220a2649277afa05bba7d195b3a8
+        run: |
+          : "${KEYSTORE_B64:?Missing RECEPTOR_KEYSTORE_B64}"
+          umask 077
+          export RECEPTOR_KEYSTORE="$RUNNER_TEMP/receptor.jks" BUILD_TOOLS="$ANDROID_HOME/build-tools/37.0.0"
+          trap 'rm -f "$RECEPTOR_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RECEPTOR_KEYSTORE"
+          tools/sign-release.sh signed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receptor-apks
+          retention-days: 14
+          path: signed/apks
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receptor-aabs
+          retention-days: 14
+          path: signed/aabs
+
+  publish-update:
+    needs: [apk, sign]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_feed && github.ref == 'refs/heads/main' && vars.UPDATE_FEED_READY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: updates
+    concurrency:
+      group: update-feed
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          clean: true
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: receptor-apks
+          path: apks
+
+      - name: Feed entry
+        env:
+          RECEPTOR_BUILD: ${{ needs.apk.outputs.build }}
+          RECEPTOR_VERSION: ${{ needs.apk.outputs.version }}
+        run: |
+          tools/update-feed.sh write "apks/receptor-$RECEPTOR_VERSION.apk" "apks/receptor-connection-$RECEPTOR_VERSION.apk" apks/sandbox-apks "$RECEPTOR_VERSION" "$RECEPTOR_BUILD" "$GITHUB_SHA" "$(date -u +%F)" "$RUNNER_TEMP/feed"
+
+      - name: Upload to the update bucket
+        env:
+          UPDATE_FEED_S3_ENDPOINT: ${{ vars.UPDATE_FEED_S3_ENDPOINT }}
+          UPDATE_FEED_S3_BUCKET: ${{ vars.UPDATE_FEED_S3_BUCKET }}
+          UPDATE_FEED_S3_REGION: ${{ vars.UPDATE_FEED_S3_REGION }}
+          UPDATE_FEED_S3_ACCESS_KEY_ID: ${{ secrets.UPDATE_FEED_S3_ACCESS_KEY_ID }}
+          UPDATE_FEED_S3_SECRET_ACCESS_KEY: ${{ secrets.UPDATE_FEED_S3_SECRET_ACCESS_KEY }}
+        run: tools/update-feed.sh upload "$RUNNER_TEMP/feed"
+
+  test-lab:
+    needs: apk
+    if: vars.FIREBASE_TEST_LAB_ENABLED == 'true' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      id-token: write
+    env:
+      RESULTS_BUCKET: ${{ vars.FIREBASE_TEST_LAB_RESULTS_BUCKET }}
+      RESULTS_DIR: run-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-lab-apks
+          path: apks
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Pick devices
+        id: devices
+        env:
+          CHOSEN: ${{ vars.FIREBASE_TEST_LAB_DEVICES }}
+          MIN_API: "34"
+        run: |
+          set -euo pipefail
+          : > devices.txt
+          if [ -n "$CHOSEN" ]; then
+            for d in $CHOSEN; do printf -- '--device=%s ' "$d" >> devices.txt; done
+          else
+            gcloud firebase test android models list --format=json > models.json
+            for vendor in samsung xiaomi oppo oneplus; do
+              pick=$(jq -r --arg v "$vendor" --argjson min "$MIN_API" '
+                [ .[] | select(.form == "PHYSICAL" and .formFactor == "PHONE")
+                  | select(((.manufacturer // "") | ascii_downcase) == $v or ((.brand // "") | ascii_downcase) == $v)
+                  | ([ .supportedVersionIds[] | tonumber | select(. >= $min) ]
+                     - [ (.tags // [])[] | select(startswith("deprecated=")) | ltrimstr("deprecated=") | tonumber ]) as $versions
+                  | select($versions | length > 0)
+                  | {id, version: ($versions | max), reduced: ((.tags // []) | index("reduced_capacity") != null)} ]
+                | sort_by([(if .reduced then 1 else 0 end), -.version]) | first // empty
+                | "model=\(.id),version=\(.version),locale=en,orientation=portrait"' models.json)
+              if [ -z "$pick" ]; then echo "::warning::Test Lab has no $vendor phone on API $MIN_API or later"; continue; fi
+              echo "$vendor: $pick"
+              printf -- '--device=%s ' "$pick" >> devices.txt
+            done
+          fi
+          if [ ! -s devices.txt ]; then echo "::error::No Test Lab devices to run on"; exit 1; fi
+          echo "flags=$(cat devices.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Robo
+        env:
+          DEVICES: ${{ steps.devices.outputs.flags }}
+        run: |
+          gcloud firebase test android run --type robo \
+            --app apks/debug/broker-debug.apk \
+            --timeout 5m \
+            --results-bucket "$RESULTS_BUCKET" --results-dir "$RESULTS_DIR/robo" \
+            $DEVICES
+
+      - name: Smoke instrumentation
+        if: always() && steps.devices.outcome == 'success'
+        env:
+          DEVICES: ${{ steps.devices.outputs.flags }}
+        run: |
+          gcloud firebase test android run --type instrumentation \
+            --app apks/debug/broker-debug.apk \
+            --test apks/androidTest/debug/broker-debug-androidTest.apk \
+            --test-runner-class app.receptor.broker.SmokeInstrumentation \
+            --timeout 10m \
+            --results-bucket "$RESULTS_BUCKET" --results-dir "$RESULTS_DIR/smoke" \
+            $DEVICES

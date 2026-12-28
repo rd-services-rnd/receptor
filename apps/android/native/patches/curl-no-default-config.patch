@@ -1,0 +1,24 @@
+--- a/src/tool_operate.c
++++ b/src/tool_operate.c
+@@ -2435,18 +2435,9 @@
+   setlocale(LC_NUMERIC, "C");
+ #endif
+ 
+-  /* Parse .curlrc if necessary */
+-  if((argc == 1) ||
+-     (first_arg && strncmp(first_arg, "-q", 2) &&
+-      strcmp(first_arg, "--disable"))) {
+-    if(!parseconfig(NULL, CONFIG_MAX_LEVELS, &curlrc_path))
+-      found_curlrc = TRUE;
+-
+-    /* If we had no arguments then make sure a URL was specified in .curlrc */
+-    if((argc < 2) && (!global->first->url_list)) {
+-      helpf(NULL);
+-      result = CURLE_FAILED_INIT;
+-    }
++  if(argc < 2) {
++    helpf(NULL);
++    result = CURLE_FAILED_INIT;
+   }
+ 
+   unicodefree(CURL_UNCONST(first_arg));

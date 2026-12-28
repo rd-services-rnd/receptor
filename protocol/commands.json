@@ -1,0 +1,576 @@
+{
+  "groups": ["status", "audit", "perms", "skill", "doctor", "files", "job", "content", "contacts", "calendar", "notif", "media", "cam", "photos", "loc", "sensor", "usage", "health", "screen", "app", "sms", "call", "tel", "events", "trigger", "batch", "update"],
+  "groupsByPlatform": {
+    "ios": ["status", "skill", "perms", "doctor", "audit", "contacts", "calendar", "reminders", "loc", "photos", "cam", "notif", "files", "sensor", "health", "shortcuts", "batch"]
+  },
+  "shellLocalGrantCheck": "check_local",
+  "connectionRecords": {
+    "own": ["audit list", "files links", "files revoke", "trigger list", "trigger remove", "loc geofence add", "loc geofence list", "loc geofence remove", "loc track", "health write", "health delete"],
+    "sharedAndOwn": ["events list", "events wait", "loc history"],
+    "storedColumns": ["geofences.id", "geofences.connection_id", "events.connection_id", "health_copies.connection_id", "undo.items.connectionId"],
+    "storedKeys": ["track_every_ms_<connection id>", "paused_agent_<connection id>"],
+    "geofenceIntentKey": "fence_id",
+    "triggerResultRunKey": "run_id",
+    "healthWriteForeignIdReason": "not-found"
+  },
+  "commands": [
+    {
+      "name": "devices", "tier": "METADATA", "asks": false, "platforms": ["relay"], "runsIn": "relay",
+      "flags": { "json": false }
+    },
+    {
+      "name": "status", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "omittedOutputFields": ["connections"],
+      "pausedOutputFields": { "paused": true },
+      "flags": { "all": false, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "audit list", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "audit verify", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "perms", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["ability", "name", "access", "phone", "agent"],
+      "outputFieldValues": { "access": ["granted", "limited", "denied", "not-asked", "unknown"], "phone": ["on", "off"], "agent": ["on", "off"] },
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "skill", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "argumentsByPlatform": { "android": [{ "name": "topic", "required": false }], "ios": [{ "name": "topic", "required": false }] },
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "doctor", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "batch", "tier": "METADATA", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "keep-going": false, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "update status", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app updates only through the App Store.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "update check", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app updates only through the App Store.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "update install", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "onlyBecause": "An iPhone app updates only through the App Store.",
+      "flags": { "file": true, "from-stdin": false, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files share", "tier": "READ", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "ttl": true, "once": false, "device": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files fetch", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "to": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files receive", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "to": true, "ttl": true, "max-mb": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files links", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files revoke", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "content query", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It reads Android's own data providers. iOS has none.",
+      "flags": { "projection": true, "where": true, "arg": true, "sort": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "content uris", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It reads Android's own data providers. iOS has none.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif list", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "app": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif read", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media status", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media play", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "app": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media pause", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "app": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media next", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "app": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media previous", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "app": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "media volume", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "An iPhone app can control only Apple's Music app, and iOS has no public way to set the volume.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos save", "tier": "OUTBOUND", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "cam photo", "tier": "OUTBOUND", "asks": false, "platforms": ["android"],
+      "flags": { "lens": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "cam photo", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "flagsOnlyBecause": { "why": "The iPhone asks before every photo, because iOS lets an app use the camera only while it is open." },
+      "flags": { "lens": true, "out": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc fix", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "timeout": true, "power": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc last", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sensor list", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "duration": true, "rate": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "usage stats", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS shows screen time to the owner but doesn't let an app pass it on.",
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "usage events", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS shows screen time to the owner but doesn't let an app pass it on.",
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health types", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health read", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health daily", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "since": true, "until": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health summary", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "A choice: the iPhone app also works the figures out, for owners who only have an iPhone.",
+      "flags": { "days": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health chart", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "A choice: the iPhone app also draws the figures, for owners who only have an iPhone.",
+      "flags": { "days": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health write", "tier": "ACT", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "id": true, "from": true, "time": true, "end": true, "minutes": true, "kg": true, "percent": true, "kind": true, "title": true, "notes": true, "kcal": true, "protein": true, "carbs": true, "fat": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "health delete", "tier": "ACT", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "id": true, "since": true, "until": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen dump", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "all": false, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen shot", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen app", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen unlock", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen pin", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen tap", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "at": true, "long": false, "wait": true, "text": true, "contains": true, "desc": true, "res": true, "role": true, "nth": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen type", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "into": true, "id": true, "append": false, "wait": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen swipe", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "ms": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen scroll", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "until": true, "max": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen key", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen wait-for", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "timeout": true, "gone": false, "text": true, "contains": true, "desc": true, "res": true, "role": true, "nth": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "screen find", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read or control the screen of other apps.",
+      "flags": { "text": true, "contains": true, "desc": true, "res": true, "role": true, "nth": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "app list", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app list, open or use other apps.",
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "app launch", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app list, open or use other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "app open", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app list, open or use other apps.",
+      "flags": { "package": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "app intent", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app list, open or use other apps.",
+      "flags": { "action": true, "data": true, "type": true, "package": true, "component": true, "category": true, "extra": true, "chooser": false, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "app stop", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app list, open or use other apps.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif post", "tier": "ACT", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "text": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif dismiss", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "app": true, "all": false, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif snooze", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif open", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sms send", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app send a text without the owner's tap, or read who was allowed.",
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sms allowed", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app send a text without the owner's tap, or read who was allowed.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "call dial", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app place, end or watch the phone's calls.",
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "call hangup", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app place, end or watch the phone's calls.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "call state", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app place, end or watch the phone's calls.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "tel status", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app read the SIM or the network.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "notif reply", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't let an app see other apps' notifications.",
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "events list", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "type": true, "match": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "events wait", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "since": true, "type": true, "match": true, "timeout": true, "limit": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "events types", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "trigger add", "tier": "ACT", "asks": true, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "on": true, "match": true, "run": true, "webhook": true, "name": true, "timeout": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "trigger list", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "trigger remove", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS doesn't share these events with apps and suspends an app that waits for them.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc geofence add", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It needs location access all the time, in the Places module on Android. Receptor on iPhone asks for location only while in use.",
+      "flags": { "lat": true, "lon": true, "radius": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc geofence list", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It needs location access all the time, in the Places module on Android. Receptor on iPhone asks for location only while in use.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc geofence remove", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It needs location access all the time, in the Places module on Android. Receptor on iPhone asks for location only while in use.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc track", "tier": "ACT", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It needs location access all the time, in the Places module on Android. Receptor on iPhone asks for location only while in use.",
+      "flags": { "every": true, "off": false, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "loc history", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "It needs location access all the time, in the Places module on Android. Receptor on iPhone asks for location only while in use.",
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files hash", "tier": "METADATA", "asks": false, "platforms": ["android"], "runsIn": "shell",
+      "flags": {}
+    },
+    {
+      "name": "files hash", "tier": "METADATA", "asks": false, "platforms": ["ios"],
+      "flagsOnlyBecause": { "fields": "Android's shell tool prints the hash itself and takes no options.", "json": "Android's shell tool prints the hash itself and takes no options.", "help": "Android's shell tool prints the hash itself and takes no options." },
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "job list", "tier": "METADATA", "asks": false, "platforms": ["android"], "runsIn": "shell",
+      "onlyBecause": "Background jobs come with the Code module. iOS doesn't let an app run one.",
+      "flags": { "json": false, "timeout": true, "tail": true }
+    },
+    {
+      "name": "job wait", "tier": "METADATA", "asks": false, "platforms": ["android"], "runsIn": "shell",
+      "onlyBecause": "Background jobs come with the Code module. iOS doesn't let an app run one.",
+      "flags": { "json": false, "timeout": true, "tail": true }
+    },
+    {
+      "name": "job log", "tier": "METADATA", "asks": false, "platforms": ["android"], "runsIn": "shell",
+      "onlyBecause": "Background jobs come with the Code module. iOS doesn't let an app run one.",
+      "flags": { "json": false, "timeout": true, "tail": true }
+    },
+    {
+      "name": "job kill", "tier": "METADATA", "asks": false, "platforms": ["android"], "runsIn": "shell",
+      "onlyBecause": "Background jobs come with the Code module. iOS doesn't let an app run one.",
+      "flags": { "json": false, "timeout": true, "tail": true }
+    },
+    {
+      "name": "contacts search", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["id", "name", "phones", "emails"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "contacts get", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["id", "name", "given", "family", "nickname", "org", "job", "phones", "emails", "addresses", "birthday"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "contacts add", "tier": "OUTBOUND", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "given": true, "family": true, "nickname": true, "org": true, "job": true, "phone": true, "email": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "contacts edit", "tier": "OUTBOUND", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "given": true, "family": true, "nickname": true, "org": true, "job": true, "add-phone": true, "remove-phone": true, "add-email": true, "remove-email": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "contacts delete", "tier": "OUTBOUND", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar list", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["id", "title", "source", "writable"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar events", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["id", "calendar", "title", "start", "end", "all_day", "tz", "repeats", "occurrence", "guests", "location", "url", "notes"],
+      "outputFieldsOnlyBecause": { "url": "Android events have no link field." },
+      "flags": { "from": true, "to": true, "calendar": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar add", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "flagsOnlyBecause": { "url": "Android events have no link field." },
+      "flags": { "title": true, "start": true, "end": true, "all-day": false, "tz": true, "calendar": true, "location": true, "url": true, "notes": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar edit", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "flagsOnlyBecause": { "url": "Android events have no link field." },
+      "flags": { "title": true, "start": true, "end": true, "all-day": false, "tz": true, "location": true, "url": true, "notes": true, "occurrence": true, "series": false, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar add", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "flags": { "title": true, "start": true, "end": true, "all-day": false, "tz": true, "calendar": true, "location": true, "notes": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar edit", "tier": "OUTBOUND", "asks": true, "platforms": ["android"],
+      "flags": { "title": true, "start": true, "end": true, "all-day": false, "tz": true, "location": true, "notes": true, "occurrence": true, "series": false, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "calendar delete", "tier": "OUTBOUND", "asks": true, "platforms": ["android", "ios"],
+      "flags": { "occurrence": true, "series": false, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders lists", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders list", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "list": true, "done": false, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders add", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "title": true, "list": true, "due": true, "priority": true, "notes": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders edit", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "title": true, "due": true, "priority": true, "notes": true, "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders complete", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "reminders delete", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "onlyBecause": "Android has no list of reminders that apps share.",
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos albums", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "Android's photo picker hands over photos without their album.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos subjects", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["subject"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos search", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "outputFields": ["id", "time", "width", "height", "kind", "favourite", "labels", "snippet", "number"],
+      "outputFieldsOnlyBecause": { "favourite": "Android's photo picker doesn't say which photos are favourites." },
+      "flagsOnlyBecause": { "album": "Android's photo picker hands over photos without their album." },
+      "flags": { "subject": true, "text": true, "sheet": true, "album": true, "until": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos search", "tier": "READ", "asks": false, "platforms": ["android"],
+      "outputFields": ["id", "time", "width", "height", "kind", "path", "labels", "snippet", "number"],
+      "outputFieldsOnlyBecause": {
+        "path": "An iPhone photo comes from the photo library, so it has no path in a shared folder."
+      },
+      "flags": { "subject": true, "text": true, "sheet": true, "until": true, "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos sheet", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["path", "width", "height", "size_bytes", "photos"],
+      "flags": { "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "photos get", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["id", "path", "width", "height", "size_bytes"],
+      "flags": { "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files list", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["path", "kind", "size_bytes", "modified"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files read", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "flags": { "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "files request", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
+      "outputFields": ["state", "expires", "path"],
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "shortcuts list", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "onlyBecause": "Android has nothing like Apple's Shortcuts.",
+      "flags": { "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "shortcuts run", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
+      "onlyBecause": "Android has nothing like Apple's Shortcuts.",
+      "flags": { "input": true, "why": true, "fields": true, "json": false, "help": false }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+import Foundation
+import ReceptorCore
+import Testing
+@testable import Receptor
+
+struct FileOAuthStoreTests {
+    @Test func scenarioMatchesTheInMemoryStore() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+
+        let expected = OAuthStoreScenario.run(on: InMemoryOAuthStore())
+        let actual = OAuthStoreScenario.run(on: FileOAuthStore(folder: temporary.folder))
+
+        #expect(actual == expected)
+    }
+
+    @Test func scenarioPinsTheInMemoryBehaviour() {
+        let result = OAuthStoreScenario.run(on: InMemoryOAuthStore())
+
+        #expect(result.clients.map(\.clientName) == ["First renamed", "Third"])
+        #expect(result.clientCount == 2)
+        #expect(result.connectionByGrant?.id == "k2")
+        #expect(result.takenCode?.codeHash == "code1")
+        #expect(result.secondTake == nil)
+        #expect(result.hasCodeOrRefresh == [true, false, false, false, true])
+        #expect(result.refreshExpiresAt == [900, 800, nil])
+        #expect(result.usedToken?.kind == .usedRefresh)
+        #expect(result.usedToken?.replay == OAuthStoreScenario.replay)
+        #expect(result.tokenAfterExpiry == nil)
+        #expect(result.tokenAfterDelete == nil)
+        #expect(result.connections.map(\.id) == ["k2"])
+        #expect(result.connections.first?.grant == "g2b")
+    }
+
+    @Test func everythingSurvivesReload() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let first = FileOAuthStore(folder: temporary.folder)
+        first.saveClient(OAuthStoreScenario.buildClient("c1", name: "First"))
+        first.saveClient(OAuthStoreScenario.buildClient("c0", name: "Zero"))
+        first.saveConnection(OAuthStoreScenario.buildConnection("k1", client: "c1", grant: "g1"))
+        first.markSignedIn(id: "k1", atMs: 77)
+        first.touchConnection(id: "k1", atMs: 88)
+        first.saveCode(OAuthStoreScenario.buildCode("code1", connection: "k1", expiresAt: 500))
+        first.saveToken(OAuthStoreScenario.buildToken("r1", kind: .refresh, connection: "k1", expiresAt: 800))
+        first.markRefreshUsed(tokenHash: "r1", replay: OAuthStoreScenario.replay)
+
+        let second = FileOAuthStore(folder: temporary.folder)
+
+        #expect(second.listClients() == first.listClients())
+        #expect(second.listClients().map(\.clientId) == ["c1", "c0"])
+        #expect(second.listConnections() == first.listConnections())
+        #expect(second.findConnection(id: "k1")?.signedInAt == 77)
+        #expect(second.findConnection(id: "k1")?.lastUsedAt == 88)
+        #expect(second.findConnection(id: "k1")?.path == .tailnet(peer: "peer-a"))
+        #expect(second.findToken(tokenHash: "r1") == first.findToken(tokenHash: "r1"))
+        #expect(second.takeCode(codeHash: "code1")?.expiresAt == 500)
+        #expect(FileOAuthStore(folder: temporary.folder).takeCode(codeHash: "code1") == nil)
+    }
+
+    @Test func anActivatedReplacementSurvivesReload() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let first = FileOAuthStore(folder: temporary.folder)
+        first.saveConnection(OAuthStoreScenario.buildConnection("k1", client: "c1", grant: "old"))
+        first.saveToken(OAuthStoreScenario.buildToken("oldRefresh", kind: .refresh, connection: "k1", expiresAt: 800))
+        let replacement = OAuthStoreScenario.buildConnection("k1", client: "c1", grant: "new")
+        let access = OAuthStoreScenario.buildToken("access", kind: .access, connection: "k1", expiresAt: 900)
+        let refresh = OAuthStoreScenario.buildToken("refresh", kind: .refresh, connection: "k1", expiresAt: 990)
+
+        first.activateReplacement(replacement, tokens: [access, refresh])
+
+        let second = FileOAuthStore(folder: temporary.folder)
+        #expect(second.listConnections() == [replacement])
+        #expect(second.findToken(tokenHash: "oldRefresh") == nil)
+        #expect(second.findToken(tokenHash: "access") == access)
+        #expect(second.findToken(tokenHash: "refresh") == refresh)
+    }
+
+    @Test func undecodableFileIsMovedAsideAndTheStoreStartsEmpty() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let garbage = Data("not json".utf8)
+        try garbage.write(to: temporary.folder.fileUrl(.oauth))
+
+        let store = FileOAuthStore(folder: temporary.folder)
+        store.saveClient(OAuthStoreScenario.buildClient("c1", name: "First"))
+
+        #expect(store.canSave)
+        #expect(try Data(contentsOf: temporary.folder.fileUrl(.oauthUnreadable)) == garbage)
+        #expect(FileOAuthStore(folder: temporary.folder).countClients() == 1)
+    }
+}

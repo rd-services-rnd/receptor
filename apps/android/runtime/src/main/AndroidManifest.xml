@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="app.receptor.permission.CONTROL"
+        android:protectionLevel="signature" />
+    <permission
+        android:name="app.receptor.permission.BIND_MODULE"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <queries>
+        <package android:name="app.receptor.broker" />
+        <package android:name="app.receptor.sandbox.offline1" />
+        <package android:name="app.receptor.sandbox.offline2" />
+        <package android:name="app.receptor.sandbox.offline3" />
+        <package android:name="app.receptor.sandbox.offline4" />
+        <package android:name="app.receptor.sandbox.online1" />
+        <package android:name="app.receptor.sandbox.online2" />
+        <package android:name="app.receptor.sandbox.online3" />
+        <package android:name="app.receptor.sandbox.online4" />
+    </queries>
+
+    <application
+        android:name=".RuntimeApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_module"
+        android:label="@string/runtime_app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <!-- Where this build came from, shown in About and on update requests. Set by CI. -->
+        <meta-data android:name="receptor.commit" android:value="${receptorCommit}" />
+        <meta-data android:name="receptor.branch" android:value="${receptorBranch}" />
+        <meta-data android:name="receptor.built" android:value="${receptorBuilt}" />
+
+        <!-- Invisible: it only shows Android's permission dialogs for Receptor Code when Receptor asks. -->
+        <activity
+            android:name=".PermissionActivity"
+            android:exported="true"
+            android:permission="app.receptor.permission.CONTROL"
+            android:excludeFromRecents="true"
+            android:noHistory="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name=".CodeSettingsActivity"
+            android:exported="true"
+            android:permission="app.receptor.permission.CONTROL" />
+        <service
+            android:name=".CodeModuleService"
+            android:exported="true"
+            android:permission="app.receptor.permission.BIND_MODULE">
+            <intent-filter>
+                <action android:name="app.receptor.action.MODULE" />
+            </intent-filter>
+            <meta-data android:name="receptor.module" android:resource="@raw/module" />
+        </service>
+    </application>
+</manifest>

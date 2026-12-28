@@ -1,0 +1,108 @@
+title: Receptor - Let your AI use your phone
+description: Receptor connects your iPhone or Android phone to the AI you already use, so you can get answers and take action in Claude or ChatGPT on the web.
+<section class="home-hero">
+<div class="home-intro stack">
+<h1>Let your AI use your phone.</h1>
+<p class="lead">Receptor connects your iPhone or Android phone to AI assistants like Claude and ChatGPT on the web. You choose what they can see and do.</p>
+</div>
+<div class="home-actions">
+<a class="button filled" href="/examples">See more examples</a>
+<p class="small">Free. In private testing, so you need an invitation for now. iOS 26+ and Android 14+</p>
+</div>
+<div class="home-example" role="region" aria-roledescription="carousel" aria-label="Example conversations">
+<div class="conversation-stage">
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="1 of 6, iPhone">
+<blockquote class="chat-question">I saved a screenshot of the concert dates. Which night am I free?</blockquote>
+<div class="tool-activity">
+{{conversation-tool-iphone}}
+<div class="tool-row"><span>Found the concert poster</span></div>
+<div class="tool-row"><span>Checked your calendar</span></div>
+</div>
+<div class="chat-answer"><p>Thursday’s free. You’ve got dinner on Tuesday.</p><div class="date-card"><div><span>Tuesday</span><strong>12</strong><small>Dinner · 7 pm</small></div><div><span>Thursday</span><strong>14</strong><small>Evening free</small></div></div></div>
+</div>
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="2 of 6, Android" hidden>
+<blockquote class="chat-question">Where do I pick up my parcel?</blockquote>
+<div class="tool-activity">
+{{conversation-tool-android}}
+<div class="tool-row"><span>Searched your texts</span></div>
+</div>
+<div class="chat-answer"><p>It’s in locker 24 at the station, by the ticket machines.</p><div class="detail-card"><span>Collect by</span><strong>Friday, 6 pm</strong></div></div>
+</div>
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="3 of 6, iPhone" hidden>
+<blockquote class="chat-question">I’m ready for movie night.</blockquote>
+<div class="tool-activity">
+{{conversation-tool-iphone}}
+<div class="tool-row"><span>You approved Movie Night</span></div>
+<div class="tool-row"><span>Opened Apple Shortcuts</span></div>
+</div>
+<div class="chat-answer"><p>I’ve asked Apple Shortcuts to dim the lights and silence your phone. Enjoy the movie!</p></div>
+</div>
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="4 of 6, Android" hidden>
+<blockquote class="chat-question">Did I walk more this week?</blockquote>
+<div class="tool-activity">
+{{conversation-tool-android}}
+<div class="tool-row"><span>Checked Health Connect</span></div>
+</div>
+<div class="chat-answer"><p>Yes, you walked 4 km further this week.</p><div class="chart"><div><span>Last week</span><b>10 km</b></div><div><span>This week</span><b>14 km</b></div></div></div>
+</div>
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="5 of 6, iPhone" hidden>
+<blockquote class="chat-question">Is my camera still under warranty?</blockquote>
+<div class="tool-activity">
+{{conversation-tool-iphone}}
+<div class="tool-row"><span>Searched your files</span></div>
+<div class="tool-row"><span>Read Camera warranty.pdf</span></div>
+</div>
+<div class="chat-answer"><p>Yes, you’re covered until 18 September 2027.</p><div class="file-card"><div><strong>Camera warranty.pdf</strong></div></div></div>
+</div>
+<div class="conversation" role="group" aria-roledescription="slide" aria-label="6 of 6, Android" hidden>
+<blockquote class="chat-question">Can you clear the shopping offers every night at 8? Keep the delivery alerts.</blockquote>
+<div class="tool-activity">
+{{conversation-tool-android}}
+<div class="tool-row"><span>Created a schedule</span></div>
+</div>
+<div class="chat-answer"><p>I’ve left delivery alerts out of the nightly clean-up.</p><div class="detail-card"><span>Daily</span><strong>8 pm</strong></div></div>
+</div>
+</div>
+<div class="conversation-controls" hidden>
+<button type="button" data-previous aria-label="Previous example"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="conversation-dots" aria-hidden="true"><span aria-current="true"></span><span></span><span></span><span></span><span></span><span></span></div>
+<button type="button" data-next aria-label="Next example"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" data-rotation aria-label="Pause examples" aria-pressed="true"><span class="pause-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span><span class="play-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></button>
+</div></div>
+<link rel="stylesheet" href="/conversations.css">
+<script src="/conversations.js" defer></script>
+</section>
+<section class="home-details" id="how">
+<div>
+<h2>What else could you ask?</h2>
+<p><strong>On iPhone</strong><br>“Which reminders are due before my first meeting tomorrow?”</p>
+<p><strong>On Android</strong><br>“Text my sister that Thursday works for me.”</p>
+<p><a class="link-onward" href="https://docs.receptor.sh/platforms">Compare phone features</a></p>
+</div>
+<div>
+<h2>Who sees my data?</h2>
+<p>You choose what your AI can read. What it reads goes to the company behind your AI, and usually passes through our server on the way.</p>
+<p><a class="link-onward" href="/security#data">Where your data goes</a></p>
+</div>
+</section>
+<section class="home-hosted" id="control">
+<div class="stack">
+<h2>You decide how far it can go</h2>
+<p>Each AI has a mode, and a new one starts in Read only. It can look at what you share, but it can't change anything. Choose Ask me first if you'd rather approve every step. You can pause access at any time.</p>
+<p>On iPhone, an AI always asks before it changes anything. On Android, you can let it do more on its own, and Receptor shows how risky your setup is and what makes it so.</p>
+<p><a class="link-onward" href="/security">Is it safe?</a></p>
+</div>
+<figure><a href="/security#risk"><img src="/media/risk/home.webp" width="780" height="1101" alt="Receptor on Android showing risk level High, because ChatGPT is in Autopilot and sends without asking, with a Back to Careful button" loading="lazy"></a><figcaption>Demo phone, Android</figcaption></figure>
+</section>
+<section class="home-hosted">
+<div class="stack">
+<h2>Manage your phones from one place</h2>
+<p>You can use more than one phone in the same chat. For example, ask your AI to copy a boarding pass from your work phone to your personal phone.</p>
+<p>The free web dashboard shows you which phones are connected and what your AI has done. You can pause access right there.</p>
+<p><a class="link-onward" href="/hosted">See how it works</a></p>
+</div>
+<figure><a href="/hosted"><img src="/media/dashboard/phones-mobile.png" width="780" height="1120" alt="An iPhone and an Android phone connected in the Receptor dashboard" loading="lazy"></a><figcaption>Demo account</figcaption></figure>
+</section>
+<section class="home-install" id="install">
+<div><a class="button outlined compact" href="/install#iphone">Install on iPhone</a><a class="button outlined compact" href="/install#android">Install on Android</a></div>
+</section>

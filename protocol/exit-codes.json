@@ -1,0 +1,10 @@
+{
+  "OK": 0,
+  "FAILED": 1,
+  "USAGE": 2,
+  "UNAVAILABLE": 69,
+  "SOFTWARE": 70,
+  "RETRY_LATER": 75,
+  "DENIED": 77,
+  "TIMEOUT": 124
+}

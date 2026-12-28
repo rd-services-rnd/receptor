@@ -1,0 +1,8 @@
+{
+  "name": "receptor-site-checks",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

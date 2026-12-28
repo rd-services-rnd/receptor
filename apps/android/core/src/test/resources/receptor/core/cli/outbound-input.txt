@@ -1,0 +1,144 @@
+command: "sms-check" | "sms-run" | "call" | "reply"
+arguments: [] | [""] | [" Pat "] | ["+61400000000"] | ["notification-id", ""] | ["Pat", " \t "] | ["Pat", "one", "two"] | ["Pat", "", "two"] | ["", "text"] | ["Pat", "line\nbreak", "“text”"]
+
+=> recipient: UsageException: missing recipient (name or number)
+   message: UsageException: missing message text
+   description: /
+   command "sms-check"; arguments []
+
+=> recipient: 
+   message: UsageException: missing message text
+   description: /
+   command "sms-check"; arguments [""]
+
+=> recipient:  Pat 
+   message: UsageException: missing message text
+   description:  Pat /
+   command "sms-check"; arguments [" Pat "]
+
+=> recipient: +61400000000
+   message: UsageException: missing message text
+   description: +61400000000/
+   command "sms-check"; arguments ["+61400000000"]
+
+=> recipient: notification-id
+   message: UsageException: missing message text
+   description: notification-id/
+   command "sms-check"; arguments ["notification-id", ""]
+
+=> recipient: Pat
+   message: UsageException: missing message text
+   description: Pat/ 	 
+   command "sms-check"; arguments ["Pat", " \t "]
+
+=> recipient: Pat
+   message: one two
+   description: Pat/one two
+   command "sms-check" | "sms-run" | "reply"; arguments ["Pat", "one", "two"]
+
+=> recipient: Pat
+   message:  two
+   description: Pat/ two
+   command "sms-check" | "sms-run" | "reply"; arguments ["Pat", "", "two"]
+
+=> recipient: 
+   message: text
+   description: /text
+   command "sms-check" | "sms-run" | "reply"; arguments ["", "text"]
+
+=> recipient: Pat
+   message: line
+   break “text”
+   description: Pat/line
+   break “text”
+   command "sms-check" | "sms-run" | "reply"; arguments ["Pat", "line\nbreak", "“text”"]
+
+=> recipient: UsageException: missing recipient (name or number)
+   message: CommandFailure: exit 2: missing message text
+   description: /
+   command "sms-run"; arguments []
+
+=> recipient: 
+   message: CommandFailure: exit 2: missing message text
+   description: /
+   command "sms-run"; arguments [""]
+
+=> recipient:  Pat 
+   message: CommandFailure: exit 2: missing message text
+   description:  Pat /
+   command "sms-run"; arguments [" Pat "]
+
+=> recipient: +61400000000
+   message: CommandFailure: exit 2: missing message text
+   description: +61400000000/
+   command "sms-run"; arguments ["+61400000000"]
+
+=> recipient: notification-id
+   message: CommandFailure: exit 2: missing message text
+   description: notification-id/
+   command "sms-run"; arguments ["notification-id", ""]
+
+=> recipient: Pat
+   message: CommandFailure: exit 2: missing message text
+   description: Pat/ 	 
+   command "sms-run"; arguments ["Pat", " \t "]
+
+=> recipient: UsageException: missing who to call
+   message: 
+   description: /
+   command "call"; arguments []
+
+=> recipient: 
+   message: 
+   description: /
+   command "call"; arguments [""] | ["", "text"]
+
+=> recipient:  Pat 
+   message: 
+   description:  Pat /
+   command "call"; arguments [" Pat "]
+
+=> recipient: +61400000000
+   message: 
+   description: +61400000000/
+   command "call"; arguments ["+61400000000"]
+
+=> recipient: notification-id
+   message: 
+   description: notification-id/
+   command "call"; arguments ["notification-id", ""]
+
+=> recipient: Pat
+   message: 
+   description: Pat/
+   command "call"; arguments ["Pat", " \t "] | ["Pat", "one", "two"] | ["Pat", "", "two"] | ["Pat", "line\nbreak", "“text”"]
+
+=> recipient: UsageException: missing notification id
+   message: CommandFailure: exit 2: missing reply text
+   description: /
+   command "reply"; arguments []
+
+=> recipient: 
+   message: CommandFailure: exit 2: missing reply text
+   description: /
+   command "reply"; arguments [""]
+
+=> recipient:  Pat 
+   message: CommandFailure: exit 2: missing reply text
+   description:  Pat /
+   command "reply"; arguments [" Pat "]
+
+=> recipient: +61400000000
+   message: CommandFailure: exit 2: missing reply text
+   description: +61400000000/
+   command "reply"; arguments ["+61400000000"]
+
+=> recipient: notification-id
+   message: CommandFailure: exit 2: missing reply text
+   description: notification-id/
+   command "reply"; arguments ["notification-id", ""]
+
+=> recipient: Pat
+   message: CommandFailure: exit 2: missing reply text
+   description: Pat/ 	 
+   command "reply"; arguments ["Pat", " \t "]

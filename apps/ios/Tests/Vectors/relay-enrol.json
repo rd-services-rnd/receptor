@@ -1,0 +1,9 @@
+{
+  "verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+  "challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+  "grant": "user_owner1.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "account": "owner@example.com",
+  "statement": "receptor-relay-v1\nenrol\nE9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\nuser_owner1.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\nowner@example.com",
+  "signature": "UW8dj-N-jkmdQSCL0GiPeWJiVYlh7_bU9HFcgcR56f1foWwzRukPeISKDmB25DKRkWYNWdoDG4bVKu2fTH5-LQ",
+  "address": "app.receptor.broker://enrol?enrolGrant=user_owner1.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&account=owner%40example.com&signature=UW8dj-N-jkmdQSCL0GiPeWJiVYlh7_bU9HFcgcR56f1foWwzRukPeISKDmB25DKRkWYNWdoDG4bVKu2fTH5-LQ"
+}

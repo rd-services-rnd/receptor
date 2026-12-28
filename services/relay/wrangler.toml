@@ -1,0 +1,46 @@
+name = "my-receptor-relay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["enable_request_signal"]
+workers_dev = true
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "dist-client"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = ["/*", "!/assets/*"]
+
+[vars]
+LIMITS_ENABLED = "false"
+
+[[durable_objects.bindings]]
+name = "PHONE"
+class_name = "PhoneDO"
+
+[[durable_objects.bindings]]
+name = "OWNER"
+class_name = "OwnerDO"
+
+[[durable_objects.bindings]]
+name = "LINK_CODES"
+class_name = "LinkCodesDO"
+
+[[durable_objects.bindings]]
+name = "AGENT_SET"
+class_name = "AgentSetDO"
+
+[[durable_objects.bindings]]
+name = "APNS_TOKEN"
+class_name = "ApnsTokenDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PhoneDO", "OwnerDO", "LinkCodesDO", "AgentSetDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ApnsTokenDO"]

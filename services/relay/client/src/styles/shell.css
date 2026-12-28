@@ -1,0 +1,72 @@
+.app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 10px;
+  background: var(--sidebar); border-right: 1px solid var(--divider);
+}
+.brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; font-weight: 500; font-size: 15px; }
+.brand svg { width: 22px; height: 22px; }
+.mark-ring { fill: none; stroke: currentColor; stroke-width: 6; }
+.mark-dot { fill: var(--ok); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { padding: 14px 10px 4px; font-size: 12px; line-height: 16px; color: var(--text2); }
+.nav-link, .phone-link { display: flex; align-items: center; gap: 10px; border-radius: var(--r-small); padding: 0 10px; color: var(--text2); text-decoration: none; }
+.nav-link { min-height: 32px; }
+.nav-link .count { margin-left: auto; font-size: 12px; font-weight: 400; }
+.phone-link { padding-block: 6px; color: var(--text); }
+.phone-link-text { min-width: 0; }
+.phone-link .name { display: block; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-link:hover, .phone-link:hover, .nav a[aria-current] { background: var(--nav-on); color: var(--text); }
+.nav-link:hover .sub, .phone-link:hover .sub, .nav a[aria-current] .sub { color: var(--text); }
+.nav a[aria-current], .nav a[aria-current] .name { font-weight: 500; }
+.dot { width: 8px; height: 8px; flex: none; display: inline-block; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text2); }
+.dot.on { background: var(--ok); box-shadow: none; }
+.account { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: auto; padding-top: 14px; }
+.account .email { max-width: 100%; padding: 0 10px; overflow-wrap: anywhere; font-size: 12.5px; line-height: 17px; color: var(--text2); }
+.account .btn { padding-inline: 10px; }
+
+.main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; min-height: var(--topbar-h);
+  padding: 10px 20px; background: var(--bg); border-bottom: 1px solid var(--divider);
+}
+.topbar-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.topbar h1 { font-size: 16px; line-height: 24px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb { flex: none; margin-right: 2px; color: var(--text2); }
+.crumb a { text-decoration: none; }
+.crumb a:hover { text-decoration: underline; }
+.topbar-acts { display: flex; gap: 8px; flex: none; }
+.menu-button { display: none; }
+.content { padding: 20px; display: flex; flex-direction: column; gap: 20px; container: content / inline-size; }
+.narrow-content { max-width: 760px; }
+
+.strip { display: flex; align-items: flex-start; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--divider); background: var(--surface); }
+.strip > .icon { margin-top: 2px; }
+.strip.ok > .icon { color: var(--ok); }
+.strip.ask { background: var(--ask-wash); }
+.strip.ask > .icon { color: var(--ask); }
+.strip.danger { background: var(--danger-wash); }
+.strip.danger > .icon { color: var(--danger); }
+.strip-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.strip .btn { margin-block: -5px; }
+
+.drawer { width: min(300px, 86vw); max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; background: var(--sidebar); }
+.drawer::backdrop { background: rgb(0 0 0 / .45); }
+.drawer .sidebar { height: 100%; border-right: 0; }
+.drawer-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.drawer .nav-link { min-height: 40px; }
+
+@media (max-width: 899px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .app > .sidebar { display: none; }
+  .menu-button { display: block; margin-left: -8px; }
+  .topbar { padding-inline: 16px; }
+  .strip { padding-inline: 16px; }
+}
+@media (max-width: 599px) {
+  .topbar { flex-wrap: wrap; row-gap: 10px; position: static; }
+  .topbar-acts { flex-wrap: wrap; gap: 6px; width: 100%; }
+  .topbar-acts .btn { padding-inline: 9px; }
+  .topbar-acts .btn .icon { display: none; }
+  .content { padding: 16px; gap: 16px; }
+}

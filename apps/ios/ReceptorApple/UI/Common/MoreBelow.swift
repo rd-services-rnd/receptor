@@ -1,0 +1,48 @@
+import SwiftUI
+
+struct MoreBelow: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var isMotionReduced
+    let background: Color
+    @State private var reach = ScrollReach.none
+    @State private var position = ScrollPosition()
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: ScrollReach.self, of: ScrollReach.build) { _, reach in
+                self.reach = reach
+            }
+            .overlay(alignment: .bottom) {
+                if reach.hasMore {
+                    cue
+                }
+            }
+    }
+
+    private var cue: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [background.opacity(0), background], startPoint: .top, endPoint: .bottom)
+                .frame(height: Dimens.fade)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            Button("Scroll down", systemImage: "arrow.down", action: scrollOn)
+                .labelStyle(.iconOnly)
+                .buttonStyle(RoundButtonStyle())
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .padding(.bottom, Dimens.labelGap)
+                .accessibilityIdentifier(ScreenIds.moreBelow)
+        }
+    }
+
+    private func scrollOn() {
+        withAnimation(isMotionReduced ? nil : .default) {
+            position.scrollTo(y: reach.nextTopPt)
+        }
+    }
+}
+
+extension View {
+    func moreBelow(background: Color = ReceptorPalette.bg) -> some View {
+        modifier(MoreBelow(background: background))
+    }
+}

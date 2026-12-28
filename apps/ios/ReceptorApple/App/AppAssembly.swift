@@ -1,0 +1,293 @@
+import Foundation
+import ReceptorCore
+import ReceptorProtocol
+
+@MainActor
+final class AppAssembly {
+    static let serverName = "Receptor"
+
+    private(set) static weak var current: AppAssembly?
+
+    let photoSearch: PhotoSearchAssembly
+    var photoSearchModel: PhotoSearchModel { photoSearch.model }
+    var photoSearchBackground: PhotoSearchBackgroundWork { photoSearch.background }
+    let model: OwnerModel
+    let sharedFiles: SharedFilesModel
+    let activityItems: ActivityItemsModel
+    let healthTrends: HealthTrends
+    let consent: SharingConsent
+    let router: PhoneHttpRouter
+    let pairing: PairingWindow
+    let shortcuts: ShortcutListStore
+    let listener: LocalHttpListener?
+    let requestNotifier: RequestNotifier
+    let wake: PushWake
+    let address: AddressModel
+    let problems: OwnerProblems
+    let openAccess: OpenAccessRound
+
+    init(folder: StorageFolder, providers: [any CapabilityProvider]) {
+        let clock = SystemClock()
+        let ids = SystemIds.shared
+        let ownerStore = FileOwnerStore(folder: folder)
+        let consent = SharingConsent(folder: folder)
+        self.consent = consent
+        let oauthStore = FileOAuthStore(folder: folder)
+        let audit = AuditLog(store: FileAuditStore(folder: folder), clock: clock)
+        let fileSharing = FileSharingAssembly(
+            folder: folder,
+            ownerStore: ownerStore,
+            oauthStore: oauthStore,
+            clock: clock,
+            ids: ids
+        )
+        let agentLinks = AgentFileLinks(
+            links: fileSharing.links,
+            audit: audit,
+            findAgentName: { oauthStore.findConnection(id: $0)?.name }
+        )
+        agentLinks.endAndRecordForPausedAgents(in: ownerStore.find())
+        fileSharing.removeUnusedCopies()
+        let sessions = AgentSessions(instanceId: ids.token())
+        let model = OwnerModel(
+            ownerStore: ownerStore,
+            oauthStore: oauthStore,
+            audit: audit,
+            biometric: BiometricGate(),
+            clock: clock,
+            status: FileStatusPublisher(folder: folder)
+        )
+        let pairing = PairingWindow(clock: clock)
+        let authority = AuthServer(
+            store: oauthStore,
+            clock: clock,
+            onPending: { pending in
+                Task { @MainActor in model.showSignIn(pending) }
+            },
+            gate: { ownerStore.find().pause.isPaused ? OwnerReasons.pause : consent.refusal() },
+            log: { action, detail, outcome in
+                audit.record(actor: OwnerAuditAction.ownerActor, action: action.rawValue, detail: detail, outcome: outcome)
+                if action == .signInToken, outcome == AuditLog.okOutcome {
+                    Task { @MainActor in model.checkSignInCompletion() }
+                }
+            },
+            onRemoved: { removed in model.handleRemoval(removed) },
+            onReplaced: { replaced in model.handleReplacement(replaced) },
+            ids: ids,
+            recordInputFailure: AppLog.failureRecorder,
+            pairing: pairing
+        )
+        model.authority = authority
+        model.refreshAgents()
+        model.pairing = pairing
+        let shortcuts = ShortcutListStore(folder: folder)
+        let enrolments = KeychainEnrolmentStore(folder: folder)
+        let endpoint = RelayEndpoint.find(folder: folder)
+        let requestNotifier = RequestNotifier()
+        requestNotifier.register()
+        self.requestNotifier = requestNotifier
+        let sharedFiles = SharedFilesModel(
+            shared: fileSharing.shared,
+            owner: model,
+            ids: ids,
+            removeNotice: { requestNotifier.removeFileRequestNotice(id: $0) }
+        )
+        let problems = OwnerProblems.build(folder: folder, audit: audit, clock: clock)
+        self.problems = problems
+        requestNotifier.onProblemTap = { problems.openHome() }
+        requestNotifier.onFileRequestTap = { id in sharedFiles.shownRequestId = id }
+        self.sharedFiles = sharedFiles
+        activityItems = ActivityItemsModel(
+            references: fileSharing.references,
+            links: fileSharing.links,
+            downloads: fileSharing.downloads,
+            reader: .buildDefault(sharing: fileSharing),
+            owner: model,
+            findAddress: { await Self.findLinkAddress(endpoint: endpoint) }
+        )
+        let fileProviders = CapabilityProviders.buildFileProviders(
+            sharing: fileSharing,
+            sessions: sessions,
+            audit: audit,
+            ids: ids,
+            findAddress: { await Self.findLinkAddress(endpoint: endpoint) },
+            onAsked: { request, agentName in
+                await sharedFiles.refresh()
+                await requestNotifier.post(FileNotice.build(request, agentName: agentName))
+            }
+        )
+        let photoSearch = PhotoSearchAssembly(folder: folder, audit: audit, owner: model, ownerStore: ownerStore, clock: clock)
+        self.photoSearch = photoSearch
+        let ownerProviders = CapabilityProviders.buildOwnerProviders(
+            photoSearch: photoSearch,
+            ownerStore: ownerStore,
+            oauthStore: oauthStore,
+            audit: audit,
+            references: fileSharing.references,
+            shortcuts: shortcuts,
+            sessions: sessions,
+            roots: fileSharing.roots,
+            ids: ids,
+            readDoctorFacts: { await DoctorProbe.readFacts(problems: problems) },
+            findOrigin: { await Self.findHostedOrigin(enrolments, endpoint: endpoint) }
+        )
+        let healthOwners = FileHealthOwnerStore(folder: folder)
+        let asker = OwnerAskFlow(model: model, clock: clock, ids: ids)
+        let readMarks = ReadMarks(sessions: sessions, clock: clock)
+        let runner = AppCommandRunner(
+            ownerStore: ownerStore,
+            audit: audit,
+            references: fileSharing.references,
+            clock: clock,
+            providers: providers + ownerProviders + fileProviders,
+            changes: CapabilityProviders.buildChangeProvider(healthOwners: healthOwners),
+            model: model,
+            asker: asker,
+            readMarks: readMarks,
+            deviceNoun: DeviceWord.noun
+        )
+        let viewer = AppFileViewer(
+            roots: fileSharing.roots,
+            readOwnerState: { ownerStore.find() },
+            audit: audit,
+            references: fileSharing.references,
+            clock: clock,
+            asker: asker
+        )
+        let host = ReceptorOnlyToolHost(
+            commandRunner: runner,
+            fileViewer: viewer,
+            readMarks: readMarks,
+            recordInputFailure: AppLog.failureRecorder
+        )
+        let healthFiles = HealthFiles.buildDefault()
+        let healthSweep = HealthFileSweep(files: healthFiles, readState: { ownerStore.find() }, clock: clock)
+        let mcp = McpServer(
+            host: UseRecordingHost(
+                host: HealthSweepingHost(host: host, sweep: healthSweep),
+                isPaused: { ownerStore.find().isPaused(connectionId: $0) },
+                recordUse: { authority.recordCallUse(connectionId: $0) }
+            ),
+            serverName: Self.serverName,
+            serverVersion: AppVersion.find(),
+            instructions: ReceptorToolDefs.instructions,
+            recordInputFailure: AppLog.failureRecorder
+        )
+        self.model = model
+        self.pairing = pairing
+        self.shortcuts = shortcuts
+        let router = PhoneHttpRouter(
+            mcp: mcp,
+            authority: authority,
+            readHealth: { ["ok": .bool(true)] },
+            metadata: Self.buildClientMetadataFetch(),
+            recordInputFailure: AppLog.failureRecorder,
+            recordFailure: AppLog.failureRecorder
+        )
+        self.router = router
+        listener = LocalHttpListener.startInDebugBuild(router: router)
+        let context = HostedAddressContext.build(
+            folder: folder,
+            router: router,
+            model: model,
+            audit: audit,
+            sessions: sessions,
+            endpoint: endpoint,
+            fileLinks: fileSharing.buildAnswers(
+                ownerStore: ownerStore,
+                consent: consent,
+                audit: audit,
+                clock: clock,
+                model: model,
+                notifier: requestNotifier
+            ),
+            uploads: fileSharing.buildUploadAnswers(
+                ownerStore: ownerStore,
+                consent: consent,
+                audit: audit,
+                clock: clock,
+                model: model
+            ),
+            recordUsageLimit: { await problems.recordUsageLimit($0) }
+        )
+        let wake = PushWake(
+            findAddress: { isForeground, onReport in
+                await HostedAddress.find(context: context, isForeground: isForeground, onReport: onReport)
+            },
+            enrolAddress: { granted, isForeground, onReport in
+                HostedAddress.enrol(context: context, granted: granted, isForeground: isForeground, onReport: onReport)
+            }
+        )
+        wake.watchForeground()
+        wake.watchNetwork()
+        let cleanup = AgentCleanup(
+            sessions: sessions,
+            healthOwners: healthOwners,
+            agentLinks: agentLinks,
+            references: fileSharing.references,
+            downloads: fileSharing.downloads,
+            sharedFiles: sharedFiles
+        )
+        cleanup.watchConnections(of: model)
+        let healthTrends = HealthTrends(
+            source: SystemHealthReading(),
+            isOn: { model.state.usableDeviceAbilities.contains(.health) },
+            buildTimes: { HealthTimes(nowMs: clock.nowMs(), zone: .autoupdatingCurrent) }
+        )
+        self.healthTrends = healthTrends
+        model.onStateChange = { state in
+            cleanup.handleStateChange(state)
+            healthFiles.sweep(state, nowMs: clock.nowMs())
+            healthTrends.clearIfOff(state)
+            photoSearch.handleOwnerStateChange(state)
+            problems.checkSoon()
+        }
+        healthSweep.run()
+        healthSweep.watchForeground()
+        model.onConnectionEnded = { ref in
+            guard let link = wake.address?.link else { return }
+            Task { await link.sendConnectionEnded(ref) }
+        }
+        model.onPauseChange = { isPaused in
+            Task { await wake.handleOwnerPause(isPaused: isPaused) }
+        }
+        model.onAskStart = { requestId in
+            Task { await wake.handleAskStart(requestId: requestId) }
+        }
+        self.wake = wake
+        address = AddressModel(
+            wake: wake,
+            context: context,
+            owner: model,
+            signInStore: KeychainSignInStore(),
+            ids: ids,
+            clock: clock
+        )
+        problems.watch(model: model, address: address)
+        openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, address: address)
+        Self.current = self
+    }
+
+    private nonisolated static func buildClientMetadataFetch() -> ClientMetadataFetch {
+        let downloader = URLSessionClientMetadataDownload()
+        return ClientMetadataFetch(
+            resolve: { host in await HostAddressLookup.list(host: host) },
+            download: { url, maxBytes in await downloader.download(url, maxBytes: maxBytes) },
+            recordFailure: AppLog.failureRecorder
+        )
+    }
+
+    private static func findLinkAddress(endpoint: RelayEndpoint) async -> FileLinkAddress? {
+        guard let route = await current?.wake.address?.link.route else {
+            return nil
+        }
+        return FileLinkAddress(origin: endpoint.gatewayBase, route: route)
+    }
+
+    private nonisolated static func findHostedOrigin(_ enrolments: KeychainEnrolmentStore, endpoint: RelayEndpoint) async -> String? {
+        guard await enrolments.findEnrolment() != nil else {
+            return nil
+        }
+        return endpoint.gatewayBase
+    }
+}

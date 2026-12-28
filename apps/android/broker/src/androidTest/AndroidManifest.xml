@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation
+        android:name="app.receptor.broker.CommandBoundaryInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.ConnectionRecordsInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.StoredBoundaryInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.HealthDailyInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.ItemChangeInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.DbUpgradeInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.SmokeInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.PictureInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.MainNavigationInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
+        android:name="app.receptor.broker.HostedStoreInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+</manifest>

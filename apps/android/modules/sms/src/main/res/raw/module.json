@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "app.receptor.module.sms",
+  "settingsActivity": "app.receptor.module.sms.TextsSettingsActivity",
+  "interfaces": ["texts/1"],
+  "guides": [{"topic": "texts", "interface": "texts/1", "digest": "sha256:fde64ee89526a0260622ffe7df4edacfff379ee625418da39eb1b1fe4cb5c6dc", "size": 278}],
+  "abilities": [
+    {
+      "id": "texts",
+      "title": "Texts",
+      "description": "Agents can read and send text messages.",
+      "interface": "texts/1",
+      "tier": "outbound"
+    }
+  ]
+}
