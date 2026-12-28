@@ -1,4 +1,5 @@
-import type { GatewayFrame } from "../gateway/gateway-frame.ts";
+import { APPROVAL_SOCKET } from "../approval/approval-reason.ts";
+import { GatewayPurpose, type GatewayFrame } from "../gateway/gateway-frame.ts";
 import { SET_SOCKET } from "../sets/set-phone.ts";
 import { isJsonObject } from "../shared/logic.ts";
 import { PhoneSocketEnd } from "./connection-records.ts";
@@ -41,6 +42,17 @@ export class PhoneSockets {
 
   listOpenWithSets(): WebSocket[] {
     return this.listAll().filter((ws) => this.ctx.getTags(ws).includes(SET_SOCKET) && ws.readyState === WebSocket.OPEN);
+  }
+
+  supportsNamedApprovals(): boolean {
+    const sockets = this.listOpenWithSets();
+    return sockets.length > 0 && sockets.every(ws => this.ctx.getTags(ws).includes(APPROVAL_SOCKET));
+  }
+
+  sendGateway(frame: string | ArrayBuffer, purpose?: GatewayPurpose, approval = false): boolean {
+    if (purpose !== GatewayPurpose.DeviceSet) return this.send(frame);
+    if (approval && !this.supportsNamedApprovals()) return false;
+    return this.send(frame, this.listOpenWithSets());
   }
 
   hasOpen(): boolean {

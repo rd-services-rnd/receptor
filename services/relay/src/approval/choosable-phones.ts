@@ -22,7 +22,7 @@ function toLastSeenText(seenMs: number | null, nowMs: number): string {
 
 export async function canApprove(env: Env, accountId: string, phoneId: string): Promise<boolean> {
   const phone = env.PHONE.get(env.PHONE.idFromName(phoneId));
-  return await phone.supportsDeviceSets(accountId) && await phone.supportsNamedApprovals(accountId);
+  return await phone.supportsDeviceSets(accountId, { allowWake: true }) && await phone.supportsNamedApprovals(accountId, { allowWake: true });
 }
 
 export async function listChoosablePhones(env: Env, accountId: string, phoneIds: string[], nowMs: number): Promise<ChoosablePhone[]> {
@@ -36,7 +36,7 @@ async function findChoosablePhone(env: Env, accountId: string, id: string, nowMs
   if (status === null) return null;
   const { isConnected, deviceName, hidden = false } = status;
   const seenMs = status.lastSeenMs;
-  const canJoin = isConnected && await canApprove(env, accountId, id);
+  const canJoin = (isConnected || status.platform === "ios") && await canApprove(env, accountId, id);
   const state = !isConnected ? toLastSeenText(seenMs, nowMs) : canJoin ? CONNECTED_LABEL : UPDATE_NEEDED;
-  return { id, name: toPhoneName(id, deviceName), state, canJoin, isUnderMore: hidden || !isConnected, seenMs: seenMs ?? 0 };
+  return { id, name: toPhoneName(id, deviceName), state, canJoin, isUnderMore: hidden || (!isConnected && !canJoin), seenMs: seenMs ?? 0 };
 }

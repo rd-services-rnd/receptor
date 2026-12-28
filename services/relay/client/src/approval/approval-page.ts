@@ -1,5 +1,6 @@
+import { watchChoice } from "./phone-choices.ts";
 import { ApiPath } from "../../../src/api/owner-api.ts";
-import { type ApprovalCheckReply, type ApprovalCheckRequest, ApprovalField, ApprovalMark, toTimeLeftText } from "../../../src/approval/approval-contract.ts";
+import { type ApprovalCheckReply, type ApprovalCheckRequest, ApprovalMark, toTimeLeftText } from "../../../src/approval/approval-contract.ts";
 
 const PAUSE_MS = 1000;
 const RETRY_MS = 3000;
@@ -10,15 +11,6 @@ function findMarked<T extends HTMLElement = HTMLElement>(mark: ApprovalMark, roo
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => { setTimeout(resolve, ms); });
-}
-
-function watchChoice(form: HTMLElement): void {
-  const boxes = [...form.querySelectorAll<HTMLInputElement>(`input[name="${ApprovalField.Phone}"]`)];
-  const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-  const update = () => { if (button) button.disabled = !boxes.some(({ checked }) => checked); };
-  form.addEventListener("change", update);
-  window.addEventListener("pageshow", update);
-  update();
 }
 
 async function askRelay(step: string): Promise<ApprovalCheckReply | "signed-out" | "unanswered"> {
