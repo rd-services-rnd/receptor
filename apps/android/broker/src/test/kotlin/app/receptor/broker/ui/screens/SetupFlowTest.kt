@@ -8,6 +8,9 @@ import app.receptor.broker.StringsXml
 import androidx.compose.runtime.saveable.SaverScope
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.AbilityStatus
+import receptor.core.abilities.GrantKind
+import receptor.core.features.Feature
+import receptor.core.features.Features
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -54,6 +57,34 @@ class SetupFlowTest {
         val incomplete = setOf("fullscreen", "battery", "tile")
         assertEquals(setOf("battery", "tile"), SetupFlow.toSkip(incomplete, setOf("fullscreen")))
         assertTrue(SetupFlow.toSkip(incomplete, incomplete).isEmpty())
+    }
+
+    @Test
+    fun `select all takes every ability of this app that is available and not shared yet`() {
+        val everyId = AbilityId.entries.toSet()
+        val base = Abilities.listFor(Features.BASE)
+        assertEquals(everyId - AbilityId.SCREEN, SetupFlow.listSelectable(base, shared = emptySet(), available = everyId))
+        assertEquals(
+            setOf(AbilityId.CONTACTS),
+            SetupFlow.listSelectable(base, shared = setOf(AbilityId.FILES), available = setOf(AbilityId.FILES, AbilityId.CONTACTS)),
+        )
+    }
+
+    @Test
+    fun `select all keeps the Health notice before choosing records`() {
+        val facts = GrantFactsFixtures.facts(features = Features.BASE)
+        val available = Abilities.listAvailable(facts)
+        val selected = SetupFlow.listSelectable(Abilities.listFor(facts), emptySet(), available)
+        val chosen = SetupFlow.toEnable(selected, emptySet(), available)
+        val health = Abilities.planGrants(facts, chosen).single { it.kind == GrantKind.HEALTH_CONNECT }
+        assertEquals(listOf(R.string.disclosure_health), disclosureLines(health, chosen))
+    }
+
+    @Test
+    fun `select all leaves what an add-on brings for the owner to choose`() {
+        val everyId = AbilityId.entries.toSet()
+        val withEverything = Abilities.listFor(Features(Feature.entries.toSet()))
+        assertEquals(everyId - AbilityId.SCREEN - AbilityId.MESSAGES, SetupFlow.listSelectable(withEverything, emptySet(), everyId))
     }
 
     @Test

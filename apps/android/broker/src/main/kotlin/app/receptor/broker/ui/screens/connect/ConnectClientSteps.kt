@@ -5,12 +5,14 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import app.receptor.uikit.control.Chip
+import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
+import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.StepNumber
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import receptor.core.auth.Connection
+import receptor.core.connect.AppLink
 import receptor.core.connect.ClientSteps
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
@@ -93,6 +96,10 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
 
 @Composable
 internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String) {
+    steps.link?.let {
+        OpenApp(it, address)
+        Gap(Dimens.section)
+    }
     if (steps.steps.size == 1) {
         Para(steps.steps.single())
     } else {
@@ -100,10 +107,6 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
             if (i > 0) Gap(Dimens.itemGap)
             Numbered(i + 1, text)
         }
-    }
-    steps.note?.let { note ->
-        Gap(Dimens.itemGap)
-        Para(note, quiet = true)
     }
     Gap(Dimens.stackGap)
     var showsAddress by rememberSaveable { mutableStateOf(false) }
@@ -129,6 +132,10 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
+            steps.link?.let {
+                OpenApp(it, address)
+                SectionLabel(stringResource(R.string.connect_on_computer))
+            }
             steps.beforeAddress.forEachIndexed { i, text ->
                 Numbered(i + 1, text)
                 Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
@@ -145,6 +152,16 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String)
             Gap(Dimens.stackGap)
             ConnectCopy(address, showAddressCheck = false)
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.OpenApp(link: AppLink, address: String) {
+    val context = LocalContext.current
+    FilledButton(link.label, { openUrl(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
+    link.note?.let {
+        Gap(Dimens.labelGap)
+        Para(it, quiet = true)
     }
 }
 

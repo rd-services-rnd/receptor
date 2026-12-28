@@ -110,6 +110,14 @@ class SignInDraftTest {
     }
 
     @Test
+    fun `clear all turns off what the phone shares and select all turns it back on`() {
+        val shared = setOf(AbilityId.NOTIFICATIONS, AbilityId.FILES)
+        val cleared = SignInDraft().withAbility(AbilityId.FILES, isOn = false).withAbilities(shared, isOn = false)
+        assertEquals(shared, cleared.excluded)
+        assertEquals(emptySet(), cleared.withAbilities(shared, isOn = true).excluded)
+    }
+
+    @Test
     fun `connecting writes only the narrowed abilities for the new connection`() {
         val draft = SignInDraft(pickedNumber = "27", mode = AgentMode.CAREFUL)
             .withAbility(AbilityId.NOTIFICATIONS, isOn = false)
