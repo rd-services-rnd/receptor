@@ -25,6 +25,7 @@ import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -58,6 +59,11 @@ internal sealed interface PhotoAnalysisOutcome {
     data object TemporaryFailure : PhotoAnalysisOutcome
 }
 
+private val MODEL_RETRY_DELAYS_MS = listOf(5, 15, 60, 6 * 60).map { it * 60_000L }
+
+internal fun getModelRetryDelayMs(failureCount: Int): Long =
+    MODEL_RETRY_DELAYS_MS[(failureCount - 1).coerceIn(MODEL_RETRY_DELAYS_MS.indices)]
+
 internal fun isPermanentMlKitError(errorCode: Int): Boolean = errorCode == MlKitException.INVALID_ARGUMENT
 
 internal interface PhotoAnalyzer {
@@ -88,7 +94,12 @@ internal class MlKitPhotoAnalyzer(
     override val labellerVersion = 1
     override val textVersion = 1
 
-    private class Model(val availability: PhotoSearchAvailability, val lastAttemptMs: Long, val isInstalling: Boolean = false) {
+    private class Model(
+        val availability: PhotoSearchAvailability,
+        val lastAttemptMs: Long,
+        val isInstalling: Boolean = false,
+        val failureCount: Int = 0,
+    ) {
         var unregister: (() -> Unit)? = null
     }
 
@@ -116,9 +127,10 @@ internal class MlKitPhotoAnalyzer(
     private fun finish(switch: PhotoSearchSwitch, expected: Model?, availability: PhotoSearchAvailability) {
         synchronized(stateLock) {
             if (models[switch] !== expected || expected?.availability == availability) return
-            val model = Model(availability, clock.now())
+            val previousFailures = expected?.failureCount ?: 0
+            val model = Model(availability, clock.now(), failureCount = if (availability == FAILED) previousFailures + 1 else 0)
             replaceModel(switch, model)
-            if (availability == FAILED && !isOnline()) retryWhenOnline(switch, model)
+            if (availability == FAILED) scheduleRetry(switch, model)
         }
         onAvailabilityChanged(availability)
     }
@@ -128,8 +140,10 @@ internal class MlKitPhotoAnalyzer(
         return manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
     }
 
-    private fun retryWhenOnline(switch: PhotoSearchSwitch, model: Model) {
+    private fun scheduleRetry(switch: PhotoSearchSwitch, model: Model) {
+        val wasOnline = isOnline()
         val retry = scope.launch(Dispatchers.IO) {
+            if (wasOnline) delay(getModelRetryDelayMs(model.failureCount))
             defaultNetworkSignals(appContext, BrokerLog::recordFailure).first { isOnline() }
             if (synchronized(stateLock) { models[switch] === model }) prepare(switch, forceRetry = true)
         }
@@ -149,7 +163,7 @@ internal class MlKitPhotoAnalyzer(
         if (!hasPlayServices()) return finish(switch, previous, UNAVAILABLE)
         if (previous?.availability == READY || previous?.isInstalling == true) return
         if (previous?.availability == FAILED && !forceRetry && clock.now() - previous.lastAttemptMs < RETRY_COOLDOWN_MS) return
-        val attempt = Model(PREPARING, clock.now(), isInstalling = true)
+        val attempt = Model(PREPARING, clock.now(), isInstalling = true, failureCount = previous?.failureCount ?: 0)
         synchronized(stateLock) {
             if (models[switch] !== previous || !isEnabled(switch)) return
             replaceModel(switch, attempt)
