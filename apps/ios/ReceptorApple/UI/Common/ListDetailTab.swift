@@ -14,9 +14,16 @@ struct ListDetailTab<Item: Equatable, Sidebar: View, Detail: View>: View {
             detail()
         }
         .environment(\.isBesideDetail, sizeClass == .regular)
-        .onChange(of: selection) { _, chosen in
-            columns = chosen == nil ? .all : .automatic
-        }
+        .onChange(of: selection) { arrangeColumns() }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { _ in arrangeColumnsAfterLayout() }
+    }
+
+    private func arrangeColumnsAfterLayout() {
+        Task { arrangeColumns() }
+    }
+
+    private func arrangeColumns() {
+        columns = selection == nil ? .all : .automatic
     }
 }
 
