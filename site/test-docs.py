@@ -88,6 +88,7 @@ def check_site_chrome():
         'Refunds': 'https://receptor.sh/terms#refunds',
         'Contact': 'mailto:privacy@receptor.sh',
         'Developers': 'https://docs.receptor.sh/developers',
+        'GitHub': 'https://github.com/rd-services-rnd/receptor',
         'Help': 'https://docs.receptor.sh/troubleshooting',
     }
     for host, root, is_docs in (
@@ -112,6 +113,7 @@ def check_site_chrome():
                 if not is_docs:
                     expected.update({'Examples': 'https://receptor.sh/examples',
                                      'Pricing': 'https://receptor.sh/pricing',
+                                     'GitHub': 'https://github.com/rd-services-rnd/receptor',
                                      'Sign in': 'https://mcp.receptor.sh/',
                                      'Install': 'https://receptor.sh/install'})
                 labelled = {builder.clean(builder.plain(n)): urljoin(host, n.attrs['href']) for n in links

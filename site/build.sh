@@ -5,6 +5,7 @@ site="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 src="$site/src"
 out="$site/dist"
 docs_out="$site/dist-docs"
+repository="https://github.com/$(sed -n 's/^receptor\.repository=//p' "$site/../apps/android/gradle.properties")"
 
 front_matter_field() {
   head -n 2 "$2" | sed -n "s/^$1: //p"
@@ -37,6 +38,7 @@ insert_partials() {
   done
   text="${text//\{\{free-requests\}\}/$(<"$src/partials/free-requests.html")}"
   text="${text//\{\{free-data\}\}/$(<"$src/partials/free-data.html")}"
+  text="${text//\{\{repository\}\}/$repository}"
   printf '%s\n' "$text"
 }
 

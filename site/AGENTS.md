@@ -10,6 +10,7 @@ The marketing site at receptor.sh and documentation at docs.receptor.sh. Plain H
 | `src/docs/*.html` | Documentation routes, with the same title and description lines as marketing pages |
 | `src/pages/*.html` | One file per route. Line 1 is `title: …`, line 2 is `description: …`, the rest is the page body |
 | `src/partials/*` | Pieces inserted where a line holds `{{name}}`: the mark, the install QR code, the fair-use sentence |
+| `{{repository}}` | The address of the public repository, from `receptor.repository` in `apps/android/gradle.properties`. It works inside a line |
 | `src/check-prompts.json` | What the Ask Claude, Ask ChatGPT and Copy prompt buttons ask on the security, pricing and terms pages. `build-prompts.py` puts them where a page holds `{{check-prompt}}`. `{{setup-prompt}}` holds the self-hosting prompt, read from `docs/self-hosted-relay.md` |
 | `src/assets/` | Copied as is: `site.css`, `links.css`, `device.js`, `favicon.svg`, `_headers` |
 | `src/assets/media/` | Real screenshots and Android app icons. When the dashboard changes, retake `dashboard/` with `npx tsx test/browser/site-screenshots.ts <folder>` in `services/relay`, which runs the real dashboard with demo data. `risk/home.webp` is the Android Home screen from `PictureInstrumentation`, with Code and Screen on, one agent in Autopilot and only demo data |
