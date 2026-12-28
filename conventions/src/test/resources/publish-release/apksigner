@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[ "$1 $2" = "verify --print-certs" ]
+echo "Signer #1 certificate SHA-256 digest: $(sed -n 1p "$3")"

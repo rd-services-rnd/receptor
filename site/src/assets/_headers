@@ -5,6 +5,3 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /media/*
   Cache-Control: public, max-age=86400
-/download/*
-  Content-Type: application/vnd.android.package-archive
-  Cache-Control: no-store

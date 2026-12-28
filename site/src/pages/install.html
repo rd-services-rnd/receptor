@@ -3,7 +3,7 @@ description: Install Receptor on iPhone or Android, then connect your AI and cho
 <link rel="stylesheet" href="/access.css">
 <section class="stack intro install-intro">
 <h1>Install Receptor</h1>
-<p class="lead">We're testing Receptor with a small group, so you need an invitation for now. We invite testers ourselves, and there's no waiting list yet.</p>
+<p class="lead">Anyone can install Receptor on Android. The iPhone app is still by invitation while we test it, and there's no waiting list yet.</p>
 </section>
 
 <details id="iphone" class="platform-setup">
@@ -18,7 +18,7 @@ description: Install Receptor on iPhone or Android, then connect your AI and cho
 <section class="spread">
 <div class="stack">
 <div class="actions">
-<a class="button filled" href="/download/receptor.apk" download>Download Receptor</a>
+<a class="button filled" href="{{repository}}/releases/latest/download/receptor.apk">Download Receptor</a>
 <a class="link-onward" href="#modules">Optional modules</a>
 </div>
 <div class="qr for-computer">
@@ -26,7 +26,7 @@ description: Install Receptor on iPhone or Android, then connect your AI and cho
 <p>Scan with your Android phone.</p>
 </div>
 <p>The download is an APK, the file Android apps are installed from. Receptor isn't on Google Play yet, so Android asks whether your browser may install apps. Allow it, open the file and tap <b>Install</b>. You can turn that permission off again afterwards.</p>
-<p>Play Protect is Android's own safety check. If it blocks the file, stop and <a href="mailto:privacy@receptor.sh">tell us</a>.</p>
+<p>Play Protect is Android's own safety check. If it says it hasn't seen this app before, tap <b>Scan app</b> and wait for the result. If it blocks the file, stop and <a href="mailto:privacy@receptor.sh">tell us</a>.</p>
 </div>
 <img loading="lazy" class="phone settings" src="/media/ready.webp" width="864" height="1824" alt="Get this phone ready in Receptor, with notifications, lock-screen requests, background access and the Quick Settings tile.">
 </section>
@@ -58,25 +58,25 @@ description: Install Receptor on iPhone or Android, then connect your AI and cho
 <p>See setup instructions for <a href="https://docs.receptor.sh/modules">Screen, Texts and Code</a>.</p>
 <p>Open <b>Settings → Modules</b> in Receptor and approve each module with your fingerprint.</p>
 <div class="catalogue downloads">
-<div id="module-screen"><img loading="lazy" src="/media/icons/module.screen.png" width="52" height="52" alt=""><div><h3>Receptor Screen</h3><p>Read, tap and type in apps. In Accessibility, enable <b>Receptor Screen</b>, then choose which connected AIs can use it. See the <a href="https://docs.receptor.sh/permissions">permissions guide</a>.</p><p id="pin-unlock"><a href="/download/receptor-pin-unlock.apk" download="receptor-pin-unlock.apk">Download optional PIN Unlock</a>. Requires Screen. It's off until you turn it on. Then the AIs you allow can unlock your phone.</p></div><a class="button tonal compact" href="/download/receptor-screen.apk" download="receptor-screen.apk" aria-label="Download Receptor Screen">Download Screen</a></div>
-<div id="module-texts"><img loading="lazy" src="/media/icons/module.sms.png" width="52" height="52" alt=""><div><h3>Receptor Texts</h3><p>Read and send text messages.</p></div><a class="button tonal compact" href="/download/receptor-texts.apk" download="receptor-texts.apk" aria-label="Download Receptor Texts">Download</a></div>
-<div id="connection-service"><img loading="lazy" src="/media/icons/runtime.png" width="52" height="52" alt=""><div><h3>Receptor Code</h3><p>Run scripts on your phone.</p></div><a class="button tonal compact" href="/download/receptor-connection.apk" download="receptor-code.apk" aria-label="Download Receptor Code">Download</a></div>
+<div id="module-screen"><img loading="lazy" src="/media/icons/module.screen.png" width="52" height="52" alt=""><div><h3>Receptor Screen</h3><p>Read, tap and type in apps. In Accessibility, enable <b>Receptor Screen</b>, then choose which connected AIs can use it. See the <a href="https://docs.receptor.sh/permissions">permissions guide</a>.</p><p id="pin-unlock"><a href="{{repository}}/releases/latest/download/receptor-pin-unlock.apk">Download optional PIN Unlock</a>. Requires Screen. It's off until you turn it on. Then the AIs you allow can unlock your phone.</p></div><a class="button tonal compact" href="{{repository}}/releases/latest/download/receptor-screen.apk" aria-label="Download Receptor Screen">Download Screen</a></div>
+<div id="module-texts"><img loading="lazy" src="/media/icons/module.sms.png" width="52" height="52" alt=""><div><h3>Receptor Texts</h3><p>Read and send text messages.</p></div><a class="button tonal compact" href="{{repository}}/releases/latest/download/receptor-texts.apk" aria-label="Download Receptor Texts">Download</a></div>
+<div id="connection-service"><img loading="lazy" src="/media/icons/runtime.png" width="52" height="52" alt=""><div><h3>Receptor Code</h3><p>Run scripts on your phone.</p></div><a class="button tonal compact" href="{{repository}}/releases/latest/download/receptor-code.apk" aria-label="Download Receptor Code">Download</a></div>
 </div>
 <div class="sandboxes">
 <h3>Receptor Code sandboxes</h3>
 <p>Skip these unless you're using Receptor Code. Scripts run in small separate apps, so one AI can't reach your data or another AI's files. The four offline ones can't use the internet and the four online ones can. If you do use Code, install all eight.</p>
 <p>Turn on Code in <b>Settings → Modules</b>.</p>
 <div class="slots">
-<a href="/download/sandbox-offline1.apk" download aria-label="Download Receptor Sandbox (offline 1)"><img loading="lazy" src="/media/icons/sandbox.offline1.png" width="48" height="48" alt="Receptor Sandbox (offline 1)">Offline 1</a>
-<a href="/download/sandbox-offline2.apk" download aria-label="Download Receptor Sandbox (offline 2)"><img loading="lazy" src="/media/icons/sandbox.offline2.png" width="48" height="48" alt="Receptor Sandbox (offline 2)">Offline 2</a>
-<a href="/download/sandbox-offline3.apk" download aria-label="Download Receptor Sandbox (offline 3)"><img loading="lazy" src="/media/icons/sandbox.offline3.png" width="48" height="48" alt="Receptor Sandbox (offline 3)">Offline 3</a>
-<a href="/download/sandbox-offline4.apk" download aria-label="Download Receptor Sandbox (offline 4)"><img loading="lazy" src="/media/icons/sandbox.offline4.png" width="48" height="48" alt="Receptor Sandbox (offline 4)">Offline 4</a>
+<a href="{{repository}}/releases/latest/download/sandbox-offline1.apk" aria-label="Download Receptor Sandbox (offline 1)"><img loading="lazy" src="/media/icons/sandbox.offline1.png" width="48" height="48" alt="Receptor Sandbox (offline 1)">Offline 1</a>
+<a href="{{repository}}/releases/latest/download/sandbox-offline2.apk" aria-label="Download Receptor Sandbox (offline 2)"><img loading="lazy" src="/media/icons/sandbox.offline2.png" width="48" height="48" alt="Receptor Sandbox (offline 2)">Offline 2</a>
+<a href="{{repository}}/releases/latest/download/sandbox-offline3.apk" aria-label="Download Receptor Sandbox (offline 3)"><img loading="lazy" src="/media/icons/sandbox.offline3.png" width="48" height="48" alt="Receptor Sandbox (offline 3)">Offline 3</a>
+<a href="{{repository}}/releases/latest/download/sandbox-offline4.apk" aria-label="Download Receptor Sandbox (offline 4)"><img loading="lazy" src="/media/icons/sandbox.offline4.png" width="48" height="48" alt="Receptor Sandbox (offline 4)">Offline 4</a>
 </div>
 <div class="slots">
-<a href="/download/sandbox-online1.apk" download aria-label="Download Receptor Sandbox (online 1)"><img loading="lazy" src="/media/icons/sandbox.online1.png" width="48" height="48" alt="Receptor Sandbox (online 1)">Online 1</a>
-<a href="/download/sandbox-online2.apk" download aria-label="Download Receptor Sandbox (online 2)"><img loading="lazy" src="/media/icons/sandbox.online2.png" width="48" height="48" alt="Receptor Sandbox (online 2)">Online 2</a>
-<a href="/download/sandbox-online3.apk" download aria-label="Download Receptor Sandbox (online 3)"><img loading="lazy" src="/media/icons/sandbox.online3.png" width="48" height="48" alt="Receptor Sandbox (online 3)">Online 3</a>
-<a href="/download/sandbox-online4.apk" download aria-label="Download Receptor Sandbox (online 4)"><img loading="lazy" src="/media/icons/sandbox.online4.png" width="48" height="48" alt="Receptor Sandbox (online 4)">Online 4</a>
+<a href="{{repository}}/releases/latest/download/sandbox-online1.apk" aria-label="Download Receptor Sandbox (online 1)"><img loading="lazy" src="/media/icons/sandbox.online1.png" width="48" height="48" alt="Receptor Sandbox (online 1)">Online 1</a>
+<a href="{{repository}}/releases/latest/download/sandbox-online2.apk" aria-label="Download Receptor Sandbox (online 2)"><img loading="lazy" src="/media/icons/sandbox.online2.png" width="48" height="48" alt="Receptor Sandbox (online 2)">Online 2</a>
+<a href="{{repository}}/releases/latest/download/sandbox-online3.apk" aria-label="Download Receptor Sandbox (online 3)"><img loading="lazy" src="/media/icons/sandbox.online3.png" width="48" height="48" alt="Receptor Sandbox (online 3)">Online 3</a>
+<a href="{{repository}}/releases/latest/download/sandbox-online4.apk" aria-label="Download Receptor Sandbox (online 4)"><img loading="lazy" src="/media/icons/sandbox.online4.png" width="48" height="48" alt="Receptor Sandbox (online 4)">Online 4</a>
 </div>
 </div>
 </section>
@@ -84,8 +84,9 @@ description: Install Receptor on iPhone or Android, then connect your AI and cho
 <section class="spread">
 <div class="stack">
 <h2 id="updates">Get updates</h2>
-<p>Download the latest APKs from this page.</p>
+<p>New versions appear on this page. Download the latest APK for each Receptor app you have.</p>
 <p>Open each APK and tap <b>Update</b>. If you need help, see <a href="https://docs.receptor.sh/troubleshooting#updates">troubleshooting</a>.</p>
+<p>Every version is <a href="{{repository}}/releases">on GitHub</a>. You can check your files there too, or get the source code for bash and BusyBox, two open-source tools in the sandbox apps.</p>
 </div>
 </section>
 

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+value_of() {
+    local option=$1
+    shift
+    while [ "$1" != "$option" ]; do shift; done
+    echo "$2"
+}
+
+case "$1 $2" in
+    "release view")
+        [ ! -f "$FAKE_GITHUB/errors/$3" ] || { cat "$FAKE_GITHUB/errors/$3" >&2; exit 1; }
+        [ -f "$FAKE_GITHUB/releases/$3" ] || { echo "release not found" >&2; exit 1; }
+        cat "$FAKE_GITHUB/releases/$3"
+        ;;
+    "release download") cp "$FAKE_GITHUB/receptor-apks.zip" "$(value_of --dir "$@")/" ;;
+    "run list")
+        [ "$(value_of --branch "$@")" = main ]
+        cat "$FAKE_GITHUB/runs.json"
+        ;;
+    "run download")
+        echo "$3" > "$FAKE_GITHUB/source-run"
+        mkdir -p "$(value_of --dir "$@")"
+        cp "$FAKE_GITHUB/source/"* "$(value_of --dir "$@")/"
+        ;;
+    "release create")
+        mkdir "$FAKE_GITHUB/created"
+        shift 2
+        echo "$1" > "$FAKE_GITHUB/create-arguments"
+        shift
+        while [[ "$1" != --* ]]; do cp "$1" "$FAKE_GITHUB/created/"; shift; done
+        printf '%s\n' "${@:1:$#-1}" >> "$FAKE_GITHUB/create-arguments"
+        ;;
+    *) echo "unexpected: gh $*" >&2; exit 1 ;;
+esac

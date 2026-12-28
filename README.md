@@ -26,7 +26,7 @@ You don't need to know how any of this works to use Receptor, but these words co
 - An Android phone with Android 14 or later and a fingerprint set up, or an iPhone with iOS 26 or later and Face ID or Touch ID.
 - An AI app that can connect to a custom MCP server. Claude, ChatGPT on the web and Claude Code all can.
 
-Receptor is still being tested, so the apps aren't open for everyone to download yet. The Android app will be at [receptor.sh/install](https://receptor.sh/install) when it is. The iPhone app is only for people we've invited for now, and there's no waiting list to join. If you're comfortable building Android or iPhone apps, you can [build either one from this repository](docs/building.md) today. The setup guides are at [docs.receptor.sh](https://docs.receptor.sh).
+Anyone can download the Android app from [receptor.sh/install](https://receptor.sh/install). The iPhone app is only for people we've invited while we test it, and there's no waiting list to join. If you're comfortable building Android or iPhone apps, you can also [build either one from this repository](docs/building.md). The setup guides are at [docs.receptor.sh](https://docs.receptor.sh).
 
 The two phones don't do exactly the same things:
 
