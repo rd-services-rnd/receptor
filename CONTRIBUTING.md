@@ -24,7 +24,7 @@ Checks run on every pull request. A maintainer reviews it and merges it as a sin
 
 **Almost no code comments.** The build fails if there are more than a handful. We put the explanation in names, types and tests, where it can't go out of date without something breaking. If a phone does something odd that no name or test can explain, one line is fine.
 
-**Two tools, for good.** Receptor offers AI apps two tools, `exec` and `view`. New abilities become `receptor` commands, never a third tool.
+**Two tools, for good.** Receptor offers AI apps two tools, `exec` and `view`. New abilities become `receptor` commands, never a third tool on the phone. Some AI apps want one tool for each action, so our server also lists every command as its own tool at `/tools/mcp` and turns each call into `exec` or `view`. If you add a command, add its entry to `services/relay/src/tools/named-tools.json` too. A test fails if one is missing.
 
 ## Working with coding agents
 

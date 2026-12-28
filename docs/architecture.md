@@ -13,6 +13,8 @@ Everything the phone can do is a `receptor` command that runs through `exec`: `r
 
 Two tools keep the list an AI has to read short, and every request goes through one set of checks on the phone. It also means we don't have to guess what people will ask for. The AI combines small commands to do things nobody planned.
 
+Some AI apps work better with one tool for each action, each marked as reading or changing something. For them the relay has a second address, `/tools/mcp`, with a named tool for every command: `find_contacts`, `create_event`, `take_photo` and so on. It's the same account and sign-in. The relay turns each call into the `exec` or `view` call it stands for, so the phone runs the same command, with the same checks and the same entry in Activity. The phone doesn't know which address the AI app used.
+
 ## What happens to a request
 
 1. The AI app sends a tool call with its access token. It usually goes to the relay, our server on Cloudflare, which passes it down a connection the phone has already opened. On Android it can also go straight to the phone.

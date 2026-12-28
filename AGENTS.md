@@ -1,6 +1,6 @@
 # Receptor
 
-Receptor lets an AI agent use the owner's Android phone or iPhone. It is an MCP server with two tools, `exec` and `view`. The agent runs shell commands, and the phone's features are subcommands of `receptor`. The design is in `docs/architecture.md`. Read it before you change behaviour, and update it when a decision changes.
+Receptor lets an AI agent use the owner's Android phone or iPhone. It is an MCP server with two tools, `exec` and `view`, and the relay can also offer each command as a tool of its own. The agent runs shell commands, and the phone's features are subcommands of `receptor`. The design is in `docs/architecture.md`. Read it before you change behaviour, and update it when a decision changes.
 
 Most modules have their own `AGENTS.md`. Skills live in `.agents/skills/`, and `.claude/skills` links to them. On Windows, enable Developer Mode and run `git config --global core.symlinks true` before cloning. Keep this file under 24 KB, with detail in module guides or skill references.
 
@@ -42,7 +42,7 @@ Allowed dependencies: `broker` → `server` → `shell` → `core`; `broker` →
 
 ## Tier 1: never break
 
-1. **The MCP tool list stays `exec` and `view`.** New abilities are `receptor` subcommands.
+1. **A phone's MCP tools stay `exec` and `view`.** New abilities are `receptor` subcommands. The relay also offers one named tool for each command at `/tools/mcp`. A named tool only turns its arguments into one `exec` or `view` call, so the phone's checks and Activity stay the same. A new command gets its named tool in `services/relay/src/tools/named-tools.json` in the same PR.
 2. **Outbound or irreversible acts are always audited** and shown in Activity: sending, calling, deleting, sharing location or files. Whether they also ask on the phone is the owner's setting, never the agent's.
 3. **The agent can never change** approval, permission, risky-ability or app settings. It can't turn off the audit log or the kill switch. Only the owner can, on the phone, with a fingerprint where the UI asks for one. The owner's signed-in dashboard may ask to add a device, which the owner approves on that device with a fingerprint. The dashboard may only narrow access: pause everything or one agent, or end one or every connection, by a command the relay signs and the broker checks.
 4. **Risky abilities are owner switches.** Codes, password fields, Settings, permission screens, hidden and financial apps, the lock-screen PIN, Receptor's own screens and answering its own requests each need the fingerprint to turn on and are audited. Only an agent in Full access, or a Custom agent the owner gave that ability to with the fingerprint, uses one. They stay on until the owner turns them off. Camera has its own fingerprint-protected switch and per-agent grant. An agent that can act can take visible photos. Ask me first requires a fingerprint for each shot, even in a batch. Only an agent with the Camera ability, which Full access includes, may launch Camera through Screen. Running code belongs to the agent's mode: Trusted and above, or Custom with it on. Giving it needs the fingerprint. The risk level on Home is the strongest risky thing that is on, across the phone and every agent.

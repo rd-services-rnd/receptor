@@ -16,7 +16,7 @@ import { StorageKey } from "../storage/storage-key.ts";
 import { hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
-import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
+import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
 import { buildRoutedValue, isGatewayConfigured } from "../gateway/gateway-route.ts";
 import { NOT_LINKED } from "../gateway/retry-reply.ts";
 import { decideRequestAdmission, parsePurpose } from "./request-admission.ts";
@@ -58,7 +58,7 @@ export class PhoneDO extends DurableObject<Env> {
     this.refusals = new RelayRefusalStore(ctx.storage);
     this.check = new ConnectionCheck(ctx.storage, env, nowMs);
     this.sockets = new PhoneSockets(ctx, (ws) => this.revokes.stop(ws), (...ended) => this.log.recordSocketEnd(...ended));
-    this.gateway = new GatewaySockets(ctx, (text, purpose) => this.sockets.send(text, purpose === GatewayPurpose.DeviceSet ? this.sockets.listOpenWithSets() : this.sockets.listAll()), nowMs, {
+    this.gateway = new GatewaySockets(ctx, (text, purpose, approval) => this.sockets.sendGateway(text, purpose, approval), nowMs, {
       findPhoneSocketOpenedAtMs: () => this.sockets.findOpenedAtMs(), recordCall: (call) => this.log.recordCall(call),
     });
     this.billing = new PhoneBilling({
@@ -273,7 +273,10 @@ export class PhoneDO extends DurableObject<Env> {
     }
     this.ctx.acceptWebSocket(pair[1], tags);
     this.sockets.markOpened(pair[1], this.nowMs());
-    await this.ctx.storage.put(StorageKey.Seen, buildPhoneSeen(req.headers, this.nowMs()));
+    const seen = buildPhoneSeen(req.headers, this.nowMs());
+    if (seen.platform === "ios" && tags.includes(SET_SOCKET)) seen.deviceSets = true;
+    if (seen.deviceSets && tags.includes(APPROVAL_SOCKET)) seen.namedApprovals = true;
+    await this.ctx.storage.put(StorageKey.Seen, seen);
     await this.billing.bill(interrupted);
     await this.sendRoute(pair[1]);
     await this.sendOwnerLink([pair[1]]);
@@ -320,6 +323,7 @@ export class PhoneDO extends DurableObject<Env> {
     if (owner === null || (account !== null && account !== owner)) return new Response(NOT_LINKED[1], { status: NOT_LINKED[0] });
     const admission = await decideRequestAdmission(this.getOwnerStub(owner), parsePurpose(url.searchParams.get(GATEWAY_PURPOSE_PARAM)), this.nowMs());
     if (await this.findOwner() !== owner) return new Response(NOT_LINKED[1], { status: NOT_LINKED[0] });
+    if (admission.kind === "admitted" && url.searchParams.has(GATEWAY_POLL_PARAM)) return this.gateway.accept(id, admission.purpose);
     if (admission.kind === "admitted") return this.wakeQueue.openGatewaySocket({ ...this.buildWakeEdges(), id, purpose: admission.purpose });
     if (admission.kind === "over-limit") await this.billing.recordOverLimit(id, admission.purpose, admission.decision);
     return admission.reply;
@@ -411,15 +415,21 @@ export class PhoneDO extends DurableObject<Env> {
     await this.billing.recordOverLimitToolCall();
   }
 
-  async supportsNamedApprovals(accountId: string): Promise<boolean> {
-    const sockets = this.sockets.listOpenWithSets();
-    return await this.findOwner() === accountId && sockets.length > 0 && sockets.every(ws => this.ctx.getTags(ws).includes(APPROVAL_SOCKET));
+  async supportsNamedApprovals(accountId: string, options?: { allowWake: boolean }): Promise<boolean> {
+    if (await this.findOwner() !== accountId) return false;
+    if (this.sockets.hasOpen()) return this.sockets.supportsNamedApprovals();
+    const seen = parseStoredPhoneSeen(this.ctx.storage.kv.get(StorageKey.Seen));
+    return options?.allowWake === true && seen?.platform === "ios" && !!seen.deviceSets && !!seen.namedApprovals && this.canWake();
   }
 
   async supportsDeviceSets(accountId: string, options?: { allowWake: boolean }): Promise<boolean> {
     if (await this.findOwner() !== accountId) return false;
     if (this.sockets.hasOpen()) return this.sockets.listOpenWithSets().length > 0;
-    return options?.allowWake === true && this.apns !== null && parsePushTokenRegistration(await this.ctx.storage.get<unknown>(StorageKey.PushToken)) !== null;
+    return options?.allowWake === true && this.canWake();
+  }
+
+  private canWake(): boolean {
+    return this.apns !== null && parsePushTokenRegistration(this.ctx.storage.kv.get(StorageKey.PushToken)) !== null;
   }
 
   async findPhoneStatus(accountId: string, picker = false): Promise<PhoneStatus | null> {

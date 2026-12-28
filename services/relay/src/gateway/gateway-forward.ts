@@ -1,8 +1,9 @@
 import type { Env } from "../env.ts";
 import { buildTooLargeReply } from "./forward-input.ts";
 import {
-  buildCreditFrame, buildRequestFrames, GATEWAY_ACCOUNT_PARAM, GATEWAY_PURPOSE_PARAM, GatewayPurpose, GatewayClose, type GatewayFrame, FORWARDED_REQUEST_HEADERS, GATEWAY_SOCKET_PATH, isOverFrameCap, parseGatewayReply, REPLY_WINDOW_BYTES,
+  buildCreditFrame, buildRequestFrames, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GatewayPurpose, GatewayClose, type GatewayFrame, FORWARDED_REQUEST_HEADERS, GATEWAY_SOCKET_PATH, isOverFrameCap, parseGatewayReply, REPLY_WINDOW_BYTES,
 } from "./gateway-frame.ts";
+import { AUTHORIZE_WAIT_PATH } from "./gateway-path.ts";
 import { REQUEST_ID_BYTES } from "./gateway-binary.ts";
 import { randomHex } from "../shared/logic.ts";
 import { RelayEnd } from "../phone/connection-records.ts";
@@ -77,6 +78,7 @@ export async function forwardToOwnedPhone(
   const requiredOwner = env.OWNER_AUTH === "none" ? env.OWNER_AUTH : account;
   if (requiredOwner !== null) query.set(GATEWAY_ACCOUNT_PARAM, requiredOwner);
   if (purpose !== GatewayPurpose.Request) query.set(GATEWAY_PURPOSE_PARAM, purpose);
+  if (purpose === GatewayPurpose.DeviceSet && url.pathname === AUTHORIZE_WAIT_PATH) query.set(GATEWAY_POLL_PARAM, "1");
   const opened = await stub.fetch(`https://phone${GATEWAY_SOCKET_PATH}?${query}`, { headers: { Upgrade: "websocket" } });
   if (!opened.webSocket && callerSignal?.aborted) return callerLeft(onEnd);
   if (opened.status === NOT_LINKED[0]) return { kind: "not-linked" };

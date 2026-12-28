@@ -23,6 +23,14 @@ The phone always opens the connection, so nothing on the internet can reach it e
 
 An Android phone that isn't connected gets reported as offline straight away. The relay doesn't queue requests for later.
 
+## The two addresses
+
+`/mcp` lists `exec` and `view`. `/tools/mcp` lists a named tool for each command. A sign-in at one also works at the other.
+
+[`named-tools.json`](../services/relay/src/tools/named-tools.json) holds every named tool: what the AI app sees, and under `run` the command it stands for. `src/tools/` checks the arguments and builds the command, with every value quoted so that text from an AI app can't become a second command. The request then takes the same path as one to `/mcp`. A tool that returns a picture makes two calls, one to save the picture and one to view it.
+
+All the named tools are always listed. If a phone doesn't have the module or feature a tool needs, the phone says so when it's called.
+
 ## Messages between the relay and the phone
 
 These are JSON text frames. Files travel as binary frames. [`protocol/relay.json`](../protocol/relay.json) is the exact definition, and tests on both sides check against it.

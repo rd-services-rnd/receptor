@@ -17,7 +17,7 @@ const verifier = "v".repeat(64);
 
 export async function setWorld(phones = ids) {
   const { env } = await buildWorld();
-  const state = { successor: "", tokenStatus: 200, named: true, lastSeenMs: null as number | null, refusal: "", pairingClosed: false, cut: false, isJson: false, isWaiting: false, matchNumber: "42", report: false as boolean | undefined, status: 200, headers: {} as Record<string, string>, padding: "", expires: 900, offline: new Set<string>(), over: false };
+  const state = { successor: "", tokenStatus: 200, named: true, lastSeenMs: null as number | null, refusal: "", pairingClosed: false, cut: false, isJson: false, isWaiting: false, matchNumber: "42", report: false as boolean | undefined, status: 200, headers: {} as Record<string, string>, padding: "", answers: [] as string[], expires: 900, offline: new Set<string>(), over: false };
   const frames: { id: string; frame: Frame }[] = [];
   const endings: { id: string; ref: string; kind: string }[] = [];
   const locations = new Map<string, string>();
@@ -82,7 +82,7 @@ export async function setWorld(phones = ids) {
             const location = locations.get(id);
             return state.isJson ? replyJson({ status: "answered", location, padding: state.padding }) : [{ ...head, status: 302, headers: { location } }];
           }
-          if (target.pathname === "/mcp") return [{ ...head, status: state.status, headers: state.headers }, chunk("phone response"),
+          if (target.pathname === "/mcp") return [{ ...head, status: state.status, headers: state.headers }, chunk(state.answers.shift() ?? "phone response"),
             { t: "end", id: frame.id, readUntrusted: state.report, failed: state.cut || undefined }];
           assert.equal(frame.path, "/token");
           if (state.tokenStatus !== 200) return [{ ...head, status: state.tokenStatus }, chunk(JSON.stringify({ error: "invalid_grant", padding: state.padding }))];
@@ -153,8 +153,8 @@ export async function signedIn(count = 2, expires = 900, phones = ids) {
   const tokens = await (await exchange(await approveAll(ids.slice(0, count)))).json();
   frames.length = 0;
   endings.length = 0;
-  function mcp(body: string, headers = {}, signal?: AbortSignal, ctx?: Pick<ExecutionContext, "waitUntil">) {
-    return worker.fetch(new Request(origin + "/mcp", { method: "POST", headers: {
+  function mcp(body: string, headers = {}, signal?: AbortSignal, ctx?: Pick<ExecutionContext, "waitUntil">, path = "/mcp") {
+    return worker.fetch(new Request(origin + path, { method: "POST", headers: {
       Authorization: "Bearer " + tokens.access_token, "Content-Type": "application/json", ...headers,
     }, body, signal }), env, ctx as ExecutionContext);
   }

@@ -10,7 +10,9 @@ import { findTokenRef, TokensEnd } from "./set-members.ts";
 import { setObject } from "./set-object.ts";
 import type { SetGrant } from "./set-oauth.ts";
 import { READ_ON, redeemPhone, sealForSignIns, SET_SUPPORT, SET_VERSION, type PhoneContext } from "./set-phone.ts";
-import { parseMessage, protocol, toolError, type Call } from "./set-protocol.ts";
+import { parseMessage, protocol, toolError, type Call, type ToolSurface } from "./set-protocol.ts";
+import { serveNamedCall } from "./named-call.ts";
+import { MCP_PATH } from "../gateway/gateway-path.ts";
 import { openPhone, type PhoneTokens } from "./set-seal.ts";
 import { admitToolCall, answerHandshake, toOverLimitToolError } from "./set-limits.ts";
 import { RelayRefusalKind } from "../phone/phone-status.ts";
@@ -132,7 +134,7 @@ async function dispatch(env: Env, phoneCall: PhoneCall, isRetry = false): Promis
   return end === TokensEnd.Awaiting ? busy() : unavailable();
 }
 
-export async function serveSetMcp(env: Env, grant: SetGrant, accessHash: string, headers: Headers, url: URL, body: string, signal: AbortSignal) {
+export async function serveSetMcp(env: Env, grant: SetGrant, accessHash: string, headers: Headers, url: URL, body: string, signal: AbortSignal, surface: ToolSurface) {
   const set = setObject(env, grant.id);
   const generation = await sha256Hex(grant.key);
   const roster = await set.authoriseRosterAndRetireRetry(generation, accessHash);
@@ -141,14 +143,21 @@ export async function serveSetMcp(env: Env, grant: SetGrant, accessHash: string,
   if (await env.OWNER.get(env.OWNER.idFromName(account)).isBlocked()) return null;
   const message = parseMessage(body);
   if (message instanceof Response) return answerHandshake(env, account, message);
-  const target = protocol(message, headers, members.map(m => m.device));
+  const target = protocol(message, headers, members.map(m => m.device), surface);
   if (target instanceof Response) return answerHandshake(env, account, target);
-  const isForPhone = !target.answer && !isDeviceList(target.name, target.args.cmd);
-  const member = isForPhone ? members.find(m => m.device === target.device)! : null;
-  const admission = await admitToolCall(env, { account, agentId: grant.id, generation, phoneId: member?.phoneId ?? null }, target.call);
+  const isAnsweredHere = target.kind === "answered" || (target.kind === "command" && isDeviceList(target.name, target.args.cmd));
+  const member = isAnsweredHere || target.device === null ? null : members.find(m => m.device === target.device)!;
+  const { call } = target;
+  const admission = await admitToolCall(env, { account, agentId: grant.id, generation, phoneId: member?.phoneId ?? null }, call);
   if (admission.kind === "refused") return admission.reply;
-  if (target.answer) return target.answer;
-  if (member === null) return deviceList(target.call, target.args.cmd, await listDevices(env, roster));
-  const context = { ...grant, account, phoneId: member.phoneId, origin: url.origin };
-  return dispatch(env, { context, generation, selected: member, headers, url, body: target.body, call: target.call, signal });
+  if (target.kind === "answered") return target.answer;
+  const list = () => listDevices(env, roster);
+  const phoneUrl = new URL(MCP_PATH + url.search, url);
+  const sendTo = (selected: PhoneCall["selected"], headers: Headers, body: string) => {
+    const context = { ...grant, account, phoneId: selected.phoneId, origin: url.origin };
+    return dispatch(env, { context, generation, selected, headers, url: phoneUrl, body, call, signal });
+  };
+  if (target.kind === "named") return serveNamedCall(target, headers, list, (headers, body) => sendTo(member!, headers, body));
+  if (member === null) return deviceList(call, target.args.cmd, await list());
+  return sendTo(member, headers, target.body);
 }

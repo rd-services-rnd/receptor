@@ -217,3 +217,66 @@ test("every approval page passes axe and fits a small phone", async () => {
     await check("This sign-in has ended");
   } finally { await browser.close(); }
 });
+
+test("phone choices refresh without replacing ticks, focus or the disclosure", async () => {
+  const { phones: [first, second], browser, page } = await open(["First", "Second"]);
+  try {
+    const box = page.getByRole("checkbox", { name: "First" });
+    await box.check();
+    await box.focus();
+    await second.goOffline();
+    await page.getByText("More phones").waitFor({ timeout: 8000 });
+    assert.equal(await box.isChecked(), true);
+    assert.equal(await box.evaluate(input => document.activeElement === input), true);
+    await page.getByText("More phones").click();
+    await second.goOnline();
+    await page.getByRole("checkbox", { name: "Second Connected" }).waitFor({ timeout: 8000 });
+    assert.equal(await box.isChecked(), true);
+    await first.goOffline();
+    await page.getByText("More phones").waitFor({ timeout: 8000 });
+    assert.equal(await page.locator("details").evaluate(element => element.hasAttribute("open")), true);
+  } finally { await browser.close(); }
+});
+
+test("a lone unavailable phone starts expanded and refresh respects a manual collapse", async () => {
+  const { phones: [phone], browser, page } = await open();
+  try {
+    await phone.goOffline();
+    await page.reload();
+    const details = page.locator("details");
+    const choice = page.getByRole("checkbox", { name: "Pixel" });
+    assert.equal(await choice.isDisabled(), true);
+    await page.getByText("More phones").click();
+    const refresh = () => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    const fetched = page.waitForResponse(response => response.url() === page.url());
+    await refresh();
+    await fetched;
+    assert.equal(await details.evaluate(element => element.hasAttribute("open")), false);
+    await phone.goOnline();
+    await refresh();
+    await choice.waitFor({ timeout: 8000 });
+    assert.equal(await choice.isChecked(), true);
+    assert.equal(await page.getByRole("button", { name: "Continue" }).isEnabled(), true);
+    assert.equal(phone.requests.length, 0);
+  } finally { await browser.close(); }
+});
+
+test("a refresh never adds another tick to the initial choice when the phones trade places", async () => {
+  const { phones: [first, second], browser, page } = await open(["First", "Second"]);
+  try {
+    await second.goOffline();
+    await page.reload();
+    assert.equal(await page.getByRole("checkbox", { name: "First" }).isChecked(), true);
+    await first.goOffline();
+    await second.goOnline();
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    const other = page.getByRole("checkbox", { name: "Second Connected" });
+    await other.waitFor({ timeout: 8000 });
+    assert.equal(await other.isChecked(), false);
+    assert.equal(await page.getByRole("button", { name: "Continue" }).isEnabled(), false);
+    await first.goOnline();
+    const original = page.getByRole("checkbox", { name: "First Connected" });
+    await original.waitFor({ timeout: 8000 });
+    assert.equal(await original.isChecked(), true);
+  } finally { await browser.close(); }
+});

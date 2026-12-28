@@ -35,5 +35,8 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Runner retry tests
+        run: node --test tools/retry-runner.test.mjs
+
       - name: Convention tests
         run: apps/android/gradlew -p conventions test
