@@ -53,7 +53,7 @@ cd site
 ../services/relay/node_modules/.bin/wrangler deploy --config wrangler.docs.json
 ```
 
-For a deployment, set `RECEPTOR_APK_DIR` to the extracted `receptor-apks` directory from one signed main build. It contains the base, Code, Screen, PIN Unlock and Texts APKs and `sandbox-apks/` with eight APKs. Run `site/build.sh` and check all 13 downloads against that build. Never commit APKs.
+For a deployment, set `RECEPTOR_APK_DIR` to the folder you extracted `receptor-apks.zip` to. Take the zip from the draft release of one signed main build. It contains the base, Code, Screen, PIN Unlock and Texts APKs and `sandbox-apks/` with eight APKs. Run `site/build.sh` and check all 13 downloads against that build. Never commit APKs.
 
 Deploying uses the relay's pinned Wrangler (`cd services/relay && npm ci` first) and needs `CLOUDFLARE_ACCOUNT_ID` set to the relay's account. The check builds both sites and checks local and cross-site links and anchors, video posters, required pages, unresolved tokens, legal exclusions and docs assets and, when supplied, the 13 APK names. Review both generated directories, routes, canonical links and security headers before deploying. Deploy only from main. Compare all 13 APKs with the signed build and verify the live downloads after deployment. `/install` and `/download/` stay behind Cloudflare Access until the downloads open. Deploy the Workers separately. Merging doesn't deploy them.
 

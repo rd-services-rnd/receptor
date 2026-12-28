@@ -24,8 +24,14 @@ class ReleaseSigningConventionTest {
         assertTrue("environment: \${{ github.ref == 'refs/heads/main' && 'release-signing' || 'branch-signing' }}" in signing)
     }
 
+    @Test fun `signed files go to a draft release and never to a public artifact`() {
+        assertTrue(" --draft " in signing)
+        assertFalse("actions/upload-artifact" in signing)
+    }
+
     @Test fun `the release certificate is checked before any signed upload`() {
-        val beforeUpload = signing.substringBefore("actions/upload-artifact")
+        assertTrue("gh release create" in signing)
+        val beforeUpload = signing.substringBefore("gh release create")
         assertTrue("RELEASE_CERT_SHA256" in beforeUpload)
         assertTrue("tools/sign-release.sh" in beforeUpload)
         assertEquals(2, Regex("require_release_certificate \"\\\$file\"").findAll(tree.root.resolve("tools/sign-release.sh").readText()).count())

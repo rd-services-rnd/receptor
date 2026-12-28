@@ -239,7 +239,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built-apks
-          retention-days: 14
+          retention-days: 1
           path: |
             receptor-*.apk
             screen-release.apk
@@ -251,7 +251,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built-aabs
-          retention-days: 14
+          retention-days: 1
           path: |
             receptor-*.aab
 
@@ -261,6 +261,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ github.ref == 'refs/heads/main' && 'release-signing' || 'branch-signing' }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -302,17 +304,15 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RECEPTOR_KEYSTORE"
           tools/sign-release.sh signed
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: receptor-apks
-          retention-days: 14
-          path: signed/apks
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: receptor-aabs
-          retention-days: 14
-          path: signed/aabs
+      - name: Put the signed files in a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECEPTOR_VERSION: ${{ needs.apk.outputs.version }}
+        run: |
+          (cd signed/apks && zip -qr "$RUNNER_TEMP/receptor-apks.zip" .)
+          (cd signed/aabs && zip -qr "$RUNNER_TEMP/receptor-aabs.zip" .)
+          gh release create "build-$RECEPTOR_VERSION" "$RUNNER_TEMP/receptor-apks.zip" "$RUNNER_TEMP/receptor-aabs.zip" \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "Build $RECEPTOR_VERSION" --notes "Signed files from commit $GITHUB_SHA."
 
   publish-update:
     needs: [apk, sign]
@@ -320,6 +320,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: updates
+    permissions:
+      contents: write
     concurrency:
       group: update-feed
       cancel-in-progress: false
@@ -329,10 +331,13 @@ jobs:
           clean: true
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: receptor-apks
-          path: apks
+      - name: Get the signed APKs from the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECEPTOR_VERSION: ${{ needs.apk.outputs.version }}
+        run: |
+          gh release download "build-$RECEPTOR_VERSION" --repo "$GITHUB_REPOSITORY" --pattern receptor-apks.zip --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/receptor-apks.zip" -d apks
 
       - name: Feed entry
         env:
