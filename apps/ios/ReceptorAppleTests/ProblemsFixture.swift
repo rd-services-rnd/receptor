@@ -89,6 +89,8 @@ final class ProblemsScenario {
     var link = LinkReading.linked
     var signedOut: [NamedAgent] = []
     var accessOff: [IosAbility] = []
+    var isLowPowerOn = false
+    var backgroundRefresh = BackgroundRefresh.on
     var canTell = true
     private let verification: AuditVerification
 
@@ -119,7 +121,16 @@ final class ProblemsScenario {
             guard let self else {
                 return DeviceReading(facts: .none, canTell: false)
             }
-            return DeviceReading(facts: ProblemFacts(link: link, signedOut: signedOut, accessOff: accessOff), canTell: canTell)
+            return DeviceReading(
+                facts: ProblemFacts(
+                    link: link,
+                    signedOut: signedOut,
+                    accessOff: accessOff,
+                    isLowPowerOn: isLowPowerOn,
+                    backgroundRefresh: backgroundRefresh
+                ),
+                canTell: canTell
+            )
         }
     }
 

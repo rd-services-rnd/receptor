@@ -3,11 +3,13 @@ import SwiftUI
 enum ProblemTone {
     case danger
     case ask
+    case calm
 
     var titleColour: Color {
         switch self {
         case .danger: ReceptorPalette.danger
         case .ask: ReceptorPalette.ask
+        case .calm: ReceptorPalette.text
         }
     }
 
@@ -15,6 +17,14 @@ enum ProblemTone {
         switch self {
         case .danger: ReceptorPalette.dangerBg
         case .ask: ReceptorPalette.askBg
+        case .calm: ReceptorPalette.surface
+        }
+    }
+
+    var edge: Color {
+        switch self {
+        case .danger, .ask: .clear
+        case .calm: ReceptorPalette.edge
         }
     }
 }
@@ -44,6 +54,7 @@ struct ProblemCard<Actions: View>: View {
         .padding(Dimens.inset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Dimens.groupRadius).fill(tone.background))
+        .overlay(RoundedRectangle(cornerRadius: Dimens.groupRadius).strokeBorder(tone.edge, lineWidth: Dimens.hairline))
     }
 }
 

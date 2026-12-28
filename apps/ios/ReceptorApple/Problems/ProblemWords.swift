@@ -42,6 +42,10 @@ struct ProblemWords: Equatable, Sendable {
         text: "Some entries may be wrong or missing. If you didn’t expect this, disconnect your agents."
     )
 
+    static func buildRefreshOff(deviceNoun: String) -> ProblemWords {
+        ProblemWords(title: "Background App Refresh is off", text: "Agents can reach this \(deviceNoun) only while Receptor is open.")
+    }
+
     static func buildUsageLimit(_ pause: UsagePause) -> ProblemWords {
         let time = TimeText.buildClock(pause.resetAtMs)
         return switch pause.limit {

@@ -83,6 +83,9 @@ struct HomeView: View {
         if problems.areNoticesRefused, model.state.hasFinishedWelcome {
             NoticesOffCard()
         }
+        if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
+            RefreshOffCard()
+        }
     }
 
     private var settingsLink: some ToolbarContent {

@@ -21,6 +21,7 @@ enum ScreenIds {
     static let homeLinkAgain = "home.linkAgain"
     static let homeOpenActivity = "home.openActivity"
     static let homeFixNotices = "home.fixNotices"
+    static let homeOpenRefreshSettings = "home.openRefreshSettings"
     static let accessOpenSettings = "access.openSettings"
     static let requestBanner = "home.requestBanner"
     static let requestReview = "home.requestReview"

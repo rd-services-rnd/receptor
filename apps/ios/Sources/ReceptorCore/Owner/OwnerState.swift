@@ -32,6 +32,10 @@ public struct OwnerState: Codable, Sendable, Equatable, Hashable {
         pause.isPaused || findAgent(connectionId)?.pause.isPaused == true
     }
 
+    public var canTellProblems: Bool {
+        !pause.isPaused && hasFinishedWelcome
+    }
+
     public func with(
         hasFinishedWelcome: Bool? = nil,
         pause: OwnerPause? = nil,

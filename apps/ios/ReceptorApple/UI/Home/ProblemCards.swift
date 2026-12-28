@@ -63,6 +63,17 @@ struct NoticesOffCard: View {
     }
 }
 
+struct RefreshOffCard: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ProblemCard(words: .buildRefreshOff(deviceNoun: DeviceWord.noun), tone: .calm) {
+            Button("Open Settings") { SystemSettings.open(.app, with: openURL) }
+                .accessibilityIdentifier(ScreenIds.homeOpenRefreshSettings)
+        }
+    }
+}
+
 private struct DismissButton: View {
     @Environment(OwnerProblems.self) private var problems
     let problem: OwnerProblem
