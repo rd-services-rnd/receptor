@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ActivityStack: View {
-    @State private var path = NavigationPath()
+    @State private var path: [ActivityRoute] = []
 
     var body: some View {
         NavigationStack(path: $path) {

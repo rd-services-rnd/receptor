@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct PushingSelectionTests {
     private final class Pages {
-        var path = NavigationPath()
+        var path: [String] = []
     }
 
     private let pages = Pages()
@@ -17,13 +17,13 @@ struct PushingSelectionTests {
     @Test func aRowReportedTwiceOpensOnePage() {
         selection.wrappedValue = "contacts"
         selection.wrappedValue = "contacts"
-        #expect(pages.path == NavigationPath(["contacts"]))
+        #expect(pages.path == ["contacts"])
     }
 
     @Test func clearingTheChoiceKeepsThePageOpen() {
         selection.wrappedValue = "contacts"
         selection.wrappedValue = nil
-        #expect(pages.path == NavigationPath(["contacts"]))
+        #expect(pages.path == ["contacts"])
     }
 
     @Test func noRowStaysChosen() {
