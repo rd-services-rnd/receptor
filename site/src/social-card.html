@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+{{styles}}
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--face); }
+.card { display: flex; gap: 56px; box-sizing: border-box; width: 1200px; height: 630px; padding: 72px; overflow: hidden; }
+.words { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.site { display: flex; align-items: center; gap: 20px; margin: 0; font-size: 44px; font-weight: 500; line-height: 1; }
+.site .mark { width: 64px; height: 64px; }
+h1 { margin: 0; max-width: 960px; font-size: 92px; font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+.capture { flex: none; box-sizing: border-box; width: 484px; height: 316px; align-self: end; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--r-sheet); }
+.capture img { display: block; width: 484px; margin-top: -367px; }
+</style>
+</head>
+<body>
+<div class="card">
+<div class="words">
+<p class="site">
+{{mark}}
+<span>{{site}}</span></p>
+<h1>{{title}}</h1>
+</div>
+{{capture}}
+</div>
+</body>
+</html>

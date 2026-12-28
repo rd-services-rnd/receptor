@@ -75,16 +75,16 @@ def escape(text):
     return re.sub(r'([\\`*\[\]<>])', r'\\\1', text)
 
 
-def inline(node, route):
+def inline(node, address):
     if isinstance(node, str):
         return escape(node)
-    value = ''.join(inline(c, route) for c in node.children)
+    value = ''.join(inline(c, address) for c in node.children)
     if node.tag == 'code':
         raw = ''.join(plain(c) for c in node.children)
         fence = '`' * (max((len(x) for x in re.findall(r'`+', raw)), default=0) + 1)
         return fence + (' ' if raw.startswith('`') or raw.endswith('`') else '') + raw + (' ' if raw.startswith('`') or raw.endswith('`') else '') + fence
     if node.tag == 'a' and node.attrs.get('href'):
-        url = urljoin(BASE + route, node.attrs['href'])
+        url = urljoin(address, node.attrs['href'])
         return '[' + value.strip() + '](' + url.replace(' ', '%20').replace(')', '%29') + ')'
     if node.tag in ('strong', 'b'):
         return '**' + value + '**'
@@ -95,7 +95,7 @@ def inline(node, route):
     return value
 
 
-def blocks(node, route, depth=0):
+def blocks(node, address, depth=0):
     result = []
     for child in node.children:
         if isinstance(child, str):
@@ -106,34 +106,34 @@ def blocks(node, route, depth=0):
         if tag in ('script', 'style', 'nav', 'footer'):
             continue
         if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
-            result.append('#' * int(tag[1]) + ' ' + clean(inline(child, route)))
+            result.append('#' * int(tag[1]) + ' ' + clean(inline(child, address)))
         elif tag == 'pre':
             raw = ''.join(plain(c) for c in child.children).strip('\n')
             fence = '`' * max(3, max((len(x) for x in re.findall(r'`+', raw)), default=0) + 1)
             result.append(fence + '\n' + raw + '\n' + fence)
         elif tag == 'blockquote':
-            value = blocks(child, route)
+            value = blocks(child, address)
             if value:
                 result.append('\n'.join('> ' + line if line else '>' for line in value.splitlines()))
         elif tag in ('p', 'a'):
-            value = clean(inline(child, route))
+            value = clean(inline(child, address))
             if value:
                 result.append(value)
         elif tag in ('ul', 'ol'):
             lines = []
             for number, item in enumerate((x for x in child.children if isinstance(x, Node) and x.tag == 'li'), 1):
-                content = ''.join(inline(x, route) for x in item.children if isinstance(x, str) or x.tag not in ('ul', 'ol'))
+                content = ''.join(inline(x, address) for x in item.children if isinstance(x, str) or x.tag not in ('ul', 'ol'))
                 lines.append('  ' * depth + (f'{number}. ' if tag == 'ol' else '- ') + clean(content))
                 for sub in item.children:
                     if isinstance(sub, Node) and sub.tag in ('ul', 'ol'):
                         wrapper = Node()
                         wrapper.children = [sub]
-                        lines.append(blocks(wrapper, route, depth + 1))
+                        lines.append(blocks(wrapper, address, depth + 1))
             result.append('\n'.join(lines))
         elif tag == 'table':
             rows = [n for n in walk(child) if n.tag == 'tr']
-            cells = [[clean(inline(c, route)).replace('|', '\\|') for c in row.children if isinstance(c, Node) and c.tag in ('th', 'td')] for row in rows]
-            caption = next((clean(inline(n, route)) for n in child.children if isinstance(n, Node) and n.tag == 'caption'), '')
+            cells = [[clean(inline(c, address)).replace('|', '\\|') for c in row.children if isinstance(c, Node) and c.tag in ('th', 'td')] for row in rows]
+            caption = next((clean(inline(n, address)) for n in child.children if isinstance(n, Node) and n.tag == 'caption'), '')
             if caption:
                 result.append(caption)
             if cells:
@@ -141,10 +141,20 @@ def blocks(node, route, depth=0):
                 cells = [row + [''] * (width - len(row)) for row in cells]
                 result.append('\n'.join(['| ' + ' | '.join(cells[0]) + ' |', '| ' + ' | '.join(['---'] * width) + ' |'] + ['| ' + ' | '.join(row) + ' |' for row in cells[1:]]))
         else:
-            value = blocks(child, route, depth)
+            value = blocks(child, address, depth)
             if value:
                 result.append(value)
     return '\n\n'.join(result)
+
+
+def build_text_links(name):
+    return (f'<link rel="alternate" type="text/markdown" href="/{name}.md">\n'
+            '<link rel="describedby" href="/llms.txt">\n')
+
+
+def write_markdown_headers(out):
+    with (out / '_headers').open('a') as headers:
+        headers.write('\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n')
 
 
 def catalogue():
@@ -205,9 +215,7 @@ def main():
             if source.count('{{command-catalogue}}') != 1:
                 raise ValueError('Expected command catalogue placeholder')
             source = source.replace('{{command-catalogue}}', catalogue())
-        links = (f'<link rel="alternate" type="text/markdown" href="/{name}.md">\n'
-                 '<link rel="describedby" href="/llms.txt">\n')
-        source = source.replace('</head>', links + '</head>', 1)
+        source = source.replace('</head>', build_text_links(name) + '</head>', 1)
         tree = Tree(source)
         mains = [n for n in walk(tree.root) if n.tag == 'main' and n.attrs.get('id') == 'content']
         if len(mains) != 1:
@@ -235,7 +243,7 @@ def main():
         description = next((n.attrs.get('content', '') for n in walk(tree.root) if n.tag == 'meta' and n.attrs.get('name') == 'description'), '')
         if not description:
             raise ValueError('Missing description in ' + str(path))
-        markdown = blocks(main_node, route).strip() + '\n'
+        markdown = blocks(main_node, BASE + route).strip() + '\n'
         (OUT / (name + '.md')).write_text(markdown)
         full.append(markdown.rstrip())
         if group != previous:
@@ -270,8 +278,7 @@ def main():
             position = source.index('>', rendered.positions[id(content)]) + 1
             source = source[:position] + '\n' + breadcrumb + source[position:]
         path.write_text(source)
-    with (OUT / '_headers').open('a') as headers:
-        headers.write('\n/*.md\n  Content-Type: text/markdown; charset=utf-8\n')
+    write_markdown_headers(OUT)
     (OUT / 'llms.txt').write_text('\n'.join(index) + '\n')
     (OUT / 'llms-full.txt').write_text('\n\n---\n\n'.join(full) + '\n')
     (OUT / 'search-index.js').write_text('window.receptorDocs = ' + json.dumps(search, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + ';\n')

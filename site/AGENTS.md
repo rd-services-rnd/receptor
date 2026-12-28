@@ -1,6 +1,6 @@
 # site
 
-The marketing site at receptor.sh and documentation at docs.receptor.sh. Plain HTML and CSS, no framework and no npm packages in what ships. `package.json` pins only the browser that `test.sh` checks the headers and links with.
+The marketing site at receptor.sh and documentation at docs.receptor.sh. Plain HTML and CSS, no framework and no npm packages in what ships. `package.json` pins only the browser that `test.sh` checks the headers and links with and `draw-images.mjs` draws with.
 
 ## Layout
 
@@ -12,9 +12,12 @@ The marketing site at receptor.sh and documentation at docs.receptor.sh. Plain H
 | `src/partials/*` | Pieces inserted where a line holds `{{name}}`: the mark, the install QR code, the fair-use sentence |
 | `{{repository}}` | The address of the public repository, from `receptor.repository` in `apps/android/gradle.properties`. It works inside a line |
 | `src/check-prompts.json` | What the Ask Claude, Ask ChatGPT and Copy prompt buttons ask on the security, pricing and terms pages. `build-prompts.py` puts them where a page holds `{{check-prompt}}`. `{{setup-prompt}}` holds the self-hosting prompt, read from `docs/self-hosted-relay.md` |
-| `src/assets/` | Copied as is: `site.css`, `links.css`, `device.js`, `favicon.svg`, `_headers` |
+| `src/assets/` | Copied as is: `site.css`, `links.css`, `device.js`, the icons, `_headers`, `.well-known/security.txt` |
+| `src/assets/social/`, `src/docs-social/` | The link preview images, one for marketing and one per guide. `draw-images.mjs` draws them from `src/social-card.html` |
 | `src/assets/media/` | Real screenshots and Android app icons. When the dashboard changes, retake `dashboard/` with `npx tsx test/browser/site-screenshots.ts <folder>` in `services/relay`, which runs the real dashboard with demo data. `risk/home.webp` is the Android Home screen from `PictureInstrumentation`, with Code and Screen on, one agent in Autopilot and only demo data |
 | `build.sh` | Assembles marketing in `dist/` and documentation in `dist-docs/` |
+| `build-search.py` | Fills `{{search-head}}` in both layouts and writes `sitemap.xml` and `robots.txt` for both sites |
+| `build-llms.py` | Writes marketing's `llms.txt` and the Markdown copies of its main pages |
 | `wrangler.json` | The `receptor-site` Worker: static assets on `receptor.sh` and `www.receptor.sh` |
 | `wrangler.docs.json` | The `receptor-docs` Worker: static assets on `docs.receptor.sh` |
 
@@ -34,6 +37,11 @@ A `{{name}}` line is replaced whole, so a partial always sits on its own line.
 - The fair-use numbers live once, in `src/partials/fair-use.html`, and match `FAIR_USE` in `services/relay/src/limits.ts`.
 - The check prompts ask for a real check, never a good review. `sourceIsPublic` in `src/check-prompts.json` is `true` only while anyone can open the repository. It adds the source code to each prompt and to the words above the buttons, and shows the self-hosting section on the pricing page. The repository name comes from `receptor.repository`. `test-prompts.py` checks both settings.
 - What the pages say about modes and risk levels matches `core/policy` (`AgentMode`, `RiskSummary`, `RiskyAbilityId`) and `core/features/Features` in the Android app, and `ModeOption` in the iPhone app. The iPhone has no risk level.
+- Every page needs its own title and a description of 110 to 155 characters. A guide's title is the same as its heading, and the docs layout adds " - Receptor docs".
+- After changing a guide's title, the homepage heading, the mark or `src/social-card.html`, run `node site/draw-images.mjs` with Google Sans installed and commit the images. Each image stores the title it shows, and `test-search.py` fails when that differs from the page.
+- Structured data and `llms.txt` claim only what the pages say today. No ratings or store links. When the iPhone app opens to everyone, change `build-llms.py` with the pages.
+- The not-found pages and `/account/delete` stay out of search: `UNLISTED` in `build-search.py` holds the list. A new route also joins `INDEXED` in `test-search.py`, and a marketing one joins `MARKETING_ORDER`, which follows the site's navigation.
+- `security.txt` expires. `test-search.py` fails 60 days before. Check that the contact still works, then set `Expires` to a date within a year.
 - No comments, no analytics, no third-party scripts or fonts.
 - Write for someone who has never heard of Receptor. A heading or question uses the words a newcomer would use, such as "Do I need to pay?", never one of Receptor's own terms. The first sentence under a question answers it.
 - Say plainly what Receptor does, then give an example. Label examples as examples. Use roles ("your sister") rather than invented people.
@@ -56,6 +64,6 @@ cd site
 
 The site carries no APKs. Every download on the install page is a file on the repository's latest release, so publish that release first. [Publish a release](../docs/building.md#publish-a-release) says how. The file names are the same on every release, so a new version needs no change to the site. Never commit APKs.
 
-Deploying uses the relay's pinned Wrangler (`cd services/relay && npm ci` first) and needs `CLOUDFLARE_ACCOUNT_ID` set to the relay's account. The check builds both sites and checks local and cross-site links and anchors, video posters, required pages, unresolved tokens, legal exclusions, docs assets and that the install page links exactly the 13 APKs on the latest release. Review both generated directories, routes, canonical links and security headers before deploying. Deploy only from main. Check that all 13 downloads work on the live install page. Deploy the Workers separately. Merging doesn't deploy them.
+Deploying uses the relay's pinned Wrangler (`cd services/relay && npm ci` first) and needs `CLOUDFLARE_ACCOUNT_ID` set to the relay's account. The check builds both sites and checks local and cross-site links and anchors, video posters, required pages, unresolved tokens, legal exclusions, docs assets and that the install page links exactly the 13 APKs on the latest release. Review both generated directories, routes, canonical links and security headers before deploying. Deploy only from main. Check that all 13 downloads work on the live install page. Build from a full clone: a shallow one has no page dates, so the sitemap and structured data leave them out. Deploy the Workers separately. Merging doesn't deploy them.
 
 The docs build runs `build-docs.py` after rendering. It uses the grouped docs navigation to order every guide, adds stable IDs to headings that need them, and writes Markdown, `llms.txt`, `llms-full.txt` and `search-index.js` from each page's main content. Every guide must appear in the navigation. `test-docs.py` checks the generated assets and search anchors. The build copies `src/docs-search.js` to `search.js` and generates the command catalogue from `protocol/commands.json`.

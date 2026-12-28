@@ -39,7 +39,7 @@ script = (out / 'search-index.js').read_text()
 entries = json.loads(script.removeprefix('window.receptorDocs = ').removesuffix(';\n'))
 assert (out / 'search.js').read_bytes() == (site / 'src/docs-search.js').read_bytes()
 assert '/*.md\n  Content-Type: text/markdown; charset=utf-8' in (out / '_headers').read_text()
-assert '/*.md' not in (site / 'dist/_headers').read_text()
+assert '/*.md\n  Content-Type: text/markdown; charset=utf-8' in (site / 'dist/_headers').read_text()
 assert index.startswith('# ') and '\n> ' in index and '/llms-full.txt' in index
 assert '404.md' not in index and not (out / '404.md').exists()
 assert '| --- |' in full and '```' in full and re.search(r'^\d+\. ', full, re.M)
