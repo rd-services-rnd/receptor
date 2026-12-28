@@ -1,16 +1,16 @@
-import { AUTHORIZE_PATH, DISCOVERY_DOCUMENTS, DiscoveryDocument, MCP_PATH, PROTECTED_RESOURCE_PATH, REGISTER_PATH, TOKEN_PATH } from "./gateway-path.ts";
+import { AUTHORIZE_PATH, DISCOVERY_DOCUMENTS, DiscoveryDocument, buildResourcePath, findResourceMcpPath, REGISTER_PATH, TOKEN_PATH } from "./gateway-path.ts";
 
 export function buildDiscoveryDocument(pathname: string, origin: string): Record<string, unknown> {
-  return DISCOVERY_DOCUMENTS[pathname] === DiscoveryDocument.Resource ? buildProtectedResource(origin) : buildAuthorizationServer(origin);
+  return DISCOVERY_DOCUMENTS[pathname] === DiscoveryDocument.Resource ? buildProtectedResource(origin, findResourceMcpPath(pathname)) : buildAuthorizationServer(origin);
 }
 
-export function buildResourceChallenge(origin: string): string {
-  return `Bearer error="invalid_token", resource_metadata="${origin}${PROTECTED_RESOURCE_PATH}"`;
+export function buildResourceChallenge(origin: string, mcpPath: string): string {
+  return `Bearer error="invalid_token", resource_metadata="${origin}${buildResourcePath(mcpPath)}"`;
 }
 
-function buildProtectedResource(origin: string): Record<string, unknown> {
+function buildProtectedResource(origin: string, mcpPath: string): Record<string, unknown> {
   return {
-    resource: `${origin}${MCP_PATH}`,
+    resource: `${origin}${mcpPath}`,
     authorization_servers: [origin],
     bearer_methods_supported: ["header"],
     resource_name: "Receptor",

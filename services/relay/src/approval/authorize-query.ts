@@ -1,4 +1,4 @@
-import { MCP_PATH } from "../gateway/gateway-path.ts";
+import { isMcpResource } from "../gateway/gateway-path.ts";
 import { SET_KEY } from "../sets/set-oauth.ts";
 
 const MAX_QUERY_CHARS = 16_384;
@@ -25,7 +25,7 @@ export function parseAgentRequest(query: URLSearchParams, origin: string): Agent
   const codeChallenge = query.get("code_challenge");
   if (!clientId || query.get("response_type") !== "code" || query.get("code_challenge_method") !== "S256") return null;
   if ((codeChallenge !== null && !SET_KEY.test(codeChallenge)) || redirect === null || !isUsableRedirect(redirect)) return null;
-  if (query.has("resource") && query.get("resource") !== origin + MCP_PATH) return null;
+  if (query.has("resource") && !isMcpResource(query.get("resource"), origin)) return null;
   return { clientId, redirect, codeChallenge, state: query.get("state"), scope: query.get("scope") };
 }
 

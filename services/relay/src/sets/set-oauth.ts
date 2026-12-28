@@ -3,7 +3,7 @@ import { buildPkceChallenge, randomHex, sha256Hex } from "../shared/logic.ts";
 import { setObject } from "./set-object.ts";
 import { openSeal, seal } from "./set-seal.ts";
 import { buildJsonReply, NO_STORE } from "../shared/json-reply.ts";
-import { MCP_PATH } from "../gateway/gateway-path.ts";
+import { isMcpResource } from "../gateway/gateway-path.ts";
 import { buildRetryReply, TOO_MANY_RENEWALS } from "../gateway/retry-reply.ts";
 import { UNCOUNTED_WINDOW_SECONDS, UncountedRequest } from "../usage/uncounted-requests.ts";
 
@@ -52,7 +52,7 @@ export async function exchangeSetGrant(env: Env, secret: string, origin: string,
   const input = await read(secret, origin, field, token);
   const clientId = form.get("client_id");
   if (!input || !clientId || await sha256Hex(clientId) !== input.grant.clientHash) return invalid();
-  if (form.has("resource") && form.get("resource") !== origin + MCP_PATH) return invalid();
+  if (form.has("resource") && !isMcpResource(form.get("resource"), origin)) return invalid();
   if (field === "code") {
     const verifier = form.get("code_verifier");
     if (!verifier || !VERIFIER.test(verifier) || await buildPkceChallenge(verifier) !== input.data.pkce || form.get("redirect_uri") !== input.data.redirect) return invalid();

@@ -25,7 +25,7 @@ export async function listDevices(env: Env, roster: Roster) {
   }));
 }
 
-type Devices = Awaited<ReturnType<typeof listDevices>>;
+export type Devices = Awaited<ReturnType<typeof listDevices>>;
 
 function lines(devices: Devices) {
   return devices.map(d => [d.device, d.name, d.os, d.status].join("\t")).join("\n");

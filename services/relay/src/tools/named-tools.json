@@ -1,0 +1,5285 @@
+{
+  "tools": [
+    {
+      "name": "list_phones",
+      "title": "List connected phones",
+      "description": "Lists the phones the owner has connected, with whether each one can be reached now. Use it first to get the `phone` value every other tool needs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List connected phones",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "phones"
+      }
+    },
+    {
+      "name": "get_phone_access",
+      "title": "Check what a phone shares",
+      "description": "Shows which kinds of information the owner has shared from this phone, such as Calendar or Contacts. Use it when another tool says access is off.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check what a phone shares",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "perms"
+      }
+    },
+    {
+      "name": "list_calendars",
+      "title": "List calendars",
+      "description": "Lists the calendars on the phone and whether each can be changed. Use it to get a `calendar_id`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List calendars",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "calendar list"
+      }
+    },
+    {
+      "name": "find_events",
+      "title": "Find calendar events",
+      "description": "Finds events between two times in the phone's calendars. Use it to answer questions about the owner's schedule, or to get an `event_id`. A repeating event is listed once for each date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Start of the period. Local date or time such as 2026-10-14 or 2026-10-14T09:30. Defaults to now."
+          },
+          "to": {
+            "type": "string",
+            "description": "End of the period. Local date or time such as 2026-10-14 or 2026-10-14T09:30. Defaults to one week after `from`."
+          },
+          "calendar_id": {
+            "type": "string",
+            "description": "Only this calendar, from list_calendars."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most events to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find calendar events",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "calendar events",
+        "arguments": {
+          "from": "from",
+          "to": "to",
+          "calendar_id": "calendar",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "create_event",
+      "title": "Create a calendar event",
+      "description": "Adds one new event to the phone's calendar. It doesn't invite guests. Calling it twice adds two events.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "title": {
+            "type": "string",
+            "description": "Event title."
+          },
+          "start": {
+            "type": "string",
+            "description": "Start time. Local date or time such as 2026-10-14 or 2026-10-14T09:30. Use a date alone for an all-day event."
+          },
+          "end": {
+            "type": "string",
+            "description": "End time. Needed unless `all_day` is true, when it is the last day."
+          },
+          "all_day": {
+            "type": "boolean",
+            "description": "True if the event lasts whole days."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "Time zone such as Australia/Melbourne. Defaults to the phone's."
+          },
+          "calendar_id": {
+            "type": "string",
+            "description": "Calendar to add it to, from list_calendars. Defaults to the phone's main one."
+          },
+          "location": {
+            "type": "string",
+            "description": "Place."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes."
+          },
+          "url": {
+            "type": "string",
+            "description": "Web link. iPhone only."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "title",
+          "start"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a calendar event",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "calendar add",
+        "arguments": {
+          "title": "title",
+          "start": "start",
+          "end": "end",
+          "all_day": "all-day",
+          "time_zone": "tz",
+          "location": "location",
+          "notes": "notes",
+          "url": "url",
+          "reason": "why",
+          "calendar_id": "calendar"
+        }
+      }
+    },
+    {
+      "name": "update_event",
+      "title": "Change a calendar event",
+      "description": "Changes an existing event. Only the fields given are changed. To move it, give both `start` and `end`. If the event has guests, they may be told. A repeating event needs `occurrence` or `whole_series`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "event_id": {
+            "type": "string",
+            "description": "From find_events."
+          },
+          "title": {
+            "type": "string",
+            "description": "New title."
+          },
+          "start": {
+            "type": "string",
+            "description": "Start time. Local date or time such as 2026-10-14 or 2026-10-14T09:30. Use a date alone for an all-day event."
+          },
+          "end": {
+            "type": "string",
+            "description": "End time. Needed unless `all_day` is true, when it is the last day."
+          },
+          "all_day": {
+            "type": "boolean",
+            "description": "True if the event lasts whole days."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "Time zone such as Australia/Melbourne. Defaults to the phone's."
+          },
+          "location": {
+            "type": "string",
+            "description": "Place. An empty string clears it."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes. An empty string clears it."
+          },
+          "url": {
+            "type": "string",
+            "description": "Web link. iPhone only. An empty string clears it."
+          },
+          "occurrence": {
+            "type": "string",
+            "description": "For a repeating event, change only this date: the `occurrence` value from find_events."
+          },
+          "whole_series": {
+            "type": "boolean",
+            "description": "For a repeating event, true applies to every date, past ones too."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "event_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change a calendar event",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "calendar edit",
+        "arguments": {
+          "title": "title",
+          "start": "start",
+          "end": "end",
+          "all_day": "all-day",
+          "time_zone": "tz",
+          "location": "location",
+          "notes": "notes",
+          "url": "url",
+          "reason": "why",
+          "event_id": null,
+          "occurrence": "occurrence",
+          "whole_series": "series"
+        }
+      }
+    },
+    {
+      "name": "delete_event",
+      "title": "Delete a calendar event",
+      "description": "Deletes an event. If it has guests, they may be told. A repeating event needs `occurrence` or `whole_series`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "event_id": {
+            "type": "string",
+            "description": "From find_events."
+          },
+          "occurrence": {
+            "type": "string",
+            "description": "For a repeating event, change only this date: the `occurrence` value from find_events."
+          },
+          "whole_series": {
+            "type": "boolean",
+            "description": "For a repeating event, true applies to every date, past ones too."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "event_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete a calendar event",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "calendar delete",
+        "arguments": {
+          "event_id": null,
+          "occurrence": "occurrence",
+          "whole_series": "series",
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "find_contacts",
+      "title": "Find contacts",
+      "description": "Finds people in the phone's contacts by name, phone number or email address. Use it to look someone up or to get a `contact_id`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "query": {
+            "type": "string",
+            "description": "Part of a name, a phone number or an email address.",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most contacts to return.",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "required": [
+          "phone",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find contacts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "contacts search",
+        "arguments": {
+          "query": null,
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "get_contact",
+      "title": "Get a contact's details",
+      "description": "Gets one contact in full, including address, company and birthday. Use find_contacts first; it already gives numbers and emails.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "From find_contacts."
+          }
+        },
+        "required": [
+          "phone",
+          "contact_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a contact's details",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "contacts get",
+        "arguments": {
+          "contact_id": null
+        }
+      }
+    },
+    {
+      "name": "create_contact",
+      "title": "Create a contact",
+      "description": "Adds one new person to the phone's contacts. Check find_contacts first, because calling it twice adds two.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "given_name": {
+            "type": "string",
+            "description": "First name."
+          },
+          "family_name": {
+            "type": "string",
+            "description": "Last name."
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Nickname."
+          },
+          "company": {
+            "type": "string",
+            "description": "Company."
+          },
+          "job_title": {
+            "type": "string",
+            "description": "Job title."
+          },
+          "phones": {
+            "type": "array",
+            "description": "Phone numbers.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Such as mobile, home or work."
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Phone number."
+                }
+              },
+              "required": [
+                "number"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "emails": {
+            "type": "array",
+            "description": "Email addresses.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Such as mobile, home or work."
+                },
+                "address": {
+                  "type": "string",
+                  "description": "Email address."
+                }
+              },
+              "required": [
+                "address"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a contact",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "contacts add",
+        "arguments": {
+          "given_name": "given",
+          "family_name": "family",
+          "nickname": "nickname",
+          "company": "org",
+          "job_title": "job",
+          "reason": "why",
+          "phones": {
+            "flag": "phone",
+            "labelled": "number"
+          },
+          "emails": {
+            "flag": "email",
+            "labelled": "address"
+          }
+        }
+      }
+    },
+    {
+      "name": "update_contact",
+      "title": "Change a contact",
+      "description": "Changes an existing contact. Only the fields given are changed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "From find_contacts."
+          },
+          "given_name": {
+            "type": "string",
+            "description": "First name. An empty string clears it."
+          },
+          "family_name": {
+            "type": "string",
+            "description": "Last name. An empty string clears it."
+          },
+          "nickname": {
+            "type": "string",
+            "description": "Nickname. An empty string clears it."
+          },
+          "company": {
+            "type": "string",
+            "description": "Company. An empty string clears it."
+          },
+          "job_title": {
+            "type": "string",
+            "description": "Job title. An empty string clears it."
+          },
+          "add_phones": {
+            "type": "array",
+            "description": "Numbers to add.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Such as mobile, home or work."
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Phone number."
+                }
+              },
+              "required": [
+                "number"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "remove_phones": {
+            "type": "array",
+            "description": "Numbers to remove, as find_contacts shows them.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "add_emails": {
+            "type": "array",
+            "description": "Addresses to add.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Such as mobile, home or work."
+                },
+                "address": {
+                  "type": "string",
+                  "description": "Email address."
+                }
+              },
+              "required": [
+                "address"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "remove_emails": {
+            "type": "array",
+            "description": "Addresses to remove, as find_contacts shows them.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "contact_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change a contact",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "contacts edit",
+        "arguments": {
+          "given_name": "given",
+          "family_name": "family",
+          "nickname": "nickname",
+          "company": "org",
+          "job_title": "job",
+          "reason": "why",
+          "contact_id": null,
+          "add_phones": {
+            "flag": "add-phone",
+            "labelled": "number"
+          },
+          "remove_phones": "remove-phone",
+          "add_emails": {
+            "flag": "add-email",
+            "labelled": "address"
+          },
+          "remove_emails": "remove-email"
+        }
+      }
+    },
+    {
+      "name": "delete_contact",
+      "title": "Delete a contact",
+      "description": "Deletes one contact from the phone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "From find_contacts."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "contact_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete a contact",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "contacts delete",
+        "arguments": {
+          "contact_id": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "list_reminder_lists",
+      "title": "List reminder lists",
+      "description": "Lists the reminder lists on an iPhone. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List reminder lists",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders lists"
+      }
+    },
+    {
+      "name": "find_reminders",
+      "title": "Find reminders",
+      "description": "Lists reminders on an iPhone. Use it to answer what is due or to get a `reminder_id`. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "list_id": {
+            "type": "string",
+            "description": "Only this list, from list_reminder_lists."
+          },
+          "include_completed": {
+            "type": "boolean",
+            "description": "True to include finished reminders."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most reminders to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find reminders",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders list",
+        "arguments": {
+          "list_id": "list",
+          "include_completed": "done",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "create_reminder",
+      "title": "Create a reminder",
+      "description": "Adds one new reminder on an iPhone. Calling it twice adds two. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "title": {
+            "type": "string",
+            "description": "Reminder title."
+          },
+          "list_id": {
+            "type": "string",
+            "description": "List to add it to. Defaults to the phone's main one."
+          },
+          "due": {
+            "type": "string",
+            "description": "Due date, or date and time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a reminder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders add",
+        "arguments": {
+          "title": "title",
+          "due": "due",
+          "priority": "priority",
+          "notes": "notes",
+          "reason": "why",
+          "list_id": "list"
+        }
+      }
+    },
+    {
+      "name": "update_reminder",
+      "title": "Change a reminder",
+      "description": "Changes an existing reminder. Only the fields given are changed. To tick it off, use complete_reminder. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "reminder_id": {
+            "type": "string",
+            "description": "From find_reminders."
+          },
+          "title": {
+            "type": "string",
+            "description": "New title."
+          },
+          "due": {
+            "type": "string",
+            "description": "Due date, or date and time. Local date or time such as 2026-10-14 or 2026-10-14T09:30. An empty string clears it."
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes. An empty string clears it."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "reminder_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change a reminder",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders edit",
+        "arguments": {
+          "title": "title",
+          "due": "due",
+          "priority": "priority",
+          "notes": "notes",
+          "reason": "why",
+          "reminder_id": null
+        }
+      }
+    },
+    {
+      "name": "complete_reminder",
+      "title": "Complete a reminder",
+      "description": "Marks one reminder as done. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "reminder_id": {
+            "type": "string",
+            "description": "From find_reminders."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "reminder_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Complete a reminder",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders complete",
+        "arguments": {
+          "reminder_id": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "delete_reminder",
+      "title": "Delete a reminder",
+      "description": "Deletes one reminder. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "reminder_id": {
+            "type": "string",
+            "description": "From find_reminders."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "reminder_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete a reminder",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "reminders delete",
+        "arguments": {
+          "reminder_id": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "find_photos",
+      "title": "Find photos",
+      "description": "Finds photos among the ones the owner chose to share. It can search by what is in the picture or by words visible in it. Use view_photo to look at a result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "subject": {
+            "type": "string",
+            "description": "What is in the photo, such as dog or receipt."
+          },
+          "text": {
+            "type": "string",
+            "description": "Words visible in the photo."
+          },
+          "from": {
+            "type": "string",
+            "description": "Taken at or after this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "to": {
+            "type": "string",
+            "description": "Taken before this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most photos to return.",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "album_id": {
+            "type": "string",
+            "description": "Only this album, from list_photo_albums. iPhone only."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find photos",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos search",
+        "arguments": {
+          "subject": "subject",
+          "text": "text",
+          "from": "since",
+          "to": "until",
+          "limit": "limit",
+          "album_id": "album"
+        }
+      }
+    },
+    {
+      "name": "view_photo",
+      "title": "View a photo",
+      "description": "Shows one photo the owner shared, so you can describe it or read from it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "photo_id": {
+            "type": "string",
+            "description": "From find_photos."
+          },
+          "max_size": {
+            "type": "integer",
+            "description": "Longest side in pixels.",
+            "minimum": 256,
+            "maximum": 2048,
+            "default": 1024
+          }
+        },
+        "required": [
+          "phone",
+          "photo_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "View a photo",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos get",
+        "picture": true,
+        "arguments": {
+          "photo_id": null
+        }
+      }
+    },
+    {
+      "name": "list_files",
+      "title": "List shared files",
+      "description": "Lists the files and folders the owner chose to share. Use it to find a `path`. If what you need isn't there, use request_file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "path": {
+            "type": "string",
+            "description": "A shared folder to look in. Leave out for everything shared."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most items to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          },
+          "from": {
+            "type": "string",
+            "description": "Only items changed since this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List shared files",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files list",
+        "arguments": {
+          "path": null,
+          "limit": "limit",
+          "from": "since"
+        }
+      }
+    },
+    {
+      "name": "read_text_file",
+      "title": "Read a text file",
+      "description": "Reads one shared text file of up to 64 KB. For a picture, use view_image_file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "path": {
+            "type": "string",
+            "description": "From list_files."
+          },
+          "lines": {
+            "type": "string",
+            "description": "Only these lines, such as 1-200."
+          }
+        },
+        "required": [
+          "phone",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read a text file",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files read",
+        "viewWhen": "lines",
+        "arguments": {
+          "path": null
+        }
+      }
+    },
+    {
+      "name": "view_image_file",
+      "title": "View an image file",
+      "description": "Shows one shared image file. For a photo from the photo library, use view_photo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "path": {
+            "type": "string",
+            "description": "From list_files."
+          },
+          "max_size": {
+            "type": "integer",
+            "description": "Longest side in pixels.",
+            "minimum": 256,
+            "maximum": 2048,
+            "default": 1024
+          },
+          "crop": {
+            "type": "string",
+            "description": "Only this part, as x,y,width,height in pixels."
+          }
+        },
+        "required": [
+          "phone",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "View an image file",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "view",
+        "arguments": {
+          "path": "path",
+          "max_size": "max_px",
+          "crop": "crop"
+        }
+      }
+    },
+    {
+      "name": "request_file",
+      "title": "Ask the owner for a file",
+      "description": "Asks the owner, on their phone, to share a file or folder. It returns at once. Call it again with the same words to see if they have shared it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "what": {
+            "type": "string",
+            "description": "What you need, such as this year's invoices.",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "phone",
+          "what"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask the owner for a file",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files request",
+        "arguments": {
+          "what": null
+        }
+      }
+    },
+    {
+      "name": "send_phone_alert",
+      "title": "Show an alert on the phone",
+      "description": "Shows a notification from you on the owner's own phone, for example when a long task is finished. It doesn't message anyone else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "text": {
+            "type": "string",
+            "description": "One line to show.",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "phone",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Show an alert on the phone",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif post",
+        "arguments": {
+          "text": "text"
+        }
+      }
+    },
+    {
+      "name": "list_notifications",
+      "title": "List notifications",
+      "description": "Lists the notifications showing on an Android phone now, newest first. Security codes are hidden. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most notifications to return.",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Only this app, from list_apps."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List notifications",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif list",
+        "arguments": {
+          "limit": "limit",
+          "app_id": "app",
+          "from": "since"
+        }
+      }
+    },
+    {
+      "name": "reply_to_notification",
+      "title": "Reply to a notification",
+      "description": "Sends a reply through a notification's own reply box, such as a chat message. Another person receives it and it can't be unsent. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "notification_id": {
+            "type": "string",
+            "description": "From list_notifications."
+          },
+          "text": {
+            "type": "string",
+            "description": "The exact message to send.",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "notification_id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Reply to a notification",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif reply",
+        "arguments": {
+          "notification_id": null,
+          "text": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "dismiss_notifications",
+      "title": "Clear notifications",
+      "description": "Clears the notifications given, every one from one app, or all of them. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "notification_ids": {
+            "type": "array",
+            "description": "From list_notifications.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Clear every notification from this app instead."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "True to clear every notification you can see."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Clear notifications",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif dismiss",
+        "arguments": {
+          "notification_ids": null,
+          "app_id": "app",
+          "all": "all"
+        }
+      }
+    },
+    {
+      "name": "get_location",
+      "title": "Get the phone's location",
+      "description": "Gets where the phone is now. Use it only when the owner's request depends on where they are.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "Give up after this long.",
+            "minimum": 1,
+            "maximum": 120,
+            "default": 30
+          },
+          "accuracy": {
+            "type": "string",
+            "description": "How exact to be. Lower uses less battery.",
+            "enum": [
+              "high",
+              "balanced",
+              "low"
+            ],
+            "default": "high"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get the phone's location",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "loc fix",
+        "arguments": {
+          "timeout_seconds": "timeout",
+          "accuracy": "power"
+        },
+        "waits": "timeout_seconds"
+      }
+    },
+    {
+      "name": "get_daily_health",
+      "title": "Get daily health totals",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "Which measure.",
+            "enum": [
+              "steps",
+              "heart_rate",
+              "resting_heart_rate",
+              "heart_rate_variability",
+              "sleep",
+              "exercise",
+              "distance",
+              "active_calories",
+              "total_calories",
+              "floors",
+              "weight",
+              "body_fat",
+              "vo2_max",
+              "hydration",
+              "nutrition"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "description": "First day, such as 2026-10-14. Defaults to a week ago."
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day, included. Defaults to today."
+          }
+        },
+        "required": [
+          "phone",
+          "measure"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get daily health totals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health daily",
+        "arguments": {
+          "measure": null,
+          "from": "since",
+          "to": "until"
+        }
+      }
+    },
+    {
+      "name": "take_photo",
+      "title": "Take a photo",
+      "description": "Takes one photo with the phone's camera. The phone shows a three-second countdown the owner can cancel. The phone must be unlocked with Receptor open.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "camera": {
+            "type": "string",
+            "description": "Which camera.",
+            "enum": [
+              "back",
+              "front"
+            ],
+            "default": "back"
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Take a photo",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "cam photo",
+        "picture": true,
+        "only": {
+          "reason": "ios"
+        },
+        "arguments": {
+          "camera": "lens",
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "read_screen",
+      "title": "Read the screen",
+      "description": "Lists what is on the phone's screen now: words, buttons and fields, with an `id` for each. Passwords are hidden. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "include_all": {
+            "type": "boolean",
+            "description": "True to include parts with no words and no action."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read the screen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen dump",
+        "arguments": {
+          "include_all": "all"
+        }
+      }
+    },
+    {
+      "name": "take_screenshot",
+      "title": "Take a screenshot",
+      "description": "Shows a picture of the phone's screen. Use read_screen first; use this when layout or images matter. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "max_size": {
+            "type": "integer",
+            "description": "Longest side in pixels.",
+            "minimum": 256,
+            "maximum": 2048,
+            "default": 1024
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Take a screenshot",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen shot",
+        "picture": true
+      }
+    },
+    {
+      "name": "list_apps",
+      "title": "List apps",
+      "description": "Lists the apps you may open on the phone. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most apps to return.",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 200
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List apps",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "app list",
+        "arguments": {
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "open_app",
+      "title": "Open an app",
+      "description": "Opens one app on the phone. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "app_id": {
+            "type": "string",
+            "description": "From list_apps."
+          }
+        },
+        "required": [
+          "phone",
+          "app_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open an app",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "app launch",
+        "arguments": {
+          "app_id": null
+        }
+      }
+    },
+    {
+      "name": "tap_screen",
+      "title": "Tap the screen",
+      "description": "Taps one thing on the screen. Give `element_id`, `label`, or both `x` and `y`. A tap can send, buy or delete, depending on the app. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "element_id": {
+            "type": "string",
+            "description": "From the latest read_screen."
+          },
+          "label": {
+            "type": "string",
+            "description": "The exact words or accessibility label shown on it."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Pixels from the left, only if it has no label.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "y": {
+            "type": "integer",
+            "description": "Pixels from the top.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "long_press": {
+            "type": "boolean",
+            "description": "True to press and hold."
+          },
+          "containing": {
+            "type": "string",
+            "description": "Words that appear in it."
+          },
+          "description": {
+            "type": "string",
+            "description": "Its accessibility label."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "Its Android resource ID."
+          },
+          "role": {
+            "type": "string",
+            "description": "What it is.",
+            "enum": [
+              "button",
+              "field",
+              "checkbox",
+              "switch",
+              "text",
+              "image"
+            ]
+          },
+          "match_number": {
+            "type": "integer",
+            "description": "Which match to use when several fit, counting from 1.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "description": "How long to wait for it to appear.",
+            "minimum": 0,
+            "maximum": 60,
+            "default": 5
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Tap the screen",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen tap",
+        "points": [
+          {
+            "flag": "at",
+            "from": [
+              "x",
+              "y"
+            ]
+          }
+        ],
+        "arguments": {
+          "element_id": null,
+          "label": "text",
+          "long_press": "long",
+          "containing": "contains",
+          "description": "desc",
+          "resource_id": "res",
+          "role": "role",
+          "match_number": "nth",
+          "wait_seconds": {
+            "flag": "wait",
+            "unit": "s"
+          }
+        }
+      }
+    },
+    {
+      "name": "type_on_screen",
+      "title": "Type on the screen",
+      "description": "Puts text into one field on the screen. It replaces what is there unless `append` is true. Not for passwords or PINs. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text to type.",
+            "maxLength": 4096
+          },
+          "element_id": {
+            "type": "string",
+            "description": "From the latest read_screen."
+          },
+          "label": {
+            "type": "string",
+            "description": "The field's label or hint."
+          },
+          "append": {
+            "type": "boolean",
+            "description": "True to add to the existing text."
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "description": "How long to wait for the field.",
+            "minimum": 0,
+            "maximum": 60,
+            "default": 5
+          }
+        },
+        "required": [
+          "phone",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Type on the screen",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen type",
+        "arguments": {
+          "text": null,
+          "element_id": "id",
+          "label": "into",
+          "append": "append",
+          "wait_seconds": {
+            "flag": "wait",
+            "unit": "s"
+          }
+        }
+      }
+    },
+    {
+      "name": "scroll_screen",
+      "title": "Scroll the screen",
+      "description": "Scrolls the page up or down, or until some words appear. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "direction": {
+            "type": "string",
+            "description": "Which way.",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "until_text": {
+            "type": "string",
+            "description": "Stop when these words appear."
+          },
+          "element_id": {
+            "type": "string",
+            "description": "Scroll this element instead of the page."
+          },
+          "max_scrolls": {
+            "type": "integer",
+            "description": "Most scrolls while looking for `until_text`.",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10
+          }
+        },
+        "required": [
+          "phone",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Scroll the screen",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen scroll",
+        "arguments": {
+          "element_id": null,
+          "direction": null,
+          "until_text": "until",
+          "max_scrolls": "max"
+        }
+      }
+    },
+    {
+      "name": "swipe_screen",
+      "title": "Swipe the screen",
+      "description": "Swipes from one point to another, for sliders and swipe actions. To move down a page, use scroll_screen. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from_x": {
+            "type": "integer",
+            "description": "Start, pixels from the left.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "from_y": {
+            "type": "integer",
+            "description": "Start, pixels from the top.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "to_x": {
+            "type": "integer",
+            "description": "End, pixels from the left.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "to_y": {
+            "type": "integer",
+            "description": "End, pixels from the top.",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "duration_ms": {
+            "type": "integer",
+            "description": "How long the swipe takes.",
+            "minimum": 50,
+            "maximum": 10000,
+            "default": 300
+          }
+        },
+        "required": [
+          "phone",
+          "from_x",
+          "from_y",
+          "to_x",
+          "to_y"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Swipe the screen",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen swipe",
+        "points": [
+          {
+            "flag": null,
+            "from": [
+              "from_x",
+              "from_y"
+            ]
+          },
+          {
+            "flag": null,
+            "from": [
+              "to_x",
+              "to_y"
+            ]
+          }
+        ],
+        "arguments": {
+          "duration_ms": "ms"
+        }
+      }
+    },
+    {
+      "name": "press_phone_button",
+      "title": "Press a phone button",
+      "description": "Presses one system button, such as Back or Home. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "button": {
+            "type": "string",
+            "description": "Which button.",
+            "enum": [
+              "back",
+              "home",
+              "recents",
+              "notifications",
+              "quick-settings",
+              "lock"
+            ]
+          }
+        },
+        "required": [
+          "phone",
+          "button"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Press a phone button",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen key",
+        "arguments": {
+          "button": null
+        }
+      }
+    },
+    {
+      "name": "wait_for_screen",
+      "title": "Wait for the screen",
+      "description": "Waits until something appears on the screen, or disappears. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "gone": {
+            "type": "boolean",
+            "description": "True to wait until they are gone."
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "How long to wait.",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 15
+          },
+          "label": {
+            "type": "string",
+            "description": "Its exact words."
+          },
+          "containing": {
+            "type": "string",
+            "description": "Words that appear in it."
+          },
+          "description": {
+            "type": "string",
+            "description": "Its accessibility label."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "Its Android resource ID."
+          },
+          "role": {
+            "type": "string",
+            "description": "What it is.",
+            "enum": [
+              "button",
+              "field",
+              "checkbox",
+              "switch",
+              "text",
+              "image"
+            ]
+          },
+          "match_number": {
+            "type": "integer",
+            "description": "Which match to use, counting from 1.",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Wait for the screen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen wait-for",
+        "arguments": {
+          "gone": "gone",
+          "seconds": {
+            "flag": "timeout",
+            "unit": "s"
+          },
+          "label": "text",
+          "containing": "contains",
+          "description": "desc",
+          "resource_id": "res",
+          "role": "role",
+          "match_number": "nth"
+        }
+      }
+    },
+    {
+      "name": "find_texts",
+      "title": "Find received texts",
+      "description": "Lists text messages Receptor has recorded since it was allowed to, newest last. Security codes are hidden. Android only, with the Texts module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Received at or after this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "containing": {
+            "type": "string",
+            "description": "Words in the message."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most messages to return.",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find received texts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "texts",
+      "run": {
+        "kind": "command",
+        "command": "events list",
+        "fixed": [
+          "--type=sms.received"
+        ],
+        "arguments": {
+          "from": "since",
+          "containing": {
+            "flag": "match",
+            "prefix": "text~"
+          },
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "send_text",
+      "title": "Send a text message",
+      "description": "Sends one text message to someone the owner has allowed. It can't be unsent. Don't call it again unless you know it wasn't sent. Android only, with the Texts module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "to": {
+            "type": "string",
+            "description": "A name or number the owner has allowed."
+          },
+          "text": {
+            "type": "string",
+            "description": "The exact message to send.",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Send a text message",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "texts",
+      "run": {
+        "kind": "command",
+        "command": "sms send",
+        "arguments": {
+          "to": null,
+          "text": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "enter_saved_pin",
+      "title": "Enter a saved PIN",
+      "description": "Asks Receptor to type the PIN the owner saved for the app now on screen. You never see the PIN. Open the app's PIN screen first. Android only, with the PIN Unlock module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Enter a saved PIN",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "pin",
+      "run": {
+        "kind": "command",
+        "command": "screen pin"
+      }
+    },
+    {
+      "name": "unlock_phone",
+      "title": "Unlock the phone",
+      "description": "Unlocks the phone with the owner's saved PIN, or asks them if none is saved. You never see the PIN. Android only, with the PIN Unlock module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Unlock the phone",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "pin",
+      "run": {
+        "kind": "command",
+        "command": "screen unlock"
+      }
+    },
+    {
+      "name": "list_places",
+      "title": "List watched places",
+      "description": "Lists the places being watched for arriving and leaving. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List watched places",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc geofence list"
+      }
+    },
+    {
+      "name": "add_place",
+      "title": "Watch a place",
+      "description": "Starts noticing when the phone arrives at or leaves one place. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "name": {
+            "type": "string",
+            "description": "A short name, such as Home."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude."
+          },
+          "radius_m": {
+            "type": "integer",
+            "description": "Radius in metres.",
+            "minimum": 50,
+            "maximum": 10000,
+            "default": 150
+          }
+        },
+        "required": [
+          "phone",
+          "name",
+          "latitude",
+          "longitude"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Watch a place",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc geofence add",
+        "arguments": {
+          "name": null,
+          "latitude": "lat",
+          "longitude": "lon",
+          "radius_m": "radius"
+        }
+      }
+    },
+    {
+      "name": "remove_place",
+      "title": "Stop watching a place",
+      "description": "Stops watching one place. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "name": {
+            "type": "string",
+            "description": "From list_places."
+          }
+        },
+        "required": [
+          "phone",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Stop watching a place",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc geofence remove",
+        "arguments": {
+          "name": null
+        }
+      }
+    },
+    {
+      "name": "start_location_history",
+      "title": "Start location history",
+      "description": "Starts saving where the phone goes. Use it only when the owner asks for it. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "every_minutes": {
+            "type": "integer",
+            "description": "How often to save.",
+            "minimum": 1,
+            "maximum": 1440,
+            "default": 15
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Start location history",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc track",
+        "arguments": {
+          "every_minutes": {
+            "flag": "every",
+            "unit": "m"
+          }
+        }
+      }
+    },
+    {
+      "name": "stop_location_history",
+      "title": "Stop location history",
+      "description": "Stops saving where the phone goes. Saved history stays. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Stop location history",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc track",
+        "fixed": [
+          "--off"
+        ]
+      }
+    },
+    {
+      "name": "get_location_history",
+      "title": "Get location history",
+      "description": "Gets the saved places the phone has been. Defaults to the last 24 hours. Android only, with the Places module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Start of the period. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most points to return.",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get location history",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "places",
+      "run": {
+        "kind": "command",
+        "command": "loc history",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "get_phone_status",
+      "title": "Get phone status",
+      "description": "Shows the phone's battery and connection, and what you may do on it now, including what will ask the owner first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "include_details": {
+            "type": "boolean",
+            "description": "True to add details for working out a problem."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get phone status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "status",
+        "arguments": {
+          "include_details": "all"
+        }
+      }
+    },
+    {
+      "name": "diagnose_phone",
+      "title": "Check for phone problems",
+      "description": "Checks what could stop Receptor working on this phone, such as battery limits. Use it when calls fail or are slow.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check for phone problems",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "doctor"
+      }
+    },
+    {
+      "name": "get_app_version",
+      "title": "Get Receptor's version",
+      "description": "Shows which Receptor version is installed and how it is updated. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Receptor's version",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "update status",
+        "also": "update check"
+      }
+    },
+    {
+      "name": "list_activity",
+      "title": "List your activity",
+      "description": "Lists what you have done on this phone, newest first, as the owner sees it. Use it to check whether an earlier action went through.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most entries to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List your activity",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "audit list",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "verify_activity",
+      "title": "Check the activity record",
+      "description": "Checks that the phone's activity record hasn't been altered.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check the activity record",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "audit verify"
+      }
+    },
+    {
+      "name": "batch_actions",
+      "title": "Do several actions together",
+      "description": "Runs up to 50 of the other tools in order on one phone, so the owner is asked once instead of every time. Use it for several changes at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "actions": {
+            "type": "array",
+            "description": "What to do, in order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "description": "The name of another tool here."
+                },
+                "arguments": {
+                  "type": "object",
+                  "description": "That tool's arguments, without `phone`."
+                }
+              },
+              "required": [
+                "tool",
+                "arguments"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "keep_going": {
+            "type": "boolean",
+            "description": "True to carry on after one fails."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "actions"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Do several actions together",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "batch"
+      }
+    },
+    {
+      "name": "get_notification",
+      "title": "Get a full notification",
+      "description": "Shows one notification in full, including its messages. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "notification_id": {
+            "type": "string",
+            "description": "From list_notifications."
+          }
+        },
+        "required": [
+          "phone",
+          "notification_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a full notification",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif read",
+        "arguments": {
+          "notification_id": null
+        }
+      }
+    },
+    {
+      "name": "snooze_notification",
+      "title": "Snooze a notification",
+      "description": "Hides one notification for a while. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "notification_id": {
+            "type": "string",
+            "description": "From list_notifications."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "How long to hide it.",
+            "minimum": 1,
+            "maximum": 1440
+          }
+        },
+        "required": [
+          "phone",
+          "notification_id",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Snooze a notification",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif snooze",
+        "arguments": {
+          "notification_id": null,
+          "minutes": {
+            "flag": null,
+            "unit": "m"
+          }
+        }
+      }
+    },
+    {
+      "name": "open_notification",
+      "title": "Open a notification",
+      "description": "Opens one notification on the phone, as if the owner tapped it. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "notification_id": {
+            "type": "string",
+            "description": "From list_notifications."
+          }
+        },
+        "required": [
+          "phone",
+          "notification_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open a notification",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "notif open",
+        "arguments": {
+          "notification_id": null
+        }
+      }
+    },
+    {
+      "name": "get_media_status",
+      "title": "See what's playing",
+      "description": "Shows what is playing or paused on the phone, and the volume. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "See what's playing",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "media status"
+      }
+    },
+    {
+      "name": "control_media",
+      "title": "Control music and video",
+      "description": "Plays, pauses or skips what is playing on the phone. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "action": {
+            "type": "string",
+            "description": "What to do.",
+            "enum": [
+              "play",
+              "pause",
+              "next",
+              "previous"
+            ]
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Which player, from get_media_status."
+          }
+        },
+        "required": [
+          "phone",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Control music and video",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "media",
+        "commandFrom": "action",
+        "arguments": {
+          "app_id": "app"
+        }
+      }
+    },
+    {
+      "name": "set_media_volume",
+      "title": "Set the media volume",
+      "description": "Sets the phone's music and video volume. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "percent": {
+            "type": "integer",
+            "description": "Volume.",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "phone",
+          "percent"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Set the media volume",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "media volume",
+        "arguments": {
+          "percent": null
+        }
+      }
+    },
+    {
+      "name": "make_call",
+      "title": "Call someone",
+      "description": "Starts a phone call to someone the owner has allowed. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "to": {
+            "type": "string",
+            "description": "A name or number the owner has allowed."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Call someone",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "call dial",
+        "arguments": {
+          "to": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "end_call",
+      "title": "End the call",
+      "description": "Ends the phone call in progress. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "End the call",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "call hangup"
+      }
+    },
+    {
+      "name": "get_call_state",
+      "title": "Check for a call",
+      "description": "Shows whether the phone is idle, ringing or in a call. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check for a call",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "call state"
+      }
+    },
+    {
+      "name": "get_mobile_network",
+      "title": "Get mobile network status",
+      "description": "Shows the phone's carrier, signal and mobile data. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get mobile network status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "tel status"
+      }
+    },
+    {
+      "name": "list_photo_albums",
+      "title": "List photo albums",
+      "description": "Lists the photo albums on an iPhone. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List photo albums",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos albums"
+      }
+    },
+    {
+      "name": "list_photo_subjects",
+      "title": "List photo subjects",
+      "description": "Lists the subjects find_photos can search for on this phone, such as dog or beach.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List photo subjects",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos subjects"
+      }
+    },
+    {
+      "name": "view_photo_sheet",
+      "title": "View photos together",
+      "description": "Shows several photos as one numbered picture, so you can pick between them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "photo_ids": {
+            "type": "array",
+            "description": "From find_photos.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "phone",
+          "photo_ids"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "View photos together",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos sheet",
+        "picture": true,
+        "arguments": {
+          "photo_ids": null
+        }
+      }
+    },
+    {
+      "name": "save_to_photos",
+      "title": "Save to the photo library",
+      "description": "Saves one image or video you have on the phone, of up to 100 MB, to its photo library.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "path": {
+            "type": "string",
+            "description": "A file path from another tool."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Save to the photo library",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "photos save",
+        "arguments": {
+          "path": null,
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "create_file_link",
+      "title": "Create a file link",
+      "description": "Makes a link that downloads one file or folder from the phone. Anyone with the link can use it until it ends.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "path": {
+            "type": "string",
+            "description": "A file path from another tool."
+          },
+          "hours": {
+            "type": "integer",
+            "description": "How long it works.",
+            "minimum": 1,
+            "maximum": 168,
+            "default": 1
+          },
+          "one_download": {
+            "type": "boolean",
+            "description": "True if it should work only once."
+          },
+          "for_phone": {
+            "type": "string",
+            "description": "Only this other phone can use it, from list_phones."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a file link",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "files share",
+        "arguments": {
+          "path": null,
+          "hours": {
+            "flag": "ttl",
+            "unit": "h"
+          },
+          "one_download": "once",
+          "for_phone": "device",
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "create_upload_link",
+      "title": "Create an upload link",
+      "description": "Makes a one-time link for sending a file to the phone. Anyone with the link can use it until it ends.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Your folder to put it in."
+          },
+          "hours": {
+            "type": "integer",
+            "description": "How long it works.",
+            "minimum": 1,
+            "maximum": 168,
+            "default": 1
+          },
+          "max_mb": {
+            "type": "integer",
+            "description": "Largest file.",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create an upload link",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "files receive",
+        "arguments": {
+          "folder": "to",
+          "hours": {
+            "flag": "ttl",
+            "unit": "h"
+          },
+          "max_mb": "max-mb"
+        }
+      }
+    },
+    {
+      "name": "list_file_links",
+      "title": "List file links",
+      "description": "Lists the download and upload links you made that still work.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most links to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List file links",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files links",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "end_file_link",
+      "title": "End a file link",
+      "description": "Stops one link working, or all of yours.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "link_id": {
+            "type": "string",
+            "description": "From list_file_links, or `all`."
+          }
+        },
+        "required": [
+          "phone",
+          "link_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "End a file link",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files revoke",
+        "arguments": {
+          "link_id": null
+        }
+      }
+    },
+    {
+      "name": "copy_file_from_phone",
+      "title": "Copy a file from another phone",
+      "description": "Downloads a file from another connected phone, using a link made with create_file_link and `for_phone`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "url": {
+            "type": "string",
+            "description": "The link."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Your folder to put it in."
+          }
+        },
+        "required": [
+          "phone",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Copy a file from another phone",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files fetch",
+        "arguments": {
+          "url": null,
+          "folder": "to"
+        }
+      }
+    },
+    {
+      "name": "get_file_checksum",
+      "title": "Get a file's checksum",
+      "description": "Gets the SHA-256 checksum of files, to check that a copy is identical.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "paths": {
+            "type": "array",
+            "description": "File paths.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "phone",
+          "paths"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a file's checksum",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "files hash",
+        "arguments": {
+          "paths": null
+        },
+        "isPlainText": true
+      }
+    },
+    {
+      "name": "get_last_location",
+      "title": "Get the last known location",
+      "description": "Gets the last place the phone knew it was, without a new check. Faster than get_location but may be old.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get the last known location",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "loc last"
+      }
+    },
+    {
+      "name": "list_sensors",
+      "title": "List phone sensors",
+      "description": "Lists the sensors on the phone, such as light, pressure or motion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most sensors to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List phone sensors",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "sensor list",
+        "arguments": {
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "read_sensor",
+      "title": "Read a phone sensor",
+      "description": "Reads one sensor once, or records it for a short time.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "sensor": {
+            "type": "string",
+            "description": "From list_sensors."
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "Record for this long. Leave out for one reading.",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "rate": {
+            "type": "string",
+            "description": "How often to sample.",
+            "enum": [
+              "normal",
+              "ui",
+              "game",
+              "fastest"
+            ],
+            "default": "normal"
+          }
+        },
+        "required": [
+          "phone",
+          "sensor"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read a phone sensor",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "sensor read",
+        "arguments": {
+          "sensor": null,
+          "seconds": {
+            "flag": "duration",
+            "unit": "s"
+          },
+          "rate": "rate"
+        },
+        "waits": "seconds"
+      }
+    },
+    {
+      "name": "get_app_usage",
+      "title": "Get app screen time",
+      "description": "Shows how long each app was used. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most apps to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get app screen time",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "usage stats",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "list_app_usage_events",
+      "title": "List app use",
+      "description": "Lists when apps were opened and closed. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most events to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List app use",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "usage events",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "list_health_measures",
+      "title": "List health measures",
+      "description": "Lists the kinds of health information on the phone and which the owner shared.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List health measures",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health types"
+      }
+    },
+    {
+      "name": "get_health_records",
+      "title": "Get health records",
+      "description": "Gets the single records for one health measure. For totals or averages over days, use get_daily_health.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "Which measure. Total calories is daily only on iPhone.",
+            "enum": [
+              "steps",
+              "heart_rate",
+              "resting_heart_rate",
+              "heart_rate_variability",
+              "sleep",
+              "exercise",
+              "distance",
+              "active_calories",
+              "total_calories",
+              "floors",
+              "elevation",
+              "speed",
+              "power",
+              "weight",
+              "height",
+              "body_fat",
+              "blood_pressure",
+              "blood_glucose",
+              "oxygen_saturation",
+              "respiratory_rate",
+              "body_temperature",
+              "vo2_max",
+              "hydration",
+              "nutrition"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "description": "Records since this time. Defaults to the last 24 hours. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most records to return.",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          }
+        },
+        "required": [
+          "phone",
+          "measure"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get health records",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health read",
+        "arguments": {
+          "measure": null,
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "get_health_summary",
+      "title": "Get a health summary",
+      "description": "Gets averages for one health measure over 7, 30 or 90 days. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "Which measure.",
+            "enum": [
+              "steps",
+              "heart_rate",
+              "resting_heart_rate",
+              "heart_rate_variability",
+              "sleep",
+              "exercise",
+              "distance",
+              "active_calories",
+              "total_calories",
+              "floors",
+              "weight",
+              "body_fat",
+              "vo2_max",
+              "hydration",
+              "nutrition"
+            ]
+          },
+          "days": {
+            "type": "string",
+            "description": "How many complete days, ending yesterday.",
+            "enum": [
+              "7",
+              "30",
+              "90"
+            ],
+            "default": "7"
+          }
+        },
+        "required": [
+          "phone",
+          "measure"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a health summary",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health summary",
+        "arguments": {
+          "measure": null,
+          "days": "days"
+        }
+      }
+    },
+    {
+      "name": "view_health_chart",
+      "title": "View a health chart",
+      "description": "Shows a chart of one health measure over 7, 30 or 90 days. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "Which measure.",
+            "enum": [
+              "steps",
+              "heart_rate",
+              "resting_heart_rate",
+              "heart_rate_variability",
+              "sleep",
+              "exercise",
+              "distance",
+              "active_calories",
+              "total_calories",
+              "floors",
+              "weight",
+              "body_fat",
+              "vo2_max",
+              "hydration",
+              "nutrition"
+            ]
+          },
+          "days": {
+            "type": "string",
+            "description": "How many complete days, ending yesterday.",
+            "enum": [
+              "7",
+              "30",
+              "90"
+            ],
+            "default": "7"
+          }
+        },
+        "required": [
+          "phone",
+          "measure"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "View a health chart",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health chart",
+        "picture": true,
+        "arguments": {
+          "measure": null,
+          "days": "days"
+        }
+      }
+    },
+    {
+      "name": "log_health_entry",
+      "title": "Log a health entry",
+      "description": "Adds a weight, body fat, exercise or meal entry to the phone's health app. Using the same `entry_id` again replaces that entry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "What to log.",
+            "enum": [
+              "weight",
+              "body_fat",
+              "exercise",
+              "nutrition"
+            ]
+          },
+          "entry_id": {
+            "type": "string",
+            "description": "Your own ID for the entry, such as weight-2026-10-14."
+          },
+          "time": {
+            "type": "string",
+            "description": "When it happened or started. Defaults to now. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "end": {
+            "type": "string",
+            "description": "When an exercise or meal ended."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "Length, if `end` isn't given.",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "weight_kg": {
+            "type": "number",
+            "description": "Weight in kilograms.",
+            "minimum": 0
+          },
+          "body_fat_percent": {
+            "type": "number",
+            "description": "Body fat percentage.",
+            "minimum": 0
+          },
+          "exercise": {
+            "type": "string",
+            "description": "Kind of exercise.",
+            "enum": [
+              "strength",
+              "weightlifting",
+              "walking",
+              "running",
+              "cycling",
+              "swimming",
+              "hiit",
+              "yoga",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "Name of the exercise or meal."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Exercise notes."
+          },
+          "calories": {
+            "type": "number",
+            "description": "Meal energy in kcal.",
+            "minimum": 0
+          },
+          "protein_g": {
+            "type": "number",
+            "description": "Protein in grams.",
+            "minimum": 0
+          },
+          "carbs_g": {
+            "type": "number",
+            "description": "Carbohydrates in grams.",
+            "minimum": 0
+          },
+          "fat_g": {
+            "type": "number",
+            "description": "Fat in grams.",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "phone",
+          "measure",
+          "entry_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Log a health entry",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health write",
+        "arguments": {
+          "measure": null,
+          "entry_id": "id",
+          "time": "time",
+          "end": "end",
+          "minutes": "minutes",
+          "weight_kg": "kg",
+          "body_fat_percent": "percent",
+          "exercise": "kind",
+          "title": "title",
+          "notes": "notes",
+          "calories": "kcal",
+          "protein_g": "protein",
+          "carbs_g": "carbs",
+          "fat_g": "fat"
+        }
+      }
+    },
+    {
+      "name": "delete_health_entries",
+      "title": "Delete health entries",
+      "description": "Deletes health entries you added, by ID or by date. It can't delete anyone else's.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "measure": {
+            "type": "string",
+            "description": "What to log.",
+            "enum": [
+              "weight",
+              "body_fat",
+              "exercise",
+              "nutrition"
+            ]
+          },
+          "entry_ids": {
+            "type": "array",
+            "description": "IDs you gave log_health_entry.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "type": "string",
+            "description": "Your entries from this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "to": {
+            "type": "string",
+            "description": "Your entries up to this time. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          }
+        },
+        "required": [
+          "phone",
+          "measure"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete health entries",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "health delete",
+        "arguments": {
+          "measure": null,
+          "entry_ids": "id",
+          "from": "since",
+          "to": "until"
+        }
+      }
+    },
+    {
+      "name": "list_shortcuts",
+      "title": "List shortcuts",
+      "description": "Lists the Apple Shortcuts the owner shared. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List shortcuts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "shortcuts list"
+      }
+    },
+    {
+      "name": "run_shortcut",
+      "title": "Run a shortcut",
+      "description": "Runs one Apple Shortcut the owner shared. What it does depends on the shortcut. iPhone only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "name": {
+            "type": "string",
+            "description": "From list_shortcuts."
+          },
+          "input": {
+            "type": "string",
+            "description": "Text to give the shortcut."
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Run a shortcut",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "shortcuts run",
+        "arguments": {
+          "name": null,
+          "input": "input",
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "list_event_types",
+      "title": "List phone event kinds",
+      "description": "Lists the kinds of phone event Receptor can record, such as a new notification or a call. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List phone event kinds",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "events types"
+      }
+    },
+    {
+      "name": "list_phone_events",
+      "title": "List phone events",
+      "description": "Lists what has happened on the phone, such as notifications, calls or power changes, oldest first. These aren't calendar events. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Only this kind, from list_event_types."
+          },
+          "filters": {
+            "type": "array",
+            "description": "Only when a field matches, such as text~parcel or app=Messages.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "type": "string",
+            "description": "Since this time or event number. Defaults to the last hour. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most events to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List phone events",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "events list",
+        "arguments": {
+          "kind": "type",
+          "filters": "match",
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "wait_for_phone_event",
+      "title": "Wait for a phone event",
+      "description": "Waits until something happens on the phone, such as a notification arriving. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Only this kind, from list_event_types."
+          },
+          "filters": {
+            "type": "array",
+            "description": "Only when a field matches, such as text~parcel or app=Messages.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "after_number": {
+            "type": "integer",
+            "description": "Only events after this number.",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "How long to wait. Call again to keep waiting.",
+            "minimum": 1,
+            "maximum": 240,
+            "default": 100
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most events to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Wait for a phone event",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "events wait",
+        "waits": "seconds",
+        "arguments": {
+          "kind": "type",
+          "filters": "match",
+          "after_number": "since",
+          "seconds": "timeout",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "list_automations",
+      "title": "List automations",
+      "description": "Lists the automations you left on the phone. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most automations to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List automations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "trigger list",
+        "arguments": {
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "create_automation",
+      "title": "Create an automation",
+      "description": "Leaves something on the phone that runs when an event happens or on a schedule, even when you aren't connected. Give `run_command` (needs the Code module) or `webhook_url`. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "when_event": {
+            "type": "string",
+            "description": "Kind of event, from list_event_types."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "Cron schedule in the phone's time zone, such as 0 8 * * mon-fri."
+          },
+          "filters": {
+            "type": "array",
+            "description": "Only when a field matches, such as text~parcel or app=Messages.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "run_command": {
+            "type": "string",
+            "description": "Shell command to run."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "https address to send the event to. This sends phone data out."
+          },
+          "name": {
+            "type": "string",
+            "description": "A name for it."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "Longest a command may run.",
+            "minimum": 1,
+            "maximum": 3600,
+            "default": 600
+          },
+          "reason": {
+            "type": "string",
+            "description": "One short line telling the owner what this change is for. The phone may show it when it asks them to approve.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create an automation",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "run": {
+        "kind": "command",
+        "command": "trigger add",
+        "arguments": {
+          "when_event": "on",
+          "schedule": {
+            "flag": "on",
+            "prefix": "cron:"
+          },
+          "filters": "match",
+          "run_command": "run",
+          "webhook_url": "webhook",
+          "name": "name",
+          "timeout_seconds": "timeout",
+          "reason": "why"
+        }
+      }
+    },
+    {
+      "name": "delete_automation",
+      "title": "Delete an automation",
+      "description": "Deletes one automation from the phone. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "automation_id": {
+            "type": "string",
+            "description": "From list_automations."
+          }
+        },
+        "required": [
+          "phone",
+          "automation_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Delete an automation",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "trigger remove",
+        "arguments": {
+          "automation_id": null
+        }
+      }
+    },
+    {
+      "name": "list_data_sources",
+      "title": "List phone data sources",
+      "description": "Lists other information stored on the phone that query_phone_data can read, and its columns. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List phone data sources",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "content uris"
+      }
+    },
+    {
+      "name": "query_phone_data",
+      "title": "Look up phone data",
+      "description": "Reads one source from list_data_sources that has no tool of its own, such as older text messages. It only reads. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "source": {
+            "type": "string",
+            "description": "From list_data_sources."
+          },
+          "columns": {
+            "type": "array",
+            "description": "Columns to return.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "where": {
+            "type": "string",
+            "description": "Which rows, such as `date > ?`."
+          },
+          "values": {
+            "type": "array",
+            "description": "One value for each `?`.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sort": {
+            "type": "string",
+            "description": "Order, such as `date DESC`."
+          },
+          "from": {
+            "type": "string",
+            "description": "Only from this time on. Local date or time such as 2026-10-14 or 2026-10-14T09:30."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most rows to return.",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "phone",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Look up phone data",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "content query",
+        "arguments": {
+          "source": null,
+          "columns": {
+            "flag": "projection",
+            "join": ","
+          },
+          "where": "where",
+          "values": "arg",
+          "sort": "sort",
+          "from": "since",
+          "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "get_current_app",
+      "title": "Get the app on screen",
+      "description": "Shows which app is on the screen now. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get the app on screen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen app"
+      }
+    },
+    {
+      "name": "find_on_screen",
+      "title": "Find something on screen",
+      "description": "Finds the things on the screen that match, with an `id` for each. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "label": {
+            "type": "string",
+            "description": "Its exact words."
+          },
+          "containing": {
+            "type": "string",
+            "description": "Words that appear in it."
+          },
+          "description": {
+            "type": "string",
+            "description": "Its accessibility label."
+          },
+          "resource_id": {
+            "type": "string",
+            "description": "Its Android resource ID."
+          },
+          "role": {
+            "type": "string",
+            "description": "What it is.",
+            "enum": [
+              "button",
+              "field",
+              "checkbox",
+              "switch",
+              "text",
+              "image"
+            ]
+          },
+          "match_number": {
+            "type": "integer",
+            "description": "Which match to use, counting from 1.",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find something on screen",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "screen find",
+        "arguments": {
+          "label": "text",
+          "containing": "contains",
+          "description": "desc",
+          "resource_id": "res",
+          "role": "role",
+          "match_number": "nth"
+        }
+      }
+    },
+    {
+      "name": "open_link",
+      "title": "Open a link on the phone",
+      "description": "Opens a web or app link on the phone. A phone number link only opens the dialler. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "url": {
+            "type": "string",
+            "description": "The link."
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Open it in this app, from list_apps."
+          }
+        },
+        "required": [
+          "phone",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open a link on the phone",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "app open",
+        "arguments": {
+          "url": null,
+          "app_id": "package"
+        }
+      }
+    },
+    {
+      "name": "send_app_intent",
+      "title": "Start an app action",
+      "description": "Starts one action in an Android app, such as its share screen, using an Android intent. Use open_app or open_link when they are enough. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "action": {
+            "type": "string",
+            "description": "Android action, such as android.intent.action.SEND."
+          },
+          "data": {
+            "type": "string",
+            "description": "Data address."
+          },
+          "mime_type": {
+            "type": "string",
+            "description": "Type of the data."
+          },
+          "app_id": {
+            "type": "string",
+            "description": "Target app."
+          },
+          "component": {
+            "type": "string",
+            "description": "Exact screen, as package/class."
+          },
+          "categories": {
+            "type": "array",
+            "description": "Android categories.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extras": {
+            "type": "object",
+            "description": "Extra text values.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "show_chooser": {
+            "type": "boolean",
+            "description": "True to let the owner pick the app."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Start an app action",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "app intent",
+        "arguments": {
+          "action": "action",
+          "data": "data",
+          "mime_type": "type",
+          "app_id": "package",
+          "component": "component",
+          "categories": "category",
+          "extras": {
+            "flag": "extra",
+            "pairs": true
+          },
+          "show_chooser": "chooser"
+        }
+      }
+    },
+    {
+      "name": "stop_app",
+      "title": "Stop an app",
+      "description": "Stops an app's background work. Android doesn't let Receptor close it fully. Android only, with the Screen module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "app_id": {
+            "type": "string",
+            "description": "From list_apps."
+          }
+        },
+        "required": [
+          "phone",
+          "app_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Stop an app",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "module": "screen",
+      "run": {
+        "kind": "command",
+        "command": "app stop",
+        "arguments": {
+          "app_id": null
+        }
+      }
+    },
+    {
+      "name": "list_text_recipients",
+      "title": "List people you may text",
+      "description": "Lists the people the owner allows you to text or call. Android only, with the Texts module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List people you may text",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "texts",
+      "run": {
+        "kind": "command",
+        "command": "sms allowed"
+      }
+    },
+    {
+      "name": "run_command",
+      "title": "Run a command",
+      "description": "Runs one shell command in your own private space on the phone, for work no other tool here covers. Each run starts fresh; save anything you need in files. Android only, with the Code module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "command": {
+            "type": "string",
+            "description": "The command.",
+            "minLength": 1
+          },
+          "folder": {
+            "type": "string",
+            "description": "Folder to run it in."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "Longest it may run. For more than 4 minutes, set `background` too.",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "background": {
+            "type": "boolean",
+            "description": "True to start it and return at once with a `job_id`."
+          }
+        },
+        "required": [
+          "phone",
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Run a command",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "module": "code",
+      "run": {
+        "kind": "code",
+        "arguments": {
+          "command": "cmd",
+          "folder": "cwd",
+          "timeout_seconds": "timeout_s",
+          "background": "background"
+        }
+      }
+    },
+    {
+      "name": "list_jobs",
+      "title": "List running commands",
+      "description": "Lists the commands you started in the background. Android only, with the Code module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List running commands",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "code",
+      "run": {
+        "kind": "command",
+        "command": "job list"
+      }
+    },
+    {
+      "name": "wait_for_job",
+      "title": "Wait for a command",
+      "description": "Waits for one background command to finish and shows its result. Android only, with the Code module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "job_id": {
+            "type": "string",
+            "description": "From run_command or list_jobs."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "How long to wait. Call again to keep waiting.",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "last_lines": {
+            "type": "integer",
+            "description": "Only this many lines from the end of the output.",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "phone",
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Wait for a command",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "code",
+      "run": {
+        "kind": "command",
+        "command": "job wait",
+        "waits": "timeout_seconds",
+        "arguments": {
+          "job_id": null,
+          "timeout_seconds": "timeout",
+          "last_lines": "tail"
+        }
+      }
+    },
+    {
+      "name": "get_job_log",
+      "title": "Get a command's output",
+      "description": "Shows the output of one background command so far. Android only, with the Code module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "job_id": {
+            "type": "string",
+            "description": "From run_command or list_jobs."
+          },
+          "last_lines": {
+            "type": "integer",
+            "description": "Only this many lines from the end of the output.",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "phone",
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a command's output",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "module": "code",
+      "run": {
+        "kind": "command",
+        "command": "job log",
+        "arguments": {
+          "job_id": null,
+          "last_lines": "tail"
+        }
+      }
+    },
+    {
+      "name": "stop_job",
+      "title": "Stop a command",
+      "description": "Stops one background command. Android only, with the Code module.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "job_id": {
+            "type": "string",
+            "description": "From run_command or list_jobs."
+          }
+        },
+        "required": [
+          "phone",
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Stop a command",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      },
+      "module": "code",
+      "run": {
+        "kind": "command",
+        "command": "job kill",
+        "arguments": {
+          "job_id": null
+        }
+      }
+    }
+  ]
+}
