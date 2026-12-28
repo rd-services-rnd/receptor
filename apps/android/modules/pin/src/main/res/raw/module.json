@@ -4,7 +4,7 @@
   "settingsActivity": "app.receptor.module.pin.PinSettingsActivity",
   "interfaces": ["screen.pin/1"],
   "requires": ["screen/1"],
-  "guides": [{"topic": "pin", "interface": "screen.pin/1", "digest": "sha256:5d2364f2101583f2716c9ee3b257acf33d97e9adb007dd22d740e02d3669085e", "size": 236}],
+  "guides": [{"topic": "pin", "interface": "screen.pin/1", "digest": "sha256:bcf3aea345af9fc0462787e7a0931f540048cb4dd5d2c69a47aee9cee0a72ec8", "size": 310}],
   "abilities": [
     {
       "id": "pin-unlock",

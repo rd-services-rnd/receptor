@@ -3,6 +3,8 @@ package app.receptor.broker.apps
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.commands.Describe
+import app.receptor.broker.pin.Unlock
+import app.receptor.broker.pin.buildLockedFailure
 import receptor.core.cli.Reason
 import android.app.ActivityManager
 import receptor.core.apps.SystemPackages
@@ -32,14 +34,15 @@ private fun requireLaunchReady(app: BrokerApp) {
     }
 }
 
-private suspend fun startApprovedActivity(app: BrokerApp, intent: Intent, target: String) {
+private suspend fun startApprovedActivity(app: BrokerApp, call: Call, intent: Intent, target: String) {
     requireLaunchReady(app)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         val expected = if (intent.action == Intent.ACTION_CHOOSER) {
             intent.resolveActivity(app.packageManager)?.packageName ?: SystemPackages.INTENT_RESOLVER
         } else target
-        ApprovedActivity.open(app.isForeground, target, { app.startActivity(intent) }, app.screen::front, expected) { op, args ->
+        ApprovedActivity.open(app.isForeground, target, { app.startActivity(intent) }, app.screen::front, expected,
+            findLockedFailure = { if (Unlock.isLocked(app)) buildLockedFailure(app, call) else null }) { op, args ->
             ApprovedActivity.send(app, intent, op, args)
         }
     } catch (e: ActivityNotFoundException) {
@@ -70,7 +73,7 @@ class AppLaunch internal constructor(
         val intent = app.packageManager.getLaunchIntentForPackage(pkg) ?: throw CommandFailure(Exit.FAILED, "$pkg can't be opened")
         requireLaunchReady(app)
         AppGate.admit(app, call, pkg)
-        startApprovedActivity(app, intent, pkg)
+        startApprovedActivity(app, call, intent, pkg)
     })
 
     override val feature = Feature.SCREEN_CONTROL
@@ -105,7 +108,7 @@ class AppOpen(private val app: BrokerApp) : Command() {
         requireLaunchReady(app)
         val target = requireLaunchTarget(AppGate.target(app, intent))
         AppGate.admit(app, call, target)
-        startApprovedActivity(app, intent.setPackage(target), target)
+        startApprovedActivity(app, call, intent.setPackage(target), target)
         return Exit.OK
     }
 }
@@ -138,7 +141,7 @@ class AppIntent(private val app: BrokerApp) : Command() {
         else AppGate.admit(app, call, requireLaunchTarget(target))
         if (input.isChooser) intent = Intent.createChooser(intent, null)
         else intent.setPackage(checkNotNull(target))
-        startApprovedActivity(app, intent, target ?: SystemPackages.ANDROID)
+        startApprovedActivity(app, call, intent, target ?: SystemPackages.ANDROID)
         return Exit.OK
     }
 }

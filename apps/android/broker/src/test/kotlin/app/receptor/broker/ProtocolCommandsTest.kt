@@ -151,7 +151,7 @@ class ProtocolCommandsTest {
             add(Status(
                 findAgent = agents::get,
                 isAgentPaused = { false },
-                readPhone = { Status.Phone(false, "Owner", Features(Feature.entries.toSet()), emptyMap(), false, null, "none") },
+                readPhone = { Status.Phone(false, "Owner", Features(Feature.entries.toSet()), emptyMap(), false, null, null, emptyList(), "none") },
                 readLabel = { it },
                 readHealth = { JsonObject(emptyMap()) },
             ))

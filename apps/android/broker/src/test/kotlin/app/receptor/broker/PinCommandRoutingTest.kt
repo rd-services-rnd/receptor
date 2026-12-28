@@ -120,7 +120,7 @@ class PinCommandRoutingTest {
         Fixture(LOCK).use { f ->
             f.configured = true
             assertEquals(Exit.DENIED, f.run("unlock"))
-            assertTrue(f.stderr.contains("Only an agent the owner gave this ability"))
+            assertTrue(f.stderr.contains("That needs Full access, or Custom"))
             assertTrue(f.events.isEmpty())
             assertFalse(f.woke)
         }

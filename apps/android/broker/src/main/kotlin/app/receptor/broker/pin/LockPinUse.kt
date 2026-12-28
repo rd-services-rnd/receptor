@@ -63,6 +63,6 @@ internal class LockPinUse(
 
     private fun refusePinUse(): Nothing = throw Reasons.fail(
         Reason.LOCKED, "PIN unlock is set up, but this agent can't use it.",
-        "Only an agent the owner gave this ability can unlock the phone with a PIN.",
+        "That needs Full access, or Custom with \"Unlock with your PIN\" on. Ask the owner to unlock the phone.",
     )
 }

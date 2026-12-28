@@ -36,7 +36,7 @@ class StatusPhotoSearchTest {
                 add(Status(
                     findAgent = { null },
                     isAgentPaused = { false },
-                    readPhone = { Status.Phone(false, "Owner", Features.BASE, emptyMap(), false, null, "none", settings.toStatusLine()) },
+                    readPhone = { Status.Phone(false, "Owner", Features.BASE, emptyMap(), false, null, null, emptyList(), "none", settings.toStatusLine()) },
                     readLabel = { it },
                     readHealth = { JsonObject(emptyMap()) },
                 ))
