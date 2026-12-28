@@ -4,7 +4,7 @@ This page is for installing Receptor from APK files, the files Android apps are 
 
 If you'd rather not use our files, you can [build Receptor yourself](building.md).
 
-Android asks you to allow installs from your browser or file manager the first time you open an APK. If [Google Play Protect](https://support.google.com/googleplay/answer/2812853) blocks one, stop there and don't work around it.
+Android asks you to allow installs from your browser or file manager the first time you open an APK. If [Google Play Protect](https://support.google.com/googleplay/answer/2812853) says it hasn't seen this app before, tap **Scan app** and wait for the result. If it blocks one, stop there and don't work around it.
 
 ## Install Receptor
 
