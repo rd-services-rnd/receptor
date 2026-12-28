@@ -10,6 +10,7 @@ value_of() {
 
 case "$1 $2" in
     "release view")
+        [ ! -f "$FAKE_GITHUB/errors/$3" ] || { cat "$FAKE_GITHUB/errors/$3" >&2; exit 1; }
         [ -f "$FAKE_GITHUB/releases/$3" ] || { echo "release not found" >&2; exit 1; }
         cat "$FAKE_GITHUB/releases/$3"
         ;;

@@ -53,7 +53,11 @@ get_build_commit() {
 }
 
 require_no_release() {
-    ! gh release view "v$version" --repo "$repository" > /dev/null 2>&1 || fail "there is already a release v$version"
+    local error
+    if error=$(gh release view "v$version" --repo "$repository" 2>&1 > /dev/null); then
+        fail "there is already a release v$version"
+    fi
+    [ "$error" = "release not found" ] || fail "couldn't check for a release v$version: $error"
 }
 
 get_main_run() {

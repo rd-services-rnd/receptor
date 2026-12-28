@@ -100,6 +100,14 @@ class PublishReleaseScriptTest {
         assertRefused("there is already a release v$VERSION")
     }
 
+    @Test fun `an error while looking for an existing release stops the script`() {
+        createBuild()
+        github.resolve("errors").mkdirs()
+        github.resolve("errors/v$VERSION").writeText("error connecting to api.github.com")
+
+        assertRefused("couldn't check for a release v$VERSION: error connecting to api.github.com")
+    }
+
     @Test fun `a version that isn't three numbers is refused`() {
         createBuild()
 
