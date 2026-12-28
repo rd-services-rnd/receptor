@@ -74,6 +74,7 @@ enum ScreenIds {
     static let activityLinkCopy = "activity.link.copy"
     static let activityItemPage = "screen.activity.item"
 
+    static let selectAll = "abilities.selectAll"
     static let abilities = "screen.abilities"
     static let abilityDetail = "screen.ability.detail"
     static let photoSearchSubject = "photoSearch.subject"

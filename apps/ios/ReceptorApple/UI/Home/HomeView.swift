@@ -154,7 +154,10 @@ struct HomeView: View {
                 }
             }
         } header: {
-            SectionTitle(title: "Activity", seeAll: actions.showActivity, seeAllId: ScreenIds.homeActivity)
+            SectionTitle(
+                title: "Activity",
+                link: SectionLink(title: "See all", id: ScreenIds.homeActivity, action: actions.showActivity)
+            )
         }
     }
 }
