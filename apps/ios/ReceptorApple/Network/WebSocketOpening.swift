@@ -13,10 +13,10 @@ final class WebSocketOpening: NSObject, URLSessionWebSocketDelegate, @unchecked 
     }
 
     func waitForCompletion() async {
-        await withCheckedContinuation { continuation in
+        await FirstAnswer<Void>.wait { answer in
             DispatchQueue.global(qos: .utility).async { [completion] in
                 _ = completion.wait(timeout: .now() + .milliseconds(500))
-                continuation.resume()
+                answer(())
             }
         }
     }
