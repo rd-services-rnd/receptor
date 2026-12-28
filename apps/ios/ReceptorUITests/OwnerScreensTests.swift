@@ -59,6 +59,22 @@ final class OwnerScreensTests: XCTestCase {
     }
 
     @MainActor
+    func testSelectAllTurnsEveryRowOnThenClearAllTurnsThemOff() {
+        let tour = ScreenTour.launch(self)
+        tour.tap(ScreenIds.welcomeGetStarted)
+        tour.requireShown(ScreenIds.selectAll)
+        XCTAssertEqual(tour.element(ScreenIds.selectAll).label, "Select all")
+        XCTAssertFalse(tour.element(ScreenIds.welcomeReview).isEnabled)
+        tour.tap(ScreenIds.selectAll)
+        XCTAssertEqual(tour.element(ScreenIds.selectAll).label, "Clear all")
+        XCTAssertTrue(tour.element(ScreenIds.welcomeReview).isEnabled)
+        tour.snap("welcome-select-all")
+        tour.tap(ScreenIds.selectAll)
+        XCTAssertEqual(tour.element(ScreenIds.selectAll).label, "Select all")
+        XCTAssertFalse(tour.element(ScreenIds.welcomeReview).isEnabled)
+    }
+
+    @MainActor
     func testFailedProofShowsItsMessageDirectlyAboveShareAndKeepsTheChoice() throws {
         try XCTSkipIf(LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil), "Needs a device with no Face ID set up")
         let tour = ScreenTour.launch(self)

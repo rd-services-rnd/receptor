@@ -16,6 +16,8 @@ struct WelcomeAbilitiesView: View {
                     Text("Nothing is shared until you choose.")
                         .font(ReceptorType.body)
                         .foregroundStyle(ReceptorPalette.text)
+                    SectionLinkButton(link: .selectAll(AbilityGroup.ordered.filter(model.isOnDevice), in: $choices.abilities))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .bareRow()
             }
