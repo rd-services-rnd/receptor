@@ -25,9 +25,13 @@ apps/android/native/build.sh curl jq        # just these
 FORCE=1 apps/android/native/build.sh bash   # rebuild even if up to date
 ```
 
-Output goes to `apps/android/native/out/arm64-v8a/`, downloads and build trees to `apps/android/native/work/` (both are git-ignored). Running it again skips anything already built at the same version.
+Output goes to `apps/android/native/out/arm64-v8a/`, downloads and build trees to `apps/android/native/work/` (all git-ignored). Running it again skips anything already built at the same version.
 
-Needs: the NDK at `/opt/android-sdk/ndk/30.0.16248370` (or set `ANDROID_NDK_HOME`), rustup and cargo, plus the usual build tools (make, gcc for host tools, perl, patch, xz, bzip2, unzip).
+Each run also packs the source of bash and BusyBox into `apps/android/native/sources/receptor-bash-busybox-source.tar.gz`. Their licences ask for it to be offered beside the apps.
+
+The licence texts the apps carry are in `apps/android/shellkit/src/main/assets/licenses/`. The build stops if one no longer matches the source it came from, so copy the new text over when you update a program. `go.txt`, `pcre2.txt` and `rust.txt` aren't checked.
+
+Needs: the NDK at `/opt/android-sdk/ndk/30.0.16248370` (or set `ANDROID_NDK_HOME`), rustup and cargo, plus the usual build tools (jq, make, gcc for host tools, perl, patch, xz, bzip2, unzip).
 
 A clean build takes about 4 minutes on 4 cores, if the crates are already cached in `~/.cargo`; allow a few more minutes the first time.
 
