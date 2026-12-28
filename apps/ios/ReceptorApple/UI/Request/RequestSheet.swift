@@ -68,12 +68,7 @@ struct RequestSheet: View {
     @ViewBuilder
     private var answers: some View {
         if textSize.isAccessibilitySize, let item = request.onlyItem {
-            Text(verbatim: item)
-                .font(ReceptorType.rowTitle)
-                .foregroundStyle(ReceptorPalette.text)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHidden(true)
+            RequestItemLine(item: item)
         }
         Button(action: approve) {
             ProofLabel(verb: request.approveVerb, biometry: model.biometry)

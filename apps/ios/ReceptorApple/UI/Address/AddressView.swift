@@ -7,6 +7,7 @@ struct AddressView: View {
     @Environment(AddressModel.self) private var address
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     var isConnecting = false
     var selected: ConnectApp?
     @State private var message: String?
@@ -28,20 +29,26 @@ struct AddressView: View {
                         .foregroundStyle(ReceptorPalette.text2)
                 }
             }
+            if hasNotNow {
+                ListActionsAtLargeText { notNow }
+            }
         }
         .receptorList(startsWith: start)
         .navigationTitle(isConnecting ? "Connect an agent" : AddressText.title)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isConnecting, case .signedOut = address.progress {
-                BottomActions {
-                    Button("Not now") { dismiss() }
-                        .buttonStyle(QuietButtonStyle())
-                }
-            }
-        }
+        .moreBelow(isShown: hasNotNow && ActionPlace.find(textSize) == .pageEnd)
+        .actionsAtStandardText(isShown: hasNotNow) { notNow }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
         .screenId(ScreenIds.address)
+    }
+
+    private var hasNotNow: Bool {
+        if isConnecting, case .signedOut = address.progress { true } else { false }
+    }
+
+    private var notNow: some View {
+        Button("Not now") { dismiss() }
+            .buttonStyle(QuietButtonStyle())
     }
 
     @ViewBuilder

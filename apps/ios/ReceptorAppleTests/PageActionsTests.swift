@@ -9,6 +9,7 @@ struct PageActionsTests {
     private static let linesPastOneScreen = 40
 
     private struct Probe: View {
+        var isShown = true
         let onBottom: (CGFloat) -> Void
 
         var body: some View {
@@ -16,7 +17,7 @@ struct PageActionsTests {
                 ForEach(0..<PageActionsTests.linesPastOneScreen, id: \.self) { Text("Line \($0)") }
                 PageActionsAtLargeText { action }
             }
-            .actionsAtStandardText { action }
+            .actionsAtStandardText(isShown: isShown) { action }
         }
 
         private var action: some View {
@@ -26,19 +27,19 @@ struct PageActionsTests {
         }
     }
 
-    private func measureBottomPt(_ textSize: DynamicTypeSize) async throws -> CGFloat {
+    private func findBottomPt(_ textSize: DynamicTypeSize, isShown: Bool = true) async throws -> CGFloat? {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         var bottomPt: CGFloat?
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: .zero, size: Self.window)
-        window.rootViewController = UIHostingController(rootView: Probe { bottomPt = $0 }.dynamicTypeSize(textSize))
+        window.rootViewController = UIHostingController(rootView: Probe(isShown: isShown) { bottomPt = $0 }.dynamicTypeSize(textSize))
         window.isHidden = false
         defer { window.isHidden = true }
         for _ in 0..<20 {
             window.layoutIfNeeded()
             try await Task.sleep(for: .milliseconds(25))
         }
-        return try #require(bottomPt)
+        return bottomPt
     }
 
     @Test(arguments: DynamicTypeSize.allCases)
@@ -47,11 +48,27 @@ struct PageActionsTests {
     }
 
     @Test func buttonsStayOnScreenAtStandardText() async throws {
-        #expect(try await measureBottomPt(.large) <= Self.window.height)
+        let bottomPt = try #require(await findBottomPt(.large))
+        #expect(bottomPt <= Self.window.height)
     }
 
     @Test func buttonsFollowTheContentAtTheLargestText() async throws {
-        #expect(try await measureBottomPt(.accessibility5) > Self.window.height)
+        let bottomPt = try #require(await findBottomPt(.accessibility5))
+        #expect(bottomPt > Self.window.height)
+    }
+
+    @Test func buttonsAreLeftOutWhenThePageHasNone() async throws {
+        #expect(try await findBottomPt(.large, isShown: false) == nil)
+    }
+
+    @Test func theItemAboveApproveWrapsAtTheLargestText() {
+        #expect(measureItemHeightPt("Team lunch, Friday 9 January, 12:30 to 13:30") > measureItemHeightPt("Lunch") * 1.5)
+    }
+
+    private func measureItemHeightPt(_ item: String) -> CGFloat {
+        UIHostingController(rootView: RequestItemLine(item: item).dynamicTypeSize(.accessibility5))
+            .sizeThatFits(in: CGSize(width: Self.window.width, height: .greatestFiniteMagnitude))
+            .height
     }
 
     @Test func seeAllMovesUnderItsHeadingOnlyAtAccessibilitySizes() {

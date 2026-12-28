@@ -41,11 +41,12 @@ private struct ActionsAtStandardText<Actions: View>: ViewModifier {
     @Environment(\.dynamicTypeSize) private var textSize
     let background: Color
     let spacingPt: CGFloat?
+    var isShown = true
     @ViewBuilder let actions: () -> Actions
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: spacingPt) {
-            if ActionPlace.find(textSize) == .pinned {
+            if isShown && ActionPlace.find(textSize) == .pinned {
                 BottomActions(background: background, content: actions)
             }
         }
@@ -66,9 +67,10 @@ private struct ListActionsAtStandardText<Actions: View>: ViewModifier {
 extension View {
     func actionsAtStandardText(
         background: Color = ReceptorPalette.bg,
+        isShown: Bool = true,
         @ViewBuilder actions: @escaping () -> some View
     ) -> some View {
-        modifier(ActionsAtStandardText(background: background, spacingPt: 0, actions: actions))
+        modifier(ActionsAtStandardText(background: background, spacingPt: 0, isShown: isShown, actions: actions))
     }
 
     func listActionsAtStandardText(@ViewBuilder actions: @escaping () -> some View) -> some View {
