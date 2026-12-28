@@ -17,6 +17,10 @@ fetch() {
   printf '%s' "$f"
 }
 
+check_license() {
+  cmp -s "$2" "$LICENSES/$1.txt" || die "$LICENSES/$1.txt doesn't match the licence in $1's source; copy $2 over it"
+}
+
 needed_of() {
   "$READELF" -d "$1" | sed -n 's/.*(NEEDED).*\[\(.*\)\].*/\1/p' | tr '\n' ' ' | sed 's/ $//'
 }

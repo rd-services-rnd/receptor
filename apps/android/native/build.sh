@@ -8,6 +8,8 @@ DL="$WORK/dl"
 SRC="$WORK/src"
 PREFIX="$WORK/prefix"
 STAMPS="$WORK/stamps"
+LICENSES="$HERE/../shellkit/src/main/assets/licenses"
+SOURCES="$HERE/sources/receptor-bash-busybox-source.tar.gz"
 
 NDK="${ANDROID_NDK_HOME:-/opt/android-sdk/ndk/30.0.16248370}"
 API=33
@@ -119,18 +121,23 @@ up_to_date() {
 }
 mark_done() { mkdir -p "$STAMPS"; printf '%s' "$2" > "$(stamp_of "$1")"; }
 
+fetch_bash_patch() {
+  local number
+  number=$(printf '%03d' "$1")
+  fetch "https://ftp.gnu.org/gnu/bash/bash-$BASH_VER-patches/bash${BASH_VER//./}-$number" "${BASH_PATCH_SHAS[$(($1 - 1))]}"
+}
+
 build_bash() {
   local ver="$BASH_VER.$BASH_PATCHES"
   up_to_date bash "$ver" && { log "bash $ver up to date"; return; }
   log "building bash $ver"
-  local tarball d i n
+  local tarball d i
   tarball=$(fetch "$BASH_URL" "$BASH_SHA")
   d=$(fresh_src bash)
   tar -xzf "$tarball" -C "$d" --strip-components=1
+  check_license bash "$d/COPYING"
   for ((i = 1; i <= BASH_PATCHES; i++)); do
-    n=$(printf '%03d' "$i")
-    patch -d "$d" -p0 -s < "$(fetch "https://ftp.gnu.org/gnu/bash/bash-$BASH_VER-patches/bash${BASH_VER//./}-$n" \
-      "${BASH_PATCH_SHAS[$((i - 1))]}")"
+    patch -d "$d" -p0 -s < "$(fetch_bash_patch "$i")"
   done
 
   sed -i \
@@ -171,6 +178,7 @@ build_openssl() {
   tarball=$(fetch "$OPENSSL_URL" "$OPENSSL_SHA")
   d=$(fresh_src openssl)
   tar -xzf "$tarball" -C "$d" --strip-components=1
+  check_license openssl "$d/LICENSE.txt"
   patch -d "$d" -p1 -s < "$OPENSSL_PATCH"
   rm -rf "$PREFIX"
   (
@@ -195,6 +203,7 @@ build_curl() {
   tarball=$(fetch "$CURL_URL" "$CURL_SHA")
   d=$(fresh_src curl)
   tar -xJf "$tarball" -C "$d" --strip-components=1
+  check_license curl "$d/COPYING"
   patch -d "$d" -p1 -s -N --fuzz=0 < "$CURL_PATCH"
   if grep -q 'parseconfig(NULL' "$d/src/tool_operate.c"; then die "curl patch did not remove the default config read"; fi
   (
@@ -225,6 +234,8 @@ build_jq() {
   tarball=$(fetch "$JQ_URL" "$JQ_SHA")
   d=$(fresh_src jq)
   tar -xzf "$tarball" -C "$d" --strip-components=1
+  check_license jq "$d/COPYING"
+  check_license oniguruma "$d/vendor/oniguruma/COPYING"
   (
     cd "$d"
     cross_env
@@ -278,6 +289,8 @@ build_rg() {
     export CARGO_PROFILE_RELEASE_STRIP=true
     cargo build --release --locked --target aarch64-linux-android --features pcre2
   )
+  list_ripgrep_licenses "$d" > "$d/licenses.txt"
+  check_license ripgrep "$d/licenses.txt"
   install_bin "$d/target/aarch64-linux-android/release/rg" rg
   check_bin rg
   mark_done rg "$RG_VER"
@@ -290,6 +303,7 @@ build_busybox() {
   tarball=$(fetch "$BUSYBOX_URL" "$BUSYBOX_SHA")
   d=$(fresh_src busybox)
   tar -xjf "$tarball" -C "$d" --strip-components=1
+  check_license busybox "$d/LICENSE"
   (
     cd "$d"
     local mk=(ARCH=arm64 CC="$CC" HOSTCC=gcc AR="$AR" STRIP="$STRIP"
@@ -344,6 +358,37 @@ busybox_config() {
     -e 's/^CONFIG_EXTRA_LDLIBS=.*/CONFIG_EXTRA_LDLIBS="m"/' "$cfg"
 }
 
+list_ripgrep_licenses() (
+  cd "$1"
+  cargo metadata --format-version 1 --locked --filter-platform aarch64-linux-android --features pcre2 \
+    | jq -r '.packages[] | "\(.name) v\(.version)\t\(.manifest_path | rtrimstr("/Cargo.toml"))"' > crate-folders.tsv
+  cargo tree --locked --target aarch64-linux-android --features pcre2 -e normal,no-proc-macro --prefix none --format '{p}' \
+    | sed 's/ (.*//' | LC_ALL=C sort -u > linked-crates.txt
+  local crate folder file
+  while read -r crate; do
+    folder=$(awk -F'\t' -v crate="$crate" '$1 == crate { print $2 }' crate-folders.tsv)
+    printf '==== %s\n\n' "$crate"
+    for file in COPYRIGHT LICENSE LICENSE-MIT LICENSE-WHATWG; do
+      [[ ! -f $folder/$file ]] || { cat "$folder/$file"; echo; }
+    done
+  done < linked-crates.txt
+)
+
+pack_sources() {
+  local staging="$WORK/sources" native licenses i
+  native="$staging/apps/android/native"
+  licenses="$staging/apps/android/shellkit/src/main/assets/licenses"
+  rm -rf "$staging"
+  mkdir -p "$native/work/dl" "$(dirname "$licenses")" "$(dirname "$SOURCES")"
+  cp "$(fetch "$BASH_URL" "$BASH_SHA")" "$(fetch "$BUSYBOX_URL" "$BUSYBOX_SHA")" "$native/work/dl/"
+  for ((i = 1; i <= BASH_PATCHES; i++)); do
+    cp "$(fetch_bash_patch "$i")" "$native/work/dl/"
+  done
+  cp -r "$HERE/build.sh" "$HERE/support.sh" "$HERE/README.md" "$HERE/patches" "$native/"
+  cp -r "$LICENSES" "$licenses"
+  tar -C "$staging" --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -cf - apps | gzip -n > "$SOURCES"
+}
+
 build_in_own_process_so_errexit_holds() { "$HERE/build.sh" --one "$1"; }
 
 main() {
@@ -372,6 +417,8 @@ main() {
       build_in_own_process_so_errexit_holds "$t"
     fi
   done
+
+  pack_sources
 
   for t in "${targets[@]}"; do
     [[ -f $OUT/lib$t.so ]] && check_bin "$t"
