@@ -18,7 +18,13 @@ extension OwnerProblems {
             await accessSources[.agentNotifications]?.refresh()
             let current = await address.wake.findCurrentAddress()
             model.refreshAgents()
-            return .build(state: model.state, agents: model.agents, link: current?.linkReading ?? .noAddress) {
+            return .build(
+                state: model.state,
+                agents: model.agents,
+                link: current?.linkReading ?? .noAddress,
+                isLowPowerOn: WakeReading.isLowPowerOn,
+                backgroundRefresh: WakeReading.backgroundRefresh
+            ) {
                 accessSources[$0]?.findAccess()
             }
         }
@@ -26,14 +32,16 @@ extension OwnerProblems {
         model.onAgentsChange = { [weak self] in self?.checkSoon() }
         address.onLinkStateChange = { [weak self] in self?.checkSoon() }
         address.wake.onAddressEnd = { [weak self] in self?.checkSoon() }
-        NotificationCenter.default.addObserver(
-            forName: UIApplication.didBecomeActiveNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkSoon() }
-        }
+        checkOn([UIApplication.didBecomeActiveNotification] + WakeReading.changes)
         checkSoon()
+    }
+
+    func checkOn(_ names: [Notification.Name]) {
+        for name in names {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.checkSoon() }
+            }
+        }
     }
 }
 
@@ -42,15 +50,19 @@ extension DeviceReading {
         state: OwnerState,
         agents: [AgentSummary],
         link: LinkReading,
+        isLowPowerOn: Bool,
+        backgroundRefresh: BackgroundRefresh,
         findAccess: (IosAbility) -> IosAccess?
     ) -> DeviceReading {
         DeviceReading(
             facts: ProblemFacts(
                 link: link,
                 signedOut: agents.filter { $0.signIn == .signedOut }.map { NamedAgent(id: $0.id, name: $0.name) },
-                accessOff: IosAccess.listRefused(among: AbilityGroup.sort(state.usableDeviceAbilities), findAccess: findAccess)
+                accessOff: IosAccess.listRefused(among: AbilityGroup.sort(state.usableDeviceAbilities), findAccess: findAccess),
+                isLowPowerOn: isLowPowerOn,
+                backgroundRefresh: backgroundRefresh
             ),
-            canTell: !state.pause.isPaused && state.hasFinishedWelcome
+            canTell: state.canTellProblems
         )
     }
 }

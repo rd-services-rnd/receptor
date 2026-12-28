@@ -9,7 +9,7 @@ struct DoctorProviderTests {
     private static let device = DoctorDevice(model: "iPhone18,1", noun: "phone", system: "iOS", systemVersion: "26.2", receptorVersion: "1.2.0")
 
     private static func build(_ facts: ProblemFacts) -> DoctorFacts {
-        DoctorProbe.build(facts, device: device, backgroundRefresh: .on, isLowPowerOn: false, notifications: .denied, canApprove: true)
+        DoctorProbe.build(facts, device: device, notifications: .denied, canApprove: true)
     }
 
     private func run(_ line: String, facts: ProblemFacts) async throws -> CommandOutcome {
@@ -45,9 +45,20 @@ struct DoctorProviderTests {
         #expect(facts.notifications == .denied)
     }
 
+    @Test(arguments: [true, false])
+    func lowPowerModeIsTheReadingHomeShows(isOn: Bool) {
+        #expect(Self.build(ProblemFacts(link: .linked, signedOut: [], accessOff: [], isLowPowerOn: isOn)).isLowPowerOn == isOn)
+    }
+
+    @Test(arguments: BackgroundRefresh.allCases)
+    func backgroundRefreshIsTheReadingHomeShows(refresh: BackgroundRefresh) {
+        let facts = ProblemFacts(link: .linked, signedOut: [], accessOff: [], backgroundRefresh: refresh)
+        #expect(Self.build(facts).backgroundRefresh == refresh)
+    }
+
     @Test func backgroundRefreshFollowsIos() {
-        #expect(DoctorProbe.toBackgroundRefresh(.available) == .on)
-        #expect(DoctorProbe.toBackgroundRefresh(.denied) == .off)
-        #expect(DoctorProbe.toBackgroundRefresh(.restricted) == .restricted)
+        #expect(WakeReading.toBackgroundRefresh(.available) == .on)
+        #expect(WakeReading.toBackgroundRefresh(.denied) == .off)
+        #expect(WakeReading.toBackgroundRefresh(.restricted) == .restricted)
     }
 }

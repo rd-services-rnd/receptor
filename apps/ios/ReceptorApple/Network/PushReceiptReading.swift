@@ -15,8 +15,8 @@ enum PushReceiptReading {
             pushDelayMs: PushReceipt.delayMs(sentAtMs: sentAtMs, receivedAtMs: receivedAtMs),
             isCharging: toCharging(battery.state),
             batteryPercent: PushReceipt.roundBatteryPercent(battery.level),
-            isLowPowerOn: ProcessInfo.processInfo.isLowPowerModeEnabled,
-            backgroundRefresh: DoctorProbe.toBackgroundRefresh(UIApplication.shared.backgroundRefreshStatus)
+            isLowPowerOn: WakeReading.isLowPowerOn,
+            backgroundRefresh: WakeReading.backgroundRefresh
         )
     }
 

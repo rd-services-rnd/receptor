@@ -52,6 +52,14 @@ struct ProblemWordsTests {
         ))
     }
 
+    @Test(arguments: ["phone", "iPad"])
+    func backgroundAppRefreshOffSaysWhatItDoesToAgents(noun: String) {
+        #expect(ProblemWords.buildRefreshOff(deviceNoun: noun) == ProblemWords(
+            title: "Background App Refresh is off",
+            text: "Agents can reach this \(noun) only while Receptor is open."
+        ))
+    }
+
     @Test func theNoticeOfEachKindCarriesTheWordsOfItsCard() {
         let pause = UsagePause(limit: .requestsPerDay, resetAtMs: Self.resetAtMs)
         let facts = ProblemFacts(
@@ -82,15 +90,17 @@ struct ProblemWordsTests {
             .health: .denied, .reminders: .notAsked, .motion: .denied,
         ]
 
-        let reading = DeviceReading.build(state: OwnerFixture.buildState(device: shared), agents: [], link: .linked) { access[$0] }
+        let reading = DeviceReading.build(state: OwnerFixture.buildState(device: shared), agents: [], link: .linked, isLowPowerOn: true, backgroundRefresh: .off) { access[$0] }
 
         #expect(reading.facts.accessOff == [.location])
+        #expect(reading.facts.isLowPowerOn)
+        #expect(reading.facts.backgroundRefresh == .off)
         #expect(reading.canTell)
     }
 
     @Test func nothingIsToldWhilePausedOrBeforeTheWelcomeIsFinished() {
-        let paused = DeviceReading.build(state: OwnerFixture.buildState(pause: .paused(atMs: 1)), agents: [], link: .linked) { _ in nil }
-        let fresh = DeviceReading.build(state: .initial, agents: [], link: .noAddress) { _ in nil }
+        let paused = DeviceReading.build(state: OwnerFixture.buildState(pause: .paused(atMs: 1)), agents: [], link: .linked, isLowPowerOn: true, backgroundRefresh: .off) { _ in nil }
+        let fresh = DeviceReading.build(state: .initial, agents: [], link: .noAddress, isLowPowerOn: true, backgroundRefresh: .off) { _ in nil }
 
         #expect(!paused.canTell)
         #expect(!fresh.canTell)
