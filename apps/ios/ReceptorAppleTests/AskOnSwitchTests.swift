@@ -74,11 +74,14 @@ struct AskOnSwitchTests {
         defer { fixture.temporary.delete() }
         let model = fixture.model
 
-        async let first = model.shareAbility(.camera, with: AgentChoices())
-        async let second = model.shareAbility(.camera, with: AgentChoices())
-        let proofs = await [first, second]
+        var second: OwnerProof?
+        fixture.beforeAccessAnswer = {
+            second = await model.shareAbility(.camera, with: AgentChoices())
+        }
+        let first = await model.shareAbility(.camera, with: AgentChoices())
 
-        #expect(proofs.filter { $0 == .proven }.count == 1)
+        #expect(first == .proven)
+        #expect(second == .notProven(.cancelled))
         #expect(fixture.countAsks(.camera) == 1)
         #expect(fixture.biometric.askCount == 1)
     }

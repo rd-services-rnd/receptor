@@ -5,14 +5,16 @@ import UIKit
 
 struct FakeAccessSource: IosAccessSource {
     let fake: FakeAccess
+    var beforeAnswer: @Sendable () async -> Void = {}
 
     func findAccess() -> IosAccess {
         fake.find()
     }
 
     func askAccess() async -> IosAccess {
-        await Task.yield()
-        return fake.ask()
+        let answer = fake.ask()
+        await beforeAnswer()
+        return answer
     }
 }
 
@@ -29,6 +31,7 @@ final class AskOnSwitchFixture {
     private(set) var askedInOrder: [IosAbility] = []
     private(set) var answerCount = 0
     var isScreenBusy = false
+    var beforeAccessAnswer: @MainActor () async -> Void = {}
     var whileInactive: () -> Void = {}
 
     init(
@@ -53,7 +56,9 @@ final class AskOnSwitchFixture {
             ($0, exceptions[$0] ?? FakeAccess(access, afterAsk: afterAsk))
         })
         model.accessAsker = IosAccessAsker(
-            sources: fakes.mapValues(FakeAccessSource.init(fake:)),
+            sources: fakes.mapValues { fake in
+                FakeAccessSource(fake: fake) { [weak self] in await self?.beforeAccessAnswer() }
+            },
             activity: AppActivityFixture.build(activity) { [weak self] in self?.whileInactive() }
         )
         model.accessAsker.onAnswer = { [weak self] in self?.noteAnswer() }
