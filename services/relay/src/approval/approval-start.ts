@@ -20,7 +20,7 @@ export interface StartedApproval {
 export async function canChoose({ env, session: { accountId } }: ApprovalRequest, phones: string[], chosen: string[]): Promise<boolean> {
   if (chosen.length === 0 || new Set(chosen).size !== chosen.length) return false;
   if (!chosen.every((id) => ID_RE.test(id) && phones.includes(id))) return false;
-  return (await Promise.all(chosen.map((id) => canApprove(env, accountId, id)))).every(Boolean);
+  return (await Promise.all(chosen.map((id) => canApprove(env, accountId, id, { allowWake: true })))).every(Boolean);
 }
 
 export async function buildProfile({ secret }: Pick<ApprovalRequest, "secret">, { id, key }: Pick<ApprovalAccess, "id" | "key">, agent: AgentRequest): Promise<Profile> {

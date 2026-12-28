@@ -45,7 +45,7 @@ export interface CallWatcher {
 export class GatewaySockets {
   constructor(
     private readonly ctx: DurableObjectState,
-    private readonly sendToPhone: (frame: string | ArrayBuffer, purpose?: GatewayPurpose) => boolean,
+    private readonly sendToPhone: (frame: string | ArrayBuffer, purpose?: GatewayPurpose, approval?: boolean) => boolean,
     private readonly nowMs: () => number = Date.now,
     private readonly watcher: CallWatcher,
   ) {}
@@ -141,7 +141,7 @@ export class GatewaySockets {
     if (input.kind === "too-large") return this.closeEnded(ws, id, CallEnd.Failed, GatewayClose.FrameTooLarge, "too large");
     if (input.kind === "wrong") return this.closeEnded(ws, id, CallEnd.Failed, GatewayClose.WrongRequest, "wrong request");
     if (input.kind === "credit") return this.forwardCredit(ws, id, input.bytes);
-    if (!this.sendToPhone(input.frame, state.purpose)) return this.closeEnded(ws, id, CallEnd.Offline, GatewayClose.PhoneOffline, "offline");
+    if (!this.sendToPhone(input.frame, state.purpose, input.approval)) return this.closeEnded(ws, id, CallEnd.Offline, GatewayClose.PhoneOffline, "offline");
     if (!state.isSent) ws.serializeAttachment({ ...state, isSent: true, socketOpenedAtMs: this.watcher.findPhoneSocketOpenedAtMs() } satisfies RequestState);
     return this.addBytes(ws, id, countFrameBytes(input.frame));
   }
