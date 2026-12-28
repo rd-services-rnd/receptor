@@ -43,13 +43,30 @@ class ConnectClientTest {
         )
     }
 
-    @Test fun claudeAddsACustomConnectorFromSettings() {
+    @Test fun claudeAddsACustomConnectorFromItsConnectorsPage() {
         val steps = ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("In Claude, open Settings, then Connectors, then Add custom connector.", "Paste this address:"),
+            listOf("Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"),
             steps.beforeAddress,
         )
-        assertEquals(listOf("Choose Connect."), steps.afterAddress)
+        assertEquals(listOf("Choose Continue, then Add."), steps.afterAddress)
+    }
+
+    @Test fun claudesLinkFillsInTheAddressOfThisPhone() {
+        val link = (ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough).link!!
+        assertEquals("Add custom connector", link.label)
+        assertEquals("Claude asks you to check the address first.", link.note)
+        assertEquals(
+            "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor" +
+                "&connectorUrl=https%3A%2F%2Fmcp.receptor.sh%2Fmcp",
+            link.toUrl("https://mcp.receptor.sh/mcp"),
+        )
+        assertTrue(link.toUrl("https://a.example/mcp?x=1&modal=y").endsWith("&connectorUrl=https%3A%2F%2Fa.example%2Fmcp%3Fx%3D1%26modal%3Dy"))
+    }
+
+    @Test fun claudesReconnectLinkOpensItsConnectorsWithoutTheAddress() {
+        val link = ConnectClient.CLAUDE.reconnectSteps.link!!
+        assertEquals("https://claude.ai/customize/connectors", link.toUrl("https://mcp.receptor.sh/mcp"))
     }
 
     @Test fun chatGptAddsACustomMcpServerFromPlugins() {
@@ -112,10 +129,10 @@ class ConnectClientTest {
         assertEquals(
             ReconnectSteps(
                 steps = listOf(
-                    "In Claude, open Settings, then Connectors.",
-                    "Choose your Receptor connector, then Reconnect.",
+                    "Choose your Receptor connector.",
+                    "Choose Connect. If you don't see it, choose Disconnect first.",
                 ),
-                note = "On mobile, if you don't see Reconnect, open claude.ai in a browser.",
+                link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
             ),
             ConnectClient.CLAUDE.reconnectSteps,
         )
@@ -133,7 +150,7 @@ class ConnectClientTest {
         )
         ConnectClient.entries.forEach { client ->
             assertTrue(client.reconnectSteps.steps.all { it.isNotBlank() }, client.name)
-            if (client != ConnectClient.CLAUDE) assertNull(client.reconnectSteps.note, client.name)
+            if (client != ConnectClient.CLAUDE) assertNull(client.reconnectSteps.link, client.name)
         }
     }
 

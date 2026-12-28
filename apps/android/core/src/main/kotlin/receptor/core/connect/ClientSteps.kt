@@ -1,7 +1,11 @@
 package receptor.core.connect
 
 sealed interface ClientSteps {
-    data class Walkthrough(val beforeAddress: List<String>, val afterAddress: List<String>) : ClientSteps
+    data class Walkthrough(
+        val beforeAddress: List<String>,
+        val afterAddress: List<String>,
+        val link: AppLink? = null,
+    ) : ClientSteps
 
     class Command(val intro: String, val toCommand: (String) -> String, val signIn: String) : ClientSteps
 
