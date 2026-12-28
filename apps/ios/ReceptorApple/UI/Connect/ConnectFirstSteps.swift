@@ -10,7 +10,8 @@ struct ConnectFirstSteps: View {
         NumberedSteps(lines: steps.beforeValue, isNumbered: isNumbered)
         ConnectValue(
             value: app.buildValue(address: url),
-            copyTitle: app == .claudeCode ? "Copy command" : AddressText.copyAddress
+            copyTitle: app == .claudeCode ? "Copy command" : AddressText.copyAddress,
+            copyKind: app.buildAddLink(address: url) == nil ? .ink : .outline
         )
         NumberedSteps(lines: steps.afterValue, isNumbered: isNumbered, firstNumber: steps.beforeValue.count + 1)
     }
@@ -23,12 +24,13 @@ struct ConnectFirstSteps: View {
 struct ConnectValue: View {
     let value: String
     let copyTitle: String
+    let copyKind: CapsuleKind
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dimens.itemGap) {
             CodeText(value: value)
                 .accessibilityIdentifier(ScreenIds.connectAddress)
-            CopyButton(value: value, title: copyTitle, isPrimary: true)
+            CopyButton(value: value, title: copyTitle, capsule: copyKind)
         }
         .padding(.vertical, Dimens.labelGap)
         .listRowSeparator(.hidden, edges: .top)

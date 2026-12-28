@@ -7,6 +7,10 @@ struct ConnectReconnectSteps: View {
 
     var body: some View {
         let reconnect = app.reconnectSteps
+        let link = app.reconnectLink
+        if let link {
+            ConnectLinkRow(link: link)
+        }
         NumberedSteps(lines: reconnect.steps, isNumbered: reconnect.steps.count > 1)
         if let note = reconnect.note {
             Text(note)
@@ -14,7 +18,7 @@ struct ConnectReconnectSteps: View {
                 .foregroundStyle(ReceptorPalette.text2)
         }
         DisclosureGroup("Need the address?") {
-            ConnectValue(value: url, copyTitle: AddressText.copyAddress)
+            ConnectValue(value: url, copyTitle: AddressText.copyAddress, copyKind: link == nil ? .ink : .outline)
         }
         .font(ReceptorType.body)
         .foregroundStyle(ReceptorPalette.text)

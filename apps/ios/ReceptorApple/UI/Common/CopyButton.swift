@@ -5,13 +5,13 @@ struct CopyButton: View {
     let value: String
     var identifier = ScreenIds.connectCopy
     var title = "Copy"
-    var isPrimary = false
+    var capsule: CapsuleKind?
     @State private var isCopied = false
 
     var body: some View {
         Group {
-            if isPrimary {
-                button.buttonStyle(CapsuleButtonStyle(kind: .ink))
+            if let capsule {
+                button.buttonStyle(CapsuleButtonStyle(kind: capsule))
             } else {
                 button.labelStyle(PillLabelStyle()).buttonStyle(PillButtonStyle())
             }

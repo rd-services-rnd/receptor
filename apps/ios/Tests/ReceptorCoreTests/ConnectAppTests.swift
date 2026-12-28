@@ -21,11 +21,46 @@ import Testing
         ])
     }
 
-    @Test func claudeAddsACustomConnectorFromSettings() {
+    @Test func claudeAddsACustomConnectorWithTheAddressFilledIn() throws {
+        let link = try #require(ConnectApp.claude.buildAddLink(address: Self.url))
+        #expect(link.title == "Add custom connector")
+        #expect(link.note == "Claude asks you to check the address first.")
+        #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
+            + "&connectorName=Receptor&connectorUrl=https%3A%2F%2Fexample.org%2Fmcp")
+    }
+
+    @Test(arguments: ["https://example.org/p/a-b_c/mcp", "https://example.org/mcp?a=1&connectorName=Other#top", "https://example.org/a b%2F+/é"])
+    func claudeReadsBackExactlyTheAddress(address: String) throws {
+        let link = try #require(ConnectApp.claude.buildAddLink(address: address))
+        let items = try #require(URLComponents(url: link.url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items == [
+            URLQueryItem(name: "modal", value: "add-custom-connector"),
+            URLQueryItem(name: "connectorName", value: "Receptor"),
+            URLQueryItem(name: "connectorUrl", value: address),
+        ])
+        #expect(link.url.fragment() == nil)
+    }
+
+    @Test func claudeAlsoHasStepsForAComputer() {
         #expect(ConnectApp.claude.steps == ConnectSteps(
-            beforeValue: ["In Claude, open Settings, then Connectors, then Add custom connector.", "Paste this address:"],
-            afterValue: ["Choose Connect."]
+            heading: "On a computer",
+            beforeValue: ["Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"],
+            afterValue: ["Choose Continue, then Add."]
         ))
+    }
+
+    @Test func claudeReconnectsFromItsConnectorsPage() throws {
+        let link = try #require(ConnectApp.claude.reconnectLink)
+        #expect(link.title == "Open Claude connectors")
+        #expect(link.note == nil)
+        #expect(link.url.absoluteString == "https://claude.ai/customize/connectors")
+    }
+
+    @Test(arguments: ConnectApp.allCases.filter { $0 != .claude })
+    func theOtherAppsHaveNoLinkAndNoHeading(app: ConnectApp) {
+        #expect(app.buildAddLink(address: Self.url) == nil)
+        #expect(app.reconnectLink == nil)
+        #expect(app.steps.heading == nil)
     }
 
     @Test func chatGptAddsACustomMcpServerFromPlugins() {
@@ -51,8 +86,7 @@ import Testing
 
     @Test func everyAppSaysHowToSignInAgainWithTheServerItAlreadyHas() {
         #expect(ConnectApp.claude.reconnectSteps == ReconnectSteps(
-            steps: ["In Claude, open Settings, then Connectors.", "Choose your Receptor connector, then Reconnect."],
-            note: "On mobile, if you don’t see Reconnect, open claude.ai in a browser."
+            steps: ["Choose your Receptor connector.", "Choose Connect. If you don’t see it, choose Disconnect first."]
         ))
         #expect(ConnectApp.chatGpt.reconnectSteps == ReconnectSteps(
             steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."]
