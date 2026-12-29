@@ -3876,6 +3876,42 @@
       }
     },
     {
+      "name": "get_app_usage_summary",
+      "title": "Get daily app use",
+      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "First day, such as 2026-10-14. Defaults to a week ago. Android keeps only the last several days."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get daily app use",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "usage summary",
+        "mayNeedUpdate": true,
+        "arguments": {
+          "from": "since"
+        }
+      }
+    },
+    {
       "name": "list_app_usage_events",
       "title": "List app use",
       "description": "Lists when apps were opened and closed. Android only.",

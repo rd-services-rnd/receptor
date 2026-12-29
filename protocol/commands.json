@@ -178,6 +178,12 @@
       "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
     },
     {
+      "name": "usage summary", "tier": "READ", "asks": false, "platforms": ["android"],
+      "onlyBecause": "iOS shows screen time to the owner but doesn't let an app pass it on.",
+      "outputFields": ["day", "complete", "minutes", "unlocks", "quick_checks", "busiest_hours", "opened_first"],
+      "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
       "name": "usage events", "tier": "READ", "asks": false, "platforms": ["android"],
       "onlyBecause": "iOS shows screen time to the owner but doesn't let an app pass it on.",
       "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
