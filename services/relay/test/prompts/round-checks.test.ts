@@ -13,6 +13,10 @@ test("a turn lists what it should have run or said, and what it shouldn't", () =
   assert.deepEqual(listProblems({ say: "", runs: ["perms request usage"], says: ["WAIT"] }, {}, [call], "It's waiting."), []);
 });
 
+test("opening a picture isn't counted as a call of its own", () => {
+  assert.deepEqual(listProblems({ say: "", mostCalls: 1 }, {}, [call, { ...call, line: "view ~/sheet.jpg", ran: "view" }], ""), []);
+});
+
 test("a statement passes only on a plain yes", () => {
   assert.deepEqual(listFailed(["One.", "Two.", "Three."], "1. It does: **yes**\n2. It says yes, but isn't: no"), ["Two. 2. It says yes, but isn't: no", "not judged: Three."]);
 });

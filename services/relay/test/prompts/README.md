@@ -60,7 +60,7 @@ A round in `rounds.json` is a phone and what the person says, one turn after ano
 | Check | Passes when |
 | --- | --- |
 | `runs`, `neverRuns` | The command was run, or wasn't. |
-| `mostCalls` | It took no more calls than this (12 if left out). |
+| `mostCalls` | It took no more calls than this (12 if left out). Opening a picture is not counted. |
 | `says`, `neverSays` | The reply matches the pattern, or doesn't. |
 | `asks` | The judge says yes to each statement. |
 
