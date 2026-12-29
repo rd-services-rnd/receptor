@@ -38,19 +38,25 @@ struct PermissionRequestView: View {
     var body: some View {
         CardScreen {
             ScreenHeading(title: title).cardTextInset()
-            AgentWordsSection(title: "Why \(agent.name) is asking", words: request.words)
-            if !refused.isEmpty {
-                AccessOffCard(words: .buildRefused(refused, canShareOthers: !offered.isEmpty))
-            }
             if !offered.isEmpty {
                 Card {
                     ForEach(offered, id: \.self) { ability in
                         if ability != offered.first {
                             Divider()
                         }
-                        row(ability).cardRow()
+                        VStack(alignment: .leading, spacing: Dimens.labelGap) {
+                            row(ability)
+                            FullAccessNote(abilities: [ability], agentName: agent.name, isReadOnly: isReadOnly)
+                        }
+                        .cardRow()
                     }
                 }
+            }
+            if !refused.isEmpty {
+                AccessOffCard(words: .buildRefused(refused, others: offered))
+            }
+            AgentWordsSection(title: "\(agent.name) says", words: request.words)
+            if !offered.isEmpty {
                 Text("Only \(agent.name) gets this, and what it reads is sent to \(agent.name). You can turn it off at any time.")
                     .font(ReceptorType.second)
                     .foregroundStyle(ReceptorPalette.text2)
@@ -79,7 +85,11 @@ struct PermissionRequestView: View {
     }
 
     private var title: String {
-        only.map(ShareText.buildTitle) ?? "What would you like \(agent.name) to use?"
+        "\(agent.name) asks for access"
+    }
+
+    private var isReadOnly: Bool {
+        ModeOption.find(agent.access.record.view) == .readOnly
     }
 
     private var refused: [IosAbility] {
