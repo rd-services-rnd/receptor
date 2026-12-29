@@ -1022,7 +1022,7 @@
     {
       "name": "find_photos",
       "title": "Find photos",
-      "description": "Finds photos among the ones the owner chose to share. It can search by what is in the picture or by words visible in it. Use view_photo to look at a result.",
+      "description": "Finds photos among the ones the owner chose to share. It can search by what is in the picture or by words visible in it. Use view_photo to look at a result. If subject search is off or unfinished, look through recent photos instead: ask for 48, open them with view_photo_sheet, then use the last photo's time as `to` for the next 48. Stop after three sheets and say how many photos you looked at.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3297,7 +3297,7 @@
     {
       "name": "view_photo_sheet",
       "title": "View photos together",
-      "description": "Shows several photos as one numbered picture, so you can pick between them.",
+      "description": "Shows several photos as one numbered picture, so you can look through up to 48 at once.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3311,8 +3311,8 @@
             "items": {
               "type": "string"
             },
-            "minItems": 1,
-            "maxItems": 30
+            "minItems": 2,
+            "maxItems": 48
           }
         },
         "required": [
@@ -3725,7 +3725,7 @@
     {
       "name": "read_sensor",
       "title": "Read a phone sensor",
-      "description": "Reads one sensor once, or records it for a short time.",
+      "description": "Reads one sensor once, or records it for a short time. On iPhone, pedometer with days gives the steps for each recent complete day.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3753,6 +3753,12 @@
               "fastest"
             ],
             "default": "normal"
+          },
+          "days": {
+            "type": "integer",
+            "description": "iPhone pedometer only: total steps for each of this many recent complete days. Leave out seconds and rate.",
+            "minimum": 1,
+            "maximum": 7
           }
         },
         "required": [
@@ -3776,7 +3782,8 @@
             "flag": "duration",
             "unit": "s"
           },
-          "rate": "rate"
+          "rate": "rate",
+          "days": "days"
         },
         "waits": "seconds"
       }
