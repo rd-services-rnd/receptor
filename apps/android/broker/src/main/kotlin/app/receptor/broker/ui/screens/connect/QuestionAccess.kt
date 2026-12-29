@@ -62,7 +62,8 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
     val resumed = rememberResumeCount()
     val question = remember(tick, resumed) { findPendingQuestion(app) }
     val hasAccess = remember(tick, resumed, question) { SignInOffer.find(app) != null }
-    var hasEnough by remember(question, resumed) { mutableStateOf<Boolean?>(null) }
+    var hasEnough by rememberSaveable(question) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(resumed) { if (hasEnough == false) hasEnough = null }
     val agent = (step as? ConnectStep.AddClient)?.client ?: ConnectClient.OTHER
     val stage = QuestionStep.decide(question, hasAccess, hasEnough)
     if (stage == QuestionStep.READY || question == null) return content()
@@ -81,7 +82,7 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
             else -> AllowAccess(app, tick, R.string.setup_usage_title, R.string.setup_usage_line, GrantStep(GrantKind.USAGE_ACCESS), question.ability, agent.agentName, up, connectWithout)
         }
         QuestionStep.CHECK_DAYS -> {
-            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
+            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question) {
                 hasEnough = BrokerLog.catchAndRecordFailureRethrowingCancellation("Recent days could not be counted") {
                     hasEnoughDays(app, question.healthType.orEmpty())
                 }.getOrDefault(true)
