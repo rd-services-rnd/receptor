@@ -18,7 +18,8 @@ public enum StepDays {
     public static let keptMs: Int64 = 7 * 86_400_000
     public static let emptyText = "(no complete days with steps)"
     public static let sourceNote = "Note: this is the iPhone's own count. Steps taken with only a watch aren't in it. "
-        + "Today and days without a count are left out."
+        + "Today and days without a full count are left out. "
+        + "iOS keeps only the last \(mostDays) days, so the oldest is usually one of them."
     static let tooFewDays = "fewer than \(enoughDays) complete days, so there isn't enough yet for an average."
     static let option = "days"
 
