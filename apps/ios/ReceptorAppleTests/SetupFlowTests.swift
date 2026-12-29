@@ -111,25 +111,28 @@ struct SetupFlowTests {
         #expect(fixture.model.setupProgress == .empty)
     }
 
-    @Test func anUpdatePartWayThroughKeepsWhatWasShared() async throws {
+    @Test func anUpdatePartWayWithNoAgentStartsSetUpAndKeepsWhatWasShared() async throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }
-        fixture.connect(["earlier": [.contacts]], device: [.contacts])
-        let earlier = fixture.model.state
-        fixture.save(OwnerState(
-            hasFinishedWelcome: false,
-            pause: earlier.pause,
-            deviceAbilities: earlier.deviceAbilities,
-            agents: earlier.agents
-        ))
-        #expect(!fixture.model.setupProgress.isStarted)
+        fixture.save(OwnerState(hasFinishedWelcome: false, pause: .on, deviceAbilities: [.contacts], agents: [:]))
+        #expect(!fixture.model.state.isSetUp)
 
         #expect(try await connect(fixture, question: Self.photos) == .proven)
 
         #expect(fixture.model.state.usableDeviceAbilities == [.contacts, .photos])
-        #expect(fixture.model.findAgent("earlier")?.access.abilities == [.contacts])
-        #expect(fixture.model.agents.count == 2)
+        #expect(fixture.model.agents.map(\.access.abilities) == [[.photos]])
         #expect(fixture.askedInOrder == [.photos])
+    }
+
+    @Test func anOwnerWithAnAgentIsSetUpEvenIfTheWelcomeNeverFinished() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(Self.photos)
+        fixture.connect(["earlier": [.contacts]], device: [.contacts])
+        fixture.save(fixture.model.state.with(hasFinishedWelcome: false))
+
+        #expect(fixture.model.state.isSetUp)
+        #expect(fixture.model.setupProgress == .empty)
     }
 
     @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {

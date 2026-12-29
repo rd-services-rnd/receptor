@@ -19,12 +19,12 @@ struct SectionTitle: View {
             }
         }
         .textCase(nil)
-        .sectionTitleInsets()
+        .sectionTitleInsets(verticalPt: link == nil || textSize.isAccessibilitySize ? Dimens.labelGap : 0)
     }
 }
 
 extension View {
-    func sectionTitleInsets() -> some View {
-        listRowInsets(EdgeInsets(top: Dimens.labelGap, leading: Dimens.unit, bottom: Dimens.labelGap, trailing: Dimens.unit))
+    func sectionTitleInsets(verticalPt: CGFloat = Dimens.labelGap) -> some View {
+        listRowInsets(EdgeInsets(top: verticalPt, leading: Dimens.unit, bottom: verticalPt, trailing: Dimens.unit))
     }
 }

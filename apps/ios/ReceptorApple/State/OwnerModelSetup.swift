@@ -2,7 +2,7 @@ import ReceptorCore
 
 extension OwnerModel {
     var setupProgress: SetupProgress {
-        guard !state.hasFinishedWelcome else {
+        guard !state.isSetUp else {
             return .empty
         }
         return setupStore?.find() ?? .empty

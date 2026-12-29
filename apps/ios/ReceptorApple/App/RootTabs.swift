@@ -175,7 +175,7 @@ struct RootTabs: View {
     }
 
     private var isWelcomeShown: Bool {
-        !model.state.hasFinishedWelcome && !isWelcomeDeferred
+        !model.state.isSetUp && !isWelcomeDeferred
     }
 
     private var welcomeBinding: Binding<Bool> {

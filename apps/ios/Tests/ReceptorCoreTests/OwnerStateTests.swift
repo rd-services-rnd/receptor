@@ -18,6 +18,13 @@ struct OwnerStateTests {
         try IosCommandCall.parse(argv: argv)
     }
 
+    @Test func anOwnerIsSetUpOnceTheWelcomeEndsOrAnAgentConnects() {
+        let agent = AgentAccess(record: .build(.careful), abilities: [], pause: .on)
+        #expect(!OwnerState.initial.isSetUp)
+        #expect(OwnerState.initial.with(hasFinishedWelcome: true).isSetUp)
+        #expect(OwnerState.initial.with(agents: ["a": agent]).isSetUp)
+    }
+
     @Test func turningADeviceAbilityOnNeedsBiometricAndOffDoesNot() {
         let state = stateWithAgent()
         #expect(state.planShare(.photos, with: []).needsBiometric)

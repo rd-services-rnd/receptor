@@ -24,7 +24,9 @@ struct SectionLinkButton: View {
     var body: some View {
         Button(action: link.action) {
             Text(link.title)
-                .contentShape(TouchArea(sideGap: Dimens.itemGap))
+                .frame(minWidth: Dimens.pillTouch, minHeight: Dimens.pillTouch, alignment: .trailing)
+                .padding(.leading, Dimens.itemGap)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .font(ReceptorType.body)

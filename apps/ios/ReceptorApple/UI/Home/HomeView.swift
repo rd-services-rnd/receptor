@@ -63,7 +63,7 @@ struct HomeView: View {
         if access == .unreachable(.notLinked) {
             NotLinkedCard { open(.address) }
         }
-        if !model.state.hasFinishedWelcome {
+        if !model.state.isSetUp {
             SetupBanner(onContinue: actions.showWelcome)
         }
         if let ask = model.pendingAsk {
@@ -80,7 +80,7 @@ struct HomeView: View {
             SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
         }
         ProblemCards(showActivity: actions.showActivity)
-        if problems.areNoticesRefused, model.state.hasFinishedWelcome {
+        if problems.areNoticesRefused, model.state.isSetUp {
             NoticesOffCard()
         }
         if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
