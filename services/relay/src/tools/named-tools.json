@@ -1590,7 +1590,7 @@
     {
       "name": "get_daily_health",
       "title": "Get daily health totals",
-      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. A day with no value has no record, which isn't zero. For an average, leave out those days and today, and say how many days you used. With fewer than three, say there isn't enough yet.",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. A day with no value has no record, which isn't zero. For an average, leave out those days and today, use the last 7 complete days unless the person names a period, and say which days you used. With fewer than three, say there isn't enough yet.",
       "inputSchema": {
         "type": "object",
         "properties": {
