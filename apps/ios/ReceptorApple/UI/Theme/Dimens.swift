@@ -19,8 +19,6 @@ enum Dimens {
     static let groupRadius: CGFloat = 20
     static let codeRadius: CGFloat = 12
     static let fade: CGFloat = 96
-    static let consentMark: CGFloat = 176
-    static let consentMarkSmallest: CGFloat = 48
     static let hairline: CGFloat = 1
     static let bandWidth: CGFloat = 4
     static let bandHeight: CGFloat = 20

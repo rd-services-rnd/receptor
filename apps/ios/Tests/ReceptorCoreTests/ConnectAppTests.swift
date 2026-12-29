@@ -9,6 +9,9 @@ import Testing
         #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "An app that accepts an MCP address"])
         #expect(ConnectApp.allCases.map(\.heading) == ["Add to Claude", "Add to ChatGPT", "Add to Claude Code", "Add an MCP address"])
         #expect(ConnectApp.other.waiting == "Waiting for sign-in")
+        #expect(ConnectApp.allCases.map(\.signInHeading) == [
+            "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
+        ])
     }
 
     @Test func theChoiceIsStoredUnderTheSameWordsAsBefore() {

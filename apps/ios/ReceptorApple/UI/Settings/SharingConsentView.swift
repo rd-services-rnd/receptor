@@ -33,7 +33,7 @@ struct SharingConsentView: View {
     @ViewBuilder
     private var actions: some View {
         if consent.saveFailed {
-            Text(FirstRunConsentCopy.saveFailure)
+            Text(SharingConsentCopy.saveFailure)
         }
         Button("Allow") { choose(.allow) }
             .buttonStyle(CapsuleButtonStyle(kind: .ink))

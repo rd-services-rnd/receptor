@@ -7,29 +7,25 @@ struct ConnectView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var reconnectingId: String?
+    var startsWithSignIn = false
     @State private var wait: ConnectWait?
     @State private var completed: SignInResult?
     @State private var hasLoaded = false
     @State private var isAlreadyAdded = false
 
     var body: some View {
-        Group {
-            if consent.choice != .allow {
-                SharingConsentView(isConnecting: true)
-            } else if let completed {
-                SignInConnectedView(result: completed) {
-                    leave()
-                }
-            } else if !hasLoaded {
-                ProgressView()
-            } else if case .ready(let url, true, _) = hosted.progress {
-                steps(url)
-            } else {
-                AddressView(isConnecting: true, selected: wait?.app)
-            }
-        }
+        content
         .navigationTitle("Connect an agent")
         .toolbarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(canChangeApp)
+        .toolbar {
+            if canChangeApp {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Back", systemImage: "chevron.backward") { wait = nil }
+                        .accessibilityIdentifier(ScreenIds.connectBack)
+                }
+            }
+        }
         .task {
             await hosted.refresh()
             if !hasLoaded {
@@ -39,7 +35,6 @@ struct ConnectView: View {
                 } else if let returned {
                     startWaiting(for: returned)
                 }
-                isAlreadyAdded = reconnectingId != nil
             }
             hasLoaded = true
         }
@@ -47,8 +42,36 @@ struct ConnectView: View {
         .screenId(ScreenIds.connect)
     }
 
+    @ViewBuilder
+    private var content: some View {
+        if let completed {
+            SignInConnectedView(result: completed) {
+                leave()
+            }
+        } else if !hasLoaded {
+            ProgressView()
+        } else {
+            switch page {
+            case .chooseApp: chooser
+            case .signIn: AddressView(isConnecting: true, selected: wait?.app)
+            case .allowSharing: SharingConsentView(isConnecting: true)
+            case .steps(let app, let url): steps(app, url: url)
+            }
+        }
+    }
+
+    private var page: ConnectPage {
+        .decide(
+            progress: hosted.progress,
+            app: wait?.app,
+            startsWithSignIn: startsWithSignIn,
+            isSharingAllowed: consent.choice == .allow
+        )
+    }
+
     private func startWaiting(for app: ConnectApp) {
         wait = ConnectWait(app: app, earlierSignInId: model.redeemedSignIn)
+        isAlreadyAdded = reconnectingId != nil
     }
 
     private func endWaitIfFinished() {
@@ -60,7 +83,7 @@ struct ConnectView: View {
     }
 
     private var canChangeApp: Bool {
-        wait != nil && reconnectingId == nil
+        wait != nil && reconnectingId == nil && completed == nil
     }
 
     private func leave() {
@@ -75,55 +98,41 @@ struct ConnectView: View {
         completed = SignInResult(name: agent.name, mode: mode, abilities: AbilityGroup.sort(agent.access.abilities))
     }
 
-    private func steps(_ url: String) -> some View {
+    private func steps(_ app: ConnectApp, url: String) -> some View {
         List {
-            if let app = wait?.app {
-                instructions(app, url: url)
-                waiting(app)
-            } else {
-                chooser(url)
-            }
+            instructions(app, url: url)
+            waiting(app)
         }
-        .receptorList(startsWith: wait == nil ? .card : .bareRow)
-        .navigationBarBackButtonHidden(canChangeApp)
-        .toolbar {
-            if canChangeApp {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Back", systemImage: "chevron.backward") { wait = nil }
-                        .accessibilityIdentifier(ScreenIds.connectBack)
-                }
-            }
-        }
+        .receptorList(startsWith: .bareRow)
         .onAppear {
-            model.setPairingApp(wait?.app, reconnecting: reconnectingId)
+            model.setPairingApp(app, reconnecting: reconnectingId)
             endWaitIfFinished()
-        }
-        .onChange(of: wait?.app) { _, next in
-            isAlreadyAdded = reconnectingId != nil
-            model.setPairingApp(next, reconnecting: reconnectingId)
         }
         .onDisappear { model.setPairingApp(nil) }
     }
 
-    @ViewBuilder
-    private func chooser(_ url: String) -> some View {
-        Section {
-            CodeText(value: url)
-                .accessibilityIdentifier(ScreenIds.connectAddress)
-        } header: {
-            SectionTitle(title: AddressText.title)
-        }
-        Section {
-            ForEach(ConnectApp.allCases) { app in
-                ChevronButton(action: { startWaiting(for: app) }) {
-                    Text(app.label)
-                        .foregroundStyle(ReceptorPalette.text)
+    private var chooser: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    ScreenHeading(title: "Which AI app do you use?")
+                    Text("We’ll show you how to add Receptor to it.")
+                        .font(ReceptorType.body)
+                        .foregroundStyle(ReceptorPalette.text2)
                 }
-                .accessibilityIdentifier(ScreenIds.connectApp(app.rawValue))
+                .bareRow()
             }
-        } header: {
-            SectionTitle(title: "Which app?")
+            Section {
+                ForEach(ConnectApp.allCases) { app in
+                    ChevronButton(action: { startWaiting(for: app) }) {
+                        Text(app.label)
+                            .foregroundStyle(ReceptorPalette.text)
+                    }
+                    .accessibilityIdentifier(ScreenIds.connectApp(app.rawValue))
+                }
+            }
         }
+        .receptorList(startsWith: .bareRow)
     }
 
     @ViewBuilder

@@ -84,19 +84,27 @@ struct AddressView: View {
         }
     }
 
+    @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
+        if isConnecting {
+            ConnectSignInSections(
+                app: selected,
+                refusal: refusal,
+                isDisabled: isAsking || address.isPaused,
+                onContinue: signIn
+            )
+        } else {
+            getAddressSection(refusal: refusal)
+        }
+    }
+
+    private func getAddressSection(refusal: SignInRefusal?) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Dimens.itemGap) {
                 Text("Get a Receptor address")
                     .font(ReceptorType.title)
                 Text(AddressText.about)
-                DisclosureGroup("Learn more") {
-                    Text(AddressText.disclosure)
-                        .font(ReceptorType.second)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(ReceptorPalette.text)
-                .disclosureGroupStyle(.openingRow)
+                AddressDisclosure()
                 if let refusal {
                     ProofErrorRow(message: AddressText.signInRefused(refusal))
                 }

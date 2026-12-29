@@ -18,8 +18,8 @@ struct LaunchView: View {
         switch launcher.startup {
         case .started(let assembly):
             Group {
-                if assembly.consent.choice == nil {
-                    FirstRunConsentView()
+                if assembly.consent.choice == nil, assembly.model.state.hasFinishedWelcome {
+                    SharingConsentView()
                 } else {
                     RootTabs(notifier: assembly.requestNotifier, openAccess: assembly.openAccess)
                 }

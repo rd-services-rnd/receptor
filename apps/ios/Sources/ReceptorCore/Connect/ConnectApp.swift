@@ -19,6 +19,10 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Add an MCP address" : "Add to \(label)"
     }
 
+    public var signInHeading: String {
+        self == .other ? "Sign in to connect your app" : "Sign in to connect \(label)"
+    }
+
     public var waiting: String {
         self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
     }

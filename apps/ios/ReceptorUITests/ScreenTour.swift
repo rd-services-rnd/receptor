@@ -27,10 +27,6 @@ struct ScreenTour {
         let app = XCUIApplication()
         app.launchArguments += languageArguments
         app.launch()
-        let consent = app.buttons["consent.continue"]
-        if consent.waitForExistence(timeout: 2) {
-            consent.tap()
-        }
         return ScreenTour(app: app, test: test)
     }
 

@@ -7,17 +7,18 @@ final class OwnerScreensTests: XCTestCase {
     }
 
     @MainActor
-    func testAllowingSharingContinuesConnecting() {
+    func testConnectingAsksWhichAppThenSaysWhatIsSharedBeforeSigningIn() {
         let tour = ScreenTour.launch(self)
         tour.skipWelcome()
-        tour.tap(ScreenIds.homeSettings)
-        tour.tap("Data sharing with AI")
-        tour.tap("Don’t allow")
-        tour.requireShown(ScreenIds.settingsVersion)
-        tour.goBack()
         tour.tap(ScreenIds.homeConnect)
-        tour.tap("Allow")
+        tour.snap("connect-apps")
+        tour.tap(ScreenIds.connectApp("claude"))
         tour.requireShown(ScreenIds.addressSignIn)
+        tour.requireText("Sign in to connect Claude")
+        tour.requireText("What they read goes to the AI service you connect.")
+        tour.snap("connect-sign-in")
+        tour.tap(ScreenIds.connectBack)
+        tour.requireShown(ScreenIds.connectApp("claude"))
     }
 
     @MainActor
