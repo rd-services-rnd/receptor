@@ -2,8 +2,7 @@ import SwiftUI
 
 struct SectionTitle: View {
     let title: String
-    var seeAll: (() -> Void)?
-    var seeAllId: String?
+    var link: SectionLink?
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -15,11 +14,8 @@ struct SectionTitle: View {
                 .font(ReceptorType.sectionTitle)
                 .foregroundStyle(ReceptorPalette.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let seeAll {
-                Button("See all", action: seeAll)
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text2)
-                    .accessibilityIdentifier(seeAllId ?? "")
+            if let link {
+                SectionLinkButton(link: link)
             }
         }
         .textCase(nil)
