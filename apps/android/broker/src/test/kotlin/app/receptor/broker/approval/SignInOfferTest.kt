@@ -5,7 +5,9 @@ import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import receptor.core.abilities.AbilityId
 import receptor.core.connect.FirstQuestion
 import receptor.core.shared.SharedFiles
@@ -48,6 +50,12 @@ class SignInOfferTest {
     }
 
     @Test fun `help me choose offers nothing`() = assertNull(build(FirstQuestion.HELP_ME_CHOOSE))
+
+    @Test fun `the short page is only for an agent that gets nothing else`() {
+        val offer = SignInOffer(AbilityId.USAGE)
+        assertTrue(offer.isAllOf(setOf(AbilityId.USAGE)))
+        assertFalse(offer.isAllOf(setOf(AbilityId.USAGE, AbilityId.HEALTH)))
+    }
 
     @Test fun `the signed text names the ability and every folder it shares`() {
         assertEquals("files a1", SignInOffer(AbilityId.FILES, listOf(camera)).signedText)

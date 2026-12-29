@@ -17,6 +17,15 @@ class SetupTextTest {
     }
 
     @Test
+    fun `a refused, declined or first question is said plainly`() {
+        assertEquals("App usage is still off", StringsXml.getText(R.string.setup_access_off).format(StringsXml.getText(R.string.abilities_usage_title)))
+        assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
+        assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
+        assertEquals("Everything else stays off.", StringsXml.getText(R.string.approval_rest_off))
+        assertEquals("We'll copy the question. If the chat opens blank, paste it and send it.", StringsXml.getText(R.string.setup_ask_copied))
+    }
+
+    @Test
     fun `setup has no allowed sites step`() {
         listOf("setup_sites_lead", "sites_add_another", "sites_added_heading").forEach { assertTrue(it !in StringsXml.texts, it) }
     }

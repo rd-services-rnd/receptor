@@ -125,6 +125,7 @@ internal fun Waiting(
     val pendingSignIn = remember(tick, resumed) {
         SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
     }
+    val resumedAtOpen = rememberSaveable { resumed }
     var openedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
     val pendingId = pendingSignIn?.id
     if (!isPreviewBeneath && pendingId != null) {
@@ -177,7 +178,7 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            WaitingLines(client, asksToKeepOpen)
+            if (!client.opensOnPhone || resumed > resumedAtOpen) WaitingLines(client, asksToKeepOpen)
         }
     }
 }
@@ -192,6 +193,11 @@ private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean) {
 fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
     val signedIn = rememberSignedInConnection(app, step, tick)
     HoldPairingWindow(app, step, isConnected = signedIn != null)
+    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) { ConnectPage(app, nav, step, signedIn, tick) }
+}
+
+@Composable
+private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long) {
     when (step) {
         ConnectStep.Choose -> Gateway(app, nav, tick, step)
         ConnectStep.OtherWays -> OtherWays(app, nav)

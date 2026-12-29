@@ -30,7 +30,7 @@ internal fun SetupPage(
 ) {
     val scroll = rememberScrollState()
     val areButtonsPinned = hasRoomForPinnedButtons()
-    Column(Modifier.fillMaxSize().background(ReceptorTheme.colors.bg)) {
+    Column(Modifier.fillMaxSize().background(ReceptorTheme.colors.bg).navigationBarsPadding()) {
         TopBar(title, onUp = onUp, action = action, scrolled = scroll.scrolled)
         Column(
             Modifier.weight(1f).verticalScroll(scroll).pageColumn(),
@@ -44,7 +44,7 @@ internal fun SetupPage(
 
 @Composable
 private fun SetupButtons(buttons: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.pageColumn().navigationBarsPadding().padding(horizontal = Dimens.margin, vertical = Dimens.stackGap),
+    Modifier.pageColumn().padding(horizontal = Dimens.margin, vertical = Dimens.stackGap),
     verticalArrangement = Arrangement.spacedBy(Dimens.stackGap),
     horizontalAlignment = Alignment.CenterHorizontally,
     content = buttons,

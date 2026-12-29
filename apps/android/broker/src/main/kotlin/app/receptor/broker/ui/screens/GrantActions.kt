@@ -41,7 +41,7 @@ internal class GrantActions(
     private val chooseHealth: (Set<String>) -> Unit,
     private val launchPermissions: (List<String>) -> Unit,
     private val reviewSettings: (GrantStep) -> Unit,
-    private val wasTried: (GrantKind) -> Boolean,
+    val wasTried: (GrantKind) -> Boolean,
     private val saveRequest: (GrantStep) -> Unit,
 ) {
     fun request(step: GrantStep, guide: (() -> Unit)? = null) {
@@ -72,6 +72,8 @@ internal class GrantActions(
                 AccessApp(it.packageName, it.label)
             }
         }
+
+    fun openHealthSettings() = openAccess(context, GrantKind.HEALTH_CONNECT)
 
     fun openTextsAppInfo() {
         app.texts.findPermissionPackage()?.let { openAppInfo(context, it) }

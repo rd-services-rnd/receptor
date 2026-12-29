@@ -43,7 +43,7 @@ internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (
         Gap(Dimens.itemGap)
         ConsentStatement(Glyphs.lock, stringResource(R.string.setup_nothing_shared))
         Gap(Dimens.section)
-        WhoRunsTheAddress(ownServerHost)
+        WhoRunsTheAddress(ownServerHost, R.string.setup_passes_through)
     }
 }
 

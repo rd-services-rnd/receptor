@@ -48,8 +48,9 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         app.prefs.firstQuestion = null
         finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
     }
+    val outcome = stringResource(R.string.connect_is_connected, conn.name)
     SetupPage(
-        stringResource(R.string.connect_is_connected, conn.name),
+        if (question == null) outcome else stringResource(R.string.setup_ask_title),
         buttons = {
             if (question == null) FilledButton(stringResource(R.string.connect_done), finish, Modifier.fillMaxWidth())
             else {
@@ -60,9 +61,9 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     ) {
         if (question == null) Gap(Dimens.inset)
         else {
-            SectionLabel(stringResource(R.string.setup_ask_first))
+            Gap(Dimens.labelGap)
             QuoteBlock(question.prompt)
-            Gap(Dimens.section)
+            SectionLabel(outcome)
         }
         Group {
             record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }

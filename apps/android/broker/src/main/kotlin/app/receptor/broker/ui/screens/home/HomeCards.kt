@@ -5,6 +5,7 @@ import app.receptor.uikit.fingerprint.findFingerprintProblem
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
+import receptor.core.connection.findLastUsedAt
 import receptor.core.prefs.NoticeKind
 import receptor.core.prefs.SetupStep
 import app.receptor.broker.ui.*
@@ -95,7 +96,7 @@ internal fun needsYou(
         )
     }
     out += listProblemCards(app, nav, context)
-    if (!notificationsOn(app)) {
+    if (!notificationsOn(app) && conns.any { it.findLastUsedAt() != null }) {
         out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.common_fix)) { requestNotifications() }))
     }
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {

@@ -197,4 +197,8 @@ class ConnectClientTest {
         assertEquals("https://chatgpt.com/?q=Am+I+there%3F", ConnectClient.CHATGPT.askLink?.toUrl("Am I there?"))
         assertEquals(listOf(null, null), listOf(ConnectClient.CLAUDE_CODE, ConnectClient.OTHER).map { it.askLink })
     }
+
+    @Test fun onlyClaudeIsAddedFromThisPhone() {
+        assertEquals(listOf(ConnectClient.CLAUDE), ConnectClient.entries.filter { it.opensOnPhone })
+    }
 }

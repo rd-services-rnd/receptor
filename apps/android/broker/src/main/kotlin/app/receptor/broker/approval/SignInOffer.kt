@@ -16,6 +16,8 @@ import receptor.core.shared.SharedItem
 data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emptyList(), val details: List<String> = emptyList()) {
     val signedText: String get() = "${ability.key} ${items.joinToString(",") { it.id }}"
 
+    fun isAllOf(shared: Set<AbilityId>): Boolean = shared == setOf(ability)
+
     companion object {
         internal fun find(app: BrokerApp): SignInOffer? {
             val question = findPendingQuestion(app) ?: return null

@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.permission.HealthPermission
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.BrokerLog
@@ -30,6 +31,7 @@ import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.getStringWithArgs
 import app.receptor.broker.ui.screens.RestrictedAccessGuide
 import app.receptor.broker.ui.screens.SetupPage
+import app.receptor.broker.ui.screens.abilities.addHealthChosen
 import app.receptor.broker.ui.screens.files.PickFailure
 import app.receptor.broker.ui.screens.files.rememberItemPicker
 import app.receptor.broker.ui.screens.files.rememberPhotoPicker
@@ -70,13 +72,13 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
         app.changed()
     }
 
-    val notNow = { ask(FirstQuestion.HELP_ME_CHOOSE) }
+    val connectWithout = { ask(FirstQuestion.HELP_ME_CHOOSE) }
     val up: () -> Unit = { nav.pop() }
     when (stage) {
         QuestionStep.GIVE_ACCESS -> when (question.ability) {
-            AbilityId.FILES -> ChoosePhotos(app, agent.agentName, up, notNow)
-            AbilityId.HEALTH -> AllowAccess(app, tick, R.string.setup_health_title, R.string.setup_health_line, buildHealthStep(question), agent.agentName, up, notNow)
-            else -> AllowAccess(app, tick, R.string.setup_usage_title, R.string.setup_usage_line, GrantStep(GrantKind.USAGE_ACCESS), agent.agentName, up, notNow)
+            AbilityId.FILES -> ChoosePhotos(app, agent.agentName, up, connectWithout)
+            AbilityId.HEALTH -> AllowAccess(app, tick, R.string.setup_health_title, R.string.setup_health_line, buildHealthStep(question), question.ability, agent.agentName, up, connectWithout)
+            else -> AllowAccess(app, tick, R.string.setup_usage_title, R.string.setup_usage_line, GrantStep(GrantKind.USAGE_ACCESS), question.ability, agent.agentName, up, connectWithout)
         }
         QuestionStep.CHECK_DAYS -> {
             if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
@@ -94,10 +96,10 @@ private fun buildHealthStep(question: FirstQuestion): GrantStep =
     GrantStep(GrantKind.HEALTH_CONNECT, listOfNotNull(question.healthType?.let { HealthPermission.getReadPermission(HealthRecordTypes.all.getValue(it)) }))
 
 @Composable
-private fun ChoosePhotos(app: BrokerApp, agent: String, onUp: () -> Unit, onNotNow: () -> Unit) {
+private fun ChoosePhotos(app: BrokerApp, agent: String, onUp: () -> Unit, onConnectWithout: () -> Unit) {
     val folder = rememberItemPicker(app, cameraFolder) { app.sharedFiles.owner.addItem(it) }
     val photos = rememberPhotoPicker(app) { app.sharedFiles.owner.addPhotos(it) }
-    AccessPage(stringResource(R.string.setup_photos_title, agent), onUp, onNotNow, buttons = {
+    AccessPage(stringResource(R.string.setup_photos_title, agent), onUp, onConnectWithout, buttons = {
         FilledButton(stringResource(R.string.setup_photos_folder), folder.pickFolder, Modifier.fillMaxWidth())
         QuietButton(stringResource(R.string.setup_photos_single), photos.pick)
     }) {
@@ -108,16 +110,38 @@ private fun ChoosePhotos(app: BrokerApp, agent: String, onUp: () -> Unit, onNotN
 }
 
 @Composable
-private fun AllowAccess(app: BrokerApp, tick: Long, @StringRes title: Int, @StringRes line: Int, step: GrantStep, agent: String, onUp: () -> Unit, onNotNow: () -> Unit) {
+private fun AllowAccess(
+    app: BrokerApp,
+    tick: Long,
+    @StringRes title: Int,
+    @StringRes line: Int,
+    step: GrantStep,
+    ability: AbilityId?,
+    agent: String,
+    onUp: () -> Unit,
+    onConnectWithout: () -> Unit,
+) {
     val context = LocalContext.current
     val resumed = rememberResumeCount()
     val actions = rememberGrantActions(app)
     var isGuided by rememberSaveable { mutableStateOf(false) }
     val text = GrantStepText.toText(step, isBlocked = false)
-    AccessPage(stringResource(title, agent), onUp, onNotNow, buttons = {
-        FilledButton(stringResource(text.button), { actions.request(step) { isGuided = true } }, Modifier.fillMaxWidth())
+    val refused = ability?.takeIf { actions.wasTried(step.kind) }?.let { Abilities.find(it, app.features) }
+    val isHealthRefused = refused != null && step.kind == GrantKind.HEALTH_CONNECT
+    LaunchedEffect(resumed, isHealthRefused) {
+        val wanted = step.permissions.toSet()
+        if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
+    }
+    val heading = if (refused == null) stringResource(title, agent) else stringResource(R.string.setup_access_off, stringResource(refused.title))
+    AccessPage(heading, onUp, onConnectWithout, buttons = {
+        FilledButton(
+            stringResource(if (refused == null) text.button else R.string.setup_access_settings),
+            { if (isHealthRefused) actions.openHealthSettings() else actions.request(step) { isGuided = true } },
+            Modifier.fillMaxWidth(),
+        )
     }) {
-        Para(stringResource(line))
+        if (refused != null) Para(stringResource(R.string.setup_access_off_line, agent))
+        Para(stringResource(line), top = if (refused == null) 0.dp else Dimens.labelGap)
         if (step.kind == GrantKind.USAGE_ACCESS) Para(text.buildLine(context::getStringWithArgs), top = Dimens.labelGap)
     }
     if (isGuided) {
@@ -127,10 +151,10 @@ private fun AllowAccess(app: BrokerApp, tick: Long, @StringRes title: Int, @Stri
 }
 
 @Composable
-private fun AccessPage(title: String, onUp: () -> Unit, onNotNow: () -> Unit, buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun AccessPage(title: String, onUp: () -> Unit, onConnectWithout: () -> Unit, buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
     SetupPage(title, onUp, buttons = {
         buttons()
-        QuietButton(stringResource(R.string.common_not_now), onNotNow)
+        QuietButton(stringResource(R.string.setup_access_without), onConnectWithout)
     }) {
         Gap(Dimens.labelGap)
         content()

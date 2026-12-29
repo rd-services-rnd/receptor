@@ -67,6 +67,8 @@ enum class ConnectClient(
     ),
     ;
 
+    val opensOnPhone: Boolean get() = (steps as? ClientSteps.Walkthrough)?.link != null
+
     fun toAskedName(connectionClientName: String): String = connectionClientName.ifBlank { agentName }
 
     companion object {

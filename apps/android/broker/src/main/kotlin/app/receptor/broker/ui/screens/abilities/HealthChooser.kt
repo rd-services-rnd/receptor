@@ -17,16 +17,20 @@ import app.receptor.broker.R
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.HealthChoice
 
+internal fun addHealthChosen(app: BrokerApp, granted: Set<String>) {
+    app.prefs.setChosen(AbilityId.HEALTH, HealthChoice.toChosenAfterAskingFor(app.prefs.chosen(AbilityId.HEALTH), granted))
+    app.changed()
+}
+
 @Composable
 internal fun rememberHealthChooser(app: BrokerApp): (Set<String>) -> Unit {
     val context = LocalContext.current
     var asked by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val choose = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        val previous = app.prefs.chosen(AbilityId.HEALTH)
-        val chosen = if (asked.isEmpty()) HealthChoice.toChosenAfterChooser(previous, granted, Abilities.listHeldHealthPermissions(app))
-        else HealthChoice.toChosenAfterAskingFor(previous, granted)
-        app.prefs.setChosen(AbilityId.HEALTH, chosen)
-        app.changed()
+        if (asked.isEmpty()) {
+            app.prefs.setChosen(AbilityId.HEALTH, HealthChoice.toChosenAfterChooser(app.prefs.chosen(AbilityId.HEALTH), granted, Abilities.listHeldHealthPermissions(app)))
+            app.changed()
+        } else addHealthChosen(app, granted)
     }
     return { wanted ->
         asked = ArrayList(wanted)
