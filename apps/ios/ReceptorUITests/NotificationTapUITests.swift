@@ -4,7 +4,6 @@ final class NotificationTapUITests: XCTestCase {
     private static let noticeWords = "Answer within a minute"
     private static let command = "receptor files list"
     private static let settleSeconds: Duration = .seconds(3)
-    private static let iosPromptSeconds: TimeInterval = 20
 
     override func setUp() {
         continueAfterFailure = false
@@ -12,7 +11,7 @@ final class NotificationTapUITests: XCTestCase {
 
     @MainActor
     func testTappingARequestNoticeShowsTheRequest() async throws {
-        let (tour, agent) = try launchWithSavedAgent()
+        let (tour, agent) = try SavedAgent.launch(self)
         XCUIDevice.shared.press(.home)
         let asking = Task.detached { try? await agent.run(Self.command) }
 
@@ -27,7 +26,7 @@ final class NotificationTapUITests: XCTestCase {
 
     @MainActor
     func testTappingARequestNoticeOpensReceptorWhenItWasClosed() async throws {
-        let (tour, agent) = try launchWithSavedAgent()
+        let (tour, agent) = try SavedAgent.launch(self)
         XCUIDevice.shared.press(.home)
         let asking = Task.detached { try? await agent.run(Self.command) }
         let notice = requireNotice()
@@ -43,13 +42,8 @@ final class NotificationTapUITests: XCTestCase {
     }
 
     @MainActor
-    private var springboard: XCUIApplication {
-        XCUIApplication(bundleIdentifier: HomeScreenWidget.springboardId)
-    }
-
-    @MainActor
     private func requireNotice() -> XCUIElement {
-        let notice = springboard.descendants(matching: .any)
+        let notice = ScreenTour.springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", Self.noticeWords))
             .firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: ScreenTour.timeoutSeconds), "no notice shown")
@@ -60,23 +54,5 @@ final class NotificationTapUITests: XCTestCase {
     private func requireStaysOpen(_ tour: ScreenTour) async throws {
         try await Task.sleep(for: Self.settleSeconds)
         XCTAssertEqual(tour.app.state, .runningForeground)
-    }
-
-    @MainActor
-    private func launchWithSavedAgent() throws -> (ScreenTour, SavedAgent) {
-        let first = ScreenTour.launch(self)
-        first.app.terminate()
-        let agent = try SavedAgent.save()
-        addTeardownBlock { @MainActor in
-            first.app.terminate()
-            try agent.putBackReplacedFolder()
-        }
-        let tour = ScreenTour.launch(self)
-        let allow = springboard.buttons["Allow"]
-        if allow.waitForExistence(timeout: Self.iosPromptSeconds) {
-            allow.tap()
-        }
-        tour.requireShown(ScreenIds.home)
-        return (tour, agent)
     }
 }

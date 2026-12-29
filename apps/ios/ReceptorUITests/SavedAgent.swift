@@ -1,5 +1,5 @@
 import CryptoKit
-import Foundation
+import XCTest
 
 struct SavedAgent: Sendable {
     private struct NoStoredFolder: Error {}
@@ -10,11 +10,30 @@ struct SavedAgent: Sendable {
     private static let returnAddress = "https://assistant.example/callback"
     private static let appGroup = "group.app.receptor.ios"
     private static let dayMs = 86_400_000
+    private static let iosPromptSeconds: TimeInterval = 20
 
     private let folder: URL
     private let replacedFolder: URL
 
-    static func save() throws -> SavedAgent {
+    @MainActor
+    static func launch(_ test: XCTestCase) throws -> (ScreenTour, SavedAgent) {
+        let first = ScreenTour.launch(test)
+        first.app.terminate()
+        let agent = try save()
+        test.addTeardownBlock { @MainActor in
+            first.app.terminate()
+            try agent.putBackReplacedFolder()
+        }
+        let tour = ScreenTour.launch(test)
+        let allow = ScreenTour.springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: iosPromptSeconds) {
+            allow.tap()
+        }
+        tour.requireShown(ScreenIds.home)
+        return (tour, agent)
+    }
+
+    private static func save() throws -> SavedAgent {
         let folder = try findStoredFolder()
         let replacedFolder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.moveItem(at: folder, to: replacedFolder)

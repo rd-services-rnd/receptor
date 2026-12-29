@@ -24,7 +24,7 @@ struct PermissionRequestTests {
         #expect(second == first)
         #expect(fixture.model.openRequests.count == 1)
         #expect(fixture.listAudit() == ["c1 perms.request calendar: to plan the week ok"])
-        #expect(fixture.access.model.state.deviceAbilities.isEmpty)
+        #expect(fixture.access.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.access.totalAsks == 0)
     }
 
@@ -59,7 +59,7 @@ struct PermissionRequestTests {
         #expect(await fixture.model.accept(request, abilities: [.calendar]) == .proven)
 
         let state = fixture.access.model.state
-        #expect(state.deviceAbilities == [.calendar])
+        #expect(state.usableDeviceAbilities == [.calendar])
         #expect(state.findAgent("c1")?.abilities == [.calendar])
         #expect(state.findAgent("c2")?.abilities == [])
         #expect(fixture.access.biometric.askCount == 1)
@@ -86,7 +86,7 @@ struct PermissionRequestTests {
 
         #expect(await fixture.model.accept(request, abilities: [.calendar]) == .proven)
 
-        #expect(fixture.access.model.state.deviceAbilities == [.calendar])
+        #expect(fixture.access.model.state.usableDeviceAbilities == [.calendar])
         #expect(try listStates(try await fixture.ask("calendar", "photos", "contacts")) == ["calendar on", "photos declined", "contacts waiting"])
     }
 
@@ -99,7 +99,7 @@ struct PermissionRequestTests {
         let outcome = try await fixture.ask("photos")
 
         #expect(outcome == .refused(PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName)))
-        #expect(fixture.access.model.state.deviceAbilities.isEmpty)
+        #expect(fixture.access.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.access.totalAsks == 0)
         #expect(fixture.listAudit().first == "owner perms.request C1 declined")
     }
@@ -112,7 +112,7 @@ struct PermissionRequestTests {
 
         #expect(await fixture.model.accept(request, abilities: [.calendar]) == .notProven(.cancelled))
 
-        #expect(fixture.access.model.state.deviceAbilities.isEmpty)
+        #expect(fixture.access.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.model.openRequests == [request])
     }
 
@@ -125,7 +125,7 @@ struct PermissionRequestTests {
         #expect(await fixture.model.accept(request, abilities: [.calendar]) == .refusedByIos)
 
         #expect(fixture.access.biometric.askCount == 0)
-        #expect(fixture.access.model.state.deviceAbilities.isEmpty)
+        #expect(fixture.access.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.model.openRequests == [request])
     }
 

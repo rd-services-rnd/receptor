@@ -12,7 +12,7 @@ struct HomeScreenWidget {
     static let pressSeconds: TimeInterval = 1.6
     static let emptySpot = CGVector(dx: 0.5, dy: 0.62)
 
-    let springboard = XCUIApplication(bundleIdentifier: springboardId)
+    let springboard = ScreenTour.springboard
     let test: XCTestCase
 
     func add() {
