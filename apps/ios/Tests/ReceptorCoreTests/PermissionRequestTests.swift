@@ -104,6 +104,13 @@ import Testing
         #expect(IosAccess.notAsked.buildFailure(.calendar, ownerName: "Alex").hint == hint)
         #expect(IosAccess.denied.buildFailure(.calendar, ownerName: "Alex").hint == hint)
     }
+
+    @Test("Apple Health being off points recent steps at the step counter first")
+    func healthHint() {
+        let hint = "For recent steps, run receptor sensor read pedometer --days 7 instead. It needs only motion. "
+            + "To ask for it, run receptor perms request health --why \"<what you need it for>\"."
+        #expect(PermissionRequestText.buildAskHint(.health) == hint)
+    }
 }
 
 @Suite("Turning on what an agent asked for") struct PermissionRequestPlanTests {

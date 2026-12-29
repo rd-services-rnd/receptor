@@ -1,8 +1,12 @@
 public enum PermissionRequestText {
     public static let missingWhy = "Say what you need it for with --why, for example \"to see what's on this week\"."
 
+    static let recentSteps = "For recent steps, run receptor \(IosCommand.sensorRead.name) pedometer --\(StepDays.option) \(StepDays.mostDays) instead. "
+        + "It needs only \(IosAbility.motion.key)."
+
     public static func buildAskHint(_ ability: IosAbility) -> String {
-        "To ask for it, run receptor \(IosCommand.permsRequest.name) \(ability.key) --\(IosCommand.reasonOption) \"<what you need it for>\"."
+        let ask = "To ask for it, run receptor \(IosCommand.permsRequest.name) \(ability.key) --\(IosCommand.reasonOption) \"<what you need it for>\"."
+        return ability == .health ? "\(recentSteps) \(ask)" : ask
     }
 
     public static func buildDeclined(ownerName: String) -> CommandFailure {
