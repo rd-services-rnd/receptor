@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -90,7 +91,10 @@ fun TopBar(
     val textAction = action?.takeIf { it.icon == null }
     BarFrame(scrolled, modifier, start = if (onUp != null) 4.dp else Dimens.margin) {
         if (onUp != null) {
-            IconButton(Glyphs.back, stringResource(R.string.common_back), onUp)
+            val besideTitle = if (textAction != null) Modifier.align(Alignment.Top).height(Dimens.topBar) else Modifier
+            Box(besideTitle, contentAlignment = Alignment.Center) {
+                IconButton(Glyphs.back, stringResource(R.string.common_back), onUp)
+            }
             Spacer(Modifier.width(4.dp))
         }
         val headingModifier = Modifier.semantics { heading() }
@@ -98,7 +102,9 @@ fun TopBar(
         val color = ReceptorTheme.colors.text
         if (textAction != null) {
             FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = type, color = color, modifier = headingModifier)
+                Box(Modifier.heightIn(min = Dimens.topBar), contentAlignment = Alignment.CenterStart) {
+                    Text(title, style = type, color = color, modifier = headingModifier)
+                }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     QuietButton(textAction.label, textAction.onClick)
                 }
