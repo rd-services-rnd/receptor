@@ -23,6 +23,6 @@ final class PermissionRequestUITests: XCTestCase {
         tour.tap(ScreenIds.permissionRequestDecline)
         XCTAssertTrue(tour.element(ScreenIds.permissionRequestBanner).waitForNonExistence(timeout: ScreenTour.timeoutSeconds))
         let askedAgain = try await agent.run(Self.ask)
-        XCTAssertTrue(askedAgain.contains("Don't ask again for an hour."), askedAgain)
+        XCTAssertTrue(askedAgain.contains("Carry on without it, and don't ask again for an hour."), askedAgain)
     }
 }
