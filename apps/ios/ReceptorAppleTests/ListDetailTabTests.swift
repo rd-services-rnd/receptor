@@ -56,6 +56,21 @@ struct ListDetailTabTests {
         #expect(try await !isListShownAfterTurning(entry: 1) { $0.show(.primary) })
     }
 
+    @Test func theBackButtonIsDrawnAgainWhenTheLayoutTurnsCompact() async throws {
+        let hidden = try await withSplit(entry: 1) { page, split in
+            let shown = try #require(split.viewController(for: .secondary))
+            let item = ((shown as? UINavigationController)?.topViewController ?? shown).navigationItem
+            var states: [Bool] = []
+            let watch = item.observe(\.hidesBackButton, options: .new) { _, change in states.append(change.newValue ?? false) }
+            defer { watch.invalidate() }
+            page.traitOverrides.horizontalSizeClass = .compact
+            try await settle(page, sizePt: Self.beforeTurnPt)
+            return states
+        }
+        #expect(hidden.contains(true))
+        #expect(hidden.last == false)
+    }
+
     @Test func theListIsWiderAtTheLargestText() async throws {
         let standardPt = try await withSplit(entry: nil) { $1.primaryColumnWidth }
         let largestPt = try await withSplit(entry: nil, textSize: .accessibility5) { $1.primaryColumnWidth }

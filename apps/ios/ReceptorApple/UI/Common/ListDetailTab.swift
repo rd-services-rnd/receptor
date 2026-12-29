@@ -6,16 +6,23 @@ struct ListDetailTab<Item: Equatable, Sidebar: View, Detail: View>: View {
     @ViewBuilder let list: () -> Sidebar
     @ViewBuilder let detail: () -> Detail
     @State private var columns = NavigationSplitViewVisibility.all
+    @State private var isBackButtonRedrawing = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             list().sidebarWidth()
         } detail: {
-            detail()
+            detail().navigationBarBackButtonHidden(isBackButtonRedrawing)
         }
         .environment(\.isBesideDetail, sizeClass == .regular)
         .onChange(of: selection) { arrangeColumns() }
+        .onChange(of: sizeClass) { redrawBackButton() }
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { _ in arrangeColumnsAfterLayout() }
+    }
+
+    private func redrawBackButton() {
+        isBackButtonRedrawing = true
+        Task { isBackButtonRedrawing = false }
     }
 
     private func arrangeColumnsAfterLayout() {
