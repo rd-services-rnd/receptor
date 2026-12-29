@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.health.connect.client.HealthConnectClient
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.BrokerLog
 import app.receptor.broker.NotifListener
@@ -193,10 +194,7 @@ private fun accessPage(context: Context, kind: GrantKind): List<Intent> {
         )
         GrantKind.ACCESSIBILITY -> listAccessibilityActions().map(::Intent)
         GrantKind.USAGE_ACCESS -> listOf(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, settingsUri), Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-        GrantKind.HEALTH_CONNECT -> listOf(
-            Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName),
-            Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"),
-        )
+        GrantKind.HEALTH_CONNECT -> listOf(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
         GrantKind.TEXTS_PERMISSIONS -> error("Use the active Texts module's App info")
         GrantKind.SHELL_ALL_FILES -> listOf(
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, toPackageUri(BrokerApp.FRONT_SHELL_PACKAGE)),

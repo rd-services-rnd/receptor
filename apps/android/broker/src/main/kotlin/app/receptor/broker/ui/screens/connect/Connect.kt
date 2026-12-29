@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.receptor.broker.approval.Approvals
@@ -125,7 +126,8 @@ internal fun Waiting(
     val pendingSignIn = remember(tick, resumed) {
         SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
     }
-    val resumedAtOpen = rememberSaveable { resumed }
+    var hasLeft by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (context.activity()?.isChangingConfigurations != true) hasLeft = true }
     var openedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
     val pendingId = pendingSignIn?.id
     if (!isPreviewBeneath && pendingId != null) {
@@ -178,7 +180,7 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            if (!client.opensOnPhone || resumed > resumedAtOpen) WaitingLines(client, asksToKeepOpen)
+            if (!client.opensOnPhone || hasLeft) WaitingLines(client, asksToKeepOpen)
         }
     }
 }
