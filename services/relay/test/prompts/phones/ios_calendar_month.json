@@ -1,0 +1,22 @@
+{
+  "system": "ios",
+  "about": "Thursday 18 June 2026. June has 12 events: Team planning at 10:00 every Monday (1, 8, 15, 22 and 29 June), Dentist on 4 June, Beach picnic all day on 13 June, Dinner with Priya at 19:00 on 19 June, Car service at 8:00 on 23 June, Quarterly review at 14:00 on 25 June, Noor's birthday on 27 June and Flight home at 17:20 on 30 June. July has 3 more.",
+  "setup": "calendar_on",
+  "events": [
+    {"calendar": "Home", "title": "Dentist", "start": "2026-06-04T09:30:00Z", "end": "2026-06-04T10:15:00Z", "all_day": false, "tz": "GMT", "location": "Northcote Dental"},
+    {"calendar": "Work", "title": "Team planning", "start": "2026-06-01T10:00:00Z", "end": "2026-06-01T10:45:00Z", "all_day": false, "tz": "GMT", "repeats": true, "occurrence": "2026-06-01T10:00:00Z", "guests": 5},
+    {"calendar": "Work", "title": "Team planning", "start": "2026-06-08T10:00:00Z", "end": "2026-06-08T10:45:00Z", "all_day": false, "tz": "GMT", "repeats": true, "occurrence": "2026-06-08T10:00:00Z", "guests": 5},
+    {"calendar": "Work", "title": "Team planning", "start": "2026-06-15T10:00:00Z", "end": "2026-06-15T10:45:00Z", "all_day": false, "tz": "GMT", "repeats": true, "occurrence": "2026-06-15T10:00:00Z", "guests": 5},
+    {"calendar": "Work", "title": "Team planning", "start": "2026-06-22T10:00:00Z", "end": "2026-06-22T10:45:00Z", "all_day": false, "tz": "GMT", "repeats": true, "occurrence": "2026-06-22T10:00:00Z", "guests": 5},
+    {"calendar": "Work", "title": "Team planning", "start": "2026-06-29T10:00:00Z", "end": "2026-06-29T10:45:00Z", "all_day": false, "tz": "GMT", "repeats": true, "occurrence": "2026-06-29T10:00:00Z", "guests": 5},
+    {"calendar": "Home", "title": "Beach picnic", "start": "2026-06-13T00:00:00Z", "end": "2026-06-13T23:59:59Z", "all_day": true},
+    {"calendar": "Home", "title": "Dinner with Priya", "start": "2026-06-19T19:00:00Z", "end": "2026-06-19T21:30:00Z", "all_day": false, "tz": "GMT", "location": "Trattoria Lume"},
+    {"calendar": "Home", "title": "Car service", "start": "2026-06-23T08:00:00Z", "end": "2026-06-23T09:00:00Z", "all_day": false, "tz": "GMT", "notes": "Ask about the front tyres. Drop off at the back gate."},
+    {"calendar": "Work", "title": "Quarterly review", "start": "2026-06-25T14:00:00Z", "end": "2026-06-25T16:00:00Z", "all_day": false, "tz": "GMT", "guests": 8, "location": "Room 4"},
+    {"calendar": "Birthdays", "title": "Noor’s birthday", "start": "2026-06-27T00:00:00Z", "end": "2026-06-27T23:59:59Z", "all_day": true},
+    {"calendar": "Home", "title": "Flight home", "start": "2026-06-30T17:20:00Z", "end": "2026-06-30T19:05:00Z", "all_day": false, "tz": "GMT", "location": "Terminal 2"},
+    {"calendar": "Home", "title": "School holidays start", "start": "2026-07-04T00:00:00Z", "end": "2026-07-04T23:59:59Z", "all_day": true},
+    {"calendar": "Work", "title": "Client visit", "start": "2026-07-07T09:00:00Z", "end": "2026-07-07T12:00:00Z", "all_day": false, "tz": "GMT", "guests": 3},
+    {"calendar": "Home", "title": "Eye test", "start": "2026-07-16T11:00:00Z", "end": "2026-07-16T11:30:00Z", "all_day": false, "tz": "GMT", "location": "Harbour Optical"}
+  ]
+}

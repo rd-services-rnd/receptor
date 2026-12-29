@@ -1,0 +1,8 @@
+{
+  "system": "ios",
+  "about": "Thursday 18 June 2026. Calendar is on, and nothing is in it for June. The next event is Eye test on 16 July.",
+  "setup": "calendar_on",
+  "events": [
+    {"calendar": "Home", "title": "Eye test", "start": "2026-07-16T11:00:00Z", "end": "2026-07-16T11:30:00Z", "all_day": false, "tz": "GMT", "location": "Harbour Optical"}
+  ]
+}

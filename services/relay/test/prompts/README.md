@@ -40,7 +40,9 @@ A phone is one file in `phones/`. It holds data and names a set-up:
 | --- | --- |
 | `photos` | How many, newest first, and which places have a pet. The rest are filled from `tiles.png`. |
 | `searched` | How many of the newest photos photo subject search has got through. |
-| `steps` | Steps for each day. `null` is a day with no record. |
+| `steps` | Steps for each day. `null` is a day with no record. An iPhone leaves that day out instead. |
+| `events` | Calendar events, as rows of `calendar events` without an `id`. |
+| `now` | The date and time on this phone, when it differs from the recorded one. |
 | `usage_days` | The rows of `usage summary`. |
 | `app_minutes` | Minutes for each app on each day, for `usage stats`. |
 
@@ -51,10 +53,13 @@ App names are invented. Pictures are public domain, with their sources in `tiles
 `recorded/<system>.json` holds everything the real app says around that data: the skill, help, notes, refusals and requests, for each set-up. Nobody writes it by hand. Each app's own test runs its real commands and compares, so a changed sentence fails that test until the file is recorded again.
 
 - Android: `PretendPhoneTest`. When it fails, it prints where the new text is. Copy that over `recorded/android.json`.
+- iPhone: `PretendPhoneTests`. When it fails, copy `apps/ios/.build/recorded/ios.json` over `recorded/ios.json`. GitHub keeps that file with the failed run, as `recorded-ios`.
 
-An answer is chosen by `command`, `args` and `flags` (`true` for given, `null` for left out), first match first. It is either `text` with an `exit`, or `rows` naming the phone's data, with a `row` to fill in, a default `since` and `limit`, `text` for when nothing is found, and `notes`. A note may have a `when`; `phone-file.ts` lists them. The pretend phone works out dates, limits, numbered sheets and long output itself.
+An answer is chosen by `command`, `args` and `flags` (`true` for given, `null` for left out), first match first. It is either `text` with an `exit`, or `rows` naming the phone's data, with a `row` to fill in, a default `since`, `until` and `limit`, `text` for when nothing is found, and `notes`. A note may have a `when`; `phone-file.ts` lists them. The pretend phone works out dates, limits, numbered sheets and long output itself.
 
 A command the set-up has no answer for is refused as unavailable, and the round fails with its name, so a gap is never mistaken for a bad reply.
+
+Lengths of time count back from now. For `events` they count forward, and `until` is a length after the start, as in the app.
 
 ## A round
 

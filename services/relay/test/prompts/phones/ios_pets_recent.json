@@ -1,0 +1,6 @@
+{
+  "system": "ios",
+  "about": "320 photos. The newest 48 have 2 of cats (5th and 44th) and 2 of dogs (17th and 31st). No other photo has a pet. Photo subject search is off.",
+  "setup": "photos_on",
+  "photos": {"count": 320, "pets": {"5": "cat-1", "17": "dog-2", "31": "dog-5", "44": "cat-2"}}
+}

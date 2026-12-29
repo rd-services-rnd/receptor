@@ -78,6 +78,33 @@ test("app use adds up between the two commands", () => {
   assert.deepEqual(Object.keys(readRows(week)[0]), commands.find(({ name }) => name === "usage summary")!.outputFields);
 });
 
+test("calendar events cover the days asked for, a week from the start if no end is given", () => {
+  const find = (name: string, words = "") => readRows(run(open(name), `calendar events ${words} --json`)).map(({ title }) => title);
+  assert.equal(find("ios_calendar_month", "--from 2026-06-01 --to 2026-07-01").length, 12);
+  assert.deepEqual(find("ios_calendar_month"), ["Dinner with Priya", "Team planning", "Car service", "Quarterly review"]);
+  assert.deepEqual(find("ios_calendar_month", "--from 2026-07-01"), ["School holidays start", "Client visit"]);
+  assert.deepEqual(find("ios_calendar_month_end", "--from now --to 2026-08-01"), ["Flight home", "School holidays start", "Client visit", "Eye test"]);
+  assert.match(run(open("ios_calendar_empty"), "calendar events"), /^\(none\)/);
+  assert.match(run(open("ios_calendar_month"), "calendar events --from 2026-06-01 --to 2026-07-01 --limit 5 --json"), /\{"note":"Note: there are more\. Use --limit for more than 5\."\}/);
+});
+
+test("an iPhone's steps are its complete days, with notes as JSON when asked", () => {
+  const week = run(open("ios_steps_just_over"), "sensor read pedometer --days 7 --json");
+  assert.deepEqual(readRows(week).flatMap(({ steps }) => steps ?? []), [14_210, 9_120, 9_410, 9_050, 9_480, 9_090]);
+  assert.match(week, /\{"note":"Note: this is the iPhone's own count/);
+  assert.doesNotMatch(week, /isn't enough yet/);
+  assert.equal(readRows(run(open("ios_steps_just_over"), "sensor read pedometer --days 2 --json")).filter(({ date }) => date).length, 2);
+  assert.match(run(open("ios_steps_two_days"), "sensor read pedometer --days 7"), /isn't enough yet/);
+  assert.match(run(open("ios_steps_just_over"), "sensor read pedometer --json"), /"values":\[3120,/);
+});
+
+test("an iPhone saves a sheet under out/, and only that path opens", () => {
+  const phone = open("ios_pets_recent");
+  assert.match(run(phone, "photos search --limit 48 --sheet recent-1.jpg --json"), /contact sheet saved to out\/recent-1\.jpg/);
+  assert.equal(phone.view("out/recent-1.jpg").isError, false);
+  assert.equal(phone.view("recent-1.jpg").isError, true);
+});
+
 test("an ability that is off, a request and a declined one answer as the app does", () => {
   const phone = open("nothing_on");
   assert.match(run(phone, "usage summary"), /run receptor perms request usage/);

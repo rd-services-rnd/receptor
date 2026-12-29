@@ -10,6 +10,7 @@ const FAILED_EXIT = 1;
 const MOST_PRINTED_BYTES = 16 * 1024;
 const PREVIEW_LINES = 10;
 const REQUEST = "perms request";
+const OUT_FOLDERS = { android: "~/.receptor/out/", ios: "out/" };
 
 export interface PhoneCallRecord {
   line: string;
@@ -30,7 +31,7 @@ export class PretendPhone {
   private readonly answers: PhoneAnswer[];
   private readonly tiles: Map<string, string>;
 
-  constructor(private readonly file: PhoneFile, { now, always, setups }: RecordedAnswers, setup = file.setup, private readonly time = now) {
+  constructor(private readonly file: PhoneFile, { now, always, setups }: RecordedAnswers, setup = file.setup, private readonly time = file.now ?? now) {
     if (!(setup in setups)) throw new Error(`No set-up called ${setup} is recorded`);
     this.answers = [...always, ...setups[setup]];
     this.tiles = new Map(listPhotos(file, time).map(({ id, tile }) => [id, tile]));
@@ -39,7 +40,7 @@ export class PretendPhone {
   exec(line: string) {
     const parsed = parsePhoneCommand(line, this.file.system);
     if ("mistake" in parsed) return this.record(line, parsed.name ?? "", { output: parsed.mistake, exit: USAGE_EXIT });
-    const { command } = parsed;
+    const command = this.file.system === "ios" ? placeInOut(parsed.command) : parsed.command;
     const reply = command.name === REQUEST && command.args.length > 1 ? this.requestSeveral(command) : this.answer(command);
     return this.record(line, [command.name, ...command.args].join(" "), reply ?? { output: `receptor ${command.name}: unavailable: The phone can't do that right now.\n`, exit: UNAVAILABLE_EXIT }, reply !== null);
   }
@@ -60,7 +61,8 @@ export class PretendPhone {
     const { sheet } = command.flags;
     if (typeof sheet === "string" && shown.rows.length > 0) this.saveSheet(sheet, shown.rows.filter(({ number }) => number !== undefined).map(({ id }) => String(id)));
     const body = shown.rows.length > 0 ? this.print(shown.rows, command) : command.flags.json ? "" : fillText(answer.text ?? "", shown.values);
-    return { output: endLine(body) + listNotes(answer.notes ?? [], shown, this.time).map((note) => `${note}\n`).join(""), exit: 0 };
+    const isNoteJson = this.file.system === "ios" && command.flags.json !== undefined;
+    return { output: endLine(body) + listNotes(answer.notes ?? [], shown, this.time).map((note) => `${isNoteJson ? JSON.stringify({ note }) : note}\n`).join(""), exit: 0 };
   }
 
   private requestSeveral(command: PhoneCommand): Reply | null {
@@ -74,7 +76,7 @@ export class PretendPhone {
   private print(rows: Row[], command: PhoneCommand): string {
     const text = formatRows(rows, command);
     if (command.flags.out === undefined && Buffer.byteLength(text) <= MOST_PRINTED_BYTES) return text;
-    const path = command.flags.out ?? `~/.receptor/out/${command.name.replaceAll(" ", "-")}.${command.flags.json ? "jsonl" : "tsv"}`;
+    const path = command.flags.out ?? `${OUT_FOLDERS[this.file.system]}${command.name.replaceAll(" ", "-")}.${command.flags.json ? "jsonl" : "tsv"}`;
     const preview = text.split("\n").slice(0, PREVIEW_LINES + (command.flags.json ? 0 : 1)).join("\n");
     return `${rows.length} items (${Math.floor(Buffer.byteLength(text) / 1024)} KB) written to ${path}\n${command.flags.out === undefined ? `First lines:\n${preview}\n` : ""}`;
   }
@@ -104,4 +106,9 @@ export class PretendPhone {
 
 function endLine(text: string): string {
   return text === "" || text.endsWith("\n") ? text : `${text}\n`;
+}
+
+function placeInOut(command: PhoneCommand): PhoneCommand {
+  const flags = Object.entries(command.flags).map(([flag, value]) => [flag, ["out", "sheet"].includes(flag) && !String(value).startsWith(OUT_FOLDERS.ios) ? OUT_FOLDERS.ios + value : value]);
+  return { ...command, flags: Object.fromEntries(flags) };
 }

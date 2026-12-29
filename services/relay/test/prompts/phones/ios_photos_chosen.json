@@ -1,0 +1,6 @@
+{
+  "system": "ios",
+  "about": "The owner chose 3 photos to share, not the whole library. The 2nd has a dog. Photo subject search is off.",
+  "setup": "photos_chosen",
+  "photos": {"count": 3, "pets": {"2": "dog-2"}}
+}
