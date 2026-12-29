@@ -11,6 +11,7 @@ npm run test:prompts -- --app claude --model <model> --judge <model> --out <fold
 | `--app` | `claude` or `codex`, the command-line app to run. It uses that app's own sign-in, with its settings and other tools left out. |
 | `--model` | The model that answers. |
 | `--judge` | The model that checks the `asks`. Use a strong one: a small model misjudges. Without it, only the exact checks run. |
+| `--judge-app` | The app that runs the judge, `claude` or `codex`. Without it, the same app as `--app`. |
 | `--surface` | `named` for chat apps (the default), or `commands` for `exec` and `view`. |
 | `--round` | Only this round. Give it again for more. |
 | `--times` | How often to run each round. Models vary, so use at least 3 before trusting a pass. |

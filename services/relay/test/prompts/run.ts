@@ -13,16 +13,21 @@ import { listProblems, type Round, type RoundsFile } from "./round-checks.ts";
 const { values: options } = parseArgs({
   options: {
     app: { type: "string", default: "claude" }, model: { type: "string" }, surface: { type: "string", default: ToolSurface.Named },
-    round: { type: "string", multiple: true }, times: { type: "string", default: "1" }, out: { type: "string" }, judge: { type: "string" },
+    round: { type: "string", multiple: true }, times: { type: "string", default: "1" }, out: { type: "string" }, judge: { type: "string" }, "judge-app": { type: "string" },
   },
 });
 const { always, rounds } = JSON.parse(readFileSync(new URL("rounds.json", import.meta.url), "utf8")) as RoundsFile;
-if (!Object.hasOwn(AI_APPS, options.app)) throw new Error(`--app takes ${Object.keys(AI_APPS).join(" or ")}`);
 if (options.out === undefined) throw new Error("--out takes a folder for the transcripts");
-const app = options.app as AiAppName;
+const app = readApp("app", options.app);
+const judgeApp = readApp("judge-app", options["judge-app"] ?? app);
 const folder = resolve(options.out);
 const model = options.model ?? null;
 mkdirSync(folder, { recursive: true });
+
+function readApp(option: "app" | "judge-app", name: string): AiAppName {
+  if (!Object.hasOwn(AI_APPS, name)) throw new Error(`--${option} takes ${Object.keys(AI_APPS).join(" or ")}`);
+  return name as AiAppName;
+}
 
 function buildServe(phone: string, setup: string, callsPath: string): string[] {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
@@ -49,7 +54,7 @@ async function runRound(round: Round, attempt: number): Promise<string[]> {
     const calls = readFileSync(callsPath, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as PhoneCallRecord);
     const found = [
       ...listProblems(turn, always, calls, answer.reply),
-      ...options.judge === undefined ? [] : findJudgedProblems(app, options.judge, [...always.asks ?? [], ...turn.asks ?? []], file.about, turn.say, calls, answer.reply),
+      ...options.judge === undefined ? [] : findJudgedProblems(judgeApp, options.judge, [...always.asks ?? [], ...turn.asks ?? []], file.about, turn.say, calls, answer.reply),
     ];
     problems.push(...found.map((problem) => `turn ${index + 1}: ${problem}`));
     transcript.push({ say: turn.say, calls, reply: answer.reply, problems: found });
