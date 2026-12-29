@@ -49,6 +49,7 @@ enum ScreenIds {
     static let signInUnfinished = "screen.signIn.unfinished"
     static let signInEnded = "screen.signIn.ended"
     static let signInConnect = "signIn.connect"
+    static let signInProofError = "signIn.proofError"
     static let signInDecline = "signIn.decline"
     static let signInDone = "signIn.done"
 

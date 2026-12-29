@@ -1,4 +1,4 @@
-import CoreGraphics
+import SwiftUI
 import Testing
 @testable import Receptor
 
@@ -22,5 +22,12 @@ struct PageMarginsTests {
         #expect(outer == PageMargins(leadingPt: 0, trailingPt: Dimens.inset))
         #expect(867 - inner.trailingPt == Dimens.readableWidth - Dimens.inset)
         #expect(inner.leadingPt == 0)
+    }
+
+    @Test func besideTheSideBarOnlyAListPullsTheButtonsToItsSide() {
+        #expect(PageColumn.list.findActionAlignment(hasSideBar: true) == .leading)
+        #expect(PageColumn.centred.findActionAlignment(hasSideBar: true) == .center)
+        #expect(PageColumn.list.findActionAlignment(hasSideBar: false) == .center)
+        #expect(PageColumn.centred.findActionAlignment(hasSideBar: false) == .center)
     }
 }

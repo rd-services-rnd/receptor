@@ -116,7 +116,7 @@ struct AgentView: View {
 
     private func actions(_ agent: AgentSummary) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: Dimens.itemGap) { stopButtons(agent) }
+            EqualWidthRow(spacingPt: Dimens.itemGap) { stopButtons(agent) }
             VStack(spacing: Dimens.labelGap) { stopButtons(agent) }
         }
     }

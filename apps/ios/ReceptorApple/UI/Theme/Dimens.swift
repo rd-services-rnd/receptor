@@ -25,6 +25,7 @@ enum Dimens {
     static let bandWidth: CGFloat = 4
     static let bandHeight: CGFloat = 20
     static let readableWidth: CGFloat = 640
+    static let sidebarAtLargeText: CGFloat = 380
     static let cardChart: CGFloat = 140
     static let itemPicture: CGFloat = 280
     static let requestPicture: CGFloat = 180

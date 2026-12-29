@@ -10,6 +10,7 @@ struct RootSidebar: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             SidebarList(selection: $selection) { isPauseChooserShown = true }
+                .sidebarWidth()
         } detail: {
             SidebarDetail(item: selection ?? .tab(.home), actions: actions)
                 .id(selection)

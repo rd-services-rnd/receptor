@@ -38,7 +38,7 @@ struct WelcomeAbilitiesView: View {
         .toolbarBackground(ReceptorPalette.bg, for: .navigationBar)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         .moreBelow()
-        .actionsAtStandardText { actions }
+        .actionsAtStandardText(page: .list) { actions }
         .screenId(ScreenIds.welcomeAbilities)
     }
 

@@ -36,7 +36,7 @@ struct AddressView: View {
         .receptorList(startsWith: start)
         .navigationTitle(isConnecting ? "Connect an agent" : AddressText.title)
         .moreBelow(isShown: hasNotNow && ActionPlace.find(textSize) == .pageEnd)
-        .actionsAtStandardText(isShown: hasNotNow) { notNow }
+        .actionsAtStandardText(page: .list, isShown: hasNotNow) { notNow }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
         .screenId(ScreenIds.address)
