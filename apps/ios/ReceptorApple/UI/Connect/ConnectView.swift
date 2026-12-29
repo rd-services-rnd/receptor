@@ -112,8 +112,7 @@ struct ConnectView: View {
             Section {
                 ForEach(ConnectApp.allCases) { app in
                     ChevronButton(action: { startWaiting(for: app) }) {
-                        Text(app.label)
-                            .foregroundStyle(ReceptorPalette.text)
+                        TwoLineText(title: app.label, detail: app.planNote)
                     }
                     .accessibilityIdentifier(ScreenIds.connectApp(app.rawValue))
                 }

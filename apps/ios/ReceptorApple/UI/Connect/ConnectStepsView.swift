@@ -27,8 +27,8 @@ struct ConnectStepsView: View {
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     ScreenHeading(title: isAlreadyAdded ? app.reconnectHeading : app.heading)
-                    if let note = shownLink?.note {
-                        Text(note)
+                    if let intro {
+                        Text(intro)
                             .font(ReceptorType.body)
                             .foregroundStyle(ReceptorPalette.text)
                     }
@@ -76,6 +76,10 @@ struct ConnectStepsView: View {
 
     private var shownLink: ConnectLink? {
         isOnComputer ? nil : addLink
+    }
+
+    private var intro: String? {
+        isAlreadyAdded ? nil : shownLink?.note ?? app.intro
     }
 
     @ViewBuilder

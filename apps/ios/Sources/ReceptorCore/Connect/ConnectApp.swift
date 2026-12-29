@@ -35,6 +35,14 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
     }
 
+    public var planNote: String? {
+        self == .chatGpt ? "Needs a ChatGPT Business, Enterprise or Edu plan." : nil
+    }
+
+    public var intro: String? {
+        self == .chatGpt ? "You add Receptor on ChatGPT’s website. On a Business plan, only an admin or owner can do it." : nil
+    }
+
     public func buildSteps(deviceNoun: String) -> ConnectSteps {
         let comeBack = "Come back to your \(deviceNoun) and match the number."
         return switch self {
