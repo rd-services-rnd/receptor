@@ -38,22 +38,24 @@ struct PermissionRequestView: View {
     var body: some View {
         CardScreen {
             ScreenHeading(title: title).cardTextInset()
-            AgentWordsSection(agentName: agent.name, words: request.words)
+            AgentWordsSection(title: "Why \(agent.name) is asking", words: request.words)
             if !refused.isEmpty {
-                AccessOffCard(abilities: refused)
+                AccessOffCard(words: .buildRefused(refused, canShareOthers: !offered.isEmpty))
             }
-            Card {
-                ForEach(request.abilities, id: \.self) { ability in
-                    if ability != request.abilities.first {
-                        Divider()
+            if !offered.isEmpty {
+                Card {
+                    ForEach(offered, id: \.self) { ability in
+                        if ability != offered.first {
+                            Divider()
+                        }
+                        row(ability).cardRow()
                     }
-                    row(ability).cardRow()
                 }
+                Text("Only \(agent.name) gets this, and what it reads is sent to \(agent.name). You can turn it off at any time.")
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+                    .cardTextInset()
             }
-            Text("Only \(agent.name) gets this, and what it reads is sent to \(agent.name). You can turn it off at any time.")
-                .font(ReceptorType.second)
-                .foregroundStyle(ReceptorPalette.text2)
-                .cardTextInset()
             if needsHealthConsent {
                 HealthPoints()
                 HealthCare(nextLine: HealthCopy.afterConsent)
@@ -84,8 +86,12 @@ struct PermissionRequestView: View {
         request.abilities.filter(model.refusedByIos.contains)
     }
 
+    private var offered: [IosAbility] {
+        request.abilities.filter { !model.refusedByIos.contains($0) }
+    }
+
     private var chosen: [IosAbility] {
-        only.map { [$0] } ?? request.abilities.filter(turnedOn.contains)
+        only == nil ? offered.filter(turnedOn.contains) : offered
     }
 
     private var needsHealthConsent: Bool {
@@ -117,16 +123,18 @@ struct PermissionRequestView: View {
 
     @ViewBuilder
     private var actions: some View {
-        Button(action: share) {
-            if chosen.isEmpty {
-                Text("Turn on what you want first")
-            } else {
-                ProofLabel(verb: shareVerb, biometry: model.biometry)
+        if !offered.isEmpty {
+            Button(action: share) {
+                if chosen.isEmpty {
+                    Text("Turn on what you want first")
+                } else {
+                    ProofLabel(verb: shareVerb, biometry: model.biometry)
+                }
             }
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .disabled(isAsking || chosen.isEmpty)
+            .accessibilityIdentifier(ScreenIds.permissionRequestShare)
         }
-        .buttonStyle(CapsuleButtonStyle(kind: .ink))
-        .disabled(isAsking || chosen.isEmpty)
-        .accessibilityIdentifier(ScreenIds.permissionRequestShare)
         Button("Not now", action: decline)
             .buttonStyle(QuietButtonStyle())
             .disabled(isAsking)
