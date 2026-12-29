@@ -341,7 +341,7 @@
     <string name="setup_usage_greyed">Was the switch greyed out?</string>
     <string name="setup_usage_without">Connect without screen time</string>
     <string name="setup_another_question">Choose another question</string>
-    <string name="setup_question_days">Needs %1$d full days of step counts</string>
+    <string name="setup_question_days">Needs %1$d full days of step counts in Health Connect</string>
     <string name="setup_ask_nothing_shared">Nothing is shared yet.</string>
     <string name="setup_access_settings">Open settings</string>
     <string name="setup_days_checking_title">Your steps</string>
@@ -658,8 +658,10 @@
     <string name="connect_waiting_stopped">Receptor has stopped, so agents can\'t sign in.</string>
     <string name="connect_still_waiting">Still waiting? Open %1$s again.</string>
     <string name="connect_use_computer">I\'m using a computer</string>
+    <string name="connect_use_phone">Use this phone instead</string>
     <string name="connect_mismatch">The numbers didn\'t match. Nothing was shared with %1$s.</string>
     <string name="connect_keep_open">Keep Receptor open.</string>
+    <string name="connect_open_in_browser">Open %1$s in your browser. Come back here when you see a number.</string>
     <string name="connect_add_to">Add to %1$s</string>
     <string name="connect_add_address">Add an MCP address</string>
     <string name="connect_change_app">Change app</string>
@@ -1579,6 +1581,10 @@
     <string name="feed_file_removed">Removed %1$s</string>
     <string name="feed_file_shared">Shared %1$s with %2$s</string>
     <string name="feed_file_unshared">Stopped sharing %1$s with %2$s</string>
+    <string name="feed_folder_added">Added the %1$s folder</string>
+    <string name="feed_folder_removed">Removed the %1$s folder</string>
+    <string name="feed_folder_shared">Shared the %1$s folder with %2$s</string>
+    <string name="feed_folder_unshared">Stopped sharing the %1$s folder with %2$s</string>
     <string name="feed_photos_added_one">Shared %1$s photo</string>
     <string name="feed_photos_added_other">Shared %1$s photos</string>
     <string name="feed_photos_removed_one">Stopped sharing %1$s photo</string>

@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
+import app.receptor.broker.ui.screens.connect.findWaitingHint
 import app.receptor.broker.ui.screens.connect.toWaitingLine
 
 class ConnectTextTest {
@@ -56,6 +57,25 @@ class ConnectTextTest {
             ),
             ConnectClient.entries.map { toWaitingLine(template, generic, it) },
         )
+    }
+
+    @Test fun theWaitingHintSaysWhereToGoNext() {
+        fun hints(hasLeft: Boolean) = ConnectClient.entries.map { client ->
+            findWaitingHint(client, asksToKeepOpen = client != ConnectClient.OTHER, hasLeft)?.let { StringsXml.getText(it).format(client.agentName) }
+        }
+        assertEquals(
+            listOf("Keep Receptor open.", "Open ChatGPT in your browser. Come back here when you see a number.", "Keep Receptor open.", null),
+            hints(hasLeft = false),
+        )
+        assertEquals(
+            listOf("Still waiting? Open Claude again.", "Still waiting? Open ChatGPT again.", "Keep Receptor open.", null),
+            hints(hasLeft = true),
+        )
+    }
+
+    @Test fun theComputerStepsLeadBackToThisPhone() {
+        assertEquals("I'm using a computer", StringsXml.getText(R.string.connect_use_computer))
+        assertEquals("Use this phone instead", StringsXml.getText(R.string.connect_use_phone))
     }
 
     @Test fun aWaitThatCannotEndSaysWhy() {

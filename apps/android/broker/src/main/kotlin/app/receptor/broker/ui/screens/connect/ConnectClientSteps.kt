@@ -80,7 +80,9 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url)
         else ClientInstructions(client.steps, address.url, isOnComputer)
         Gap(Dimens.section)
-        if (!isReconnect && !isOnComputer) QuietButton(stringResource(R.string.connect_use_computer), { isOnComputer = true }, edge = QuietEdge.START)
+        if (!isReconnect && client.opensOnPhone) {
+            QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { isOnComputer = !isOnComputer }, edge = QuietEdge.START)
+        }
         QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), { isReconnect = !isReconnect }, edge = QuietEdge.START)
         QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
         if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
@@ -125,8 +127,10 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
-            OpenApp(steps.link, address)
-            Gap(Dimens.itemGap)
+            if (!isOnComputer || !steps.opensOnPhone) {
+                OpenApp(steps.link, address)
+                Gap(Dimens.itemGap)
+            }
             if (isOnComputer) WalkthroughSteps(steps, address)
             else {
                 Para(steps.finish)

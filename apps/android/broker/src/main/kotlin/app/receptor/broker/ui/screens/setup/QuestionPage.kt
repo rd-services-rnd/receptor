@@ -77,10 +77,9 @@ private fun QuestionCard(app: BrokerApp, question: FirstQuestion, position: Stri
         Gap(Dimens.itemGap)
         Text(question.title, style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Gap(Dimens.labelGap)
-        Text(stringResource(R.string.setup_question_uses, stringResource(ability.title)), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
-        if (question.healthType != null) {
-            Text(stringResource(R.string.setup_question_days, HealthDayNotes.ENOUGH_DAYS), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
-        }
+        val needs = if (question.healthType != null) stringResource(R.string.setup_question_days, HealthDayNotes.ENOUGH_DAYS)
+            else stringResource(R.string.setup_question_uses, stringResource(ability.title))
+        Text(needs, style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
     }
 }
 

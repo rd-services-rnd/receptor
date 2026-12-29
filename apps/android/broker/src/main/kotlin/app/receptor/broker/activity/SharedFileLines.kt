@@ -15,8 +15,18 @@ internal object SharedFileLines {
     fun toItemLine(isOn: Boolean, detail: String, getText: (Int, List<Any>) -> String): String {
         val change = SharedItem.parseAuditDetail(detail)
         if (change.scope == SharedItem.PHONE_SCOPE) {
-            return getText(if (isOn) R.string.feed_file_added else R.string.feed_file_removed, listOf(change.itemName))
+            return getText(toPhoneLine(isOn, change.isFolder), listOf(change.itemName))
         }
-        return getText(if (isOn) R.string.feed_file_shared else R.string.feed_file_unshared, listOf(change.itemName, change.scope))
+        return getText(toAgentLine(isOn, change.isFolder), listOf(change.itemName, change.scope))
+    }
+
+    private fun toPhoneLine(isOn: Boolean, isFolder: Boolean): Int = when {
+        isFolder -> if (isOn) R.string.feed_folder_added else R.string.feed_folder_removed
+        else -> if (isOn) R.string.feed_file_added else R.string.feed_file_removed
+    }
+
+    private fun toAgentLine(isOn: Boolean, isFolder: Boolean): Int = when {
+        isFolder -> if (isOn) R.string.feed_folder_shared else R.string.feed_folder_unshared
+        else -> if (isOn) R.string.feed_file_shared else R.string.feed_file_unshared
     }
 }

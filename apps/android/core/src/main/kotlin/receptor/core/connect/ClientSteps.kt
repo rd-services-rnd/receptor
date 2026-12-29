@@ -6,7 +6,9 @@ sealed interface ClientSteps {
         val afterAddress: List<String>,
         val finish: String,
         val link: AppLink,
-    ) : ClientSteps
+    ) : ClientSteps {
+        val opensOnPhone: Boolean get() = link.parameter != null
+    }
 
     class Command(val intro: String, val toCommand: (String) -> String, val signIn: String) : ClientSteps
 

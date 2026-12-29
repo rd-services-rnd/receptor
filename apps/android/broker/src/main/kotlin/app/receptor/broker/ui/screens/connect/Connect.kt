@@ -54,6 +54,13 @@ internal fun toTryItLine(template: String, connection: Connection, chosen: Conne
 internal fun toWaitingLine(template: String, generic: String, client: ConnectClient): String =
     if (client == ConnectClient.OTHER) generic else template.format(client.agentName)
 
+internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean): Int? = when {
+    client.appLink != null && hasLeft -> R.string.connect_still_waiting
+    client.appLink != null && !client.opensOnPhone -> R.string.connect_open_in_browser
+    asksToKeepOpen -> R.string.connect_keep_open
+    else -> null
+}
+
 internal class ReconnectFacts(val hasAddress: Boolean)
 
 internal fun getReconnectFacts(app: BrokerApp) = ReconnectFacts(hasAddress = app.shell.findPublicAddress() != null)
@@ -189,8 +196,7 @@ internal fun Waiting(
 @Composable
 private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean) {
     Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
-    if (hasLeft && client.appLink != null) Para(stringResource(R.string.connect_still_waiting, client.agentName), quiet = true)
-    else if (asksToKeepOpen) Para(stringResource(R.string.connect_keep_open), quiet = true)
+    findWaitingHint(client, asksToKeepOpen, hasLeft)?.let { Para(stringResource(it, client.agentName), quiet = true) }
 }
 
 @Composable
