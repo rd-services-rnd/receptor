@@ -223,6 +223,7 @@ private fun ChooseClient(app: BrokerApp, nav: Nav) {
                 item {
                     ListRow(
                         client.displayName,
+                        subtitle = client.planNote,
                         onClick = { nav.push(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = app.shell.findPublicAddress() != null, isReconnect = false))) },
                     )
                 }

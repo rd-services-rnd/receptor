@@ -85,6 +85,7 @@ private fun AskButton(client: ConnectClient, prompt: String) {
     val context = LocalContext.current
     val copyLabel = stringResource(R.string.setup_ask_copy)
     val link = client.askLink
+    link?.note?.let { Para(it) }
     if (link != null) Para(stringResource(R.string.setup_ask_copied), quiet = true)
     FilledButton(link?.label ?: copyLabel, {
         copy(context, copyLabel, prompt)

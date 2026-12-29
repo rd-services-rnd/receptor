@@ -132,6 +132,10 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
+            steps.intro?.let {
+                Para(it)
+                Gap(Dimens.itemGap)
+            }
             steps.link?.let {
                 OpenApp(it, address)
                 SectionLabel(stringResource(R.string.connect_on_computer))

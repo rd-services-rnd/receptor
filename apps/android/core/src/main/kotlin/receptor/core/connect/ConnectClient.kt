@@ -10,6 +10,7 @@ enum class ConnectClient(
     val registeredNames: List<String>,
     val agentName: String = displayName,
     val askLink: AppLink? = null,
+    val planNote: String? = null,
 ) {
     CLAUDE(
         "Claude",
@@ -47,10 +48,17 @@ enum class ConnectClient(
                 "Choose OAuth, accept the warning, then choose Create as a plugin.",
                 "Install the plugin.",
             ),
+            intro = "You add Receptor on ChatGPT's website. On a Business plan, only an admin or owner can do it.",
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
-        askLink = AppLink("Ask in ChatGPT", "https://chatgpt.com/", parameter = "q"),
+        askLink = AppLink(
+            "Ask in ChatGPT",
+            "https://chatgpt.com/",
+            parameter = "q",
+            note = "Ask in ChatGPT, on its website if the app doesn't offer Receptor.",
+        ),
+        planNote = "Needs a ChatGPT Business, Enterprise or Edu plan.",
     ),
     CLAUDE_CODE(
         "Claude Code",

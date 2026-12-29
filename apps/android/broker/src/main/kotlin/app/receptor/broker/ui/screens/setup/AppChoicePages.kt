@@ -44,7 +44,7 @@ internal fun WhichAppPage(onUp: (() -> Unit)?, onChoose: (ConnectClient) -> Unit
         Group {
             item { ListRow(ConnectClient.CLAUDE.displayName, onClick = { onChoose(ConnectClient.CLAUDE) }) }
             item {
-                ListRow(ConnectClient.CHATGPT.displayName, subtitle = stringResource(R.string.setup_which_app_chatgpt),
+                ListRow(ConnectClient.CHATGPT.displayName, subtitle = ConnectClient.CHATGPT.planNote,
                     onClick = { onChoose(ConnectClient.CHATGPT) })
             }
             item { ListRow(stringResource(R.string.setup_which_app_another), onClick = onAnother) }

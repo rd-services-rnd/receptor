@@ -81,6 +81,18 @@ class ConnectClientTest {
         )
     }
 
+    @Test fun chatGptSaysWhoCanAddReceptorAndWhereToAskAndNoOtherAppDoes() {
+        val chatGpt = ConnectClient.CHATGPT
+        assertEquals("Needs a ChatGPT Business, Enterprise or Edu plan.", chatGpt.planNote)
+        assertEquals(
+            "You add Receptor on ChatGPT's website. On a Business plan, only an admin or owner can do it.",
+            (chatGpt.steps as ClientSteps.Walkthrough).intro,
+        )
+        assertEquals("Ask in ChatGPT, on its website if the app doesn't offer Receptor.", chatGpt.askLink?.note)
+        val others = ConnectClient.entries - chatGpt
+        assertTrue(others.all { it.planNote == null && it.askLink?.note == null && (it.steps as? ClientSteps.Walkthrough)?.intro == null })
+    }
+
     @Test fun everyWalkthroughEndsItsFirstPartWithPastingTheAddress() {
         ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().forEach {
             assertTrue(it.beforeAddress.last().endsWith("paste this address:", ignoreCase = true), it.beforeAddress.last())

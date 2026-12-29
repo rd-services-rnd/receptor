@@ -5,6 +5,7 @@ sealed interface ClientSteps {
         val beforeAddress: List<String>,
         val afterAddress: List<String>,
         val link: AppLink? = null,
+        val intro: String? = null,
     ) : ClientSteps
 
     class Command(val intro: String, val toCommand: (String) -> String, val signIn: String) : ClientSteps
