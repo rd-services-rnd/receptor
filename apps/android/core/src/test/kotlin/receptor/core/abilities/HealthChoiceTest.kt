@@ -49,4 +49,9 @@ class HealthChoiceTest {
         assertEquals(setOf(steps), HealthChoice.listUsable(chosen = setOf(steps, weight), held = setOf(steps, sleep)))
         assertEquals(emptySet(), HealthChoice.listUsable(chosen = emptySet(), held = setOf(steps, sleep, weight)))
     }
+
+    @Test fun `asking for one kind of record keeps the kinds chosen before`() {
+        assertEquals(setOf(sleep, steps), HealthChoice.toChosenAfterAskingFor(setOf(sleep), setOf(steps)))
+        assertEquals(setOf(sleep), HealthChoice.toChosenAfterAskingFor(setOf(sleep), emptySet()))
+    }
 }

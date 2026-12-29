@@ -108,7 +108,7 @@ class AbilitiesInForceTest {
     @Test
     fun `only abilities with a restricted settings page offer its guidance, the screen one when in force`() {
         assertEquals(
-            setOf(AbilityId.NOTIFICATIONS, AbilityId.SCREEN, AbilityId.PLAYBACK),
+            setOf(AbilityId.NOTIFICATIONS, AbilityId.SCREEN, AbilityId.USAGE, AbilityId.PLAYBACK),
             AbilityId.entries.filter { Abilities.hasRestrictedPart(it, withScreen) }.toSet(),
         )
         assertNull(Abilities.findRestrictedPart(Features.BASE, GrantKind.ACCESSIBILITY))

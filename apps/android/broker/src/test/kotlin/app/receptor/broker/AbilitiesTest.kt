@@ -203,7 +203,7 @@ class AbilitiesTest {
     @Test
     fun `only abilities with a restricted settings page offer its guidance`() {
         assertEquals(
-            setOf(AbilityId.NOTIFICATIONS, AbilityId.PLAYBACK),
+            setOf(AbilityId.NOTIFICATIONS, AbilityId.USAGE, AbilityId.PLAYBACK),
             AbilityId.entries.filter { Abilities.hasRestrictedPart(it, GrantFactsFixtures.withCode) }.toSet(),
         )
     }

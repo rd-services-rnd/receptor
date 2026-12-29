@@ -38,7 +38,7 @@ internal class ItemPicker(val outcome: PickOutcome, val pickFolder: () -> Unit, 
 internal class PhotoPicker(val outcome: PickOutcome, val pick: () -> Unit)
 
 @Composable
-internal fun rememberItemPicker(app: BrokerApp, onPicked: (PickedItem) -> Unit): ItemPicker {
+internal fun rememberItemPicker(app: BrokerApp, startFolder: Uri? = null, onPicked: (PickedItem) -> Unit): ItemPicker {
     val outcome = remember { PickOutcome() }
     val scope = rememberCoroutineScope()
     fun read(uri: Uri?, isFolder: Boolean) {
@@ -51,7 +51,7 @@ internal fun rememberItemPicker(app: BrokerApp, onPicked: (PickedItem) -> Unit):
     }
     val folders = rememberLauncherForActivityResult(OpenDocumentTree()) { read(it, isFolder = true) }
     val files = rememberLauncherForActivityResult(OpenDocument()) { read(it, isFolder = false) }
-    return ItemPicker(outcome, { outcome.launch(folders, null) }, { outcome.launch(files, ANY_FILE) })
+    return ItemPicker(outcome, { outcome.launch(folders, startFolder) }, { outcome.launch(files, ANY_FILE) })
 }
 
 @Composable

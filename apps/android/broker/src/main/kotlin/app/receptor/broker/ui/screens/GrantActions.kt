@@ -38,13 +38,14 @@ import app.receptor.broker.ui.screens.setup.downloadShell
 internal class GrantActions(
     private val app: BrokerApp,
     private val context: Context,
-    private val chooseHealth: () -> Unit,
+    private val chooseHealth: (Set<String>) -> Unit,
     private val launchPermissions: (List<String>) -> Unit,
     private val reviewSettings: (GrantStep) -> Unit,
+    private val wasTried: (GrantKind) -> Boolean,
     private val saveRequest: (GrantStep) -> Unit,
 ) {
     fun request(step: GrantStep, guide: (() -> Unit)? = null) {
-        if (guide != null && step.kind.canBeRestricted) {
+        if (guide != null && step.kind.shouldGuide(wasTried(step.kind), app.installSource)) {
             guide()
             return
         }
@@ -102,7 +103,7 @@ internal class GrantActions(
             is GrantAction.RequestPermissions -> launchPermissions(action.permissions)
             GrantAction.OpenAppInfo, GrantAction.OpenNotificationSettings -> openBlockedSettings(context, action)
             GrantAction.NothingToAsk -> app.changed()
-            GrantAction.ChooseHealthData -> chooseHealth()
+            GrantAction.ChooseHealthData -> chooseHealth(step.permissions.toSet())
             GrantAction.OpenTextsPermissions -> openTextsAccessPage()
             GrantAction.InstallShell -> downloadShell(context)
             is GrantAction.AskShellForPermissions -> openIntentOrAppInfo(context, app.shell.ask(action.permissions.toTypedArray()))
@@ -148,10 +149,11 @@ internal fun rememberGrantActions(app: BrokerApp, onLaunch: (GrantStep) -> Unit 
         permissions.launch(askable.toTypedArray())
     }
     var settingsOnly by rememberSaveable { mutableStateOf(false) }
+    var tried by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val actions = GrantActions(app, context, chooseHealth, launch, reviewSettings = { step ->
         settingsOnly = true
         pending = step
-    }) { step ->
+    }, wasTried = { it.name in tried }) { step ->
         settingsOnly = false
         if (step.kind == GrantKind.INSTALL_SHELL) request = step else pending = step
     }
@@ -163,6 +165,7 @@ internal fun rememberGrantActions(app: BrokerApp, onLaunch: (GrantStep) -> Unit 
         request = null
         BrokerLog.catchAndRecordFailure("Grant step launch failed") {
             onLaunch(step)
+            tried = ArrayList(tried + step.kind.name)
             when {
                 !settingsOnly -> actions.run(step)
                 step.kind.canBeRestricted -> actions.findAccessApp(step.kind)?.let { openAppInfo(context, it.packageName) }

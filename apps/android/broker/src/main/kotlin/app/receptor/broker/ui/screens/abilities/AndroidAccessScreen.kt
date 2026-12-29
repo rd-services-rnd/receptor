@@ -125,7 +125,7 @@ fun AndroidAccessScreen(app: BrokerApp, nav: Nav, id: AbilityId, tick: Long) {
         }
 
         when (id) {
-            AbilityId.SCREEN, AbilityId.NOTIFICATIONS -> {
+            AbilityId.SCREEN, AbilityId.NOTIFICATIONS, AbilityId.USAGE -> {
                 val part = a.parts.first()
                 val page = stringResource(part.name)
                 if (!granted[0]) {
