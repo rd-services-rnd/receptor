@@ -95,7 +95,13 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     public func buildAskLink(prompt: String) -> ConnectLink? {
         switch self {
         case .claude: ConnectLink.buildAsk(app: label, page: "https://claude.ai/new?q=", prompt: prompt)
-        case .chatGpt: ConnectLink.buildAsk(app: label, page: "https://chatgpt.com/?q=", prompt: prompt)
+        case .chatGpt:
+            ConnectLink.buildAsk(
+                app: label,
+                page: "https://chatgpt.com/?q=",
+                prompt: prompt,
+                placeNote: "Ask in ChatGPT, on its website if the app doesn’t offer Receptor."
+            )
         case .claudeCode, .other: nil
         }
     }

@@ -16,10 +16,10 @@ public struct ConnectLink: Equatable, Sendable {
         self.url = url
     }
 
-    static func buildAsk(app: String, page: String, prompt: String) -> ConnectLink? {
+    static func buildAsk(app: String, page: String, prompt: String, placeNote: String? = nil) -> ConnectLink? {
         ConnectLink(
             title: "Ask in \(app)",
-            note: "We’ll copy the question. If the chat opens blank, paste it and send it.",
+            note: [placeNote, "We’ll copy the question. If the chat opens blank, paste it and send it."].compactMap { $0 }.joined(separator: " "),
             address: page + PathSegment.encode(prompt)
         )
     }
