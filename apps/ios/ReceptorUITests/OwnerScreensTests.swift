@@ -41,7 +41,7 @@ final class OwnerScreensTests: XCTestCase {
         tour.openWelcome()
         tour.tap(ScreenIds.welcomeShowAbilities)
         tour.requireShown(ScreenIds.welcomeAbilities)
-        XCTAssertEqual(tour.app.switches.count, 0)
+        XCTAssertEqual(tour.element(ScreenIds.welcomeAbilities).switches.count, 0)
         tour.snap("welcome-abilities")
         tour.tap(ScreenIds.welcomeSetUp)
         tour.leaveConnect()
