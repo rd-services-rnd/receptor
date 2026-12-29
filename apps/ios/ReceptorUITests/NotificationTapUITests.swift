@@ -2,7 +2,6 @@ import XCTest
 
 final class NotificationTapUITests: XCTestCase {
     private static let noticeWords = "Answer within a minute"
-    private static let command = "receptor files list"
     private static let settleSeconds: Duration = .seconds(3)
 
     override func setUp() {
@@ -11,9 +10,9 @@ final class NotificationTapUITests: XCTestCase {
 
     @MainActor
     func testTappingARequestNoticeShowsTheRequest() async throws {
-        let (tour, agent) = try SavedAgent.launch(self)
+        let (tour, agent) = try SavedAgent.launchWithNotices(self)
         XCUIDevice.shared.press(.home)
-        let asking = Task.detached { try? await agent.run(Self.command) }
+        let asking = Task.detached { try? await agent.run(SavedAgent.readCommand) }
 
         requireNotice().tap()
 
@@ -26,9 +25,9 @@ final class NotificationTapUITests: XCTestCase {
 
     @MainActor
     func testTappingARequestNoticeOpensReceptorWhenItWasClosed() async throws {
-        let (tour, agent) = try SavedAgent.launch(self)
+        let (tour, agent) = try SavedAgent.launchWithNotices(self)
         XCUIDevice.shared.press(.home)
-        let asking = Task.detached { try? await agent.run(Self.command) }
+        let asking = Task.detached { try? await agent.run(SavedAgent.readCommand) }
         let notice = requireNotice()
         tour.app.terminate()
         _ = await asking.value
