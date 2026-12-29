@@ -7,7 +7,6 @@ struct AddressView: View {
     @Environment(AddressModel.self) private var address
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var textSize
     var isConnecting = false
     var selected: ConnectApp?
     @State private var message: String?
@@ -29,24 +28,31 @@ struct AddressView: View {
                         .foregroundStyle(ReceptorPalette.text2)
                 }
             }
-            if hasNotNow {
-                ListActionsAtLargeText { notNow }
+            if isStartingConnect {
+                ListActionsAtLargeText { signInActions }
             }
         }
         .receptorList(startsWith: start)
         .navigationTitle(isConnecting ? "Connect an agent" : AddressText.title)
-        .moreBelow(isShown: hasNotNow && ActionPlace.find(textSize) == .pageEnd)
-        .actionsAtStandardText(page: .list, isShown: hasNotNow) { notNow }
+        .listActionsAtStandardText(isShown: isStartingConnect) { signInActions }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
         .screenId(ScreenIds.address)
     }
 
-    private var hasNotNow: Bool {
-        if isConnecting, case .signedOut = address.progress { true } else { false }
+    private var isStartingConnect: Bool {
+        guard isConnecting else {
+            return false
+        }
+        return switch address.progress {
+        case .signedOut, .failed: true
+        case .confirming, .gettingAddress, .ready: false
+        }
     }
 
-    private var notNow: some View {
+    @ViewBuilder
+    private var signInActions: some View {
+        ConnectSignInAction(isDisabled: isAsking || address.isPaused, onContinue: signIn)
         Button("Not now") { dismiss() }
             .buttonStyle(QuietButtonStyle())
     }
@@ -87,12 +93,7 @@ struct AddressView: View {
     @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
         if isConnecting {
-            ConnectSignInSections(
-                app: selected,
-                refusal: refusal,
-                isDisabled: isAsking || address.isPaused,
-                onContinue: signIn
-            )
+            ConnectSignInSections(app: selected, refusal: refusal)
         } else {
             getAddressSection(refusal: refusal)
         }

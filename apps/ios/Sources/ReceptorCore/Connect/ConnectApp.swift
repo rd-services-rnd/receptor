@@ -16,11 +16,19 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     public var heading: String {
-        self == .other ? "Add an MCP address" : "Add to \(label)"
+        self == .other ? "Add Receptor to your app" : "Add Receptor to \(label)"
     }
 
     public var signInHeading: String {
         self == .other ? "Sign in to connect your app" : "Sign in to connect \(label)"
+    }
+
+    public var reconnectHeading: String {
+        self == .other ? "Connect your app again" : "Connect \(label) again"
+    }
+
+    public var alreadyAdded: String {
+        self == .other ? "Receptor is already in my app" : "Receptor is already in \(label)"
     }
 
     public var waiting: String {
@@ -31,7 +39,6 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .claude:
             ConnectSteps(
-                heading: "On a computer",
                 beforeValue: [
                     "Open claude.ai/customize/connectors.",
                     "Choose Add, then Add custom connector, and paste this address:"

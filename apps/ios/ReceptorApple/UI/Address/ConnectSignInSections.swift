@@ -5,8 +5,6 @@ struct ConnectSignInSections: View {
     @Environment(SharingConsent.self) private var consent
     let app: ConnectApp?
     let refusal: SignInRefusal?
-    let isDisabled: Bool
-    let onContinue: () -> Void
 
     var body: some View {
         Section {
@@ -25,22 +23,32 @@ struct ConnectSignInSections: View {
         Section {
             VStack(alignment: .leading, spacing: Dimens.itemGap) {
                 AddressDisclosure()
-                Text(SharingConsentCopy.agreement)
-                    .font(ReceptorType.second)
-                    .foregroundStyle(ReceptorPalette.text2)
                 if let refusal {
                     ProofErrorRow(message: AddressText.signInRefused(refusal))
                 }
                 if consent.saveFailed {
                     ProofErrorRow(message: SharingConsentCopy.saveFailure)
                 }
-                Button(SharingConsentCopy.accept, action: agreeAndContinue)
-                    .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                    .disabled(isDisabled)
-                    .accessibilityIdentifier(ScreenIds.addressSignIn)
             }
             .bareRow()
         }
+    }
+}
+
+struct ConnectSignInAction: View {
+    @Environment(SharingConsent.self) private var consent
+    let isDisabled: Bool
+    let onContinue: () -> Void
+
+    var body: some View {
+        Text(SharingConsentCopy.agreement)
+            .font(ReceptorType.second)
+            .foregroundStyle(ReceptorPalette.text2)
+            .multilineTextAlignment(.center)
+        Button(SharingConsentCopy.accept, action: agreeAndContinue)
+            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .disabled(isDisabled)
+            .accessibilityIdentifier(ScreenIds.addressSignIn)
     }
 
     private func agreeAndContinue() {

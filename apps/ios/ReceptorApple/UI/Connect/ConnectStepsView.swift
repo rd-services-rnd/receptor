@@ -1,0 +1,118 @@
+import ReceptorCore
+import SwiftUI
+
+struct ConnectStepsView: View {
+    @Environment(AddressModel.self) private var hosted
+    @Environment(OwnerModel.self) private var model
+    @Environment(\.openURL) private var openURL
+    let app: ConnectApp
+    let url: String
+    let reconnectingId: String?
+    let onAppear: () -> Void
+    @State private var isAlreadyAdded: Bool
+    @State private var isOnComputer = false
+
+    init(app: ConnectApp, url: String, reconnectingId: String?, onAppear: @escaping () -> Void) {
+        self.app = app
+        self.url = url
+        self.reconnectingId = reconnectingId
+        self.onAppear = onAppear
+        _isAlreadyAdded = State(initialValue: reconnectingId != nil)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    ScreenHeading(title: isAlreadyAdded ? app.reconnectHeading : app.heading)
+                    if let note = shownLink?.note {
+                        Text(note)
+                            .font(ReceptorType.body)
+                            .foregroundStyle(ReceptorPalette.text)
+                    }
+                }
+                .bareRow()
+            }
+            Section {
+                if isAlreadyAdded {
+                    ConnectReconnectSteps(app: app, url: url)
+                } else if let shownLink {
+                    NumberedSteps(lines: shownLink.steps, isNumbered: true)
+                } else {
+                    ConnectFirstSteps(app: app, url: url)
+                }
+            }
+            waiting
+            Section {
+                ChevronButton(action: { isAlreadyAdded.toggle() }) {
+                    Text(isAlreadyAdded ? app.heading : app.alreadyAdded)
+                        .font(ReceptorType.body)
+                        .foregroundStyle(ReceptorPalette.text)
+                }
+                .accessibilityIdentifier(ScreenIds.connectHistory)
+            }
+            if addLink != nil {
+                ListActionsAtLargeText { actions }
+            }
+        }
+        .receptorList(startsWith: .bareRow)
+        .listActionsAtStandardText(isShown: addLink != nil) { actions }
+        .onAppear {
+            model.setPairingApp(app, reconnecting: reconnectingId)
+            onAppear()
+        }
+        .onDisappear { model.setPairingApp(nil) }
+    }
+
+    private var addLink: ConnectLink? {
+        isAlreadyAdded ? nil : app.buildAddLink(address: url)
+    }
+
+    private var shownLink: ConnectLink? {
+        isOnComputer ? nil : addLink
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if let shownLink {
+            Button(shownLink.title) { openURL(shownLink.url) }
+                .buttonStyle(CapsuleButtonStyle(kind: .ink))
+                .accessibilityIdentifier(ScreenIds.connectOpenLink)
+        }
+        Button(isOnComputer ? "I’ll use this \(DeviceWord.noun)" : "I’ll use a computer") { isOnComputer.toggle() }
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
+            .accessibilityIdentifier(ScreenIds.connectComputer)
+    }
+
+    @ViewBuilder
+    private var waiting: some View {
+        if model.isUnfinished(for: app) {
+            Section {
+                IconRow(
+                    symbolName: "exclamationmark.triangle",
+                    title: UnfinishedSignInText.title,
+                    detail: UnfinishedSignInText.line
+                )
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(ScreenIds.connectUnfinished)
+            }
+        }
+        if hosted.canPair {
+            Section {
+                MarkBeside {
+                    ProgressView()
+                } content: {
+                    TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(ScreenIds.connectWaiting)
+            }
+        } else if hosted.isPaused {
+            Text(AddressText.paused)
+        } else if case .ready(_, _, let problem?) = hosted.progress {
+            ProofErrorRow(message: problem)
+        } else {
+            ProgressView()
+        }
+    }
+}

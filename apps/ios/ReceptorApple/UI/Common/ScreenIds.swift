@@ -41,6 +41,7 @@ enum ScreenIds {
     static let connectUnfinished = "connect.unfinished"
     static let connectOpenLink = "connect.openLink"
     static let connectHistory = "connect.history"
+    static let connectComputer = "connect.computer"
 
     static let signInMatch = "screen.signIn.match"
     static let signInAccess = "screen.signIn.access"

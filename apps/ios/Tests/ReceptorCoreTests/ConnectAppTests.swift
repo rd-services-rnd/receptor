@@ -7,7 +7,13 @@ import Testing
 
     @Test func eachChoiceHasTheApprovedHeading() {
         #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "An app that accepts an MCP address"])
-        #expect(ConnectApp.allCases.map(\.heading) == ["Add to Claude", "Add to ChatGPT", "Add to Claude Code", "Add an MCP address"])
+        #expect(ConnectApp.allCases.map(\.heading) == [
+            "Add Receptor to Claude", "Add Receptor to ChatGPT", "Add Receptor to Claude Code", "Add Receptor to your app",
+        ])
+        #expect(ConnectApp.allCases.map(\.reconnectHeading) == [
+            "Connect Claude again", "Connect ChatGPT again", "Connect Claude Code again", "Connect your app again",
+        ])
+        #expect(ConnectApp.other.alreadyAdded == "Receptor is already in my app")
         #expect(ConnectApp.other.waiting == "Waiting for sign-in")
         #expect(ConnectApp.allCases.map(\.signInHeading) == [
             "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
@@ -26,8 +32,9 @@ import Testing
 
     @Test func claudeAddsACustomConnectorWithTheAddressFilledIn() throws {
         let link = try #require(ConnectApp.claude.buildAddLink(address: Self.url))
-        #expect(link.title == "Add custom connector")
-        #expect(link.note == "Claude asks you to check the address first.")
+        #expect(link.title == "Open claude.ai")
+        #expect(link.note == "Claude’s website opens with the details filled in. Claude calls this a connector.")
+        #expect(link.steps == ["Check the address, then tap Continue and Add.", "Tap Connect.", "Come back here with the number you see."])
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
             + "&connectorName=Receptor&connectorUrl=https%3A%2F%2Fexample.org%2Fmcp")
     }
@@ -46,7 +53,6 @@ import Testing
 
     @Test func claudeAlsoHasStepsForAComputer() {
         #expect(ConnectApp.claude.steps == ConnectSteps(
-            heading: "On a computer",
             beforeValue: ["Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"],
             afterValue: ["Choose Continue, then Add."]
         ))
@@ -60,10 +66,9 @@ import Testing
     }
 
     @Test(arguments: ConnectApp.allCases.filter { $0 != .claude })
-    func theOtherAppsHaveNoLinkAndNoHeading(app: ConnectApp) {
+    func theOtherAppsHaveNoLink(app: ConnectApp) {
         #expect(app.buildAddLink(address: Self.url) == nil)
         #expect(app.reconnectLink == nil)
-        #expect(app.steps.heading == nil)
     }
 
     @Test func chatGptAddsACustomMcpServerFromPlugins() {

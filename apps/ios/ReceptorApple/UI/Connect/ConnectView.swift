@@ -11,7 +11,6 @@ struct ConnectView: View {
     @State private var wait: ConnectWait?
     @State private var completed: SignInResult?
     @State private var hasLoaded = false
-    @State private var isAlreadyAdded = false
 
     var body: some View {
         content
@@ -55,7 +54,8 @@ struct ConnectView: View {
             case .chooseApp: chooser
             case .signIn: AddressView(isConnecting: true, selected: wait?.app)
             case .allowSharing: SharingConsentView(isConnecting: true)
-            case .steps(let app, let url): steps(app, url: url)
+            case .steps(let app, let url):
+                ConnectStepsView(app: app, url: url, reconnectingId: reconnectingId, onAppear: endWaitIfFinished)
             }
         }
     }
@@ -71,7 +71,6 @@ struct ConnectView: View {
 
     private func startWaiting(for app: ConnectApp) {
         wait = ConnectWait(app: app, earlierSignInId: model.redeemedSignIn)
-        isAlreadyAdded = reconnectingId != nil
     }
 
     private func endWaitIfFinished() {
@@ -98,19 +97,6 @@ struct ConnectView: View {
         completed = SignInResult(name: agent.name, mode: mode, abilities: AbilityGroup.sort(agent.access.abilities))
     }
 
-    private func steps(_ app: ConnectApp, url: String) -> some View {
-        List {
-            instructions(app, url: url)
-            waiting(app)
-        }
-        .receptorList(startsWith: .bareRow)
-        .onAppear {
-            model.setPairingApp(app, reconnecting: reconnectingId)
-            endWaitIfFinished()
-        }
-        .onDisappear { model.setPairingApp(nil) }
-    }
-
     private var chooser: some View {
         List {
             Section {
@@ -133,97 +119,5 @@ struct ConnectView: View {
             }
         }
         .receptorList(startsWith: .bareRow)
-    }
-
-    @ViewBuilder
-    private func instructions(_ app: ConnectApp, url: String) -> some View {
-        Section {
-            Picker("Steps", selection: $isAlreadyAdded) {
-                Text("First time").tag(false)
-                Text("Already added").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .accessibilityIdentifier(ScreenIds.connectHistory)
-            .bareRow()
-        }
-        let addLink = isAlreadyAdded ? nil : app.buildAddLink(address: url)
-        Section {
-            if isAlreadyAdded {
-                ConnectReconnectSteps(app: app, url: url)
-            } else if let addLink {
-                ConnectLinkRow(link: addLink)
-            } else {
-                ConnectFirstSteps(app: app, url: url)
-            }
-        } header: {
-            stepsHeader(app)
-                .sectionTitleInsets()
-        }
-        if addLink != nil {
-            Section {
-                ConnectFirstSteps(app: app, url: url)
-            } header: {
-                if let heading = app.steps.heading {
-                    SectionTitle(title: heading)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func stepsHeader(_ app: ConnectApp) -> some View {
-        let title = SectionTitle(title: isAlreadyAdded ? app.label : app.heading)
-        if canChangeApp {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    title
-                    changeAppButton
-                }
-                VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                    title
-                    changeAppButton
-                }
-            }
-        } else {
-            title
-        }
-    }
-
-    private var changeAppButton: some View {
-        Button("Change app") { wait = nil }
-            .textCase(nil)
-    }
-
-    @ViewBuilder
-    private func waiting(_ app: ConnectApp) -> some View {
-        if model.isUnfinished(for: app) {
-            Section {
-                IconRow(
-                    symbolName: "exclamationmark.triangle",
-                    title: UnfinishedSignInText.title,
-                    detail: UnfinishedSignInText.line
-                )
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(ScreenIds.connectUnfinished)
-            }
-        }
-        if hosted.canPair {
-            Section {
-                MarkBeside {
-                    ProgressView()
-                } content: {
-                    TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(ScreenIds.connectWaiting)
-            }
-        } else if hosted.isPaused {
-            Text(AddressText.paused)
-        } else if case .ready(_, _, let problem?) = hosted.progress {
-            ProofErrorRow(message: problem)
-        } else {
-            ProgressView()
-        }
     }
 }
