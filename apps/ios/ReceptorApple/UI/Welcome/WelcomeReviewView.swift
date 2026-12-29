@@ -5,7 +5,7 @@ struct WelcomeReviewView: View {
     private let title = "Share these?"
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
-    @Binding var chosen: Set<IosAbility>
+    @Binding var choices: WelcomeChoices
     @Binding var picked: PickedItem?
     @State private var message: String?
     @State private var isAsking = false
@@ -16,7 +16,7 @@ struct WelcomeReviewView: View {
                 ScreenHeading(title: title).bareRow()
             }
             Section {
-                ForEach(AbilityGroup.sort(chosen), id: \.self) { ability in
+                ForEach(AbilityGroup.sort(choices.abilities), id: \.self) { ability in
                     IconRow(symbolName: ability.symbolName, title: ability.label)
                 }
             } header: {
@@ -37,11 +37,6 @@ struct WelcomeReviewView: View {
                         .foregroundStyle(ReceptorPalette.text2)
                 }
             }
-            if let message {
-                Section {
-                    ProofErrorRow(message: message)
-                }
-            }
             ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
@@ -50,7 +45,14 @@ struct WelcomeReviewView: View {
         .screenId(ScreenIds.welcomeSharing)
     }
 
+    @ViewBuilder
     private var actions: some View {
+        if let message {
+            ProofErrorRow(message: message)
+                .font(ReceptorType.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier(ScreenIds.welcomeProofError)
+        }
         Button(action: share) {
             ProofLabel(verb: "Share", biometry: model.biometry)
         }
@@ -60,14 +62,14 @@ struct WelcomeReviewView: View {
     }
 
     private var sharedItem: PickedItem? {
-        chosen.contains(.files) ? picked : nil
+        choices.abilities.contains(.files) ? picked : nil
     }
 
     private func share() {
         message = nil
         isAsking = true
         Task {
-            let proof = await model.finishWelcome(abilities: chosen)
+            let proof = await model.finishWelcome(abilities: choices.abilities, healthConsent: choices.healthConsent)
             if proof == .proven, let sharedItem {
                 sharedFiles.add(sharedItem)
             }

@@ -2,12 +2,13 @@ import ReceptorCore
 
 extension OwnerModel {
     @discardableResult
-    func finishWelcome(abilities: Set<IosAbility>) async -> OwnerProof {
+    func finishWelcome(abilities: Set<IosAbility>, healthConsent: HealthConsent? = nil) async -> OwnerProof {
         await turnOnOnce {
             let allowed = await listAllowed(abilities.subtracting([.health]))
+            let change = state.planFinishWelcome(abilities: allowed, healthConsent: healthConsent)
             return await applyTurnOn(
-                state.planFinishWelcome(abilities: allowed),
-                abilities: allowed,
+                change,
+                abilities: change.after.usableDeviceAbilities,
                 reason: OwnerReasons.shareAbilities
             )
         }

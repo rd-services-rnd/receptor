@@ -2,13 +2,13 @@ import Foundation
 import ReceptorProtocol
 
 extension OwnerState {
-    public func planFinishWelcome(abilities: Set<IosAbility>) -> OwnerChange {
-        let abilities = abilities.subtracting([.health])
-        let after = with(hasFinishedWelcome: true, deviceAbilities: abilities)
-        let notes = abilities.sorted { $0.key < $1.key }.map {
+    public func planFinishWelcome(abilities: Set<IosAbility>, healthConsent: HealthConsent? = nil) -> OwnerChange {
+        let withoutHealth = with(hasFinishedWelcome: true, deviceAbilities: abilities.subtracting([.health]))
+        let after = healthConsent.map(withoutHealth.withHealth(consent:)) ?? withoutHealth
+        let notes = after.usableDeviceAbilities.sorted { $0.key < $1.key }.map {
             OwnerAuditNote(action: .abilityOn, detail: "This phone: \($0.label)")
         }
-        return OwnerChange(before: self, after: after, needsBiometric: !abilities.isEmpty, notes: notes)
+        return OwnerChange(before: self, after: after, needsBiometric: !after.usableDeviceAbilities.isEmpty, notes: notes)
     }
 
     public func planShare(_ ability: IosAbility, with shares: [AgentShare]) -> OwnerChange {

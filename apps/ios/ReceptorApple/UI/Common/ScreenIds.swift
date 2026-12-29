@@ -5,8 +5,10 @@ enum ScreenIds {
     static let welcomeAbilities = "screen.welcome.abilities"
     static let welcomeReview = "welcome.review"
     static let welcomeSkip = "welcome.skip"
+    static let welcomeHealth = "screen.welcome.health"
     static let welcomeSharing = "screen.welcome.sharing"
     static let welcomeShare = "welcome.share"
+    static let welcomeProofError = "welcome.proofError"
 
     static let home = "screen.home"
     static let homeState = "home.state"

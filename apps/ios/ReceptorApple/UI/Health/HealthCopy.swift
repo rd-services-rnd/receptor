@@ -16,6 +16,7 @@ enum HealthCopy {
     static let decline = "Not now"
     static let care = "AI answers can be wrong. Ask a doctor before you make a medical decision."
     static let afterConsent = "Next, iOS asks which types to share."
+    static let afterConsentAtWelcome = "iOS then asks which types to share."
 
     static var points: [Point] {
         [

@@ -9,52 +9,16 @@ struct HealthConsentView: View {
     @State private var message: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Dimens.section) {
-                VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                    Text(HealthCopy.consentTitle)
-                        .font(ReceptorType.screenTitle)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(HealthCopy.consentIntro)
-                        .font(ReceptorType.body)
-                }
-                ForEach(HealthCopy.points) { point in
-                    IconBeside(symbolName: point.symbolName, alignment: .top) {
-                        VStack(alignment: .leading, spacing: Dimens.unit) {
-                            Text(point.title)
-                                .font(ReceptorType.rowTitle)
-                            Text(point.text)
-                                .font(ReceptorType.body)
-                                .foregroundStyle(ReceptorPalette.text2)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                if !model.agents.isEmpty {
-                    Text(ShareText.chooseAgents)
-                        .font(ReceptorType.body)
-                    AgentChoiceCard(ability: .health, choices: $choices)
-                        .disabled(isAsking)
-                }
-                VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                    Text(HealthCopy.care)
-                    Text(HealthCopy.afterConsent)
-                }
-                .font(ReceptorType.body)
-                if let message {
-                    ProofErrorRow(message: message)
-                }
-                PageActionsAtLargeText { answers }
+        HealthConsentPage(nextLine: HealthCopy.afterConsent, message: message) {
+            if !model.agents.isEmpty {
+                Text(ShareText.chooseAgents)
+                    .font(ReceptorType.body)
+                AgentChoiceCard(ability: .health, choices: $choices)
+                    .disabled(isAsking)
             }
-            .foregroundStyle(ReceptorPalette.text)
-            .padding(Dimens.inset)
-            .padding(.top, Dimens.section)
-            .frame(maxWidth: Dimens.readableWidth, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        } answers: {
+            answers
         }
-        .background(ReceptorPalette.bg)
-        .moreBelow()
-        .actionsAtStandardText { answers }
         .sheetFitsContent()
         .interactiveDismissDisabled(isAsking)
         .screenId(ScreenIds.healthConsent)

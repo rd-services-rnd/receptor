@@ -2,9 +2,10 @@ import ReceptorCore
 import SwiftUI
 
 struct WelcomeFlow: View {
+    @Environment(OwnerModel.self) private var model
     let onFinishLater: () -> Void
     @State private var path: [WelcomeStep] = []
-    @State private var chosen: Set<IosAbility> = []
+    @State private var choices = WelcomeChoices()
     @State private var picked: PickedItem?
 
     var body: some View {
@@ -14,8 +15,8 @@ struct WelcomeFlow: View {
                     switch step {
                     case .abilities:
                         WelcomeAbilitiesView(
-                            chosen: $chosen,
-                            onReview: { path.append(chosen.contains(.files) ? .folder : .review) },
+                            choices: $choices,
+                            onReview: { showStep(after: .abilities) },
                             onSkip: onFinishLater
                         )
                     case .folder:
@@ -25,19 +26,38 @@ struct WelcomeFlow: View {
                             skipLabel: "Skip",
                             onPick: { next in
                                 picked = next
-                                path.append(.review)
+                                showStep(after: .folder)
                                 return nil
                             },
                             onSkip: {
                                 picked = nil
-                                path.append(.review)
+                                showStep(after: .folder)
+                            }
+                        )
+                    case .health:
+                        WelcomeHealthView(
+                            onAgree: {
+                                choices.agreeToHealth(atMs: model.clock.nowMs())
+                                showStep(after: .health)
+                            },
+                            onDecline: {
+                                choices.abilities.remove(.health)
+                                showStep(after: .health)
                             }
                         )
                     case .review:
-                        WelcomeReviewView(chosen: $chosen, picked: $picked)
+                        WelcomeReviewView(choices: $choices, picked: $picked)
                     }
                 }
         }
         .tint(ReceptorPalette.text)
+    }
+
+    private func showStep(after step: WelcomeStep) {
+        guard let next = choices.findNextStep(after: step) else {
+            path = [.abilities]
+            return
+        }
+        path.append(next)
     }
 }
