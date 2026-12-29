@@ -1539,7 +1539,7 @@
     {
       "name": "get_daily_health",
       "title": "Get daily health totals",
-      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep.",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. On an iPhone, get recent steps from read_sensor instead, with pedometer and days: it needs less access.",
       "inputSchema": {
         "type": "object",
         "properties": {
