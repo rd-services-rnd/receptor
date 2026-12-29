@@ -50,7 +50,7 @@ struct PermissionRequestView: View {
                     row(ability).cardRow()
                 }
             }
-            Text("Only \(agent.name) gets this. You can turn it off at any time.")
+            Text("Only \(agent.name) gets this, and what it reads is sent to \(agent.name). You can turn it off at any time.")
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
                 .cardTextInset()
