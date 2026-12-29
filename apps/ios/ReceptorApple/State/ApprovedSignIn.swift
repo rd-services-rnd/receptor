@@ -6,6 +6,7 @@ struct ApprovedSignIn: Equatable {
     let grant: String
     let app: ConnectApp?
     let approvedAtMs: Int64
+    var question: SetupQuestion?
 
     func isComplete(_ connection: Connection?) -> Bool {
         connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil

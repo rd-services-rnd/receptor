@@ -1,9 +1,12 @@
+import ReceptorCore
 import SwiftUI
+import UIKit
 
 struct SignInConnectedView: View {
     static let noticesLine = "Next, iOS asks about notifications. They tell you when an agent needs an answer."
 
     @Environment(\.requestNotifier) private var notifier
+    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var textSize
     let result: SignInResult
     let onDone: () -> Void
@@ -29,6 +32,17 @@ struct SignInConnectedView: View {
                 .bareRow()
             }
             Section {
+                Text("“\(result.prompt)”")
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
+            } header: {
+                SectionTitle(title: "Try asking \(result.name)")
+            } footer: {
+                Text("Your \(DeviceWord.noun) may take a few seconds to answer the first time.")
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+            Section {
                 IconRow(symbolName: result.mode.symbolName, title: result.mode.label, detail: result.mode.buildOffer(canAskToChange: false))
             } header: {
                 SectionTitle(title: "Mode")
@@ -45,15 +59,6 @@ struct SignInConnectedView: View {
             } header: {
                 SectionTitle(title: "Shared abilities")
             }
-            if let first = result.abilities.first {
-                Section {
-                    Text("“\(first.examplePrompt)”")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
-                } header: {
-                    SectionTitle(title: "Try asking \(result.name)")
-                }
-            }
             ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .bareRow)
@@ -67,8 +72,20 @@ struct SignInConnectedView: View {
         if !textSize.isAccessibilitySize {
             noticesText
         }
+        if let link = result.app.buildAskLink(prompt: result.prompt) {
+            Button(link.title) { ask(link) }
+                .buttonStyle(CapsuleButtonStyle(kind: .ink))
+                .accessibilityIdentifier(ScreenIds.signInAsk)
+            if let note = link.note {
+                Text(note)
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+        } else {
+            CopyButton(value: result.prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
+        }
         Button("Done", action: finish)
-            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
     }
 
@@ -84,6 +101,11 @@ struct SignInConnectedView: View {
 
     static func findNoticesLine(_ permission: NoticePermission?) -> String? {
         permission == .notAsked ? noticesLine : nil
+    }
+
+    private func ask(_ link: ConnectLink) {
+        UIPasteboard.general.string = result.prompt
+        openURL(link.url)
     }
 
     private func finish() {

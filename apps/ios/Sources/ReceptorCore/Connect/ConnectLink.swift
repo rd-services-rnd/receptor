@@ -15,6 +15,14 @@ public struct ConnectLink: Equatable, Sendable {
         self.steps = steps
         self.url = url
     }
+
+    static func buildAsk(app: String, page: String, prompt: String) -> ConnectLink? {
+        ConnectLink(
+            title: "Ask in \(app)",
+            note: "This also copies the question, just in case.",
+            address: page + PathSegment.encode(prompt)
+        )
+    }
 }
 
 enum ClaudeConnectors {

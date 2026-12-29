@@ -24,7 +24,13 @@ struct SignInSheet: View {
         case .match where isLive:
             SignInMatchView(pending: pending, onMatch: { stage = .access }, onMismatch: mismatch, onDecline: decline)
         case .access where isLive:
-            SignInAccessView(pending: pending, onApproved: approved, onDecline: decline)
+            SignInAccessView(
+                pending: pending,
+                asked: model.setupProgress.question?.ability,
+                onApproved: approved,
+                onDecline: decline,
+                abilities: Set([model.setupProgress.question?.ability].compactMap(\.self))
+            )
         case .approved(let result) where model.redeemedSignIn == pending.id:
             SignInConnectedView(result: result, onDone: onClose)
         case .approved where model.unfinishedSignIn == pending.id:

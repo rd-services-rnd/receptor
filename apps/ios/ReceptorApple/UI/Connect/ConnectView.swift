@@ -72,6 +72,7 @@ struct ConnectView: View {
 
     private func startWaiting(for app: ConnectApp) {
         wait = ConnectWait(app: app, earlierSignInId: model.redeemedSignIn)
+        model.chooseSetupApp(app)
     }
 
     private func endWaitIfFinished() {
@@ -95,7 +96,13 @@ struct ConnectView: View {
     private func showConnected() {
         guard let approval = model.approvedSignIn, let agent = model.findAgent(approval.connectionId),
               let mode = ModeOption.find(agent.access.record.view) else { return }
-        completed = SignInResult(name: agent.name, mode: mode, abilities: AbilityGroup.sort(agent.access.abilities))
+        completed = SignInResult(
+            name: agent.name,
+            app: .find(clientName: agent.clientName),
+            mode: mode,
+            abilities: AbilityGroup.sort(agent.access.abilities),
+            question: approval.question
+        )
     }
 
     private var chooser: some View {

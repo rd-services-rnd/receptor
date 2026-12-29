@@ -1,14 +1,12 @@
 enum ScreenIds {
     static let welcome = "screen.welcome"
-    static let welcomeGetStarted = "welcome.getStarted"
-    static let welcomeFinishLater = "welcome.finishLater"
+    static let welcomeStart = "welcome.start"
+    static let welcomeDots = "welcome.dots"
+    static let welcomeHelpMeChoose = "welcome.helpMeChoose"
+    static let welcomeShowAbilities = "welcome.showAbilities"
+    static let welcomeSignIn = "welcome.signIn"
     static let welcomeAbilities = "screen.welcome.abilities"
-    static let welcomeReview = "welcome.review"
-    static let welcomeSkip = "welcome.skip"
-    static let welcomeHealth = "screen.welcome.health"
-    static let welcomeSharing = "screen.welcome.sharing"
-    static let welcomeShare = "welcome.share"
-    static let welcomeProofError = "welcome.proofError"
+    static let welcomeSetUp = "welcome.setUp"
 
     static let home = "screen.home"
     static let homeState = "home.state"
@@ -55,6 +53,7 @@ enum ScreenIds {
     static let signInConnect = "signIn.connect"
     static let signInProofError = "signIn.proofError"
     static let signInDecline = "signIn.decline"
+    static let signInAsk = "signIn.ask"
     static let signInDone = "signIn.done"
 
     static let agent = "screen.agent"

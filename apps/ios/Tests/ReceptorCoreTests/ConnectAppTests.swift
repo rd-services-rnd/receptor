@@ -69,6 +69,16 @@ import Testing
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors")
     }
 
+    @Test func aQuestionOpensInTheAppsThatTakeOneInALink() throws {
+        let prompt = "What’s on? A & B"
+        let encoded = "What%E2%80%99s%20on%3F%20A%20%26%20B"
+        #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.url.absoluteString == "https://claude.ai/new?q=" + encoded)
+        #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.url.absoluteString == "https://chatgpt.com/?q=" + encoded)
+        #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.title == "Ask in Claude")
+        #expect(ConnectApp.claudeCode.buildAskLink(prompt: prompt) == nil)
+        #expect(ConnectApp.other.buildAskLink(prompt: prompt) == nil)
+    }
+
     @Test(arguments: ConnectApp.allCases.filter { $0 != .claude })
     func theOtherAppsHaveNoLink(app: ConnectApp) {
         #expect(app.buildAddLink(address: Self.url) == nil)

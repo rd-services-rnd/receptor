@@ -10,8 +10,8 @@ struct RootTabs: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let notifier: RequestNotifier
     let openAccess: OpenAccessRound
+    @State var isWelcomeDeferred: Bool
     @State private var tab: AppTab = .home
-    @State private var isWelcomeDeferred = false
     @State private var reviewedAsk: CommandAsk?
     @State private var signIn: SignInPresentation?
 
@@ -30,8 +30,11 @@ struct RootTabs: View {
         .onHomeOpening {
             tab = .home
         }
-        .fullScreenCover(isPresented: welcomeBinding, onDismiss: openAccess.runSoon) {
-            WelcomeFlow { isWelcomeDeferred = true }
+        .fullScreenCover(isPresented: welcomeBinding) {
+            WelcomeFlow(
+                onStart: { startSetup($0, at: .connect) },
+                onSignIn: { startSetup(nil, at: .signIn) }
+            )
         }
         .sheet(item: $signIn) { presentation in
             SignInSheet(pending: presentation.pending) { signIn = nil }
@@ -155,6 +158,13 @@ struct RootTabs: View {
             showActivity: { tab = .activity },
             showWelcome: { isWelcomeDeferred = false }
         )
+    }
+
+    private func startSetup(_ question: SetupQuestion?, at route: HomeRoute) {
+        model.startSetup(question)
+        address.returnRoute = route
+        tab = .home
+        isWelcomeDeferred = true
     }
 
     private var fileRequestBinding: Binding<ShownFileRequest?> {

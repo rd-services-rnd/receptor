@@ -3,7 +3,6 @@ import ReceptorCore
 import ReceptorProtocol
 
 enum OwnerReasons {
-    static let shareAbilities = "Share these abilities with agents you connect."
     static let pause = "Pause access."
     static let resume = "Turn access back on for your agents."
     static let approveRequest = "Approve this request."

@@ -80,6 +80,7 @@ final class AppAssembly {
         model.authority = authority
         model.refreshAgents()
         model.pairing = pairing
+        model.setupStore = VersionedFileStore(folder: folder, name: .setupProgress, unreadableName: .setupProgressUnreadable)
         let shortcuts = ShortcutListStore(folder: folder)
         let enrolments = KeychainEnrolmentStore(folder: folder)
         let endpoint = RelayEndpoint.find(folder: folder)
@@ -263,6 +264,9 @@ final class AppAssembly {
             ids: ids,
             clock: clock
         )
+        if model.setupProgress.isStarted {
+            address.returnToConnect(model.setupProgress.app)
+        }
         problems.watch(model: model, address: address)
         openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, address: address)
         Self.current = self

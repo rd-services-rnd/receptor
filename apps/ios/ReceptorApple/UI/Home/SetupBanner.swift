@@ -11,7 +11,7 @@ struct SetupBanner: View {
                     .font(ReceptorType.rowTitle)
                     .foregroundStyle(ReceptorPalette.text)
             }
-            Text("Choose what agents can use on this \(DeviceWord.noun).")
+            Text("Connect your AI app and ask your first question.")
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
             Button("Continue", action: onContinue)

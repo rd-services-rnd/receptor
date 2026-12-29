@@ -21,7 +21,11 @@ struct LaunchView: View {
                 if assembly.consent.choice == nil, assembly.model.state.hasFinishedWelcome {
                     SharingConsentView()
                 } else {
-                    RootTabs(notifier: assembly.requestNotifier, openAccess: assembly.openAccess)
+                    RootTabs(
+                        notifier: assembly.requestNotifier,
+                        openAccess: assembly.openAccess,
+                        isWelcomeDeferred: assembly.model.setupProgress.isStarted
+                    )
                 }
             }
             .environment(assembly.consent)

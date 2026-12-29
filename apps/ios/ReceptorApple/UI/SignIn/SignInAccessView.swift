@@ -5,28 +5,32 @@ struct SignInAccessView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
     let pending: PendingAuthorization
+    let asked: IosAbility?
     let onApproved: (SignInResult) -> Void
     let onDecline: () -> Void
+    @State var abilities: Set<IosAbility>
     @State private var mode: ModeOption = .atSignIn
-    @State private var abilities: Set<IosAbility> = []
     @State private var itemIds: Set<String> = []
     @State private var message: String?
     @State private var isAsking = false
 
     var body: some View {
         List {
+            if let asked, model.refusedByIos.contains(asked) {
+                Section { AccessOffCard(abilities: [asked]).bareRow() }
+            }
             Section {
                 ModeChoiceRows(selected: mode) { mode = $0 }
             } header: {
                 SectionTitle(title: "Choose a mode")
             }
             Section {
-                ForEach(sharedOnPhone, id: \.self) { ability in
+                ForEach(offered, id: \.self) { ability in
                     ToggleRow(isOn: .member(ability, of: $abilities)) {
                         IconRow(
                             symbolName: ability.symbolName,
                             title: ability.label,
-                            detail: abilities.contains(ability) ? nil : "Off for \(pending.facts.clientName)"
+                            detail: describe(ability)
                         )
                     }
                     .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
@@ -34,7 +38,7 @@ struct SignInAccessView: View {
             } header: {
                 SectionTitle(
                     title: "Shared abilities",
-                    link: sharedOnPhone.isEmpty ? nil : .selectAll(sharedOnPhone, in: $abilities)
+                    link: offered.isEmpty ? nil : .selectAll(offered, in: $abilities)
                 )
             } footer: {
                 if let offLine {
@@ -81,15 +85,26 @@ struct SignInAccessView: View {
             .accessibilityIdentifier(ScreenIds.signInDecline)
     }
 
-    private var sharedOnPhone: [IosAbility] {
-        AbilityGroup.sort(model.state.usableDeviceAbilities)
+    private var offered: [IosAbility] {
+        AbilityGroup.sort(model.state.usableDeviceAbilities.union([asked].compactMap(\.self)))
+    }
+
+    private var newAbility: IosAbility? {
+        asked.flatMap { abilities.contains($0) && !model.state.usableDeviceAbilities.contains($0) ? $0 : nil }
+    }
+
+    private func describe(_ ability: IosAbility) -> String? {
+        guard abilities.contains(ability) else {
+            return "Off for \(pending.facts.clientName)"
+        }
+        return ability == newAbility ? "Connecting turns this on for this \(DeviceWord.noun)." : nil
     }
 
     private var offLine: String? {
-        let off = AbilityGroup.listMissing(from: model.state.usableDeviceAbilities).map(\.label)
-        guard !sharedOnPhone.isEmpty else {
+        guard !offered.isEmpty else {
             return "Nothing is shared on this \(DeviceWord.noun) yet."
         }
+        let off = AbilityGroup.listMissing(from: Set(offered)).map(\.label)
         guard !off.isEmpty else {
             return nil
         }
@@ -100,17 +115,29 @@ struct SignInAccessView: View {
         message = nil
         isAsking = true
         let chosenMode = mode
-        let chosen = abilities.intersection(model.state.usableDeviceAbilities)
+        let newAbility = newAbility
+        let chosen = abilities.intersection(offered)
         let chosenItemIds = chosen.contains(.files) ? itemIds : []
         Task {
-            let proof = await model.approveSignIn(id: pending.id, mode: chosenMode.mode, abilities: chosen)
+            let proof = await model.approveSignIn(
+                id: pending.id, mode: chosenMode.mode, abilities: chosen, turningOn: newAbility
+            )
             isAsking = false
+            if proof == .refusedByIos, let newAbility {
+                abilities.remove(newAbility)
+            }
             guard proof == .proven else {
                 message = ProofMessage.find(proof, biometry: model.biometry)
                 return
             }
             saveItems(chosenItemIds)
-            onApproved(SignInResult(name: pending.facts.clientName, mode: chosenMode, abilities: AbilityGroup.sort(chosen)))
+            onApproved(SignInResult(
+                name: pending.facts.clientName,
+                app: .find(clientName: pending.clientName),
+                mode: chosenMode,
+                abilities: AbilityGroup.sort(chosen),
+                question: model.approvedSignIn?.question
+            ))
         }
     }
 

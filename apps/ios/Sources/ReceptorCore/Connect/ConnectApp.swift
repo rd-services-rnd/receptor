@@ -92,6 +92,14 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .chatGpt ? ConnectLink(title: "Open chatgpt.com", address: "https://chatgpt.com/?no_universal_links=1") : nil
     }
 
+    public func buildAskLink(prompt: String) -> ConnectLink? {
+        switch self {
+        case .claude: ConnectLink.buildAsk(app: label, page: "https://claude.ai/new?q=", prompt: prompt)
+        case .chatGpt: ConnectLink.buildAsk(app: label, page: "https://chatgpt.com/?q=", prompt: prompt)
+        case .claudeCode, .other: nil
+        }
+    }
+
     public var reconnectLink: ConnectLink? {
         self == .claude ? ClaudeConnectors.reconnectLink : nil
     }
