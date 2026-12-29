@@ -61,10 +61,10 @@
           },
           "abilities": {
             "type": "array",
-            "description": "What to ask for. `contacts` is contacts and calendar, `files` is photos and files, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is steps and movement, `agent_notifications` is posting an alert on the phone, `playback` is music and video controls.",
+            "description": "What to ask for. Android and iPhone: `contacts`, `files`, `health`, `location`, `camera` and `agent_notifications` (posting an alert). Android only: `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, plus `notifications` and `screen`. iPhone only: `calendar`, `photos`, `reminders`, `motion` (steps and movement) and `shortcuts`.",
             "items": {
               "type": "string",
-              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback"]
+              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback", "calendar", "photos", "reminders", "motion", "shortcuts"]
             },
             "minItems": 1,
             "maxItems": 3
