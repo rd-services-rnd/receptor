@@ -7,6 +7,7 @@ struct HomeView: View {
 
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
+    @Environment(PermissionRequestsModel.self) private var permissionRequests
     @Environment(AddressModel.self) private var address
     @Environment(OwnerProblems.self) private var problems
     @Environment(\.rootLayout) private var layout
@@ -55,6 +56,7 @@ struct HomeView: View {
             model.refresh()
             sharedFiles.refresh()
         }
+        .task(id: model.state) { await permissionRequests.refresh() }
         .screenId(ScreenIds.home)
     }
 
@@ -70,10 +72,23 @@ struct HomeView: View {
             RequestBanner(ask: ask, onReview: actions.showRequest)
         }
         ForEach(sharedFiles.openRequests) { request in
-            FileRequestBanner(
-                agentName: model.findAgentName(actor: request.connectionId) ?? ActivityLine.goneAgentName,
+            OwnerRequestBanner(
+                title: "\(findName(request.connectionId)) asks for a folder or file",
+                symbolName: "questionmark.folder",
                 words: request.words,
+                id: ScreenIds.fileRequestBanner,
+                reviewId: ScreenIds.fileRequestReview,
                 onReview: { actions.showFileRequest(request.id) }
+            )
+        }
+        ForEach(permissionRequests.openRequests) { request in
+            OwnerRequestBanner(
+                title: "\(findName(request.connectionId)) asks to use \(NameList.build(request.abilities.map(\.label)))",
+                symbolName: request.abilities.first?.symbolName ?? AppTab.abilities.symbolName,
+                words: request.words,
+                id: ScreenIds.permissionRequestBanner,
+                reviewId: ScreenIds.permissionRequestReview,
+                onReview: { actions.showPermissionRequest(request.id) }
             )
         }
         ForEach(model.agents.filter { $0.signIn == .signedOut }) { agent in
@@ -96,6 +111,10 @@ struct HomeView: View {
         if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
             RefreshOffCard()
         }
+    }
+
+    private func findName(_ connectionId: String) -> String {
+        model.findAgentName(actor: connectionId) ?? ActivityLine.goneAgentName
     }
 
     private var settingsLink: some ToolbarContent {

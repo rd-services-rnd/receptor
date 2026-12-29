@@ -18,6 +18,7 @@ extension IosCommand {
         case .status: "Whether Receptor is on, and what this agent may do"
         case .skill: "Print a short guide to using this phone"
         case .perms: "iOS access Receptor holds for each ability, and what the owner has turned on"
+        case .permsRequest: "Ask the owner to turn on up to \(PermissionRequest.mostAbilities) abilities for you"
         case .doctor: "Check what stops Receptor working on this phone, as one report you can share"
         case .auditList: "Recent audit entries, newest first"
         case .auditVerify: "Check that Activity's record hasn't been altered"
@@ -75,6 +76,7 @@ extension IosCommand {
         switch self {
         case .batch: BatchText.details
         case .photosSheet: PhotoSearchCopy.sheetDetails
+        case .permsRequest: "Answers at once. The owner decides on the phone. Run it again to see whether it's on."
         default: ""
         }
     }
@@ -83,6 +85,7 @@ extension IosCommand {
         switch self {
         case .contactsSearch: [IosCommandArgument(label: "[text]", isRequired: false, isRepeated: true)]
         case .skill: [IosCommandArgument(label: "[topic]", isRequired: false)]
+        case .permsRequest: [IosCommandArgument(label: "<ability>...", isRequired: false, isRepeated: true)]
         case .contactsGet, .contactsEdit, .contactsDelete, .calendarEdit, .calendarDelete,
              .remindersEdit, .remindersComplete, .remindersDelete: [IosCommandArgument(label: "<id>", isRequired: true)]
         case .photosSheet:
@@ -115,6 +118,8 @@ extension IosCommand {
         switch self {
         case .status:
             [CommandOption(name: "all", value: nil, help: "include every agent's mode")]
+        case .permsRequest:
+            [CommandOption(name: Self.reasonOption, value: "TEXT", help: "what you need it for, shown to the owner as your words")]
         case .calendarEvents:
             [
                 CommandOption(name: "from", value: "WHEN", help: "start time (default now)"),

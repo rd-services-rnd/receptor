@@ -13,8 +13,8 @@ enum OwnerReasons {
         "Share \(ability.label) on this \(DeviceWord.noun)."
     }
 
-    static func share(_ ability: IosAbility, with name: String) -> String {
-        "Share \(ability.label) with \(RequestText.toVisibleLine(name))."
+    static func share(_ abilities: [IosAbility], with name: String) -> String {
+        "Share \(NameList.build(abilities.map(\.label))) with \(RequestText.toVisibleLine(name))."
     }
 
     static func share(itemNamed item: String, with name: String) -> String {

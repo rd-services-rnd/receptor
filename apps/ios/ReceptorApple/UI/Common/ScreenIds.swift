@@ -112,6 +112,12 @@ enum ScreenIds {
     static let sharedItemAdd = "sharedItem.add"
     static let fileRequestBanner = "home.fileRequestBanner"
     static let fileRequestReview = "home.fileRequestReview"
+    static let permissionRequestBanner = "home.permissionRequestBanner"
+    static let permissionRequestReview = "home.permissionRequestReview"
+    static let permissionRequest = "screen.permissionRequest"
+    static let permissionRequestShare = "permissionRequest.share"
+    static let permissionRequestDecline = "permissionRequest.decline"
+    static let permissionRequestEnded = "permissionRequest.ended"
 
     static let settings = "screen.settings"
     static let settingsCopy = "settings.copy"

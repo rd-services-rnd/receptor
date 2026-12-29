@@ -50,13 +50,13 @@ public enum IosGateRefusal: Error, Sendable, Equatable, Hashable {
             Reasons.fail(
                 reason,
                 "\(ownerName) hasn't shared \(ability.label) on this phone.",
-                hint: "\(ownerName) can share it in Receptor, under Abilities."
+                hint: PermissionRequestText.buildAskHint(ability)
             )
         case .agentAbilityOff(let ability):
             Reasons.fail(
                 reason,
                 "\(clientName) may not use \(ability.label).",
-                hint: "\(ownerName) can allow it in Receptor, on \(clientName)'s page."
+                hint: PermissionRequestText.buildAskHint(ability)
             )
         case .changesOff(let ability):
             Reasons.fail(

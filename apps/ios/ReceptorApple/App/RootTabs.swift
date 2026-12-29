@@ -6,6 +6,7 @@ struct RootTabs: View {
     @Environment(AddressModel.self) private var address
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
+    @Environment(PermissionRequestsModel.self) private var permissionRequests
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     let notifier: RequestNotifier
@@ -42,8 +43,11 @@ struct RootTabs: View {
         .sheet(item: $reviewedAsk) { request in
             RequestSheet(request: request)
         }
-        .sheet(item: fileRequestBinding) { shown in
+        .sheet(item: buildBinding(sharedFiles, \.shownRequestId)) { shown in
             FileRequestSheet(requestId: shown.id)
+        }
+        .sheet(item: buildBinding(permissionRequests, \.shownRequestId)) { shown in
+            PermissionRequestSheet(requestId: shown.id)
         }
         .onChange(of: model.pendingSignIn, initial: true) { _, pending in
             if let pending {
@@ -73,6 +77,7 @@ struct RootTabs: View {
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             openAccess.runSoon()
+            await permissionRequests.refresh()
             await model.recheckRefusals()
             while !Task.isCancelled {
                 model.refreshAgents()
@@ -149,6 +154,7 @@ struct RootTabs: View {
         HomeActions(
             showRequest: { reviewedAsk = model.pendingAsk },
             showFileRequest: { sharedFiles.shownRequestId = $0 },
+            showPermissionRequest: { permissionRequests.shownRequestId = $0 },
             showAbilities: { tab = .abilities },
             showActivity: { tab = .activity },
             showWelcome: { isWelcomeDeferred = false }
@@ -162,10 +168,13 @@ struct RootTabs: View {
         isWelcomeDeferred = true
     }
 
-    private var fileRequestBinding: Binding<ShownFileRequest?> {
+    private func buildBinding<Model: AnyObject>(
+        _ model: Model,
+        _ shownId: ReferenceWritableKeyPath<Model, String?>
+    ) -> Binding<ShownOwnerRequest?> {
         Binding(
-            get: { sharedFiles.shownRequestId.map(ShownFileRequest.init(id:)) },
-            set: { sharedFiles.shownRequestId = $0?.id }
+            get: { model[keyPath: shownId].map(ShownOwnerRequest.init(id:)) },
+            set: { model[keyPath: shownId] = $0?.id }
         )
     }
 
@@ -185,7 +194,7 @@ struct RootTabs: View {
     }
 }
 
-struct ShownFileRequest: Identifiable {
+struct ShownOwnerRequest: Identifiable {
     let id: String
 }
 

@@ -5,6 +5,7 @@ public enum IosCommand: String, CaseIterable, Sendable, Equatable, Hashable {
     case status = "status"
     case skill = "skill"
     case perms = "perms"
+    case permsRequest = "perms request"
     case doctor = "doctor"
     case auditList = "audit list"
     case auditVerify = "audit verify"
@@ -82,7 +83,7 @@ public enum IosCommand: String, CaseIterable, Sendable, Equatable, Hashable {
 
     public var tier: CommandTier {
         switch self {
-        case .status, .skill, .perms, .doctor, .auditList, .auditVerify, .sensorList, .healthTypes,
+        case .status, .skill, .perms, .permsRequest, .doctor, .auditList, .auditVerify, .sensorList, .healthTypes,
              .filesHash, .filesLinks, .filesRevoke, .filesRequest, .photosSubjects, .batch:
             .metadata
         case .contactsSearch, .contactsGet, .calendarList, .calendarEvents, .remindersLists, .remindersList,
@@ -134,7 +135,7 @@ public enum IosCommand: String, CaseIterable, Sendable, Equatable, Hashable {
 
     public var ability: IosAbility? {
         switch self {
-        case .status, .skill, .perms, .doctor, .auditList, .auditVerify, .sensorList, .filesLinks, .filesRevoke, .photosSubjects, .batch:
+        case .status, .skill, .perms, .permsRequest, .doctor, .auditList, .auditVerify, .sensorList, .filesLinks, .filesRevoke, .photosSubjects, .batch:
             nil
         case .contactsSearch, .contactsGet, .contactsAdd, .contactsEdit, .contactsDelete:
             .contacts

@@ -11,7 +11,7 @@ private struct PlatformGroups: Decodable {
     @Test("The registry holds exactly the iOS commands")
     func names() {
         #expect(IosCommand.allCases.map(\.name) == [
-            "status", "skill", "perms", "doctor", "audit list", "audit verify",
+            "status", "skill", "perms", "perms request", "doctor", "audit list", "audit verify",
             "contacts search", "contacts get", "contacts add", "contacts edit", "contacts delete",
             "calendar list", "calendar events", "calendar add", "calendar edit", "calendar delete",
             "reminders lists", "reminders list", "reminders add", "reminders edit", "reminders complete", "reminders delete",
@@ -29,6 +29,7 @@ private struct PlatformGroups: Decodable {
         (IosCommand.status, CommandTier.metadata, IosAbility?.none, false),
         (.skill, .metadata, nil, false),
         (.perms, .metadata, nil, false),
+        (.permsRequest, .metadata, nil, false),
         (.doctor, .metadata, nil, false),
         (.auditList, .metadata, nil, false),
         (.auditVerify, .metadata, nil, false),
@@ -148,7 +149,7 @@ private struct PlatformGroups: Decodable {
             #expect(command.flags["fields"] == true)
             #expect(command.flags["json"] == false)
             #expect(command.flags["help"] == false)
-            #expect((command.flags["why"] != nil) == command.asks)
+            #expect((command.flags["why"] != nil) == (command.asks || command == .permsRequest))
         }
     }
 

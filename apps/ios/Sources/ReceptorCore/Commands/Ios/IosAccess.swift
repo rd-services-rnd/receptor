@@ -45,7 +45,7 @@ public enum IosAccess: String, Sendable, Equatable, CaseIterable {
             Reasons.fail(
                 .unavailable,
                 "iOS hasn't asked about \(ability.label) yet.",
-                hint: "\(ownerName) can open Receptor on the phone so iOS can ask them."
+                hint: PermissionRequestText.buildAskHint(ability)
             )
         case .writeOnly:
             Reasons.fail(.unavailable, "iOS lets Receptor add to \(ability.label) but not read it.", hint: settingsHint)
@@ -57,7 +57,13 @@ public enum IosAccess: String, Sendable, Equatable, CaseIterable {
                 "iOS shares only some \(ability.label) with Receptor. Changes need full access.",
                 hint: settingsHint
             )
-        case .denied, .granted, .asked:
+        case .denied:
+            Reasons.fail(
+                .unavailable,
+                "iOS hasn't given Receptor access to \(ability.label).",
+                hint: PermissionRequestText.buildAskHint(ability)
+            )
+        case .granted, .asked:
             Reasons.fail(.unavailable, "iOS hasn't given Receptor access to \(ability.label).", hint: settingsHint)
         }
     }

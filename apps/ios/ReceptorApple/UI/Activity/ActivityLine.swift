@@ -122,6 +122,7 @@ struct ActivityLine: Equatable {
         case .filesEnded: return isOwnerActor(entry.actor) ? "Ended a file link for \(detail)" : "Ended file links for \(detail)"
         case .filesDownloadHeld: return "Download refused while \(detail) was paused"
         case .filesRequest: return isOk ? CommandText.build(.filesRequest).done : "Didn’t share a folder or file with \(detail)"
+        case .permsRequest: return isOk ? CommandText.build(.permsRequest).done : "Didn’t turn on what \(detail) asked for"
         case .filesShareOn:
             return scoped.scope == deviceScope ? "Added \(scoped.value)" : "Shared \(scoped.value) with \(scoped.scope)"
         case .filesShareOff:

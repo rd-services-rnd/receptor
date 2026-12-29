@@ -21,6 +21,10 @@ public enum NoticeText {
         return "\(ask) This leaves the \(deviceNoun). \(answerSoon)"
     }
 
+    public static func buildPermissionRequest(_ words: RequestWords, abilityNames: String) -> String {
+        "Wants to use \(abilityNames): \(words.quoted)"
+    }
+
     public static func buildFileRequest(_ words: RequestWords) -> String {
         "Wants to read a folder or file you choose: \(words.quoted)"
     }
