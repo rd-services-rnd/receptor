@@ -25,6 +25,10 @@ struct AskedAbilitySections: View {
                 }
                 .accessibilityIdentifier(ScreenIds.abilityToggle(question.ability.key))
             }
+        } footer: {
+            if !isRefused {
+                FullAccessNote(abilities: abilities, agentName: agentName, isReadOnly: mode == .readOnly)
+            }
         }
         Section {
             if isChoosingMode {

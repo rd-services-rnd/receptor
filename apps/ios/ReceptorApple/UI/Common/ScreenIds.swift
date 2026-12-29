@@ -16,6 +16,7 @@ enum ScreenIds {
     static let homeSettings = "home.settings"
     static let homeConnect = "home.connect"
     static let homeSetup = "home.setup"
+    static let homeFirstQuestion = "home.firstQuestion"
     static let homeAbilities = "home.abilities"
     static let homeActivity = "home.activity"
     static let homeLinkAgain = "home.linkAgain"
@@ -55,6 +56,7 @@ enum ScreenIds {
     static let signInConnect = "signIn.connect"
     static let signInProofError = "signIn.proofError"
     static let signInDecline = "signIn.decline"
+    static let fullAccessNote = "signIn.fullAccess"
     static let signInAsk = "signIn.ask"
     static let signInDone = "signIn.done"
 
