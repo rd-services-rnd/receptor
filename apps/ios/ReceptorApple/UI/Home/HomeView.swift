@@ -80,8 +80,12 @@ struct HomeView: View {
             SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
         }
         ProblemCards(showActivity: actions.showActivity)
-        if problems.areNoticesRefused, model.state.isSetUp {
-            NoticesOffCard()
+        if model.state.isSetUp {
+            switch problems.noticePermission {
+            case .refused: NoticesOffCard()
+            case .notAsked where model.hasAnsweredAnAgent: NoticesOfferCard()
+            case .notAsked, .allowed, nil: EmptyView()
+            }
         }
         if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
             RefreshOffCard()

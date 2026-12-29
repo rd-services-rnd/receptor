@@ -26,7 +26,7 @@ struct SignInSheet: View {
         case .access where isLive:
             SignInAccessView(
                 pending: pending,
-                asked: model.setupProgress.question?.ability,
+                question: model.setupProgress.question,
                 onApproved: approved,
                 onDecline: decline,
                 abilities: Set([model.setupProgress.question?.ability].compactMap(\.self))

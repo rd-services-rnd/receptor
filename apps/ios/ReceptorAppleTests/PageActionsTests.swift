@@ -74,7 +74,7 @@ struct PageActionsTests {
     private static let linkedTitle = SectionTitle(title: "Activity", link: SectionLink(title: "See all", id: ScreenIds.homeActivity) {})
 
     @Test func aSectionLinkIsTallEnoughToPressAndMovesUnderItsHeadingOnlyAtAccessibilitySizes() {
-        #expect(measureHeightPt(Self.linkedTitle, .large) == Dimens.sectionLink)
+        #expect(measureHeightPt(Self.linkedTitle, .large) == Dimens.pillTouch)
         #expect(measureLinkHeightPt(.accessibility5) > Dimens.section)
     }
 

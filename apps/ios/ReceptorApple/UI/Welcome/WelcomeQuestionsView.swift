@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WelcomeQuestionsView: View {
     @Environment(OwnerModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var textSize
     let onStart: (SetupQuestion?) -> Void
     let onShowAbilities: () -> Void
     let onSignIn: () -> Void
@@ -10,14 +11,17 @@ struct WelcomeQuestionsView: View {
 
     var body: some View {
         CardScreen {
-            VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                ScreenHeading(title: "What would you like to ask first?")
-                Text("Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun). Swipe to pick one.")
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text2)
+            if textSize.isAccessibilitySize {
+                ScreenHeading(title: "Pick a question")
+                cards
+                buildText(purpose)
+            } else {
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    ScreenHeading(title: "What would you like to ask first?")
+                    buildText("\(purpose) Swipe to pick one.")
+                }
+                cards
             }
-            .foregroundStyle(ReceptorPalette.text)
-            QuestionCards(questions: SetupQuestion.listOffered(isOnDevice: canAnswer), shownId: $shownId)
             PageActionsAtLargeText { actions }
         }
         .brandTitle("Receptor")
@@ -29,6 +33,20 @@ struct WelcomeQuestionsView: View {
         }
         .actionsAtStandardText { actions }
         .screenId(ScreenIds.welcome)
+    }
+
+    private var purpose: String {
+        "Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun)."
+    }
+
+    private var cards: some View {
+        QuestionCards(questions: SetupQuestion.listOffered(isOnDevice: canAnswer), shownId: $shownId)
+    }
+
+    private func buildText(_ line: String) -> some View {
+        Text(line)
+            .font(ReceptorType.body)
+            .foregroundStyle(ReceptorPalette.text2)
     }
 
     private func canAnswer(from ability: IosAbility) -> Bool {

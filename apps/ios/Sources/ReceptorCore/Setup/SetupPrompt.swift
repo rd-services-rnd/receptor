@@ -1,5 +1,7 @@
 public enum SetupPrompt {
-    public static let helpMeChoose = "Help me set up Receptor. Ask what I need, then suggest up to three things."
+    public static let helpMeChoose = """
+        Help me set up Receptor. Ask what I’d like help with, then suggest up to three things I could turn on.
+        """
 
     public static func build(
         question: SetupQuestion?,

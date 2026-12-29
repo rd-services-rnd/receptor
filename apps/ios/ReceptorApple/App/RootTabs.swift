@@ -80,11 +80,6 @@ struct RootTabs: View {
             }
         }
         .environment(\.requestNotifier, notifier)
-        .task(id: isWelcomeShown) {
-            if RequestNotifier.shouldAskOnOpening(hasAgents: !model.agents.isEmpty, isWelcomeShown: isWelcomeShown) {
-                await notifier.askPermissionIfUndecided()
-            }
-        }
     }
 
     private var rootLayout: RootLayout {

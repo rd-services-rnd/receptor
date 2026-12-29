@@ -87,6 +87,25 @@ struct SetupFlowTests {
         #expect(fixture.model.setupProgress.question == Self.photos)
     }
 
+    @Test func notificationsAreOfferedOnlyAfterAnAgentHasHadAnAnswer() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.connect(["claude": [.photos]])
+        #expect(!fixture.model.hasAnsweredAnAgent)
+
+        for (actor, outcome) in [("claude", CommandAskAnswer.declined.auditOutcome), ("gone", AuditLog.okOutcome)] {
+            fixture.model.audit.record(actor: actor, action: OwnerAuditAction.cmd.key, detail: "receptor photos list", outcome: outcome)
+        }
+        fixture.model.refresh()
+        #expect(!fixture.model.hasAnsweredAnAgent)
+
+        fixture.model.audit.record(
+            actor: "claude", action: OwnerAuditAction.cmd.key, detail: "receptor photos list", outcome: AuditLog.okOutcome
+        )
+        fixture.model.refresh()
+        #expect(fixture.model.hasAnsweredAnAgent)
+    }
+
     @Test func setUpContinuesWhereItStoppedAfterIosEndsReceptor() throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }

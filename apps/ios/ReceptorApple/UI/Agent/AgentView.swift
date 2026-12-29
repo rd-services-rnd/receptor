@@ -83,7 +83,7 @@ struct AgentView: View {
                 }
             }
             if !refused.isEmpty {
-                Section { AccessOffCard(abilities: refused).bareRow() }
+                Section { AccessOffCard(words: .buildAccessOff(refused)).bareRow() }
             }
             if !offPhone.isEmpty {
                 Section {

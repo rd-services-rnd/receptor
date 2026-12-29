@@ -20,6 +20,10 @@ struct ModeOptionTests {
         }
     }
 
+    @Test func onlyReadOnlySaysItCannotMakeChangesBesideItsName() {
+        #expect(ModeOption.allCases.map(\.summary) == ["Read only · Can’t make changes", ModeOption.careful.label, ModeOption.askMeFirst.label])
+    }
+
     @Test(arguments: [true, false])
     func readOnlyNeverMakesChanges(canAskToChange: Bool) {
         #expect(ModeOption.readOnly.buildLine(canAskToChange: canAskToChange) == "Can read shared data. Can’t make changes.")

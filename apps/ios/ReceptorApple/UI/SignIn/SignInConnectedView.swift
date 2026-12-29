@@ -3,14 +3,11 @@ import SwiftUI
 import UIKit
 
 struct SignInConnectedView: View {
-    static let noticesLine = "Next, iOS asks about notifications. They tell you when an agent needs an answer."
-
-    @Environment(\.requestNotifier) private var notifier
+    @Environment(OwnerModel.self) private var model
     @Environment(\.openURL) private var openURL
-    @Environment(\.dynamicTypeSize) private var textSize
     let result: SignInResult
     let onDone: () -> Void
-    @State private var noticePermission: NoticePermission?
+    @State private var photoAccess: IosAccess?
 
     var body: some View {
         List {
@@ -24,9 +21,6 @@ struct SignInConnectedView: View {
                             .font(ReceptorType.body)
                     }
                     ScreenHeading(title: heading)
-                    if textSize.isAccessibilitySize {
-                        noticesText
-                    }
                 }
                 .bareRow()
             }
@@ -35,20 +29,29 @@ struct SignInConnectedView: View {
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
             } footer: {
-                Text(footer)
-                    .font(ReceptorType.second)
-                    .foregroundStyle(ReceptorPalette.text2)
+                VStack(alignment: .leading, spacing: Dimens.labelGap) {
+                    if photoAccess == .limited {
+                        Text("\(result.name) can see only the photos you selected.")
+                    }
+                    Text(footer)
+                }
+                .font(ReceptorType.second)
+                .foregroundStyle(ReceptorPalette.text2)
             }
             ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .card)
         .listActionsAtStandardText { actions }
-        .task { noticePermission = await notifier?.findPermission() }
+        .task {
+            if result.abilities.contains(.photos) {
+                photoAccess = await model.accessAsker.findAccess(.photos)
+            }
+        }
         .screenId(ScreenIds.signInConnected)
     }
 
     private var heading: String {
-        result.abilities.isEmpty ? "Let \(result.name) help you choose" : "Ask your first question"
+        result.abilities.isEmpty ? "Let \(result.name) help you choose" : "Your first question"
     }
 
     private var footer: String {
@@ -71,59 +74,52 @@ struct SignInConnectedView: View {
         } else {
             CopyButton(value: result.prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
         }
-        if !textSize.isAccessibilitySize {
-            noticesText
-        }
-        Button("Done", action: finish)
+        Button("Done", action: onDone)
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
-    }
-
-    @ViewBuilder
-    private var noticesText: some View {
-        if let line = Self.findNoticesLine(noticePermission) {
-            Text(line)
-                .font(ReceptorType.second)
-                .foregroundStyle(ReceptorPalette.text2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    static func findNoticesLine(_ permission: NoticePermission?) -> String? {
-        permission == .notAsked ? noticesLine : nil
     }
 
     private func ask(_ link: ConnectLink) {
         UIPasteboard.general.string = result.prompt
         openURL(link.url)
     }
-
-    private func finish() {
-        onDone()
-        Task { await notifier?.askPermissionIfUndecided() }
-    }
 }
 
 private struct ConnectedNote: View {
+    @Environment(\.dynamicTypeSize) private var textSize
     let result: SignInResult
 
     var body: some View {
-        MarkBeside(alignment: .firstTextBaseline) {
-            Image(systemName: "checkmark")
-                .font(ReceptorType.bannerTitle)
-                .foregroundStyle(ReceptorPalette.ok)
-                .accessibilityHidden(true)
-        } content: {
-            VStack(alignment: .leading, spacing: Dimens.unit) {
-                Text("\(result.name) is connected")
-                    .font(ReceptorType.bannerTitle)
-                    .foregroundStyle(ReceptorPalette.ok)
-                Text(result.summary)
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text)
+        Group {
+            if textSize.isAccessibilitySize {
+                title
+            } else {
+                MarkBeside(alignment: .firstTextBaseline) {
+                    Image(systemName: "checkmark")
+                        .font(ReceptorType.bannerTitle)
+                        .foregroundStyle(ReceptorPalette.ok)
+                } content: {
+                    VStack(alignment: .leading, spacing: Dimens.unit) {
+                        title
+                        Text(result.summary)
+                            .font(ReceptorType.body)
+                            .foregroundStyle(ReceptorPalette.text)
+                    }
+                }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(titleText). \(result.summary)")
         .listRowBackground(ReceptorPalette.okBg)
+    }
+
+    private var titleText: String {
+        "\(result.name) is connected"
+    }
+
+    private var title: some View {
+        Text(titleText)
+            .font(ReceptorType.bannerTitle)
+            .foregroundStyle(ReceptorPalette.ok)
     }
 }

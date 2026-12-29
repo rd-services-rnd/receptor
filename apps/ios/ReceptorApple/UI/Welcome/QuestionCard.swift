@@ -55,14 +55,40 @@ private struct QuestionExample: View {
                     .font(ReceptorType.second)
                     .foregroundStyle(ReceptorPalette.text2)
             }
-        case .lines(let lines):
-            VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                ForEach(lines, id: \.self) { line in
-                    Text(line)
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
+        case .events(let events):
+            ExampleEvents(events: events)
+        }
+    }
+}
+
+private struct ExampleEvents: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let events: [SetupQuestion.Event]
+
+    var body: some View {
+        Group {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    ForEach(events, id: \.day) { event in
+                        VStack(alignment: .leading, spacing: 0) { buildCells(event) }
+                    }
+                }
+            } else {
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Dimens.inset, verticalSpacing: Dimens.labelGap) {
+                    ForEach(events, id: \.day) { event in
+                        GridRow { buildCells(event) }
+                    }
                 }
             }
         }
+        .font(ReceptorType.body)
+    }
+
+    @ViewBuilder
+    private func buildCells(_ event: SetupQuestion.Event) -> some View {
+        Text(event.day)
+            .foregroundStyle(ReceptorPalette.text2)
+        Text(event.title)
+            .foregroundStyle(ReceptorPalette.text)
     }
 }

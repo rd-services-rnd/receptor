@@ -17,6 +17,15 @@ import Testing
         ])
     }
 
+    @Test func eachQuestionSaysWhatItsAbilityLetsTheAppDo() {
+        #expect(SetupQuestion.all.map { $0.buildSharing(agentName: "Claude", isReadOnly: true) } == [
+            "Claude can read your calendars. It can’t change them.",
+            "Claude can look at the photos you allow. It can’t change them.",
+            "Claude can read your steps and motion data. It can’t change them.",
+        ])
+        #expect(SetupQuestion.all.first?.buildSharing(agentName: "Claude", isReadOnly: false) == "Claude can read your calendars.")
+    }
+
     @Test func everyQuestionHasItsOwnStoredId() {
         #expect(SetupQuestion.all.map(\.id) == ["calendar-this-month", "recent-cats-dogs", "recent-steps"])
     }
@@ -50,7 +59,7 @@ import Testing
 
     @Test func withNoQuestionAndNothingSharedTheAppHelpsChoose() {
         #expect(SetupPrompt.build(question: nil, shared: []) { $0.key }
-            == "Help me set up Receptor. Ask what I need, then suggest up to three things.")
+            == "Help me set up Receptor. Ask what I’d like help with, then suggest up to three things I could turn on.")
     }
 }
 

@@ -5,7 +5,7 @@ struct SignInAccessView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
     let pending: PendingAuthorization
-    let asked: IosAbility?
+    let question: SetupQuestion?
     let onApproved: (SignInResult) -> Void
     let onDecline: () -> Void
     @State var abilities: Set<IosAbility>
@@ -16,36 +16,16 @@ struct SignInAccessView: View {
 
     var body: some View {
         List {
-            if let asked, model.refusedByIos.contains(asked) {
-                Section { AccessOffCard(abilities: [asked]).bareRow() }
-            }
-            Section {
-                ModeChoiceRows(selected: mode) { mode = $0 }
-            } header: {
-                SectionTitle(title: "Choose a mode")
-            }
-            Section {
-                ForEach(offered, id: \.self) { ability in
-                    ToggleRow(isOn: .member(ability, of: $abilities)) {
-                        IconRow(
-                            symbolName: ability.symbolName,
-                            title: ability.label,
-                            detail: describe(ability)
-                        )
-                    }
-                    .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
-                }
-            } header: {
-                SectionTitle(
-                    title: "Shared abilities",
-                    link: offered.isEmpty ? nil : .selectAll(offered, in: $abilities)
+            if let question {
+                AskedAbilitySections(
+                    question: question,
+                    agentName: pending.facts.clientName,
+                    isRefused: isRefused,
+                    abilities: $abilities,
+                    mode: $mode
                 )
-            } footer: {
-                if let offLine {
-                    Text(offLine)
-                        .font(ReceptorType.second)
-                        .foregroundStyle(ReceptorPalette.text2)
-                }
+            } else {
+                everythingSections
             }
             if abilities.contains(.files), !sharedFiles.items.isEmpty {
                 Section {
@@ -72,10 +52,46 @@ struct SignInAccessView: View {
     }
 
     @ViewBuilder
+    private var everythingSections: some View {
+        Section {
+            ModeChoiceRows(selected: mode) { mode = $0 }
+        } header: {
+            SectionTitle(title: "Choose a mode")
+        }
+        Section {
+            ForEach(offered, id: \.self) { ability in
+                ToggleRow(isOn: .member(ability, of: $abilities)) {
+                    IconRow(
+                        symbolName: ability.symbolName,
+                        title: ability.label,
+                        detail: abilities.contains(ability) ? nil : "Off for \(pending.facts.clientName)"
+                    )
+                }
+                .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
+            }
+        } header: {
+            SectionTitle(
+                title: "Shared abilities",
+                link: offered.count > 1 ? .selectAll(offered, in: $abilities) : nil
+            )
+        } footer: {
+            if let offLine {
+                Text(offLine)
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+        }
+    }
+
+    @ViewBuilder
     private var actions: some View {
         ProofErrorAboveAction(message: message, identifier: ScreenIds.signInProofError)
         Button(action: connect) {
-            ProofLabel(verb: "Connect", biometry: model.biometry)
+            if isRefused, let question {
+                Text("Connect without \(question.ability.label)")
+            } else {
+                ProofLabel(verb: "Connect", biometry: model.biometry)
+            }
         }
         .buttonStyle(CapsuleButtonStyle(kind: .ink))
         .disabled(isAsking)
@@ -86,18 +102,15 @@ struct SignInAccessView: View {
     }
 
     private var offered: [IosAbility] {
-        AbilityGroup.sort(model.state.usableDeviceAbilities.union([asked].compactMap(\.self)))
+        question.map { [$0.ability] } ?? AbilityGroup.sort(model.state.usableDeviceAbilities)
     }
 
-    private var newAbility: IosAbility? {
-        asked.flatMap { abilities.contains($0) && !model.state.usableDeviceAbilities.contains($0) ? $0 : nil }
+    private var isRefused: Bool {
+        question.map { model.refusedByIos.contains($0.ability) } ?? false
     }
 
-    private func describe(_ ability: IosAbility) -> String? {
-        guard abilities.contains(ability) else {
-            return "Off for \(pending.facts.clientName)"
-        }
-        return ability == newAbility ? "Connecting turns this on for this \(DeviceWord.noun)." : nil
+    private var chosen: Set<IosAbility> {
+        isRefused ? [] : abilities.intersection(offered)
     }
 
     private var offLine: String? {
@@ -115,17 +128,14 @@ struct SignInAccessView: View {
         message = nil
         isAsking = true
         let chosenMode = mode
-        let newAbility = newAbility
-        let chosen = abilities.intersection(offered)
+        let chosen = chosen
+        let newAbility = chosen.subtracting(model.state.usableDeviceAbilities).first
         let chosenItemIds = chosen.contains(.files) ? itemIds : []
         Task {
             let proof = await model.approveSignIn(
                 id: pending.id, mode: chosenMode.mode, abilities: chosen, turningOn: newAbility
             )
             isAsking = false
-            if proof == .refusedByIos, let newAbility {
-                abilities.remove(newAbility)
-            }
             guard proof == .proven else {
                 message = ProofMessage.find(proof, biometry: model.biometry)
                 return

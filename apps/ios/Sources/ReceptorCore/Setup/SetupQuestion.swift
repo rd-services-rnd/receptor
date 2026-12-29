@@ -2,7 +2,12 @@ public struct SetupQuestion: Equatable, Sendable, Identifiable {
     public enum Example: Equatable, Sendable {
         case pictures
         case figure(String, detail: String)
-        case lines([String])
+        case events([Event])
+    }
+
+    public struct Event: Equatable, Sendable {
+        public let day: String
+        public let title: String
     }
 
     public let id: String
@@ -11,26 +16,38 @@ public struct SetupQuestion: Equatable, Sendable, Identifiable {
     public let startLabel: String
     public let prompt: String
     public let example: Example
+    let reads: String
 
     public static let all = [
         SetupQuestion(
             id: "calendar-this-month", ability: .calendar, text: "What’s on my calendar this month?",
             startLabel: "Start with my calendar",
             prompt: "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
-            example: .lines(["Fri 4  Dentist", "Sat 12  Beach picnic", "Mon 21  Flight home"])
+            example: .events([
+                Event(day: "Fri 4", title: "Dentist"), Event(day: "Sat 12", title: "Beach picnic"),
+                Event(day: "Mon 21", title: "Flight home"),
+            ]),
+            reads: "read your calendars"
         ),
         SetupQuestion(
             id: "recent-cats-dogs", ability: .photos, text: "Find recent photos of cats or dogs in my gallery",
             startLabel: "Start with photos",
-            prompt: "Use Receptor to find recent photos of cats or dogs in my gallery.", example: .pictures
+            prompt: "Use Receptor to find recent photos of cats or dogs in my gallery.", example: .pictures,
+            reads: "look at the photos you allow"
         ),
         SetupQuestion(
             id: "recent-steps", ability: .motion, text: "Have I been hitting 10k steps on average recently?",
             startLabel: "Start with steps",
             prompt: "Use Receptor to check whether I’ve been averaging 10,000 steps a day recently.",
-            example: .figure("9,240", detail: "steps a day on average")
+            example: .figure("9,240", detail: "steps a day on average"),
+            reads: "read your steps and motion data"
         ),
     ]
+
+    public func buildSharing(agentName: String, isReadOnly: Bool) -> String {
+        let line = "\(agentName) can \(reads)."
+        return isReadOnly ? "\(line) It can’t change them." : line
+    }
 
     public static func find(id: String?) -> SetupQuestion? {
         all.first { $0.id == id }

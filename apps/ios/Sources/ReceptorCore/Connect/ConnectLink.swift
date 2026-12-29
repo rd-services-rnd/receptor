@@ -19,7 +19,7 @@ public struct ConnectLink: Equatable, Sendable {
     static func buildAsk(app: String, page: String, prompt: String) -> ConnectLink? {
         ConnectLink(
             title: "Ask in \(app)",
-            note: "This also copies the question, just in case.",
+            note: "We’ll copy the question. If the chat opens blank, paste it and send it.",
             address: page + PathSegment.encode(prompt)
         )
     }
