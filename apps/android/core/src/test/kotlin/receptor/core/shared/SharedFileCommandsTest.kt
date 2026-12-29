@@ -176,6 +176,7 @@ class SharedFileCommandsTest {
             assertContains(phone.error, Reason.ABILITY_OFF.key)
             assertContains(phone.error, "Photo $flag search is off on this phone.")
             assertContains(phone.error, "Sam can turn photo $flag search on in Receptor.")
+            assertContains(phone.error, "look through numbered sheets with --sheet")
         }
         assertEquals(Reason.ABILITY_OFF.exit, phone.run("photos", "search", "--subject", "Cat", "--text", "sale"))
         assertContains(phone.error, "Photo subject and text search are off on this phone.")

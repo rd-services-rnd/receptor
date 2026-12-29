@@ -58,7 +58,7 @@ data class PhotoSearchSettings(val isSubjectOn: Boolean = false, val isTextOn: B
 
     fun findRefusal(needsSubject: Boolean, needsText: Boolean, ownerName: String): CommandFailure? {
         val (problem, action) = findDisabled(needsSubject, needsText) ?: return null
-        return Reasons.fail(Reason.ABILITY_OFF, "Photo $problem off on this phone.", "$ownerName can turn photo $action on in Receptor.")
+        return Reasons.fail(Reason.ABILITY_OFF, "Photo $problem off on this phone.", "$LOOK_THROUGH_SHEETS $ownerName can turn photo $action on in Receptor.")
     }
 
     private fun findDisabled(needsSubject: Boolean, needsText: Boolean): Pair<String, String>? {
