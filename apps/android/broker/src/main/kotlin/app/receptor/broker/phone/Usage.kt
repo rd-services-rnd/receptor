@@ -2,6 +2,7 @@ package app.receptor.broker.phone
 
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.risk.requireAccess
+import receptor.core.abilities.AbilityId
 import receptor.core.apps.AppLabels.Fallback
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents as AndroidUsageEvents
@@ -30,7 +31,7 @@ class UsageStats(private val app: BrokerApp) : Command() {
     override val listing = true
 
     override suspend fun run(call: Call): Int {
-        requireAccess(hasUsageAccess(app), "Usage access")
+        requireAccess(hasUsageAccess(app), "Usage access", AbilityId.USAGE)
         val since = call.arguments(arguments).getOrThrow().toEpochMillis(
             { java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() },
             System::currentTimeMillis, java.time.ZoneId::systemDefault)
@@ -58,7 +59,7 @@ class UsageEvents(private val app: BrokerApp) : Command() {
     override val listing = true
 
     override suspend fun run(call: Call): Int {
-        requireAccess(hasUsageAccess(app), "Usage access")
+        requireAccess(hasUsageAccess(app), "Usage access", AbilityId.USAGE)
         val since = call.arguments(arguments).getOrThrow().toEpochMillis(
             { System.currentTimeMillis() - 3_600_000 }, System::currentTimeMillis, java.time.ZoneId::systemDefault)
         val events = app.getSystemService(UsageStatsManager::class.java).queryEvents(since, System.currentTimeMillis())

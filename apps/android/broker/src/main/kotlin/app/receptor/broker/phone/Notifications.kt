@@ -8,6 +8,8 @@ import app.receptor.broker.NotifListener
 import app.receptor.broker.R
 import app.receptor.broker.commands.Describe
 import app.receptor.broker.risk.markSessionUntrustedAndWarn
+import receptor.core.abilities.AbilityId
+import receptor.core.abilities.PermissionRequestText
 import receptor.core.apps.AppLabels.Fallback
 import receptor.core.cli.Reason
 import android.service.notification.StatusBarNotification
@@ -23,7 +25,7 @@ import receptor.core.cli.Tier
 private fun listener(): NotifListener =
     NotifListener.instance ?: throw notificationAccessOff()
 
-internal fun notificationAccessOff(ability: String = "Notifications") = receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Android has turned off Receptor's notification access.", "The owner can turn it on in Receptor, under Abilities, $ability.")
+internal fun notificationAccessOff(ability: AbilityId = AbilityId.NOTIFICATIONS) = receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Android has turned off Receptor's notification access.", PermissionRequestText.toAskHint(ability))
 
 fun visibleNotifications(app: BrokerApp): List<StatusBarNotification> {
     return listener().activeNotifications.orEmpty()

@@ -29,3 +29,8 @@ internal fun BrokerNotifications.showOwnerRequest(context: Context, request: Own
         .setContentIntent(open)
         .build())
 }
+
+internal fun BrokerNotifications.clearOwnerRequests(context: Context, connectionId: String) {
+    clearFileRequest(context, connectionId)
+    clearPermissionRequest(context, connectionId)
+}

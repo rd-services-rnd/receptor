@@ -197,8 +197,11 @@ object OwnerPermissions {
         )
     }
 
-    private fun dismissTriedNowOn(app: BrokerApp) = app.notices.dismissTriedNowOn { connectionId, ability ->
-        AbilityId.find(ability)?.let { Abilities.toChoice(app.prefs, connectionId, it).isOn } == true
+    private fun dismissTriedNowOn(app: BrokerApp) {
+        app.notices.dismissTriedNowOn { connectionId, ability ->
+            AbilityId.find(ability)?.let { Abilities.toChoice(app.prefs, connectionId, it).isOn } == true
+        }
+        app.permissionRequests.deleteMet()
     }
 
     private fun saveAgentAbilityIfChanged(app: BrokerApp, connectionId: String, change: AgentAbilityChange): Boolean =
@@ -344,6 +347,7 @@ object OwnerPermissions {
             listConnections = app.auth::connections,
             saveAgentSwitch = app.prefs::setAgentAbility,
             onApplied = {
+                if (AbilityId.LOCATION in selection.abilities) app.places.invalidate()
                 dismissTriedNowOn(app)
                 app.changed()
                 onApplied()

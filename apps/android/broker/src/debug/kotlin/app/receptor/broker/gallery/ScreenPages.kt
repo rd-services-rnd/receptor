@@ -17,6 +17,10 @@ object GalleryAgents {
     const val SIGNED_OUT = "gallery-helper"
 }
 
+object GalleryPermissionRequests {
+    const val REQUEST = "gallery-permission-request"
+}
+
 object GallerySharedFiles {
     const val FOLDER = "gallery-folder"
     const val REQUEST = "gallery-request"
@@ -45,6 +49,8 @@ internal fun listScreenPages(): List<GalleryPage> = listOf(
     buildScreenPage("shared-item-removed", Route.SharedItem("gone")),
     buildScreenPage("file-request", Route.FileRequest(GallerySharedFiles.REQUEST)),
     buildScreenPage("file-request-ended", Route.FileRequest("gone")),
+    buildScreenPage("permission-request", Route.PermissionRequest(GalleryPermissionRequests.REQUEST)),
+    buildScreenPage("permission-request-ended", Route.PermissionRequest("gone")),
     buildScreenPage("android-access", Route.AndroidAccess(AbilityId.CONTACTS, visit = 0)),
     buildScreenPage("grant-walk", Route.GrantWalk(visit = 0)),
     buildScreenPage("people", Route.People),

@@ -38,6 +38,7 @@ export interface CommandRun {
   viewWhen?: string;
   picture?: boolean;
   isPlainText?: boolean;
+  mayNeedUpdate?: boolean;
 }
 
 export type ToolRun = CommandRun | { kind: "phones" } | { kind: "batch" } | { kind: "code" | "view"; arguments: Record<string, string> };

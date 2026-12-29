@@ -97,7 +97,7 @@ internal class AbilityNamesTest : ModuleTestBase() {
 
     @Test fun aTextRefusalNamesMessages() = runBlocking<Unit> {
         approveTexts()
-        val gate = Gate { call -> Abilities.check(call, app.features, "Sam", { AbilityChoice.build(false, true) }) {} }
+        val gate = Gate { call -> Abilities.check(call, app.features, { AbilityChoice.build(false, true) }) {} }
         val send = SmsSend(
             { StoredPerson("Sam", "+61000000000") }, { "Sam" }, { it }, { false }, { false }, { _, _ -> },
             { _, _, _, _ -> }, {}, { _, _ -> },
@@ -108,8 +108,8 @@ internal class AbilityNamesTest : ModuleTestBase() {
         commands.dispatch(listOf("sms", "send", "Sam", "Hi"), caller, io)
 
         assertEquals(
-            "receptor sms send: ability-off: Messages is off.\nhint: Sam can turn it on in Receptor, under Abilities, Messages. " +
-                "Receptor has shown them that you tried.\n",
+            "receptor sms send: ability-off: Messages is off.\nhint: " +
+                "To ask for it, run receptor perms request messages --why \"<what you need it for>\".\n",
             io.err.toString(),
         )
     }

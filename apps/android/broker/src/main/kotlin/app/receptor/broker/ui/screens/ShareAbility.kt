@@ -26,6 +26,7 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.agent.toCannotActLine
 import receptor.core.abilities.AbilityId
+import receptor.core.policy.AgentRecord
 import receptor.core.policy.ModeText
 
 internal class PhoneAbilitySwitches(private val openShare: (AbilityId, String?) -> Unit, private val turnOff: (AbilityId) -> Unit) {
@@ -93,14 +94,9 @@ internal fun ShareAbilitySheet(
             Group(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 agents.forEach { (connection, record) ->
                     item {
-                        val use = when (ModeText.toSharedUse(record.settings, ability.id)) {
-                            ModeText.SharedUse.ASKS_EACH_TIME -> R.string.abilities_share_asks_each_time
-                            ModeText.SharedUse.READS_WITHOUT_ASKING -> R.string.abilities_share_reads_without_asking
-                            ModeText.SharedUse.ACTS_WITHOUT_ASKING -> R.string.abilities_share_acts_without_asking
-                        }
                         ListRow(
                             connection.name,
-                            subtitle = toCannotActLine(ability, record.settings) ?: if (ability.id.needsAgentOptIn) ModeText.toTitle(record.view) else stringResource(R.string.common_agent_line, ModeText.toTitle(record.view), stringResource(use)),
+                            subtitle = toSharedUseLine(ability, record),
                             singleLineSubtitle = true,
                             trailing = Trailing.Switch(choices.getValue(connection.id)) { isOn ->
                                 ownerChoices = HashMap(ownerChoices + (connection.id to isOn))
@@ -112,6 +108,19 @@ internal fun ShareAbilitySheet(
         }
         if (agents.isEmpty()) SheetLead(stringResource(if (ability.id.needsAgentOptIn) R.string.agent_messages_no_agents else R.string.abilities_share_no_agents))
     }
+}
+
+@Composable
+internal fun toSharedUseLine(ability: Abilities.Ability, record: AgentRecord): String {
+    toCannotActLine(ability, record.settings)?.let { return it }
+    val mode = ModeText.toTitle(record.view)
+    if (ability.id.needsAgentOptIn) return mode
+    val use = when (ModeText.toSharedUse(record.settings, ability.id)) {
+        ModeText.SharedUse.ASKS_EACH_TIME -> R.string.abilities_share_asks_each_time
+        ModeText.SharedUse.READS_WITHOUT_ASKING -> R.string.abilities_share_reads_without_asking
+        ModeText.SharedUse.ACTS_WITHOUT_ASKING -> R.string.abilities_share_acts_without_asking
+    }
+    return stringResource(R.string.common_agent_line, mode, stringResource(use))
 }
 
 internal fun buildStartingChoices(openedFor: String?): Map<String, Boolean> = listOfNotNull(openedFor).associateWith { true }

@@ -1,6 +1,7 @@
 package app.receptor.broker.storage
 
 import app.receptor.broker.BrokerLog
+import app.receptor.broker.abilities.deletePermissionRequests
 import app.receptor.broker.shared.removeFromSharedFiles
 import app.receptor.broker.sandbox.SandboxAssignments
 import receptor.core.prefs.StoredKey
@@ -194,6 +195,7 @@ class SqlOAuthStore(
             db.delete(StoredKey.Family.AGENT_PAUSED.toKey(id))
             db.delete(StoredKey.Family.SANDBOX_LIMIT.toKey(id))
             db.removeFromSharedFiles(id)
+            db.deletePermissionRequests(id)
             db.deleteActivityReferences(id)
         }
         onConnectionDeleted(id, deleted)

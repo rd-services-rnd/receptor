@@ -12,6 +12,7 @@ import app.receptor.broker.NotifListener
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.apps.AppGate
 import app.receptor.broker.risk.markSessionUntrustedAndWarn
+import receptor.core.abilities.AbilityId
 import receptor.core.apps.AppLabels.Fallback
 import receptor.core.cli.AgentLabel
 import receptor.core.cli.Call
@@ -29,7 +30,7 @@ internal class AndroidPlayback(private val broker: BrokerApp) : Playback {
         if (broker.access.isPaused()) throw Reasons.fail(Reason.PAUSED, PausedText.buildReceptorPaused(broker.prefs.ownerName))
         broker.policy.findAgentPauseRefusal(call.caller)?.let { throw it }
         Abilities.check(broker, call)?.let { throw it }
-        if (!NotifListener.isEnabled(broker)) throw notificationAccessOff("Playback")
+        if (!NotifListener.isEnabled(broker)) throw notificationAccessOff(AbilityId.PLAYBACK)
     }
 
     override fun isHidden(packageName: String) = HiddenNotifications.isHidden(broker, packageName)
@@ -41,7 +42,7 @@ internal class AndroidPlayback(private val broker: BrokerApp) : Playback {
             manager.getActiveSessions(listener)
         } catch (failure: SecurityException) {
             BrokerLog.recordFailure("Media session access denied")
-            throw notificationAccessOff("Playback")
+            throw notificationAccessOff(AbilityId.PLAYBACK)
         }
         return controllers.mapNotNull { controller ->
             val playback = controller.playbackState ?: return@mapNotNull null

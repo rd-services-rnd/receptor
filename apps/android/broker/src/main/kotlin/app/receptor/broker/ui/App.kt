@@ -47,6 +47,7 @@ import app.receptor.broker.ui.screens.abilities.AllowedSitesScreen
 import app.receptor.broker.ui.screens.abilities.AndroidAccessScreen
 import app.receptor.broker.ui.screens.abilities.GrantWalkScreen
 import app.receptor.broker.ui.screens.abilities.NeverAllowedScreen
+import app.receptor.broker.ui.screens.abilities.PermissionRequestPage
 import app.receptor.broker.ui.screens.activity.ActivityScreen
 import app.receptor.broker.ui.screens.agent.ConnectionScreen
 import app.receptor.broker.ui.screens.agent.ConnectionsScreen
@@ -184,6 +185,7 @@ private fun Screen(app: BrokerApp, nav: Nav, route: Route, isTab: Boolean, tick:
         Route.SharedPhotos -> SharedPhotosPage(app, nav, tick)
         is Route.SharedItem -> SharedItemPage(app, nav, route.itemId, tick)
         is Route.FileRequest -> FileRequestPage(app, nav, route.requestId, tick)
+        is Route.PermissionRequest -> PermissionRequestPage(app, nav, route.requestId, tick)
         Route.People -> PeopleScreen(app, nav, tick)
         Route.HiddenApps -> HiddenAppsScreen(app, nav, tick)
         is Route.AppPage -> AppPage(app, nav, route.packageName, tick)

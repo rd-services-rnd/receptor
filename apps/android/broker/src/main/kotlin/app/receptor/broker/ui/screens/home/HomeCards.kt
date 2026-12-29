@@ -19,6 +19,7 @@ import app.receptor.broker.connection.ShellControl
 import receptor.core.auth.Connection
 import receptor.core.activity.Fix
 import receptor.core.activity.findAbilityFix
+import receptor.core.toAndList
 import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.SetupFlow
 import app.receptor.broker.ui.screens.activity.FixActions
@@ -71,6 +72,13 @@ internal fun needsYou(
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.FileRequest(request.id)) }),
         )
     }
+    app.permissionRequests.listOpen().mapTo(out) { request ->
+        val titles = request.abilities.mapNotNull { Abilities.find(it, app.features) }.map { context.getString(it.title) }
+        NeedsYou(
+            context.getString(R.string.home_permission_request, name(request.connectionId), titles.toAndList()), request.words.quoted,
+            actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
+        )
+    }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)
@@ -116,6 +124,7 @@ internal fun needsYou(
 
 private fun findTriedAbilityCard(app: BrokerApp, fixes: FixActions, context: Context, agent: Connection, notice: Notices.Notice): NeedsYou? {
     val ability = Abilities.find(notice.subject, app.features) ?: return null
+    if (app.permissionRequests.isWaitingFor(agent.id, ability.id)) return null
     val choice = Abilities.toChoice(app.prefs, agent.id, ability.id)
     val fix = findAbilityFix(choice, ability.id, agent.id) ?: return null
     return NeedsYou(

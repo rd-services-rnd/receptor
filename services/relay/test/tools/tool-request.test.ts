@@ -71,6 +71,7 @@ test("text from an agent stays one word whatever it holds", () => {
 test("values are written the way the command expects them", () => {
   const cases: [string, object, string[]][] = [
     ["create_contact", { given_name: "Sam", phones: [{ label: "work", number: "0491570006" }, { number: "1" }] }, ["contacts", "add", "--given=Sam", "--phone=work:0491570006", "--phone=1", "--json"]],
+    ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
     ["snooze_notification", { notification_id: "n1", minutes: 5 }, ["notif", "snooze", "--json", "--", "n1", "5m"]],
     ["find_texts", { containing: "parcel" }, ["events", "list", "--type=sms.received", "--match=text~parcel", "--json"]],

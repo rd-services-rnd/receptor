@@ -41,7 +41,7 @@ class EventsLeftOutTest {
 
         override fun isAgentPaused(connectionId: String) = false
 
-        override fun ability(call: Call) = Abilities.check(call, Features.BASE, "Sam", { id -> AbilityChoice.build(true, id in abilitiesOn) }) {}
+        override fun ability(call: Call) = Abilities.check(call, Features.BASE, { id -> AbilityChoice.build(true, id in abilitiesOn) }) {}
     }, clock)
     private val app = BrokerApp()
     private val commands = CommandRegistry({}, policy).apply {

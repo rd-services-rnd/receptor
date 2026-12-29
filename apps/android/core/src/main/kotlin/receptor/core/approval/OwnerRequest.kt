@@ -15,9 +15,7 @@ interface OwnerRequest {
 
     fun isOpen(nowMs: Long): Boolean = !isAnswered && nowMs < expiresAtMs
 
-    fun isQuieting(nowMs: Long): Boolean = isDeclined && isAnsweredWithinQuiet(nowMs)
-
-    fun isAnsweredWithinQuiet(nowMs: Long): Boolean = answeredAtMs?.let { nowMs < it + QUIET_AFTER_DECLINE_MS } == true
+    fun isQuieting(nowMs: Long): Boolean = isDeclined && answeredAtMs?.let { nowMs < it + QUIET_AFTER_DECLINE_MS } == true
 
     companion object {
         const val OPEN_MS = 24 * 3_600_000L

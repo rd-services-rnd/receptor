@@ -40,7 +40,7 @@ class AgentAbilityDispatchTest {
             override fun isAgentPaused(connectionId: String) = false
 
             override fun ability(call: Call) =
-                Abilities.check(call, Features.BASE, "Sam", { id ->
+                Abilities.check(call, Features.BASE, { id ->
                     assertEquals(AbilityId.LOCATION, id)
                     AbilityChoice.build(isPhoneOn, call.caller.connectionId !in narrowed)
                 }) { id -> notices += call.caller.connectionId to id }
@@ -64,11 +64,11 @@ class AgentAbilityDispatchTest {
         }
 
         assertEquals(Exit.OK, commands.dispatch(listOf("loc", "fix"), a, PathIo(emptyMap())))
-        refuses(b, AbilitySwitch.AGENT, "Location is off for Agent B.", "Sam can turn it on in Receptor, on Agent B's page.")
+        refuses(b, AbilitySwitch.AGENT, "Location is off for Agent B.", "To ask for it, run receptor perms request location --why \"<what you need it for>\".")
         isPhoneOn = false
         listOf(a, b).forEach { caller ->
             refuses(caller, AbilitySwitch.PHONE, "Location is off.",
-                "Sam can turn it on in Receptor, under Abilities, Location. Receptor has shown them that you tried.")
+                "To ask for it, run receptor perms request location --why \"<what you need it for>\".")
         }
         assertEquals(listOf(a.connectionId), fixes)
         assertEquals(listOf(b.connectionId, a.connectionId, b.connectionId).map { it to AbilityId.LOCATION }, notices)
@@ -87,7 +87,7 @@ class AgentAbilityDispatchTest {
             override fun isAgentPaused(connectionId: String) = false
 
             override fun ability(call: Call) =
-                Abilities.check(call, Features.BASE, "Sam", { id ->
+                Abilities.check(call, Features.BASE, { id ->
                     AbilityChoice.build(isPhoneOn, call.caller.connectionId != b.connectionId || id !in offForB)
                 }) { id -> notices += call.caller.connectionId to id }
         }, clock)
@@ -107,14 +107,14 @@ class AgentAbilityDispatchTest {
             assertEquals(hint, error.getValue("hint").jsonPrimitive.content)
         }
 
-        val agentHint = "Sam can turn it on in Receptor, on Agent B's page."
-        refuses(listOf("events", "list", "--type", "notification"), b, "Notifications is off for Agent B.", agentHint)
-        refuses(listOf("events", "wait", "--type", "sms.received"), b, "Calls is off for Agent B.", agentHint)
-        refuses(listOf("trigger", "add", "--on", "call.state", "--run", "true"), b, "Calls is off for Agent B.", agentHint)
-        refuses(listOf("trigger", "add", "--on", "geofence.enter", "--webhook", "https://example.test/hook"), b, "Location is off for Agent B.", agentHint)
+        fun toHint(ability: String) = "To ask for it, run receptor perms request $ability --why \"<what you need it for>\"."
+        refuses(listOf("events", "list", "--type", "notification"), b, "Notifications is off for Agent B.", toHint("notifications"))
+        refuses(listOf("events", "wait", "--type", "sms.received"), b, "Calls is off for Agent B.", toHint("messages"))
+        refuses(listOf("trigger", "add", "--on", "call.state", "--run", "true"), b, "Calls is off for Agent B.", toHint("messages"))
+        refuses(listOf("trigger", "add", "--on", "geofence.enter", "--webhook", "https://example.test/hook"), b, "Location is off for Agent B.", toHint("location"))
         isPhoneOn = false
         refuses(listOf("events", "list", "--type", "notification.posted"), a, "Notifications is off.",
-            "Sam can turn it on in Receptor, under Abilities, Notifications. Receptor has shown them that you tried.")
+            "To ask for it, run receptor perms request notifications --why \"<what you need it for>\".")
         assertEquals(
             listOf(
                 b.connectionId to AbilityId.NOTIFICATIONS,
