@@ -43,16 +43,15 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .chatGpt ? "You add Receptor on ChatGPT’s website. On a Business plan, only an admin or owner can do it." : nil
     }
 
-    public func buildSteps(deviceNoun: String) -> ConnectSteps {
-        let comeBack = "Come back to your \(deviceNoun) and match the number."
-        return switch self {
+    public func buildSteps() -> ConnectSteps {
+        switch self {
         case .claude:
             ConnectSteps(
                 beforeValue: [
                     "Open claude.ai/customize/connectors.",
                     "Choose Add, then Add custom connector, and paste this address:"
                 ],
-                afterValue: ["Choose Continue, then Add.", "Choose Connect.", comeBack]
+                afterValue: ["Choose Continue, then Add.", "Choose Connect.", ConnectSteps.matchNumber]
             )
         case .chatGpt:
             ConnectSteps(
@@ -60,12 +59,12 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                     "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
                     "Name it, then paste this address:"
                 ],
-                afterValue: ["Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin.", comeBack]
+                afterValue: ["Choose OAuth and check the address before continuing.", "Choose Create as a plugin, then install it.", ConnectSteps.matchNumber]
             )
         case .claudeCode:
-            ConnectSteps(beforeValue: ["Run this in a terminal:"], afterValue: [ClaudeCodeCommand.signInStep, comeBack])
+            ConnectSteps(beforeValue: ["Run this in a terminal:"], afterValue: [ClaudeCodeCommand.signInStep, ConnectSteps.matchNumber])
         case .other:
-            ConnectSteps(beforeValue: ["Open your app’s connection settings and paste this into the MCP server address field."], afterValue: [comeBack])
+            ConnectSteps(beforeValue: ["Open your app’s connection settings and paste this into the MCP server address field."], afterValue: [ConnectSteps.matchNumber])
         }
     }
 

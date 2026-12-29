@@ -7,7 +7,7 @@ struct ConnectFirstSteps: View {
     let link: ConnectLink?
 
     var body: some View {
-        let steps = link?.steps ?? app.buildSteps(deviceNoun: DeviceWord.noun)
+        let steps = link?.steps ?? app.buildSteps()
         NumberedSteps(lines: steps.beforeValue, isNumbered: steps.isNumbered)
         if link == nil {
             ConnectValue(

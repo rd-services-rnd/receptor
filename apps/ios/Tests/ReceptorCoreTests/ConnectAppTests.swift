@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct ConnectAppTests {
     private static let url = "https://example.org/mcp"
-    private static let comeBack = "Come back to your phone and match the number."
+    private static let matchNumber = "When a number appears, return to Receptor and match it."
 
     @Test func eachChoiceHasTheApprovedHeading() {
         #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "Another AI app"])
@@ -37,7 +37,7 @@ import Testing
         #expect(link.note == "Claude’s website opens with the details filled in. Claude calls this a connector.")
         #expect(link.steps == ConnectSteps(
             beforeValue: ["Check the address, then tap Continue and Add."],
-            afterValue: ["Tap Connect.", "Come back here with the number you see."]
+            afterValue: ["Tap Connect.", Self.matchNumber]
         ))
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
             + "&connectorName=Receptor&connectorUrl=https%3A%2F%2Fexample.org%2Fmcp")
@@ -56,9 +56,9 @@ import Testing
     }
 
     @Test func claudeAlsoHasStepsForAComputer() {
-        #expect(ConnectApp.claude.buildSteps(deviceNoun: "phone") == ConnectSteps(
+        #expect(ConnectApp.claude.buildSteps() == ConnectSteps(
             beforeValue: ["Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"],
-            afterValue: ["Choose Continue, then Add.", "Choose Connect.", Self.comeBack]
+            afterValue: ["Choose Continue, then Add.", "Choose Connect.", Self.matchNumber]
         ))
     }
 
@@ -76,12 +76,12 @@ import Testing
     }
 
     @Test func chatGptAddsACustomMcpServerFromPlugins() {
-        #expect(ConnectApp.chatGpt.buildSteps(deviceNoun: "phone") == ConnectSteps(
+        #expect(ConnectApp.chatGpt.buildSteps() == ConnectSteps(
             beforeValue: [
                 "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
                 "Name it, then paste this address:"
             ],
-            afterValue: ["Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin.", Self.comeBack]
+            afterValue: ["Choose OAuth and check the address before continuing.", "Choose Create as a plugin, then install it.", Self.matchNumber]
         ))
     }
 
@@ -93,22 +93,22 @@ import Testing
     }
 
     @Test func claudeCodeNamesTheServerItAddsWhenItSignsIn() {
-        #expect(ConnectApp.claudeCode.buildSteps(deviceNoun: "phone") == ConnectSteps(
+        #expect(ConnectApp.claudeCode.buildSteps() == ConnectSteps(
             beforeValue: ["Run this in a terminal:"],
-            afterValue: ["Then open Claude Code, run /mcp and choose phone to sign in.", Self.comeBack]
+            afterValue: ["Then open Claude Code, run /mcp and choose phone to sign in.", Self.matchNumber]
         ))
     }
 
     @Test func anotherAppAsksTheOwnerToPasteTheAddress() {
-        #expect(ConnectApp.other.buildSteps(deviceNoun: "phone") == ConnectSteps(
+        #expect(ConnectApp.other.buildSteps() == ConnectSteps(
             beforeValue: ["Open your app’s connection settings and paste this into the MCP server address field."],
-            afterValue: [Self.comeBack]
+            afterValue: [Self.matchNumber]
         ))
     }
 
-    @Test func theStepsNameTheDeviceToComeBackTo() {
+    @Test func everyWayToAddReceptorEndsByMatchingTheNumber() {
         for app in ConnectApp.allCases {
-            #expect(app.buildSteps(deviceNoun: "iPad").afterValue.last == "Come back to your iPad and match the number.")
+            #expect(app.buildSteps().afterValue.last == Self.matchNumber)
         }
         #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad").steps.last?.hasSuffix("to link this iPad again.") == true)
     }

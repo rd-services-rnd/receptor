@@ -30,7 +30,7 @@ enum ClaudeConnectors {
             note: "Claude’s website opens with the details filled in. Claude calls this a connector.",
             steps: ConnectSteps(
                 beforeValue: ["Check the address, then tap Continue and Add."],
-                afterValue: ["Tap Connect.", "Come back here with the number you see."]
+                afterValue: ["Tap Connect.", ConnectSteps.matchNumber]
             ),
             address: page + "?modal=add-custom-connector&connectorName=Receptor&connectorUrl=\(PathSegment.encode(address))"
         )
