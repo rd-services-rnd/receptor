@@ -24,18 +24,11 @@ struct SectionLinkButton: View {
     var body: some View {
         Button(action: link.action) {
             Text(link.title)
-                .contentShape(TouchArea())
+                .contentShape(TouchArea(sideGap: Dimens.itemGap))
         }
         .buttonStyle(.borderless)
         .font(ReceptorType.body)
         .foregroundStyle(ReceptorPalette.text2)
         .accessibilityIdentifier(link.id)
-    }
-}
-
-private struct TouchArea: Shape {
-    func path(in rect: CGRect) -> Path {
-        let missingHeight = max(0, Dimens.touch - rect.height)
-        return Path(rect.insetBy(dx: -Dimens.itemGap, dy: -missingHeight / 2))
     }
 }

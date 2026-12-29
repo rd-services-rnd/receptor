@@ -21,8 +21,7 @@ struct MoreBelow: ViewModifier {
     }
 
     private var cue: some View {
-        ZStack(alignment: .bottom) {
-            BottomEdgeCover(background: background)
+        VStack(spacing: 0) {
             LinearGradient(colors: [background.opacity(0), background], startPoint: .top, endPoint: .bottom)
                 .frame(height: Dimens.fade)
                 .allowsHitTesting(false)
@@ -32,7 +31,10 @@ struct MoreBelow: ViewModifier {
                 .buttonStyle(RoundButtonStyle())
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(.bottom, Dimens.labelGap)
+                .frame(maxWidth: .infinity)
+                .background(background)
                 .accessibilityIdentifier(ScreenIds.moreBelow)
+            BottomEdgeCover(background: background)
         }
     }
 

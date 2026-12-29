@@ -5,12 +5,14 @@ struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     let app: ConnectApp
     let url: String
     let reconnectingId: String?
     let onAppear: () -> Void
     @State private var isAlreadyAdded: Bool
     @State private var isOnComputer = false
+    @State private var hasLeft = false
 
     init(app: ConnectApp, url: String, reconnectingId: String?, onAppear: @escaping () -> Void) {
         self.app = app
@@ -36,10 +38,8 @@ struct ConnectStepsView: View {
             Section {
                 if isAlreadyAdded {
                     ConnectReconnectSteps(app: app, url: url)
-                } else if let shownLink {
-                    NumberedSteps(lines: shownLink.steps, isNumbered: true)
                 } else {
-                    ConnectFirstSteps(app: app, url: url)
+                    ConnectFirstSteps(app: app, url: url, link: shownLink)
                 }
             }
             waiting
@@ -62,6 +62,12 @@ struct ConnectStepsView: View {
             onAppear()
         }
         .onDisappear { model.setPairingApp(nil) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { hasLeft = true }
+        }
+        .onChange(of: model.pendingSignIn == nil) { _, hasEnded in
+            if hasEnded { hasLeft = false }
+        }
     }
 
     private var addLink: ConnectLink? {
@@ -98,14 +104,8 @@ struct ConnectStepsView: View {
             }
         }
         if hosted.canPair {
-            Section {
-                MarkBeside {
-                    ProgressView()
-                } content: {
-                    TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(ScreenIds.connectWaiting)
+            if hasLeft || model.isFinishing(for: app) {
+                waitingRow
             }
         } else if hosted.isPaused {
             Text(AddressText.paused)
@@ -113,6 +113,18 @@ struct ConnectStepsView: View {
             ProofErrorRow(message: problem)
         } else {
             ProgressView()
+        }
+    }
+
+    private var waitingRow: some View {
+        Section {
+            MarkBeside {
+                ProgressView()
+            } content: {
+                TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(ScreenIds.connectWaiting)
         }
     }
 }

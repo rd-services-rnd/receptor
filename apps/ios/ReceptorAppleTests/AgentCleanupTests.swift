@@ -223,11 +223,15 @@ struct AgentCleanupTests {
             approvedAtMs: approval.approvedAtMs - AuthServer.codeTtlMs - 1
         )
 
+        #expect(fixture.model.isFinishing(for: .claude))
+        #expect(!fixture.model.isFinishing(for: .chatGpt))
+
         await fixture.model.waitForSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == nil)
         #expect(fixture.model.isUnfinished(for: .claude))
         #expect(!fixture.model.isUnfinished(for: .chatGpt))
+        #expect(!fixture.model.isFinishing(for: .claude))
 
         #expect(try await fixture.redeem(pending: pending, verifier: CleanupFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()

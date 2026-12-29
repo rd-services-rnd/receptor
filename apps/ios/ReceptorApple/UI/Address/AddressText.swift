@@ -9,6 +9,7 @@ enum AddressText {
     static let confirmAbout = "Only continue if this is the account you just signed in with."
     static let link = "Link"
     static let decline = "Not my account"
+    static let declined = "That account wasn’t linked. Sign in with a different account."
     static let gettingAddress = "Getting your address…"
     static let linkOtherAccount = "Switch account"
     static let transferWarning = "This \(DeviceWord.noun) moves to the new account."

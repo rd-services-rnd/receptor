@@ -14,7 +14,6 @@ struct CapsuleButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     static let pressedScale: CGFloat = 0.97
-    static let disabledOpacity: Double = 0.4
     static let pressedOpacity: Double = 0.5
     static let shape = RoundedRectangle(cornerRadius: Dimens.button / 2)
 
@@ -30,11 +29,13 @@ struct CapsuleButtonStyle: ButtonStyle {
             .overlay(Self.shape.strokeBorder(edge, lineWidth: Dimens.hairline))
             .contentShape(Self.shape)
             .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
-            .opacity(isEnabled ? 1 : Self.disabledOpacity)
     }
 
     private var foreground: Color {
-        switch kind {
+        guard isEnabled else {
+            return ReceptorPalette.text2
+        }
+        return switch kind {
         case .ink: ReceptorPalette.onInk
         case .tonal, .outline: ReceptorPalette.text
         case .destructive: ReceptorPalette.danger
@@ -42,7 +43,10 @@ struct CapsuleButtonStyle: ButtonStyle {
     }
 
     private var fill: Color {
-        switch kind {
+        guard isEnabled else {
+            return ReceptorPalette.tonal
+        }
+        return switch kind {
         case .ink: ReceptorPalette.ink
         case .tonal: ReceptorPalette.tonal
         case .outline, .destructive: .clear
@@ -50,7 +54,10 @@ struct CapsuleButtonStyle: ButtonStyle {
     }
 
     private var edge: Color {
-        switch kind {
+        guard isEnabled else {
+            return .clear
+        }
+        return switch kind {
         case .ink, .tonal: .clear
         case .outline: ReceptorPalette.edge
         case .destructive: ReceptorPalette.danger
@@ -71,7 +78,7 @@ struct PillButtonStyle: ButtonStyle {
             .padding(.vertical, Self.verticalPadding)
             .frame(minHeight: Dimens.pill)
             .background(Self.shape.fill(ReceptorPalette.tonal))
-            .contentShape(Self.shape)
+            .contentShape(TouchArea(leastHeight: Dimens.pillTouch))
             .scaleEffect(configuration.isPressed ? CapsuleButtonStyle.pressedScale : 1)
     }
 }

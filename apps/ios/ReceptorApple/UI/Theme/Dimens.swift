@@ -13,12 +13,13 @@ enum Dimens {
     static let rowTwoLine: CGFloat = 72
     static let button: CGFloat = 52
     static let pill: CGFloat = 36
+    static let pillTouch: CGFloat = 44
     static let chip: CGFloat = 32
     static let icon: CGFloat = 24
     static let fieldLabel: CGFloat = 104
     static let groupRadius: CGFloat = 20
     static let codeRadius: CGFloat = 12
-    static let fade: CGFloat = 96
+    static let fade: CGFloat = 24
     static let hairline: CGFloat = 1
     static let bandWidth: CGFloat = 4
     static let bandHeight: CGFloat = 20

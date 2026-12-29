@@ -16,6 +16,7 @@ struct AddressTextTests {
         #expect(AddressText.linkSteps("example.org/link") == "In a browser, sign in at example.org/link, then enter a code from here.")
         #expect(AddressText.describe(.notLinked) == AddressText.notLinked)
         #expect(AddressText.describe(.failing(message: HostedFailureText.dns)) == HostedFailureText.dns)
+        #expect(AddressText.declined == "That account wasn’t linked. Sign in with a different account.")
         #expect(AddressText.transferWarning == "This \(noun) moves to the new account.")
     }
 

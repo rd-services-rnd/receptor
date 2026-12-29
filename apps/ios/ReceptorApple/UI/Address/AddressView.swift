@@ -33,7 +33,7 @@ struct AddressView: View {
             }
         }
         .receptorList(startsWith: start)
-        .navigationTitle(isConnecting ? "Connect an agent" : AddressText.title)
+        .navigationTitle(isConnecting ? ConnectView.title : AddressText.title)
         .listActionsAtStandardText(isShown: isStartingConnect) { signInActions }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
@@ -134,7 +134,7 @@ struct AddressView: View {
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
                 .disabled(isAsking || address.isPaused)
                 .accessibilityIdentifier(ScreenIds.addressLink)
-                Button(AddressText.decline) { address.decline(confirming) }
+                Button(AddressText.decline) { decline(confirming) }
                     .buttonStyle(CapsuleButtonStyle(kind: .outline))
                     .disabled(isAsking)
                     .accessibilityIdentifier(ScreenIds.addressDecline)
@@ -251,6 +251,11 @@ struct AddressView: View {
             }
             address.finishSignIn(callback)
         }
+    }
+
+    private func decline(_ confirming: GatewaySignIn.Confirming) {
+        address.decline(confirming)
+        message = AddressText.declined
     }
 
     private func confirm(_ confirming: GatewaySignIn.Confirming) {

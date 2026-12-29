@@ -11,7 +11,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         case .claude: "Claude"
         case .chatGpt: "ChatGPT"
         case .claudeCode: "Claude Code"
-        case .other: "An app that accepts an MCP address"
+        case .other: "Another AI app"
         }
     }
 
@@ -35,15 +35,16 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
     }
 
-    public var steps: ConnectSteps {
-        switch self {
+    public func buildSteps(deviceNoun: String) -> ConnectSteps {
+        let comeBack = "Come back to your \(deviceNoun) and match the number."
+        return switch self {
         case .claude:
             ConnectSteps(
                 beforeValue: [
                     "Open claude.ai/customize/connectors.",
                     "Choose Add, then Add custom connector, and paste this address:"
                 ],
-                afterValue: ["Choose Continue, then Add."]
+                afterValue: ["Choose Continue, then Add.", "Choose Connect.", comeBack]
             )
         case .chatGpt:
             ConnectSteps(
@@ -51,19 +52,22 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                     "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
                     "Name it, then paste this address:"
                 ],
-                afterValue: ["Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin."]
+                afterValue: ["Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin.", comeBack]
             )
         case .claudeCode:
-            ConnectSteps(beforeValue: ["Run this in a terminal:"], afterValue: [ClaudeCodeCommand.signInStep])
+            ConnectSteps(beforeValue: ["Run this in a terminal:"], afterValue: [ClaudeCodeCommand.signInStep, comeBack])
         case .other:
-            ConnectSteps(beforeValue: ["Paste this address into your app."], afterValue: [])
+            ConnectSteps(beforeValue: ["Open your app’s connection settings and paste this into the MCP server address field."], afterValue: [comeBack])
         }
     }
 
-    public var reconnectSteps: ReconnectSteps {
+    public func buildReconnectSteps(deviceNoun: String) -> ReconnectSteps {
         switch self {
         case .claude:
-            ReconnectSteps(steps: ["Choose your Receptor connector.", "Choose Connect. If you don’t see it, choose Disconnect first."])
+            ReconnectSteps(steps: [
+                "Choose your Receptor connector.",
+                "If Receptor is already connected there, disconnect it, then choose Connect to link this \(deviceNoun) again."
+            ])
         case .chatGpt:
             ReconnectSteps(steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."])
         case .claudeCode:

@@ -2,6 +2,7 @@ import ReceptorCore
 import SwiftUI
 
 struct ConnectView: View {
+    static let title = "Connect your AI app"
     @Environment(SharingConsent.self) private var consent
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
@@ -14,7 +15,7 @@ struct ConnectView: View {
 
     var body: some View {
         content
-        .navigationTitle("Connect an agent")
+        .navigationTitle(Self.title)
         .toolbarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(canChangeApp)
         .toolbar {

@@ -45,6 +45,7 @@ struct ConnectSignInAction: View {
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)
             .multilineTextAlignment(.center)
+        LegalLinks()
         Button(SharingConsentCopy.accept, action: agreeAndContinue)
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
             .disabled(isDisabled)
