@@ -7,7 +7,7 @@ import { GATEWAY_REPLY_TIMEOUT_MS } from "../../src/gateway/gateway-forward.ts";
 import { sampleArguments, splitWords } from "../support/tool-samples.ts";
 
 const { commands } = JSON.parse(readFileSync(new URL("../../../../protocol/commands.json", import.meta.url), "utf8")) as { commands: { name: string; platforms: string[]; flags: Record<string, boolean> }[] };
-const WITHOUT_A_TOOL = ["skill", "update install"];
+const WITHOUT_A_TOOL = ["perms request", "skill", "update install"];
 
 function build(name: string, args: object, platform: string | null = null) {
   return buildToolRequest(findNamedTool(name)!, { phone: "tablet", ...args }, platform);
@@ -49,7 +49,7 @@ test("each tool runs a real command with options one phone accepts", () => {
   }
 });
 
-test("every command has a tool except the two that are left out on purpose", () => {
+test("every command has a tool except the ones left out on purpose", () => {
   const run = new Set(NAMED_TOOLS.flatMap(({ run, inputSchema }) => {
     switch (run.kind) {
       case "phones": return ["devices"];
