@@ -15,6 +15,7 @@ struct SkillProvider: CapabilityProvider {
         If something you need is off, ask with `receptor perms request calendar --why "to see what's on this week"`, up to
         3 at once. Don't send the owner to look for a setting. The owner decides on the phone, and it answers at once: run the
         same command later to see if it's on. Ask once. If the answer is declined, don't ask again for an hour.
+        In your answer, use dates and names, not ids or photo file names, and offer at most one next step.
         If requests arrive late or not at all, `receptor doctor` says what stops Receptor and how the owner can fix it.
 
         Files: paths start with files/ (the owner's Receptor folder), shared/ (folders and files the owner chose for you)

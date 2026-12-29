@@ -37,7 +37,7 @@ extension Array where Element: OwnerRequest {
 
 public enum OwnerRequestRefusals {
     public static func buildDeclined(_ message: String) -> CommandFailure {
-        Reasons.fail(.declined, message, hint: "Don't ask again for an hour.")
+        Reasons.fail(.declined, message, hint: "Carry on without it, and don't ask again for an hour.")
     }
 
     public static func buildBusy() -> CommandFailure {

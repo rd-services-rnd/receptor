@@ -48,12 +48,12 @@ public struct PhotoSearchSettings: Codable, Sendable, Equatable, Hashable {
         let filter = hasAlbum ? "date and album only" : "date only"
         return "Note: \(problem) off on this phone, so these are filtered by \(filter). "
             + PhotoSearchCopy.lookThroughSheets + " "
-            + "The owner can turn \(action) on in Receptor."
+            + "To search all of them, the owner can turn \(action) on in Receptor."
     }
 
     public func findRefusal(needsSubject: Bool, needsText: Bool, ownerName: String) -> CommandFailure? {
         guard let (problem, action) = findDisabled(needsSubject, needsText) else { return nil }
-        return Reasons.fail(.abilityOff, "Photo \(problem) off on this phone.", hint: "\(ownerName) can turn photo \(action) on in Receptor.")
+        return Reasons.fail(.abilityOff, "Photo \(problem) off on this phone.", hint: "\(PhotoSearchCopy.lookThroughSheets) To search all of them, \(ownerName) can turn photo \(action) on in Receptor.")
     }
 
     private func findDisabled(_ subject: Bool, _ text: Bool) -> (String, String)? {

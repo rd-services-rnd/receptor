@@ -7,6 +7,7 @@ struct PhotosProvider: CapabilityProvider {
     static let exportFolder = "photos"
     static let exportExtension = "jpg"
     static let limitedEmptyText = "(none among the photos \(AppCommandRunner.ownerName) shared with Receptor)"
+    static let limitedEmptyNote = "Note: none among the photos \(AppCommandRunner.ownerName) shared with Receptor."
     static let limitedNote = "Note: these are only the photos \(AppCommandRunner.ownerName) shared with Receptor."
 
     let source: any PhotosSource

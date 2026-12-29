@@ -52,16 +52,16 @@ struct PhotoSearchProviderTests {
             let call = try IosCommandCall.parse(argv: ["photos", "search"] + args)
             let result = await fixture.provider.runSearch(call, caller: CapabilityFixture.caller)
             #expect(result.problem == .refused(Reasons.fail(
-                .abilityOff, "Photo \(problem) off on this phone.", hint: "Owner can turn photo \(action) on in Receptor."
+                .abilityOff, "Photo \(problem) off on this phone.", hint: "\(PhotoSearchCopy.lookThroughSheets) To search all of them, Owner can turn photo \(action) on in Receptor."
             )))
         }
         #expect(fixture.library.snapshot.lists == 0)
         let dates = try await fixture.search("--fields", "id")
         #expect(dates.output == "id\np0\nNote: subject and text search are off on this phone, so these are filtered by date only. "
-            + "\(PhotoSearchCopy.lookThroughSheets) The owner can turn search on in Receptor.\n")
+            + "\(PhotoSearchCopy.lookThroughSheets) To search all of them, the owner can turn search on in Receptor.\n")
         let albumDates = try await fixture.search("--album", "album", "--fields", "id")
         #expect(albumDates.output == "id\np0\nNote: subject and text search are off on this phone, so these are filtered by date and album only. "
-            + "\(PhotoSearchCopy.lookThroughSheets) The owner can turn search on in Receptor.\n")
+            + "\(PhotoSearchCopy.lookThroughSheets) To search all of them, the owner can turn search on in Receptor.\n")
         #expect(fixture.storage.snapshot.reads == 0)
     }
 
@@ -255,6 +255,8 @@ struct PhotoSearchProviderTests {
         #expect(fixture.storage.findRow(id: "p1") == nil)
         let empty = try await fixture.search("--text", "sale")
         #expect(empty.output == PhotosProvider.limitedEmptyText + "\n")
+        let emptyJson = try await fixture.search("--subject", "Dog", "--fields", "id", "--json")
+        #expect(emptyJson.output == CommandRecord(["note": .string(PhotosProvider.limitedEmptyNote)]).toJsonLine() + "\n")
     }
 
     @Test func lockedIndexRetriesWithoutLosingDataAndDenialClearsIt() async throws {

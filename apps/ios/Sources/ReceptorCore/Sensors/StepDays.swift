@@ -19,6 +19,7 @@ public enum StepDays {
     public static let emptyText = "(no complete days with steps)"
     public static let sourceNote = "Note: this is the iPhone's own count. Steps taken with only a watch aren't in it. "
         + "Today and days without a count are left out."
+    static let tooFewDays = "fewer than \(enoughDays) complete days, so there isn't enough yet for an average."
     static let option = "days"
 
     public static func parse(_ args: ParsedArgs) throws -> Int? {
@@ -47,6 +48,6 @@ public enum StepDays {
         guard counted < enoughDays else {
             return [sourceNote]
         }
-        return [sourceNote, "Note: fewer than \(enoughDays) complete days, so there isn't enough yet for an average."]
+        return [sourceNote, "Note: \(tooFewDays)"]
     }
 }

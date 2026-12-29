@@ -62,7 +62,7 @@ struct PhotoSubjectsTests {
         #expect(text.findRefusal(needsSubject: false, needsText: true, ownerName: "Owner") == nil)
         #expect(both.dateOnlyNote() == nil)
         let middle = " off on this phone, so these are filtered by date only. "
-            + "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn "
+            + "To see what's in recent ones, look through numbered sheets with --sheet. To search all of them, the owner can turn "
         for (settings, problem, action) in [
             (off, "subject and text search are", "search"), (text, "subject search is", "subject search"),
             (subject, "text search is", "text search")
@@ -70,10 +70,10 @@ struct PhotoSubjectsTests {
             let failure = try #require(settings.findRefusal(needsSubject: true, needsText: true, ownerName: "Owner"))
             #expect(failure.refusal == .abilityOff)
             #expect(failure.message == "Photo \(problem) off on this phone.")
-            #expect(failure.hint == "Owner can turn photo \(action) on in Receptor.")
+            #expect(failure.hint == "\(PhotoSearchCopy.lookThroughSheets) To search all of them, Owner can turn photo \(action) on in Receptor.")
             #expect(settings.dateOnlyNote() == "Note: \(problem)\(middle)\(action) on in Receptor.")
             #expect(settings.dateOnlyNote(hasAlbum: true) == "Note: \(problem) off on this phone, so these are filtered by date and album only. "
-                + "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn \(action) on in Receptor.")
+                + "To see what's in recent ones, look through numbered sheets with --sheet. To search all of them, the owner can turn \(action) on in Receptor.")
         }
     }
 

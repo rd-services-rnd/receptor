@@ -15,6 +15,19 @@ struct HealthNotes: Sendable {
         "Nothing for \(types.map(\.key).joined(separator: ", ")) was shared with Receptor or recorded \(when). iOS doesn't say which, so don't read this as no activity."
     }
 
+    static func listAverageNotes(_ days: [HealthDay], today: CalendarDay) -> [String] {
+        let known = days.filter(\.hasData)
+        guard !known.isEmpty else {
+            return []
+        }
+        let notes = [
+            days.contains { $0.day == today } ? "today isn't over, so leave it out of an average." : nil,
+            known.count < days.count ? "a day with no value has no record. That isn't zero, so leave it out of an average." : nil,
+            known.count { $0.day != today } < StepDays.enoughDays ? StepDays.tooFewDays : nil,
+        ]
+        return notes.compactMap { $0.map { $0.prefix(1).uppercased() + $0.dropFirst() } }
+    }
+
     func findLimited(_ type: HealthType, startMs: Int64) async throws -> String? {
         guard let earliestMs = try await source.listEarliestShared()[type], earliestMs > startMs else {
             return nil

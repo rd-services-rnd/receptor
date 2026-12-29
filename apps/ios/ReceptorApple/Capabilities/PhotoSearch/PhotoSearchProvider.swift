@@ -81,7 +81,9 @@ struct PhotoSearchProvider: Sendable {
                 }
             }
             if result.hits.count > limit { notes.append(ListLimit.buildMoreNote(shown: limit)) }
-            if !displayed.isEmpty, library.findAccess() == .limited { notes.append(PhotosProvider.limitedNote) }
+            if library.findAccess() == .limited, !displayed.isEmpty || printer.isJson {
+                notes.append(displayed.isEmpty ? PhotosProvider.limitedEmptyNote : PhotosProvider.limitedNote)
+            }
             if subject == nil, text == nil, sheetPath == nil, let note = settings.dateOnlyNote(hasAlbum: request.albumId != nil) { notes.append(note) }
             notes += result.coverage.formatNotes()
             return try emit(displayed, coverage: result.coverage, time: time, printer: printer, notes: notes, saved: saved)
