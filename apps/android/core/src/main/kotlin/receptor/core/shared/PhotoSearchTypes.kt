@@ -58,7 +58,7 @@ data class PhotoSearchSettings(val isSubjectOn: Boolean = false, val isTextOn: B
 
     fun findRefusal(needsSubject: Boolean, needsText: Boolean, ownerName: String): CommandFailure? {
         val (problem, action) = findDisabled(needsSubject, needsText) ?: return null
-        return Reasons.fail(Reason.ABILITY_OFF, "Photo $problem off on this phone.", "$LOOK_THROUGH_SHEETS $ownerName can turn photo $action on in Receptor.")
+        return Reasons.fail(Reason.ABILITY_OFF, "Photo $problem off on this phone.", "$LOOK_THROUGH_SHEETS To search all of them, $ownerName can turn photo $action on in Receptor.")
     }
 
     private fun findDisabled(needsSubject: Boolean, needsText: Boolean): Pair<String, String>? {
@@ -78,7 +78,7 @@ private const val LOOK_THROUGH_SHEETS = "To see what's in recent ones, look thro
 private fun buildDateOnlyNote(problem: String, action: String? = null): String =
     "Note: $problem on this phone, so these are filtered by date only. " +
         LOOK_THROUGH_SHEETS +
-        if (action == null) "" else " The owner can turn $action on in Receptor."
+        if (action == null) "" else " To search all of them, the owner can turn $action on in Receptor."
 
 enum class PhotoSearchAvailability { READY, PREPARING, FAILED, UNAVAILABLE }
 
@@ -212,6 +212,7 @@ data class PhotoSearchCoverage(
     val unreadablePhotoCount: Int = 0,
     val hasUnreadableFolder: Boolean = false,
 ) {
+    val isEmpty: Boolean get() = totalCount == 0 && !hasUnreadableFolder
     val isComplete: Boolean get() = searchedCount + unreadablePhotoCount >= totalCount && !hasUnreadableFolder
 
     fun formatNotes(): List<String> = buildList {

@@ -23,6 +23,7 @@ import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class SharedFileCommandsTest {
     private class Tree(private val files: Map<String, ByteArray>, private val modifiedMs: Long = 0) : FilePlace {
@@ -157,7 +158,8 @@ class SharedFileCommandsTest {
 
     @Test fun `date only notes name exactly the searches that are off`() = runTest {
         val middle = " off on this phone, so these are filtered by date only. " +
-            "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn "
+            "To see what's in recent ones, look through numbered sheets with --sheet. To search all of them, the owner can turn "
+        photos.searchResult = PhotoSearchResult(listOf(PhotoSearchHit(photos.folderPhoto)), PhotoSearchCoverage(1, 1))
         for ((settings, note) in listOf(
             PhotoSearchSettings() to "Note: subject and text search are${middle}search on in Receptor.",
             PhotoSearchSettings(isTextOn = true) to "Note: subject search is${middle}subject search on in Receptor.",
@@ -244,6 +246,18 @@ class SharedFileCommandsTest {
             assertEquals(Exit.OK, phone.runAsText("photos", "search", "--subject", "Cat"))
             assertContains(phone.output, expected)
         }
+    }
+
+    @Test fun `a search says when no photos are shared, unless dates or an unread folder could explain it`() = runTest {
+        val note = "Note: Sam hasn't shared any photos with Receptor yet. To ask for a folder or file, run receptor files request \"<what you need>\"."
+        photos.searchResult = PhotoSearchResult(emptyList(), PhotoSearchCoverage(0, 0))
+        assertEquals(Exit.OK, phone.run("photos", "search"))
+        assertEquals(note, phone.error.trim())
+        assertEquals(Exit.OK, phone.run("photos", "search", "--since", "1970-01-01T00:00"))
+        assertFalse(note in phone.error)
+        photos.searchResult = PhotoSearchResult(emptyList(), PhotoSearchCoverage(0, 0, hasUnreadableFolder = true))
+        assertEquals(Exit.OK, phone.run("photos", "search"))
+        assertFalse(note in phone.error)
     }
 
     @Test fun `search numbers only displayed photos and saves their sheet`() = runTest {

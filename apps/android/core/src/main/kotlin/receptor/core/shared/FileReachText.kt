@@ -6,7 +6,7 @@ import receptor.core.cli.Reason
 import receptor.core.cli.Reasons
 
 object FileReachText {
-    private const val ASK_HINT = "To ask for a folder or file, run receptor files request \"<what you need>\"."
+    const val ASK_HINT = "To ask for a folder or file, run receptor files request \"<what you need>\"."
     private const val RETRY_HINT = "Run it again in a minute."
 
     fun buildOutOfReach(path: String): CommandFailure =

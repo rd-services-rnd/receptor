@@ -93,7 +93,9 @@ class PhotosSearch(
             buildRecord(hit, zone, if (index < ids.size) index + 1 else null)
         }
         for (note in notes) call.err(note)
-        if (subject == null && text == null && sheetPath == null) initial.dateOnlyNote()?.let { call.err(it) }
+        val isNothingShared = sinceMs == null && untilMs == null && result.coverage.isEmpty
+        if (isNothingShared) call.err("Note: $ownerName hasn't shared any photos with Receptor yet. ${FileReachText.ASK_HINT}")
+        else if (subject == null && text == null && sheetPath == null) initial.dateOnlyNote()?.let { call.err(it) }
         for (note in result.coverage.formatNotes()) call.err(note)
         return Exit.OK
     }

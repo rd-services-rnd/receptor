@@ -31,7 +31,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         assertEquals(listOf(first.id), dates.ids())
         assertEquals("Note: subject and text search are off on this phone, so these are filtered by date only. " +
             "To see what's in recent ones, look through numbered sheets with --sheet. " +
-            "The owner can turn search on in Receptor.\n", dates.err.toString())
+            "To search all of them, the owner can turn search on in Receptor.\n", dates.err.toString())
         assertEquals(emptyList(), calls)
     }
 

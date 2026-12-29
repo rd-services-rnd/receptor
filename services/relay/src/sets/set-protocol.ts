@@ -39,7 +39,8 @@ const tools = [
   },
 ];
 
-const NAMED_START = "Call list_phones first. Every other tool needs its `phone` value.";
+const NAMED_START = "Call list_phones first. Every other tool needs its `phone` value. " +
+  "In your answer, use dates and app names, not ids, package names or photo file names. Offer at most one next step.";
 
 export enum ToolSurface {
   Commands = "commands",

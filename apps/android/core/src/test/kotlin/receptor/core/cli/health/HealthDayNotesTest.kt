@@ -11,7 +11,13 @@ class HealthDayNotesTest {
 
     @Test fun `three complete days are enough and need no note`() {
         assertEquals(emptyList(), HealthDayNotes.list(daysAgo(3 to true, 2 to true, 1 to true), today))
-        assertEquals(emptyList(), HealthDayNotes.list(emptyMap(), today))
+    }
+
+    @Test fun `no record at all is never taken for zero`() {
+        assertEquals(
+            listOf("Note: Health Connect has no record for these days. That isn't zero, so say there's nothing to go on yet."),
+            HealthDayNotes.list(emptyMap(), today),
+        )
     }
 
     @Test fun `today and days with no record never count towards an average`() {

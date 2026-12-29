@@ -58,7 +58,7 @@ class PermsRequestTest {
         assertEquals("""{"error":"busy","message":"Your last request is still waiting on the phone.","hint":"Wait for an answer to it first.","exit":75}""", phone.error.trim())
         requests.log = requests.log.withAnswer("r1", setOf(AbilityId.USAGE), NOW_MS)
         assertEquals(Exit.DENIED, ask("usage"))
-        assertEquals("""{"error":"declined","message":"Sam didn't turn that on.","hint":"Don't ask again for an hour.","exit":77}""", phone.error.trim())
+        assertEquals("""{"error":"declined","message":"Sam didn't turn that on.","hint":"Carry on without it, and don't ask again for an hour.","exit":77}""", phone.error.trim())
     }
 
     @Test fun `after a partly declined request the declined part says so beside a new one`() = runTest {

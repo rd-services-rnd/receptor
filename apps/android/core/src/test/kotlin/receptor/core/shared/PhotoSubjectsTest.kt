@@ -31,7 +31,7 @@ class PhotoSubjectsTest {
             val problem = "Note: ${switch.key} search isn't available"
             assertEquals("$problem$detail", mixed.dateOnlyNote())
             val off = mixed.copy(settings = PhotoSearchSettings())
-            assertEquals("$problem and $other search is off$detail The owner can turn $other search on in Receptor.", off.dateOnlyNote())
+            assertEquals("$problem and $other search is off$detail To search all of them, the owner can turn $other search on in Receptor.", off.dateOnlyNote())
             assertEquals(Reason.UNAVAILABLE, off.findRefusal(true, true, "Owner")?.refusal)
         }
     }
