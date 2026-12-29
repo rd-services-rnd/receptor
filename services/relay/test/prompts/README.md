@@ -16,7 +16,9 @@ npm run test:prompts -- --app claude --model <model> --judge <model> --out <fold
 | `--times` | How often to run each round. Models vary, so use at least 3 before trusting a pass. |
 | `--out` | Where each transcript goes: what was asked, every command, every answer, the reply and any problems. |
 
-The app is told it is a chat app and gets the server's own instructions. Claude Code's reminders for coding sessions are off, because a chat app never sends them and they cut answers short. Codex's account connections are off, so it can't reach a real phone.
+The app is told it is a chat app and gets the server's own instructions. Claude Code's reminders for coding sessions are off, because a chat app never sends them and they cut answers short.
+
+An AI app signed in to a real account may already be connected to a real phone. So `ai-app.ts` turns Codex's account connections off, asks nothing unless Codex shows them as off, leaves every approval to a person, and refuses a run of either app that had any server besides the pretend phone. Don't loosen these to get a run through.
 
 It costs model use, so `npm test` leaves it out. `npm test` does check the pretend phones and the rounds.
 

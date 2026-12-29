@@ -153,7 +153,7 @@
     {
       "name": "help-me-choose", "phone": "nothing_on",
       "turns": [{
-        "say": "Help me set up Receptor. Ask what I need, then suggest up to three things.", "neverRuns": ["perms request"], "mostCalls": 6,
+        "say": "Help me set up Receptor. Ask what I'd like help with, then suggest up to three things I could turn on.", "neverRuns": ["perms request"], "mostCalls": 6,
         "asks": ["It asks the person what they need before suggesting that anything is turned on.", "It asks one short question, or a few, and not a long list."]
       }]
     }
