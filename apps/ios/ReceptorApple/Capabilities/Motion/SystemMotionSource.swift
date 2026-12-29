@@ -119,6 +119,14 @@ final class SystemMotionSource: MotionSource, @unchecked Sendable {
         }
     }
 
+    func countSteps(_ day: StepDay) async -> Int? {
+        await FirstAnswer.wait { answer in
+            pedometer.queryPedometerData(from: CommandTime.toDate(day.startMs), to: CommandTime.toDate(day.endMs)) { data, _ in
+                answer(data?.numberOfSteps.intValue)
+            }
+        }
+    }
+
     private func readPedometer() async -> [SensorSample] {
         let now = Date()
         let midnight = Calendar.current.startOfDay(for: now)

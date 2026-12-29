@@ -43,6 +43,17 @@ struct CalendarProviderTests {
         modifiedMs: nil
     )
 
+    @Test func aBusyMonthSaysThereIsMore() async throws {
+        let source = FakeCalendarSource(access: FakeAccess(.granted), events: Array(repeating: Self.dinner, count: 3))
+        let provider = CalendarProvider(source: source, environment: CapabilityFixture.buildEnvironment())
+
+        let cut = try await CapabilityFixture.run(provider, "calendar events --limit 2 --fields id")
+        let whole = try await CapabilityFixture.run(provider, "calendar events --limit 3 --fields id")
+
+        #expect(cut.output == "id\nE1\nE1\n\(ListLimit.buildMoreNote(shown: 2))\n")
+        #expect(whole.output == "id\nE1\nE1\nE1\n")
+    }
+
     @Test func aRepeatingEventWithGuestsShowsWhatAChangeNeeds() async throws {
         let event = CalendarEvent(
             id: "E3",

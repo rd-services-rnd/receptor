@@ -21,6 +21,13 @@ public enum PhotoSearchCopy {
     public static let skillDraft = "`receptor photos search` filters by date or album. `photo_search` in `receptor status` shows whether "
         + "`--subject` and `--text` are on. `receptor photos subjects` lists the subject labels. "
         + "If a subject finds nothing, try a broader one."
+    public static let lookThroughSheets = "To see what's in recent ones, look through numbered sheets with --sheet."
+    public static let recentSkillDraft = "To find something in recent photos, look through numbered sheets, newest first: "
+        + "`receptor photos search --limit \(ContactSheetLayout.maxSheetPhotos) --sheet recent-1.jpg --fields number,id,time`, then open the sheet "
+        + "with the view tool. For the next sheet, add --until with the time of the last photo. Stop after three sheets, "
+        + "and say how many photos you looked at. If you find nothing, say so and ask what to look for instead. "
+        + "Older photos can be searched by subject when the owner turns on “\(subjectSwitchTitle)” under Photos in Receptor. "
+        + "If it's on and every photo has been searched, use `--subject` instead."
     public static let sheetSkillDraft = "`receptor photos search --sheet <path>` and `receptor photos sheet <ids>` "
         + "save up to \(ContactSheetLayout.maxSheetPhotos) numbered thumbnails in one JPEG."
 
