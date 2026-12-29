@@ -1,5 +1,6 @@
 package app.receptor.broker.abilities
 
+import app.receptor.broker.agents.FingerprintConfirmation
 import app.receptor.broker.agents.OwnerConfirmation
 import receptor.core.abilities.AbilityId
 import receptor.core.audit.AgentAuditDetail
@@ -46,7 +47,7 @@ class AbilitySwitches(
 
     internal fun askToEnable(
         selection: Selection,
-        owner: OwnerConfirmation,
+        owner: FingerprintConfirmation,
         transaction: (() -> Boolean) -> Boolean,
         isPhoneOn: (AbilityId) -> Boolean,
         isAgentOn: (String, AbilityId) -> Boolean,

@@ -10,9 +10,11 @@ import receptor.core.policy.ModeMoveUp
 import receptor.core.policy.ModeView
 import receptor.core.sandbox.SandboxPlan
 
-interface OwnerConfirmation {
+fun interface FingerprintConfirmation {
     fun askFingerprint(then: () -> Unit)
+}
 
+interface OwnerConfirmation : FingerprintConfirmation {
     fun confirmProgramsStop(sandbox: SandboxPlan, then: () -> Unit)
 
     fun confirmMoveUp(target: ModeMoveUp.Target, plan: AgentPlan, sandbox: SandboxPlan, then: (() -> Unit)?)

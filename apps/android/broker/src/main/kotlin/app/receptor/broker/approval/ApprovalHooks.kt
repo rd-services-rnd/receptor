@@ -51,6 +51,8 @@ internal class ApprovalHooks(
     val recordSignInExclusions: (Connection, Set<AbilityId>) -> Unit,
     val applySandboxModes: () -> Unit,
     val startSignInSandbox: (Connection, AgentMode) -> Unit,
+    val findSignInOffer: () -> SignInOffer?,
+    val turnOnAtSignIn: (Connection, SignInOffer) -> Unit,
     val signInChoices: (pending: receptor.core.auth.PendingAuthorization) -> List<OwnerPermissions.Agent>,
     val existingConnectionNames: () -> Set<String>,
     val receptorAddressHosts: () -> Set<String>,
@@ -85,6 +87,8 @@ internal class ApprovalHooks(
                 recordSignInExclusions = { conn, excluded -> OwnerPermissions.recordSignInExclusions(app, conn, excluded) },
                 applySandboxModes = { app.sandboxes.applyModes() },
                 startSignInSandbox = { conn, mode -> OwnerPermissions.startSignInSandbox(app, conn, mode) },
+                findSignInOffer = { SignInOffer.find(app) },
+                turnOnAtSignIn = { conn, offer -> OwnerPermissions.turnOnAtSignIn(app, conn, offer.ability, offer.items) },
                 signInChoices = { pending ->
                     val choices = pending.reconnect?.let(::listOf)
                         ?: SignInTargets.list(pending.clientName, app.auth.connections(), app.auth::isSignedIn)

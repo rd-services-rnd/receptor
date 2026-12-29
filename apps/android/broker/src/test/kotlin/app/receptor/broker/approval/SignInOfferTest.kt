@@ -1,0 +1,49 @@
+package app.receptor.broker.approval
+
+import app.receptor.broker.GrantFactsFixtures
+import app.receptor.broker.abilities.Abilities
+import app.receptor.broker.abilities.GrantFacts
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import receptor.core.abilities.AbilityId
+import receptor.core.connect.FirstQuestion
+import receptor.core.shared.SharedFiles
+import receptor.core.shared.SharedItem
+import receptor.core.shared.SharedPhoto
+
+class SignInOfferTest {
+    private val camera = SharedItem("a1", "Camera", isFolder = true, "content://camera", emptyList())
+    private val alreadyShared = SharedItem("b2", "Notes", isFolder = true, "content://notes", listOf("c1"))
+
+    private fun build(question: FirstQuestion, facts: GrantFacts = GrantFactsFixtures.nothingGranted, files: SharedFiles = SharedFiles()) =
+        SignInOffer.build(question, facts, files) { "$it photos" }
+
+    @Test fun `the photo question offers the picked folder by name, and nothing before one is picked`() {
+        val offer = build(FirstQuestion.RECENT_PETS, files = SharedFiles(items = listOf(camera, alreadyShared)))
+        assertEquals(SignInOffer(AbilityId.FILES, listOf(camera), listOf("Camera")), offer)
+        assertNull(build(FirstQuestion.RECENT_PETS))
+    }
+
+    @Test fun `single photos can stand in for the folder`() {
+        val photos = listOf(SharedPhoto("p1", "content://1", 1, 1), SharedPhoto("p2", "content://2", 1, 1))
+        assertEquals(SignInOffer(AbilityId.FILES, details = listOf("2 photos")), build(FirstQuestion.RECENT_PETS, files = SharedFiles(photos = photos)))
+    }
+
+    @Test fun `the steps question offers only the health records allowed in Health Connect`() {
+        val offer = build(FirstQuestion.RECENT_STEPS, GrantFactsFixtures.facts(health = GrantFactsFixtures.healthAllowed))
+        assertEquals(SignInOffer(AbilityId.HEALTH, details = listOf("steps")), offer)
+        assertNull(build(FirstQuestion.RECENT_STEPS))
+    }
+
+    @Test fun `the screen time question offers app usage only once Android allows it`() {
+        assertEquals(SignInOffer(AbilityId.USAGE), build(FirstQuestion.SCREEN_TIME, GrantFactsFixtures.facts(specialAccessOn = setOf(Abilities.Special.USAGE))))
+        assertNull(build(FirstQuestion.SCREEN_TIME))
+    }
+
+    @Test fun `help me choose offers nothing`() = assertNull(build(FirstQuestion.HELP_ME_CHOOSE))
+
+    @Test fun `the signed text names the ability and every folder it shares`() {
+        assertEquals("files a1", SignInOffer(AbilityId.FILES, listOf(camera)).signedText)
+    }
+}

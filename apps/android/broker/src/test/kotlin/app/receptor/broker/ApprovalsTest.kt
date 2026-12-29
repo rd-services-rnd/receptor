@@ -4,12 +4,14 @@ import app.receptor.broker.agents.AgentPauses
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
+import app.receptor.broker.approval.SignInOffer
 import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.storage.Prefs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import receptor.core.abilities.AbilityId
 import receptor.core.audit.AuditAction
 import receptor.core.auth.Connection
 import receptor.core.auth.MatchNumber
@@ -48,6 +50,7 @@ class ApprovalsTest {
     private var verifiedPayload: ByteArray? = null
     private var replaceable = emptyList<OwnerPermissions.Agent>()
     private val decidedTargets = mutableListOf<SignInTarget>()
+    private var offer: SignInOffer? = null
 
     private fun buildApprovals(
         signInTimeoutMs: Long = 30L,
@@ -91,6 +94,8 @@ class ApprovalsTest {
             recordSignInExclusions = { _, _ -> events += "exclusions" },
             applySandboxModes = { events += "apply-modes" },
             startSignInSandbox = { _, mode -> events += "start-sandbox:${mode.key}" },
+            findSignInOffer = { offer },
+            turnOnAtSignIn = { connection, turnedOn -> events += "turn-on:${connection.id}:${turnedOn.ability.key}" },
             signInChoices = { replaceable },
             existingConnectionNames = { emptySet() },
             receptorAddressHosts = { emptySet() },
@@ -169,15 +174,25 @@ class ApprovalsTest {
         assertEquals(Approvals.Ended.Outcome.APPROVED, approvals.ended("s-approve")?.outcome)
     }
 
-    private suspend fun answerSignIn(id: String, target: SignInTarget, mode: AgentMode = AgentMode.AT_SIGN_IN, reconnect: Connection? = null) = coroutineScope {
+    @Test fun `an approved sign-in turns on what the first question needs, unless it was switched off or not signed`() = runBlocking {
+        offer = SignInOffer(AbilityId.HEALTH, details = listOf("steps"))
+        assertEquals("SIGN_IN Claude\nhealth ", answerSignIn("s-offer", SignInTarget.NewAgent)?.signedText())
+        answerSignIn("s-without", SignInTarget.NewAgent, excluded = setOf(AbilityId.HEALTH))
+        isSignatureValid = false
+        answerSignIn("s-unsigned", SignInTarget.NewAgent)
+        assertEquals(listOf("turn-on:c1:health"), events.filter { it.startsWith("turn-on") })
+    }
+
+    private suspend fun answerSignIn(
+        id: String, target: SignInTarget, mode: AgentMode = AgentMode.AT_SIGN_IN, reconnect: Connection? = null, excluded: Set<AbilityId> = emptySet(),
+    ) = coroutineScope {
         val approvals = buildApprovals(signInTimeoutMs = 500L)
         val pending = pendingSignIn(id).copy(reconnect = reconnect)
         val job = async { approvals.signIn(pending) }
         while (approvals.find(id) == null) delay(5)
         val request = approvals.find(id)
-        assertTrue(approvals.answer(id, Approvals.Reply(true, mode = mode, signature = byteArrayOf(1), pickedNumber = pending.match.answer, target = target)))
-        job.await()
-        request
+        assertTrue(approvals.answer(id, Approvals.Reply(true, mode = mode, signature = byteArrayOf(1), pickedNumber = pending.match.answer, target = target, excludedAbilities = excluded)))
+        request.also { job.await() }
     }
 
     private val setUpEvents get() = events.filter { it.startsWith("create:") || it == "exclusions" || it == "apply-modes" || it.startsWith("start-sandbox:") }
