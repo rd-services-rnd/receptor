@@ -51,7 +51,7 @@ internal fun rememberPhoneAbilitySwitches(
         nextGrant = null
         if (!app.prefs.isAbilityOn(id)) return@LaunchedEffect
         val step = Abilities.findNextGrant(Abilities.getGrantFacts(app), id).findStepForSwitch() ?: return@LaunchedEffect
-        actions?.request(step, guide?.let { openGuide -> { openGuide(id) } })
+        actions?.request(step, guide = guide?.let { openGuide -> { openGuide(id) } })
     }
     sharing?.let { id ->
         Abilities.find(id, app.features)?.let { ability ->

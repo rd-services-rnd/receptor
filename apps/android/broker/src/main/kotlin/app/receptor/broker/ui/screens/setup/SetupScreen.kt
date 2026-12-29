@@ -23,7 +23,7 @@ private val placeSaver = Saver<SetupPlace, String>(save = { it.toJson() }, resto
 
 @Composable
 fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
-    var place by rememberSaveable(stateSaver = placeSaver) { mutableStateOf<SetupPlace>(SetupPlace.Question) }
+    var place by rememberSaveable(stateSaver = placeSaver) { mutableStateOf(SetupPlace.resume(app.prefs.firstQuestion, app.prefs.connectingClient)) }
     val pages = rememberSaveableStateHolder()
     val previous = place.previous()
     val up: (() -> Unit)? = when {
@@ -40,6 +40,7 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
 
     fun choose(client: ConnectClient) {
         val hasAddress = app.shell.findPublicAddress() != null
+        app.prefs.signInReturn = ConnectStep.SetUpAddress(client)
         if (hasAddress && app.prefs.hasAcceptedTerms) leaveSetup(app, nav, ConnectFlow.toNextStep(client, hasAddress = true, isReconnect = false))
         else place = SetupPlace.SignIn(client)
     }

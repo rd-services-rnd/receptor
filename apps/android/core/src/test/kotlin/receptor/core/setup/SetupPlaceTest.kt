@@ -1,6 +1,7 @@
 package receptor.core.setup
 
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,5 +33,12 @@ class SetupPlaceTest {
             listBack(SetupPlace.SignIn(ConnectClient.OTHER)),
         )
         assertEquals(listOf(SetupPlace.EverythingItCanDo, SetupPlace.Question), listBack(SetupPlace.EverythingItCanDo))
+    }
+
+    @Test fun `set-up reopens at the furthest page the saved question and app allow`() {
+        assertEquals(SetupPlace.Question, SetupPlace.resume(null, null))
+        assertEquals(SetupPlace.Question, SetupPlace.resume(null, ConnectClient.CLAUDE))
+        assertEquals(SetupPlace.WhichApp, SetupPlace.resume(FirstQuestion.RECENT_PETS, null))
+        assertEquals(SetupPlace.SignIn(ConnectClient.CHATGPT), SetupPlace.resume(FirstQuestion.HELP_ME_CHOOSE, ConnectClient.CHATGPT))
     }
 }

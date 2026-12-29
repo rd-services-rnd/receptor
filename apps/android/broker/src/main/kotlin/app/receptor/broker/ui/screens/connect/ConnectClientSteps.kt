@@ -73,24 +73,17 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     }
     val title = if (client == ConnectClient.OTHER) stringResource(R.string.connect_add_address)
         else stringResource(R.string.connect_add_to, client.displayName)
+    var isOnComputer by rememberSaveable(client) { mutableStateOf(!client.opensOnPhone) }
     Page(title, nav) {
-        Gap(Dimens.stackGap)
-        Row(
-            Modifier.fillMaxWidth().selectableGroup().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.stackGap),
-        ) {
-            Chip(stringResource(R.string.connect_first_time), !isReconnect, { isReconnect = false }, Modifier.semantics { role = Role.RadioButton })
-            Chip(stringResource(R.string.connect_already_added), isReconnect, { isReconnect = true }, Modifier.semantics { role = Role.RadioButton })
-        }
+        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
         Gap(Dimens.itemGap)
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url)
-        else ClientInstructions(client.steps, address.url)
+        else ClientInstructions(client.steps, address.url, isOnComputer)
         Gap(Dimens.section)
+        if (!isReconnect && !isOnComputer) QuietButton(stringResource(R.string.connect_use_computer), { isOnComputer = true }, edge = QuietEdge.START)
+        QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), { isReconnect = !isReconnect }, edge = QuietEdge.START)
         QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
-        Gap(Dimens.itemGap)
-        Waiting(app, step, client, tick, listenState)
-        Gap(Dimens.inset)
-        QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+        if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
     }
 }
 
@@ -129,25 +122,16 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 }
 
 @Composable
-internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String) {
+internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
-            steps.intro?.let {
-                Para(it)
+            OpenApp(steps.link, address)
+            Gap(Dimens.itemGap)
+            if (isOnComputer) WalkthroughSteps(steps, address)
+            else {
+                Para(steps.finish)
                 Gap(Dimens.itemGap)
-            }
-            steps.link?.let {
-                OpenApp(it, address)
-                SectionLabel(stringResource(R.string.connect_on_computer))
-            }
-            steps.beforeAddress.forEachIndexed { i, text ->
-                Numbered(i + 1, text)
-                Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
-            }
-            ConnectCopy(address)
-            steps.afterAddress.forEachIndexed { i, text ->
-                Gap(Dimens.itemGap)
-                Numbered(steps.beforeAddress.size + i + 1, text)
+                ConnectCopy(address)
             }
         }
         is ClientSteps.Command -> CommandSteps(steps.intro, steps.toCommand(address), steps.signIn)
@@ -156,6 +140,19 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String)
             Gap(Dimens.stackGap)
             ConnectCopy(address, showAddressCheck = false)
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String) {
+    steps.beforeAddress.forEachIndexed { i, text ->
+        Numbered(i + 1, text)
+        Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
+    }
+    ConnectCopy(address)
+    (steps.afterAddress + steps.finish).forEachIndexed { i, text ->
+        Gap(Dimens.itemGap)
+        Numbered(steps.beforeAddress.size + i + 1, text)
     }
 }
 

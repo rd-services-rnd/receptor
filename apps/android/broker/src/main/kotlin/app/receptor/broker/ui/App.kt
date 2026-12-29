@@ -80,7 +80,8 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
     var hasAccepted by remember(app, tick, nav.currentEntry) { mutableStateOf(app.prefs.hasAcceptedTerms) }
     if (!hasAccepted && nav.current != Route.Setup) {
         BackHandler(enabled = nav.canSystemBack(isSetupDone)) { nav.pop() }
-        SetupConsent {
+        val up = if (nav.canSystemBack(isSetupDone)) ({ nav.pop(); Unit }) else null
+        SetupConsent(up) {
             app.prefs.acceptTerms()
             if (nav.isInSetup()) finishSetup(app)
             hasAccepted = true

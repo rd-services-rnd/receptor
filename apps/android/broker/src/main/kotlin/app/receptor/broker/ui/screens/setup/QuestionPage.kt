@@ -33,6 +33,7 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Icon
 import app.receptor.uikit.theme.ReceptorShapes
 import app.receptor.uikit.theme.ReceptorTheme
+import receptor.core.cli.health.HealthDayNotes
 import receptor.core.connect.FirstQuestion
 
 @Composable
@@ -77,6 +78,9 @@ private fun QuestionCard(app: BrokerApp, question: FirstQuestion, position: Stri
         Text(question.title, style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Gap(Dimens.labelGap)
         Text(stringResource(R.string.setup_question_uses, stringResource(ability.title)), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
+        if (question.healthType != null) {
+            Text(stringResource(R.string.setup_question_days, HealthDayNotes.ENOUGH_DAYS), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import app.receptor.broker.BrokerLog
 import app.receptor.broker.BuildConfig
 import receptor.core.gateway.GatewayAccount
 import receptor.core.gateway.GatewaySignIn
+import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
 import receptor.core.connection.HostedKind
@@ -192,6 +193,11 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
         get() = FirstQuestion.parse(db.find(Fixed.FIRST_QUESTION), BrokerLog::recordFailure)
         set(question) = if (question == null) db.delete(Fixed.FIRST_QUESTION) else db.save(Fixed.FIRST_QUESTION, question.key)
 
+    fun forgetFirstQuestion() {
+        firstQuestion = null
+        if (gatewaySignIn !is GatewaySignIn.Started && gatewaySignIn !is GatewaySignIn.Confirming) signInReturn = null
+    }
+
     var setupTileAdded: Boolean
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_TILE_ADDED)).isOn
         set(v) = db.save(Fixed.SETUP_TILE_ADDED, if (v) "1" else "0")
@@ -233,11 +239,13 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
             else db.save(Fixed.GATEWAY_SIGN_IN_RETURN, step.toSignInReturn())
         }
 
+    val connectingClient: ConnectClient? get() = (signInReturn as? ConnectStep.SetUpAddress)?.client
+
     var gatewaySignIn: GatewaySignIn
         get() = GatewaySignIn.parseStored(db.find(Fixed.GATEWAY_SIGN_IN)) { BrokerLog.recordFailure(it) }
         set(v) {
             db.save(Fixed.GATEWAY_SIGN_IN, v.toStored())
-            if (v !is GatewaySignIn.Started && v !is GatewaySignIn.Confirming) signInReturn = null
+            if (v !is GatewaySignIn.Started && v !is GatewaySignIn.Confirming && signInReturn !is ConnectStep.SetUpAddress) signInReturn = null
         }
 
     fun findDirectOrigin() = receptor.core.connection.PublicOrigin.findDirect(db.find(Fixed.DIRECT_ORIGIN), BrokerLog::recordFailure)

@@ -36,8 +36,7 @@ internal class OwnerPermissionRequests(private val app: BrokerApp) : PermissionR
     }
 
     override fun showToOwner(request: PermissionRequest, agentName: String) {
-        val titles = request.abilities.mapNotNull { Abilities.find(it, app.features) }.map { app.getString(it.title) }
-        BrokerNotifications.showPermissionRequest(app, request, agentName, titles)
+        BrokerNotifications.showPermissionRequest(app, request, agentName, request.abilities.mapNotNull { Abilities.find(it, app.features) })
         app.changed()
     }
 

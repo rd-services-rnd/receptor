@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import receptor.core.FailureRecorder
 import receptor.core.ReceptorJson
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 
 @Serializable
 sealed interface SetupPlace {
@@ -36,6 +37,12 @@ sealed interface SetupPlace {
     fun toJson(): String = ReceptorJson.encodeToString(serializer(), this)
 
     companion object {
+        fun resume(question: FirstQuestion?, client: ConnectClient?): SetupPlace = when {
+            question == null -> Question
+            client == null -> WhichApp
+            else -> SignIn(client)
+        }
+
         fun parse(saved: String, recordFailure: FailureRecorder): SetupPlace =
             runCatching { ReceptorJson.decodeFromString(serializer(), saved) }
                 .getOrElse { Question.also { recordFailure("Unreadable set-up page") } }

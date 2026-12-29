@@ -21,7 +21,7 @@ import app.receptor.broker.connection.ShellControl
 import receptor.core.auth.Connection
 import receptor.core.activity.Fix
 import receptor.core.activity.findAbilityFix
-import receptor.core.toAndList
+import app.receptor.broker.ui.screens.abilities.toRequestTitle
 import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.activity.FixActions
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
@@ -73,18 +73,19 @@ internal fun needsYou(
         )
     }
     app.permissionRequests.listOpen().mapTo(out) { request ->
-        val titles = request.abilities.mapNotNull { Abilities.find(it, app.features) }.map { context.getString(it.title) }
         NeedsYou(
-            context.getString(R.string.home_permission_request, name(request.connectionId), titles.toAndList()), request.words.quoted,
+            toRequestTitle(name(request.connectionId), request.abilities.mapNotNull { Abilities.find(it, app.features) }, context::getStringWithArgs), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
         )
+    }
+    val unfinished = findUnfinishedSetupCard(app, nav, context, conns, context::getStringWithArgs)
+    if (unfinished != null) out += unfinished
+    else if (!app.prefs.setupDone) {
+        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)
-    }
-    if (!app.prefs.setupDone) {
-        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     out += listConnectionNeedsYou(app, nav, context, s)
     app.listModuleUpdates().takeIf { it.isNotEmpty() }?.let { updates ->

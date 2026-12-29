@@ -18,7 +18,10 @@ class SetupTextTest {
 
     @Test
     fun `a refused, declined or first question is said plainly`() {
-        assertEquals("App usage is still off", StringsXml.getText(R.string.setup_access_off).format(StringsXml.getText(R.string.abilities_usage_title)))
+        assertEquals("Step access is off", StringsXml.getText(R.string.setup_health_off))
+        assertEquals("Screen time access is off", StringsXml.getText(R.string.setup_usage_off))
+        assertEquals("The numbers didn't match. Nothing was shared with Claude.", StringsXml.getText(R.string.connect_mismatch).format("Claude"))
+        assertEquals("You're still signed out. Your question is saved.", StringsXml.getText(R.string.setup_still_signed_out))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
         assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
         assertEquals("Everything else stays off.", StringsXml.getText(R.string.approval_rest_off))
@@ -41,7 +44,7 @@ class SetupTextTest {
             R.string.setup_connected_example to "What notifications do I have?",
             R.string.setup_abilities_on to "%1\$d on",
             R.string.abilities_step_open_page to "Open %1\$s and tap %2\$s. If Android says \"Restricted setting\", tap OK.",
-            R.string.abilities_restricted_setting to "In App info, tap ⋮, then Allow restricted settings.",
+            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
             R.string.abilities_step_go_back to "Go back to %1\$s and turn %2\$s on.",
         )
         copy.forEach { (id, text) -> assertEquals(text, StringsXml.getText(id), StringsXml.getNameOf(id)) }

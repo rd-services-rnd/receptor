@@ -20,11 +20,11 @@ enum class ConnectClient(
                 "Choose Add, then Add custom connector, and paste this address:",
             ),
             afterAddress = listOf("Choose Continue, then Add."),
+            finish = "Check the address, choose Connect, then come back to Receptor with the number.",
             link = AppLink(
-                "Add custom connector",
+                "Open Claude on this phone",
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
                 parameter = "connectorUrl",
-                note = "Claude asks you to check the address first.",
             ),
         ),
         ReconnectSteps(
@@ -41,14 +41,15 @@ enum class ConnectClient(
         "ChatGPT",
         ClientSteps.Walkthrough(
             beforeAddress = listOf(
-                "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
+                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.",
                 "Name it, then paste this address:",
             ),
             afterAddress = listOf(
-                "Choose OAuth, accept the warning, then choose Create as a plugin.",
-                "Install the plugin.",
+                "Choose OAuth. Read the warning and check the address before continuing.",
+                "Choose Create as a plugin, then install it.",
             ),
-            intro = "You add Receptor on ChatGPT's website. On a Business plan, only an admin or owner can do it.",
+            finish = "Come back here when you see a number.",
+            link = AppLink("Open ChatGPT on the web", "https://chatgpt.com/"),
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
@@ -58,7 +59,7 @@ enum class ConnectClient(
             parameter = "q",
             note = "Ask in ChatGPT, on its website if the app doesn't offer Receptor.",
         ),
-        planNote = "Needs a ChatGPT Business, Enterprise or Edu plan.",
+        planNote = "Needs a ChatGPT Business, Enterprise or Edu plan. On Business, only an admin or owner can add Receptor.",
     ),
     CLAUDE_CODE(
         "Claude Code",
@@ -75,7 +76,9 @@ enum class ConnectClient(
     ),
     ;
 
-    val opensOnPhone: Boolean get() = (steps as? ClientSteps.Walkthrough)?.link != null
+    val appLink: AppLink? get() = (steps as? ClientSteps.Walkthrough)?.link
+
+    val opensOnPhone: Boolean get() = appLink?.parameter != null
 
     fun toAskedName(connectionClientName: String): String = connectionClientName.ifBlank { agentName }
 

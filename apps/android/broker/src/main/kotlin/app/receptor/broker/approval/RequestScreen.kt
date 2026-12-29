@@ -116,7 +116,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 val shared = Abilities.listChosen(BrokerApp.of(this@RequestScreen)).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
                 val title = when {
                     hideDetail -> r.toPublicTitle(this@RequestScreen)
-                    showsModes && r.offer?.isAllOf(shared) == true -> stringResource(R.string.approval_connect_title, r.who)
+                    showsModes && asksOnlyToConnect(r.offer, shared) -> stringResource(R.string.approval_connect_title, r.who)
                     showsModes -> stringResource(R.string.approval_choose_mode, r.who)
                     showsReplace -> stringResource(R.string.approval_replace_title, r.clientName)
                     else -> r.title
@@ -127,7 +127,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 if (!hideDetail) {
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
-                        SignInMode(app.features, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
+                        SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {

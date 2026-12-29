@@ -117,6 +117,7 @@ internal fun Waiting(
     tick: Long,
     listenState: ShellListenState,
     asksToKeepOpen: Boolean = client != ConnectClient.OTHER,
+    startsNow: Boolean = !client.opensOnPhone,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -180,15 +181,16 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            if (!client.opensOnPhone || hasLeft) WaitingLines(client, asksToKeepOpen)
+            if (startsNow || hasLeft) WaitingLines(client, asksToKeepOpen, hasLeft)
         }
     }
 }
 
 @Composable
-private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean) {
+private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean) {
     Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
-    if (asksToKeepOpen) Para(stringResource(R.string.connect_keep_open), quiet = true)
+    if (hasLeft && client.appLink != null) Para(stringResource(R.string.connect_still_waiting, client.agentName), quiet = true)
+    else if (asksToKeepOpen) Para(stringResource(R.string.connect_keep_open), quiet = true)
 }
 
 @Composable

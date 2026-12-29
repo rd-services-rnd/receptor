@@ -1,21 +1,11 @@
 package app.receptor.broker.ui.screens
 
-import app.receptor.uikit.page.pageColumn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -34,27 +24,15 @@ import app.receptor.uikit.theme.Icon
 import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
-internal fun SetupConsent(onContinue: () -> Unit) {
-    val colors = ReceptorTheme.colors
-    val type = ReceptorTheme.type
-    Column(
-        Modifier.fillMaxSize().background(colors.bg).statusBarsPadding().navigationBarsPadding()
-            .pageColumn().padding(horizontal = Dimens.margin),
-    ) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Icon(R.drawable.ic_receptor, colors.text, Dimens.consentMark)
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = Dimens.stackGap)) {
-            Text(stringResource(R.string.setup_consent_title), style = type.state, color = colors.text)
-            Gap(Dimens.inset)
-            ConsentStatements()
-            Gap(Dimens.inset)
-            OwnerControls()
-            Gap(Dimens.inset)
-            ConsentAgreement()
-            Gap(Dimens.stackGap)
-            FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
-        }
+internal fun SetupConsent(onUp: (() -> Unit)?, onContinue: () -> Unit) {
+    SetupPage(stringResource(R.string.setup_consent_title), onUp, buttons = {
+        ConsentAgreement()
+        FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
+    }) {
+        Gap(Dimens.labelGap)
+        ConsentStatements()
+        Gap(Dimens.inset)
+        OwnerControls()
     }
 }
 

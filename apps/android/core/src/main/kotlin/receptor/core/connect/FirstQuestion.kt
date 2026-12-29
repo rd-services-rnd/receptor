@@ -3,11 +3,11 @@ package receptor.core.connect
 import receptor.core.FailureRecorder
 import receptor.core.abilities.AbilityId
 
-enum class FirstQuestion(val key: String, val title: String, val prompt: String, val ability: AbilityId?, val healthType: String? = null) {
-    RECENT_PETS("recent_pets", "Find recent photos of cats or dogs in my gallery", "Use Receptor to find recent photos of cats or dogs in my gallery.", AbilityId.FILES),
-    RECENT_STEPS("recent_steps", "Have I been hitting 10k steps on average recently?", "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", AbilityId.HEALTH, "steps"),
-    SCREEN_TIME("screen_time", "Analyse my screen time and give me tips to reduce it", "Use Receptor to analyse my screen time and give me tips to reduce it.", AbilityId.USAGE),
-    HELP_ME_CHOOSE("help_me_choose", "Help me choose", "Help me set up Receptor. Ask what I'd like help with, then suggest up to three things I could turn on.", null),
+enum class FirstQuestion(val key: String, val title: String, val prompt: String, val topic: String, val ability: AbilityId?, val healthType: String? = null) {
+    RECENT_PETS("recent_pets", "Find recent photos of cats or dogs in my gallery", "Use Receptor to find recent photos of cats or dogs in my gallery.", "photo", AbilityId.FILES),
+    RECENT_STEPS("recent_steps", "Have I been hitting 10k steps on average recently?", "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "steps", AbilityId.HEALTH, "steps"),
+    SCREEN_TIME("screen_time", "Analyse my screen time and give me tips to reduce it", "Use Receptor to analyse my screen time and give me tips to reduce it.", "screen time", AbilityId.USAGE),
+    HELP_ME_CHOOSE("help_me_choose", "Help me choose", "Help me set up Receptor. Ask what I'd like help with, then suggest up to three things I could turn on.", "first", null),
     ;
 
     companion object {

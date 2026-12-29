@@ -30,16 +30,23 @@ internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConne
     val pendingId = remember(tick) { SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }?.id }
     LaunchedEffect(pendingId) { if (pendingId != null) seenId = pendingId }
     val declined = remember(tick, seenId, pendingId) {
-        seenId?.takeIf { pendingId == null && !isConnected }?.let(app.approvals::ended)?.takeIf { it.outcome == Approvals.Ended.Outcome.DECLINED }
+        seenId?.takeIf { pendingId == null && !isConnected }?.let(app.approvals::ended)?.takeIf { it.outcome in NOT_CONNECTED }
     }
     if (declined == null) return content()
+    val isWrongNumber = declined.outcome == Approvals.Ended.Outcome.WRONG_NUMBER
+    val tryAgain = {
+        seenId = null
+        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.copy(isReconnect = true)))
+    }
+    val again = stringResource(KitR.string.common_try_again) to tryAgain
+    val home = stringResource(R.string.connect_go_home) to nav::leaveConnect
+    val (main, other) = if (isWrongNumber) again to home else home to again
     SetupPage(stringResource(R.string.connect_not_connected, declined.who), buttons = {
-        FilledButton(stringResource(KitR.string.common_try_again), {
-            seenId = null
-            if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.copy(isReconnect = true)))
-        }, Modifier.fillMaxWidth())
-        QuietButton(stringResource(R.string.connect_go_home), { nav.leaveConnect() })
+        FilledButton(main.first, main.second, Modifier.fillMaxWidth())
+        QuietButton(other.first, other.second)
     }) {
-        Para(stringResource(R.string.connect_nothing_shared), top = Dimens.labelGap)
+        Para(if (isWrongNumber) stringResource(R.string.connect_mismatch, declined.who) else stringResource(R.string.connect_nothing_shared), top = Dimens.labelGap)
     }
 }
+
+private val NOT_CONNECTED = setOf(Approvals.Ended.Outcome.DECLINED, Approvals.Ended.Outcome.WRONG_NUMBER)

@@ -1,45 +1,49 @@
 package app.receptor.broker.approval
 
+import androidx.annotation.StringRes
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
 import app.receptor.broker.health.HealthAccess
 import app.receptor.broker.health.HealthRecordTypes
-import app.receptor.broker.ui.getCountedString
+import app.receptor.broker.ui.getStringWithArgs
+import app.receptor.broker.ui.toCountedStringId
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.HealthChoice
 import receptor.core.connect.FirstQuestion
 import receptor.core.shared.SharedFiles
 import receptor.core.shared.SharedItem
 
-data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emptyList(), val details: List<String> = emptyList()) {
+data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emptyList(), val details: List<String> = emptyList(), @StringRes val title: Int? = null) {
     val signedText: String get() = "${ability.key} ${items.joinToString(",") { it.id }}"
 
     fun isAllOf(shared: Set<AbilityId>): Boolean = shared == setOf(ability)
 
     companion object {
-        internal fun find(app: BrokerApp): SignInOffer? {
-            val question = findPendingQuestion(app) ?: return null
-            return build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get()) {
-                app.resources.getCountedString(R.string.files_photo_count_one, R.string.files_photo_count_other, it, it)
-            }
-        }
+        internal fun find(app: BrokerApp): SignInOffer? =
+            findPendingQuestion(app)?.let { build(it, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) }
 
-        fun build(question: FirstQuestion, facts: GrantFacts, files: SharedFiles, toPhotoCount: (Int) -> String): SignInOffer? {
+        internal fun findShared(app: BrokerApp, question: FirstQuestion, connectionId: String): SignInOffer? =
+            build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs, connectionId)
+
+        fun build(question: FirstQuestion, facts: GrantFacts, files: SharedFiles, getText: (Int, List<Any>) -> String, connectionId: String? = null): SignInOffer? {
             val ability = question.ability ?: return null
             return when {
-                ability == AbilityId.FILES -> buildFiles(files, toPhotoCount)
+                ability == AbilityId.FILES -> buildFiles(files, connectionId, getText)
                 Abilities.findStepBeforeUse(facts, setOf(ability)) != null -> null
                 ability == AbilityId.HEALTH -> buildHealth(question, facts.health)
+                ability == AbilityId.USAGE -> SignInOffer(ability, details = listOf(getText(R.string.approval_screen_time_details, emptyList())), title = R.string.approval_screen_time)
                 else -> SignInOffer(ability)
             }
         }
 
-        private fun buildFiles(files: SharedFiles, toPhotoCount: (Int) -> String): SignInOffer? {
-            val items = files.items.filter { it.connectionIds.isEmpty() }
-            val photos = files.photos.size.takeIf { it > 0 }?.let(toPhotoCount)
-            val details = items.map { it.name } + listOfNotNull(photos)
+        private fun buildFiles(files: SharedFiles, connectionId: String?, getText: (Int, List<Any>) -> String): SignInOffer? {
+            val items = files.items.filter { if (connectionId == null) it.connectionIds.isEmpty() else it.isSharedWith(connectionId) }
+            val names = items.map { if (it.isFolder) getText(R.string.approval_folder, listOf(it.name)) else it.name }
+            val count = files.photos.size
+            val photos = getText(toCountedStringId(R.string.approval_photos_one, R.string.approval_photos_other, count), listOf(count)).takeIf { count > 0 }
+            val details = names + listOfNotNull(photos)
             return if (details.isEmpty()) null else SignInOffer(AbilityId.FILES, items, details)
         }
 

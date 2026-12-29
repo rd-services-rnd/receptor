@@ -41,19 +41,19 @@ internal class GrantActions(
     private val context: Context,
     private val chooseHealth: (Set<String>) -> Unit,
     private val launchPermissions: (List<String>) -> Unit,
-    private val reviewSettings: (GrantStep) -> Unit,
+    private val reviewSettings: (GrantStep, isDisclosed: Boolean) -> Unit,
     val wasTried: (GrantKind) -> Boolean,
-    private val saveRequest: (GrantStep) -> Unit,
+    private val saveRequest: (GrantStep, isDisclosed: Boolean) -> Unit,
 ) {
-    fun request(step: GrantStep, guide: (() -> Unit)? = null) {
+    fun request(step: GrantStep, isDisclosed: Boolean = false, guide: (() -> Unit)? = null) {
         if (guide != null && step.kind.shouldGuide(wasTried(step.kind), app.installSource)) {
             guide()
             return
         }
         when (val action = toAction(step)) {
             GrantAction.NothingToAsk -> app.changed()
-            is GrantAction.RequestPermissions -> saveRequest(step.copy(permissions = action.permissions))
-            else -> saveRequest(step)
+            is GrantAction.RequestPermissions -> saveRequest(step.copy(permissions = action.permissions), isDisclosed)
+            else -> saveRequest(step, isDisclosed)
         }
     }
 
@@ -89,12 +89,14 @@ internal class GrantActions(
 
     fun requestNotifications() {
         val step = GrantStep(GrantKind.RUNTIME_PERMISSIONS, listOf(AskablePermissions.POST_NOTIFICATIONS))
-        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step) else request(step)
+        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step, false) else request(step)
     }
 
-    fun requestRestrictedSettings(kind: GrantKind) {
+    fun canGuideAgain(kind: GrantKind): Boolean = kind.shouldGuide(wasTried = true, app.installSource)
+
+    fun requestRestrictedSettings(kind: GrantKind, isDisclosed: Boolean = false) {
         require(kind.canBeRestricted)
-        reviewSettings(GrantStep(kind))
+        reviewSettings(GrantStep(kind), isDisclosed)
     }
 
     fun checkShell() {
@@ -153,12 +155,12 @@ internal fun rememberGrantActions(app: BrokerApp, onLaunch: (GrantStep) -> Unit 
     }
     var settingsOnly by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
-    val actions = GrantActions(app, context, chooseHealth, launch, reviewSettings = { step ->
+    val actions = GrantActions(app, context, chooseHealth, launch, reviewSettings = { step, isDisclosed ->
         settingsOnly = true
-        pending = step
-    }, wasTried = { it.name in tried }) { step ->
+        if (isDisclosed) request = step else pending = step
+    }, wasTried = { it.name in tried }) { step, isDisclosed ->
         settingsOnly = false
-        if (step.kind == GrantKind.INSTALL_SHELL) request = step else pending = step
+        if (isDisclosed || step.kind == GrantKind.INSTALL_SHELL) request = step else pending = step
     }
     pending?.let { step ->
         GrantDisclosure(app, step, onContinue = { request = step }, onDismiss = { pending = null })

@@ -155,7 +155,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         Gap(Dimens.inset)
         if (chosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
         if (confirming != null) {
-            GatewayConfirm(app, confirming)
+            GatewayConfirm(app, nav, confirming)
         } else if (isReady) {
             val action = ConnectFlow.toAddressAction(step, nav.hasClientStep(), isReady)
             val linkCode = layout.linkCode

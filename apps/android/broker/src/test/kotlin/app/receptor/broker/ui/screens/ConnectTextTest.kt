@@ -121,8 +121,8 @@ class ConnectTextTest {
     }
 
     @Test fun theReconnectAndTailscaleDiscoverabilityCopyIsShortAndPlain() {
-        assertEquals("First time", StringsXml.getText(R.string.connect_first_time))
-        assertEquals("Already added", StringsXml.getText(R.string.connect_already_added))
+        assertEquals("Add Receptor for the first time", StringsXml.getText(R.string.connect_first_time))
+        assertEquals("I've already added Receptor", StringsXml.getText(R.string.connect_already_added))
         assertEquals("Need the address?", StringsXml.getText(R.string.connect_need_address))
         assertTrue("connect_tailscale_instead" !in StringsXml.texts)
     }

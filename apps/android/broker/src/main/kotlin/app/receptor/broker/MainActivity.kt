@@ -82,7 +82,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 val destination = app.prefs.signInReturn
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
-                nav.returnFromSignIn(destination)
+                nav.returnFromSignIn(destination, isRefused = app.prefs.gatewaySignIn !is GatewaySignIn.Confirming)
             }
             is BrokerLaunchAction.StepDown -> {
                 nav.pushOrReturnTo(Route.Connection(action.connectionId))

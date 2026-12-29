@@ -35,7 +35,7 @@ class RestrictedStepsTest {
                     appInfoPackage = null,
                 ),
                 RestrictedStepSpec(
-                    "In App info, tap ⋮, then Allow restricted settings.",
+                    "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
                     "App info",
                     isDone = false,
                     appInfoPackage = "base",
@@ -55,5 +55,13 @@ class RestrictedStepsTest {
         assertEquals("Go back to Accessibility and turn Receptor Screen on.", granted.last().text)
         assertTrue(granted[2].isDone)
         assertNull(granted[2].action)
+    }
+
+    @Test
+    fun `the guide shows one step at a time and starts at App info once the switch was tried`() {
+        assertEquals(RestrictedPlace.WARNING, RestrictedPlace.start(wasTried = false))
+        assertEquals(RestrictedPlace.APP_INFO, RestrictedPlace.start(wasTried = true))
+        assertEquals(RestrictedPlace.entries, generateSequence(RestrictedPlace.WARNING) { it.next() }.toList())
+        assertEquals(RestrictedPlace.entries.reversed(), generateSequence(RestrictedPlace.TURN_ON) { it.previous() }.toList())
     }
 }
