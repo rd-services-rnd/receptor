@@ -1257,6 +1257,7 @@
     <string name="connections_mode">Mode</string>
     <string name="approval_choose_mode">Choose a mode for %1$s</string>
     <string name="approval_connect">Connect %1$s</string>
+    <string name="approval_connect_title">Connect %1$s?</string>
     <string name="approval_replace_title">Is this %1$s signing in again?</string>
     <string name="approval_replace_line_dated">Signed out · %1$s · signed in %2$s</string>
     <string name="approval_replace_add_agent">Add a new agent</string>

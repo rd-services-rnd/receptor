@@ -113,8 +113,10 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     Band(band)
                     Spacer(Modifier.height(Dimens.labelGap))
                 }
+                val shared = Abilities.listChosen(BrokerApp.of(this@RequestScreen)).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
                 val title = when {
                     hideDetail -> r.toPublicTitle(this@RequestScreen)
+                    showsModes && r.offer?.isAllOf(shared) == true -> stringResource(R.string.approval_connect_title, r.who)
                     showsModes -> stringResource(R.string.approval_choose_mode, r.who)
                     showsReplace -> stringResource(R.string.approval_replace_title, r.clientName)
                     else -> r.title
@@ -125,7 +127,6 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 if (!hideDetail) {
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
-                        val shared = Abilities.listChosen(app).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
                         SignInMode(app.features, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
