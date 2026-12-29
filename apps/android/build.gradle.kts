@@ -13,9 +13,15 @@ extra["receptorAbi"] = (findProperty("receptor.abi") as String?) ?: "arm64-v8a"
 val protocolFolder = rootDir.resolve("../../protocol").canonicalFile
 extra["receptorProtocolFolder"] = protocolFolder
 
+val pretendPhoneAnswers = rootDir.resolve("../../services/relay/test/prompts/recorded/android.json").canonicalFile
+
 subprojects {
     tasks.withType<Test>().configureEach {
         systemProperty("receptor.protocol", protocolFolder.path)
         inputs.dir(protocolFolder).withPathSensitivity(PathSensitivity.RELATIVE)
+        if (project.name == "broker") {
+            systemProperty("receptor.pretendPhoneAnswers", pretendPhoneAnswers.path)
+            inputs.files(pretendPhoneAnswers).withPathSensitivity(PathSensitivity.NONE)
+        }
     }
 }

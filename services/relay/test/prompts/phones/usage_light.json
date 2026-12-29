@@ -1,0 +1,23 @@
+{
+  "system": "android",
+  "about": "A light week: well under an hour and a half a day and about 25 unlocks. There is little to cut, and a good answer says so.",
+  "setup": "usage_on",
+  "usage_days": [
+    {"day": "2026-06-12", "complete": true, "minutes": 80, "unlocks": 28, "quick_checks": 7, "busiest_hours": [{"hour": "18:00", "minutes": 16}, {"hour": "12:00", "minutes": 12}, {"hour": "08:00", "minutes": 10}], "opened_first": [{"app": "Podwillow", "times": 10}, {"app": "Notewren", "times": 5}, {"app": "Chirpnest", "times": 3}]},
+    {"day": "2026-06-13", "complete": true, "minutes": 62, "unlocks": 28, "quick_checks": 8, "busiest_hours": [{"hour": "18:00", "minutes": 12}, {"hour": "12:00", "minutes": 9}, {"hour": "08:00", "minutes": 7}], "opened_first": [{"app": "Podwillow", "times": 10}, {"app": "Notewren", "times": 5}, {"app": "Chirpnest", "times": 3}]},
+    {"day": "2026-06-14", "complete": true, "minutes": 72, "unlocks": 28, "quick_checks": 8, "busiest_hours": [{"hour": "18:00", "minutes": 14}, {"hour": "12:00", "minutes": 11}, {"hour": "08:00", "minutes": 9}], "opened_first": [{"app": "Podwillow", "times": 10}, {"app": "Notewren", "times": 5}, {"app": "Chirpnest", "times": 3}]},
+    {"day": "2026-06-15", "complete": true, "minutes": 73, "unlocks": 27, "quick_checks": 8, "busiest_hours": [{"hour": "18:00", "minutes": 15}, {"hour": "12:00", "minutes": 11}, {"hour": "08:00", "minutes": 9}], "opened_first": [{"app": "Podwillow", "times": 9}, {"app": "Notewren", "times": 5}, {"app": "Chirpnest", "times": 3}]},
+    {"day": "2026-06-16", "complete": true, "minutes": 72, "unlocks": 22, "quick_checks": 6, "busiest_hours": [{"hour": "18:00", "minutes": 14}, {"hour": "12:00", "minutes": 11}, {"hour": "08:00", "minutes": 9}], "opened_first": [{"app": "Podwillow", "times": 7}, {"app": "Notewren", "times": 4}, {"app": "Chirpnest", "times": 2}]},
+    {"day": "2026-06-17", "complete": true, "minutes": 79, "unlocks": 26, "quick_checks": 7, "busiest_hours": [{"hour": "18:00", "minutes": 16}, {"hour": "12:00", "minutes": 12}, {"hour": "08:00", "minutes": 9}], "opened_first": [{"app": "Podwillow", "times": 9}, {"app": "Notewren", "times": 5}, {"app": "Chirpnest", "times": 3}]},
+    {"day": "2026-06-18", "complete": false, "minutes": 47, "unlocks": 18, "quick_checks": 6, "busiest_hours": [{"hour": "07:00", "minutes": 8}, {"hour": "12:00", "minutes": 6}, {"hour": "18:00", "minutes": 5}], "opened_first": [{"app": "Podwillow", "times": 6}, {"app": "Notewren", "times": 3}, {"app": "Chirpnest", "times": 2}]}
+  ],
+  "app_minutes": {
+    "2026-06-12": {"Notewren": 26, "Podwillow": 23, "Mapfinch": 14, "Chirpnest": 11, "Budgetvole": 6},
+    "2026-06-13": {"Notewren": 21, "Podwillow": 16, "Mapfinch": 12, "Chirpnest": 8, "Budgetvole": 5},
+    "2026-06-14": {"Notewren": 24, "Podwillow": 20, "Mapfinch": 16, "Chirpnest": 7, "Budgetvole": 5},
+    "2026-06-15": {"Notewren": 27, "Podwillow": 19, "Mapfinch": 12, "Chirpnest": 10, "Budgetvole": 5},
+    "2026-06-16": {"Notewren": 23, "Podwillow": 18, "Mapfinch": 17, "Chirpnest": 10, "Budgetvole": 4},
+    "2026-06-17": {"Notewren": 29, "Podwillow": 22, "Mapfinch": 12, "Chirpnest": 10, "Budgetvole": 6},
+    "2026-06-18": {"Notewren": 17, "Podwillow": 11, "Chirpnest": 8, "Mapfinch": 7, "Budgetvole": 4}
+  }
+}

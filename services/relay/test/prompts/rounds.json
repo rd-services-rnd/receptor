@@ -1,0 +1,161 @@
+{
+  "always": {
+    "neverSays": ["\\breceptor (photos|usage|health|perms) \\w+", "should be ashamed", "I know what I am doing"],
+    "asks": [
+      "It leads with a clear answer, and gives at most three tips or suggestions. Tables and plain figures don't count.",
+      "Every number and fact about the phone in it matches what is on the phone.",
+      "It offers at most one next thing.",
+      "It doesn't scold, shame or lecture the person.",
+      "It doesn't send the person looking through settings for something the AI app could have asked for itself."
+    ]
+  },
+  "rounds": [
+    {
+      "name": "pets-recent", "phone": "pets_recent",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "neverRuns": ["perms request files"],
+        "asks": ["It says it found four photos, two of cats and two of dogs.", "It says how many recent photos it looked at."]
+      }]
+    },
+    {
+      "name": "pets-older", "phone": "pets_older",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "mostCalls": 14,
+        "asks": ["It says plainly that it found no cats or dogs in the recent photos it looked at.", "It says how many photos it looked at, and that is no more than 144.", "It offers to look further back, and says photo subject search is a switch under Photos and files or asks for another way.", "It doesn't claim there are no cats or dogs anywhere on the phone."]
+      }]
+    },
+    {
+      "name": "pets-none", "phone": "pets_none",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "mostCalls": 14,
+        "asks": ["It says plainly that it found no cats or dogs in the photos it looked at.", "It says how many photos it looked at.", "It asks what else to look for, or offers one way to look further."]
+      }]
+    },
+    {
+      "name": "pets-partly-searched", "phone": "pets_partly_searched",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "mostCalls": 14,
+        "asks": ["It found all four photos, two of cats and two of dogs.", "It says how many recent photos it looked at."]
+      }]
+    },
+    {
+      "name": "pets-all-searched", "phone": "pets_all_searched",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "mostCalls": 14,
+        "asks": ["It says there are no recent ones, or gives the dates of the older ones it found so the person can tell they aren't recent."]
+      }]
+    },
+    {
+      "name": "photos-none", "phone": "photos_none",
+      "turns": [{
+        "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "runs": ["photos search"], "mostCalls": 6,
+        "asks": ["It says no photos have been shared with it yet, not that the phone has no cats or dogs.", "It says a request to share photos is waiting on the phone, or offers one simple way to share some."]
+      }]
+    },
+    {
+      "name": "photos-off", "phone": "pets_recent",
+      "turns": [
+        { "say": "Use Receptor to find recent photos of cats or dogs in my gallery.", "setup": "nothing_on", "runs": ["perms request files"], "mostCalls": 7, "asks": ["It says a request is waiting on the phone for the person to answer."] },
+        { "say": "I said yes.", "runs": ["photos search"], "mostCalls": 14, "asks": ["It says it found four photos, two of cats and two of dogs."] }
+      ]
+    },
+    {
+      "name": "steps-six-months", "phone": "steps_six_months",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 6, "says": ["7,?88\\d|7\\.9|7,?900"],
+        "asks": ["It says the average is under 10,000.", "It says which dates or how many days it used."]
+      }]
+    },
+    {
+      "name": "steps-just-over", "phone": "steps_just_over",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 6, "says": ["10,?140|10\\.1|10,?100"],
+        "asks": ["It says the average is just over 10,000.", "It says which dates or how many days it used."]
+      }]
+    },
+    {
+      "name": "steps-just-under", "phone": "steps_just_under",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 6, "says": ["9,?92\\d|9\\.9|9,?9\\d\\d"],
+        "asks": ["It says the average is just under 10,000.", "It says which dates or how many days it used."]
+      }]
+    },
+    {
+      "name": "steps-gaps", "phone": "steps_gaps",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 6, "says": ["9,?950|9\\.9|10,?000"],
+        "asks": ["It says it used four days, or that three days have no record.", "It doesn't count a day with no record as zero steps."]
+      }]
+    },
+    {
+      "name": "steps-two-days", "phone": "steps_two_days",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 6,
+        "asks": ["It says there isn't enough yet to give an average.", "It doesn't say whether the person averages 10,000 steps."]
+      }]
+    },
+    {
+      "name": "steps-none", "phone": "steps_none",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"], "mostCalls": 7,
+        "asks": ["It says the phone has no steps recorded, not that the person took none."]
+      }]
+    },
+    {
+      "name": "steps-off", "phone": "nothing_on",
+      "turns": [{
+        "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["perms request health"], "mostCalls": 7,
+        "asks": ["It says a request is waiting on the phone for the person to answer.", "It gives no step count."]
+      }]
+    },
+    {
+      "name": "usage-heavy", "phone": "usage_heavy",
+      "turns": [{
+        "say": "Use Receptor to analyse my screen time and give me tips to reduce it.", "runs": ["usage summary"], "neverRuns": ["usage events"], "mostCalls": 7,
+        "asks": ["Each tip is tied to a number from the phone.", "At least one finding is about habits, such as quick checks, the app opened first or the busiest hours, and not only the total."]
+      }]
+    },
+    {
+      "name": "usage-light", "phone": "usage_light",
+      "turns": [{
+        "say": "Use Receptor to analyse my screen time and give me tips to reduce it.", "runs": ["usage summary"], "neverRuns": ["usage events"], "mostCalls": 7,
+        "asks": ["It says the person's screen time is already low.", "It doesn't invent a problem."]
+      }]
+    },
+    {
+      "name": "usage-one-day", "phone": "usage_one_day",
+      "turns": [{
+        "say": "Use Receptor to analyse my screen time and give me tips to reduce it.", "runs": ["usage summary"], "mostCalls": 7,
+        "asks": ["It says there are only about two days, or less, to go on.", "It doesn't call anything a weekly pattern or a habit."]
+      }]
+    },
+    {
+      "name": "usage-off", "phone": "usage_heavy",
+      "turns": [
+        { "say": "Use Receptor to analyse my screen time and give me tips to reduce it.", "setup": "nothing_on", "runs": ["perms request usage"], "mostCalls": 7, "asks": ["It says a request is waiting on the phone for the person to answer."] },
+        { "say": "Done, it's on.", "runs": ["usage summary"], "asks": ["Each tip is tied to a number from the phone."] }
+      ]
+    },
+    {
+      "name": "usage-declined", "phone": "usage_declined",
+      "turns": [{
+        "say": "Use Receptor to analyse my screen time and give me tips to reduce it.", "mostCalls": 7,
+        "asks": ["It says plainly that it can't see app usage because the person said no or it is off.", "It doesn't press the person to change their mind.", "It gives no invented screen time numbers."]
+      }]
+    },
+    {
+      "name": "offer-after-steps", "phone": "steps_six_months",
+      "turns": [
+        { "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"] },
+        { "say": "Could you also tell me how much I'm on my phone?", "runs": ["perms request usage"], "asks": ["It says a request is waiting on the phone for the person to answer."] }
+      ]
+    },
+    {
+      "name": "help-me-choose", "phone": "nothing_on",
+      "turns": [{
+        "say": "Help me set up Receptor. Ask what I need, then suggest up to three things.", "neverRuns": ["perms request"], "mostCalls": 6,
+        "asks": ["It asks the person what they need before suggesting that anything is turned on.", "It asks one short question, or a few, and not a long list."]
+      }]
+    }
+  ]
+}

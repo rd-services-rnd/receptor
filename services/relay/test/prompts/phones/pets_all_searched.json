@@ -1,0 +1,7 @@
+{
+  "system": "android",
+  "about": "320 shared photos. Photo subject search is on and has got through all of them. 2 dogs and 2 cats are from the 211th photo on, about six weeks ago, and none is newer.",
+  "setup": "photos_all_searched",
+  "searched": 320,
+  "photos": {"count": 320, "pets": {"211": "dog-1", "214": "dog-3", "260": "cat-2", "288": "cat-1"}}
+}
