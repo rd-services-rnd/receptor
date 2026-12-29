@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ConnectSignInSections: View {
     let app: ConnectApp?
+    let hasProblem: Bool
 
     var body: some View {
         Section {
@@ -18,9 +19,11 @@ struct ConnectSignInSections: View {
             IconRow(symbolName: "eye", title: SharingConsentCopy.access, detail: SharingConsentCopy.nothingYet)
             IconRow(symbolName: "arrow.up.right", title: SharingConsentCopy.sharing, detail: AddressText.passesThrough)
         }
-        Section {
-            AddressDisclosure()
-                .bareRow()
+        if !hasProblem {
+            Section {
+                AddressDisclosure()
+                    .bareRow()
+            }
         }
     }
 }
@@ -32,10 +35,7 @@ struct ConnectSignInAction: View {
     let onContinue: () -> Void
 
     var body: some View {
-        ProofErrorAboveAction(
-            message: consent.saveFailed ? SharingConsentCopy.saveFailure : problem,
-            identifier: ScreenIds.addressProblem
-        )
+        ProofErrorAboveAction(message: problem, identifier: ScreenIds.addressProblem)
         Text(SharingConsentCopy.agreement)
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)

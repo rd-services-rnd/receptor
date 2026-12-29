@@ -5,6 +5,7 @@ import SwiftUI
 struct AddressView: View {
     @Environment(OwnerModel.self) private var owner
     @Environment(AddressModel.self) private var address
+    @Environment(SharingConsent.self) private var consent
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(\.dismiss) private var dismiss
     var isConnecting = false
@@ -41,6 +42,9 @@ struct AddressView: View {
     }
 
     private var startingProblem: String? {
+        if consent.saveFailed {
+            return SharingConsentCopy.saveFailure
+        }
         if address.isPaused {
             return AddressText.paused
         }
@@ -112,7 +116,7 @@ struct AddressView: View {
     @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
         if isConnecting {
-            ConnectSignInSections(app: selected)
+            ConnectSignInSections(app: selected, hasProblem: startingProblem != nil)
         } else {
             getAddressSection(refusal: refusal)
         }
