@@ -6,13 +6,18 @@ import Testing
 
 final class FakeCalendarSource: CalendarSource, @unchecked Sendable {
     let access: FakeAccess
-    let calendars = [CalendarInfo(id: "K1", title: "Home", source: "iCloud", isWritable: true)]
+    let calendars: [CalendarInfo]
     let events: [CalendarEvent]
     let stored: FakeItem<CalendarEvent>
     private(set) var asked: (fromMs: Int64, toMs: Int64, calendarId: String?)?
 
-    init(access: FakeAccess, events: [CalendarEvent] = []) {
+    init(
+        access: FakeAccess,
+        events: [CalendarEvent] = [],
+        calendars: [CalendarInfo] = [CalendarInfo(id: "K1", title: "Home", source: "iCloud", isWritable: true)]
+    ) {
         self.access = access
+        self.calendars = calendars
         self.events = events
         stored = FakeItem(events.first)
     }
