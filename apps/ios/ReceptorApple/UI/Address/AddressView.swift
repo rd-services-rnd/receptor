@@ -16,20 +16,10 @@ struct AddressView: View {
     var body: some View {
         List {
             content
-            if let message {
-                Section {
-                    ProofErrorRow(message: message)
-                }
-            }
-            if address.isPaused {
-                Section {
-                    Text(AddressText.paused)
-                        .font(ReceptorType.second)
-                        .foregroundStyle(ReceptorPalette.text2)
-                }
-            }
             if isStartingConnect {
                 ListActionsAtLargeText { signInActions }
+            } else {
+                problems
             }
         }
         .receptorList(startsWith: start)
@@ -50,9 +40,36 @@ struct AddressView: View {
         }
     }
 
+    private var startingProblem: String? {
+        if address.isPaused {
+            return AddressText.paused
+        }
+        return switch address.progress {
+        case .signedOut(let refusal?): AddressText.signInRefused(refusal)
+        case .failed(let failure): failure
+        default: message
+        }
+    }
+
+    @ViewBuilder
+    private var problems: some View {
+        if let message {
+            Section {
+                ProofErrorRow(message: message)
+            }
+        }
+        if address.isPaused {
+            Section {
+                Text(AddressText.paused)
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+        }
+    }
+
     @ViewBuilder
     private var signInActions: some View {
-        ConnectSignInAction(isDisabled: isAsking || address.isPaused, onContinue: signIn)
+        ConnectSignInAction(problem: startingProblem, isDisabled: isAsking || address.isPaused, onContinue: signIn)
         Button("Not now") { dismiss() }
             .buttonStyle(QuietButtonStyle())
     }
@@ -68,8 +85,10 @@ struct AddressView: View {
             progressSection(AddressText.gettingAddress)
         case .failed(let failure):
             signInSection(refusal: nil)
-            Section {
-                ProofErrorRow(message: failure)
+            if !isConnecting {
+                Section {
+                    ProofErrorRow(message: failure)
+                }
             }
         case .ready(let url, let isLinked, let problem):
             if !isConnecting {
@@ -93,7 +112,7 @@ struct AddressView: View {
     @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
         if isConnecting {
-            ConnectSignInSections(app: selected, refusal: refusal)
+            ConnectSignInSections(app: selected)
         } else {
             getAddressSection(refusal: refusal)
         }

@@ -131,6 +131,7 @@ enum ScreenIds {
 
     static let address = "screen.address"
     static let addressSignIn = "address.signIn"
+    static let addressProblem = "address.problem"
     static let addressAccount = "address.account"
     static let addressLink = "address.link"
     static let addressDecline = "address.decline"

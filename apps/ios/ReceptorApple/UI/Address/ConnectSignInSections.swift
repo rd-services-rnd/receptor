@@ -2,9 +2,7 @@ import ReceptorCore
 import SwiftUI
 
 struct ConnectSignInSections: View {
-    @Environment(SharingConsent.self) private var consent
     let app: ConnectApp?
-    let refusal: SignInRefusal?
 
     var body: some View {
         Section {
@@ -21,26 +19,23 @@ struct ConnectSignInSections: View {
             IconRow(symbolName: "arrow.up.right", title: SharingConsentCopy.sharing, detail: AddressText.passesThrough)
         }
         Section {
-            VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                AddressDisclosure()
-                if let refusal {
-                    ProofErrorRow(message: AddressText.signInRefused(refusal))
-                }
-                if consent.saveFailed {
-                    ProofErrorRow(message: SharingConsentCopy.saveFailure)
-                }
-            }
-            .bareRow()
+            AddressDisclosure()
+                .bareRow()
         }
     }
 }
 
 struct ConnectSignInAction: View {
     @Environment(SharingConsent.self) private var consent
+    let problem: String?
     let isDisabled: Bool
     let onContinue: () -> Void
 
     var body: some View {
+        ProofErrorAboveAction(
+            message: consent.saveFailed ? SharingConsentCopy.saveFailure : problem,
+            identifier: ScreenIds.addressProblem
+        )
         Text(SharingConsentCopy.agreement)
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)
