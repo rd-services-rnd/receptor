@@ -3878,7 +3878,7 @@
     {
       "name": "get_app_usage_summary",
       "title": "Get daily app use",
-      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. If the person wants tips, give at most three, each tied to a number you saw, and don't scold. Android only.",
+      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. If the person wants tips, open with the main finding, then give at most three, each one action tied to a number you saw. Add no goal or target, and don't scold. With only a day of data, don't call anything a habit. Android only.",
       "inputSchema": {
         "type": "object",
         "properties": {
