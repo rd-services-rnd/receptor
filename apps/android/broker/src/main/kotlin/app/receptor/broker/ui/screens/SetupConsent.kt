@@ -47,25 +47,35 @@ internal fun SetupConsent(onContinue: () -> Unit) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = Dimens.stackGap)) {
             Text(stringResource(R.string.setup_consent_title), style = type.state, color = colors.text)
             Gap(Dimens.inset)
-            ConsentStatement(Glyphs.eye, stringResource(R.string.setup_consent_access))
-            Gap(Dimens.itemGap)
-            ConsentStatement(Glyphs.upRight, stringResource(R.string.setup_consent_sharing))
+            ConsentStatements()
             Gap(Dimens.inset)
             OwnerControls()
             Gap(Dimens.inset)
-            Text(
-                AnnotatedString.fromHtml(
-                    stringResource(R.string.setup_consent_agreement),
-                    linkStyles = TextLinkStyles(SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline)),
-                ),
-                style = type.small,
-                color = colors.text2,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            ConsentAgreement()
             Gap(Dimens.stackGap)
             FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
         }
     }
+}
+
+@Composable
+internal fun ConsentStatements() {
+    ConsentStatement(Glyphs.eye, stringResource(R.string.setup_consent_access))
+    Gap(Dimens.itemGap)
+    ConsentStatement(Glyphs.upRight, stringResource(R.string.setup_consent_sharing))
+}
+
+@Composable
+internal fun ConsentAgreement() {
+    Text(
+        AnnotatedString.fromHtml(
+            stringResource(R.string.setup_consent_agreement),
+            linkStyles = TextLinkStyles(SpanStyle(color = ReceptorTheme.colors.accent, textDecoration = TextDecoration.Underline)),
+        ),
+        style = ReceptorTheme.type.small,
+        color = ReceptorTheme.colors.text2,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -88,7 +98,7 @@ private fun OwnerControls() {
 }
 
 @Composable
-private fun ConsentStatement(icon: Int, text: String) {
+internal fun ConsentStatement(icon: Int, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.itemGap)) {
         Icon(icon)
         Text(text, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)

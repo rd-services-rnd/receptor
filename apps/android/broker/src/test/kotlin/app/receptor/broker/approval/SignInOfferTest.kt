@@ -36,6 +36,12 @@ class SignInOfferTest {
         assertNull(build(FirstQuestion.RECENT_STEPS))
     }
 
+    @Test fun `health records without steps leave the steps question unanswered`() {
+        val health = GrantFactsFixtures.healthAllowed
+        val withoutSteps = health.copy(chosen = health.chosen.filterNot { "STEPS" in it }.toSet(), held = health.held.filterNot { "STEPS" in it }.toSet())
+        assertNull(build(FirstQuestion.RECENT_STEPS, GrantFactsFixtures.facts(health = withoutSteps)))
+    }
+
     @Test fun `the screen time question offers app usage only once Android allows it`() {
         assertEquals(SignInOffer(AbilityId.USAGE), build(FirstQuestion.SCREEN_TIME, GrantFactsFixtures.facts(specialAccessOn = setOf(Abilities.Special.USAGE))))
         assertNull(build(FirstQuestion.SCREEN_TIME))

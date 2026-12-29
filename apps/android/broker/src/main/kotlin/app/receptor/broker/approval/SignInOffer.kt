@@ -4,6 +4,7 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
+import app.receptor.broker.health.HealthAccess
 import app.receptor.broker.health.HealthRecordTypes
 import app.receptor.broker.ui.getCountedString
 import receptor.core.abilities.AbilityId
@@ -28,7 +29,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             return when {
                 ability == AbilityId.FILES -> buildFiles(files, toPhotoCount)
                 Abilities.findStepBeforeUse(facts, setOf(ability)) != null -> null
-                ability == AbilityId.HEALTH -> SignInOffer(ability, details = listHealthNouns(facts.health))
+                ability == AbilityId.HEALTH -> buildHealth(question, facts.health)
                 else -> SignInOffer(ability)
             }
         }
@@ -38,6 +39,12 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             val photos = files.photos.size.takeIf { it > 0 }?.let(toPhotoCount)
             val details = items.map { it.name } + listOfNotNull(photos)
             return if (details.isEmpty()) null else SignInOffer(AbilityId.FILES, items, details)
+        }
+
+        private fun buildHealth(question: FirstQuestion, health: GrantFacts.HealthFacts): SignInOffer? {
+            val needed = question.healthType?.let(HealthRecordTypes.all::getValue)
+            val canAnswer = needed == null || HealthAccess.of(health.chosen, health.held).canRead(needed)
+            return if (canAnswer) SignInOffer(AbilityId.HEALTH, details = listHealthNouns(health)) else null
         }
 
         private fun listHealthNouns(health: GrantFacts.HealthFacts): List<String> =

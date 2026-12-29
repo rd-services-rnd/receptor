@@ -68,6 +68,8 @@ object Dimens {
     val fieldLabel = 104.dp
     val photoMinWidth = 104.dp
     val itemPicture = 300.dp
+    val questionCard = 160.dp
+    val pageDot = 8.dp
     val divider = 1.dp
     val switchDivider = 32.dp
 }

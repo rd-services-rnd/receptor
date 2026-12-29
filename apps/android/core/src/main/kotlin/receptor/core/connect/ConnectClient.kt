@@ -9,6 +9,7 @@ enum class ConnectClient(
     val reconnectSteps: ReconnectSteps,
     val registeredNames: List<String>,
     val agentName: String = displayName,
+    val askLink: AppLink? = null,
 ) {
     CLAUDE(
         "Claude",
@@ -21,7 +22,7 @@ enum class ConnectClient(
             link = AppLink(
                 "Add custom connector",
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
-                addressParameter = "connectorUrl",
+                parameter = "connectorUrl",
                 note = "Claude asks you to check the address first.",
             ),
         ),
@@ -33,6 +34,7 @@ enum class ConnectClient(
             link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
         ),
         registeredNames = listOf("Claude"),
+        askLink = AppLink("Ask in Claude", "https://claude.ai/new", parameter = "q"),
     ),
     CHATGPT(
         "ChatGPT",
@@ -48,6 +50,7 @@ enum class ConnectClient(
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
+        askLink = AppLink("Ask in ChatGPT", "https://chatgpt.com/", parameter = "q"),
     ),
     CLAUDE_CODE(
         "Claude Code",

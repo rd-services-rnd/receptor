@@ -22,7 +22,6 @@ import receptor.core.activity.Fix
 import receptor.core.activity.findAbilityFix
 import receptor.core.toAndList
 import app.receptor.broker.ui.screens.agent.EndedAccess
-import app.receptor.broker.ui.screens.SetupFlow
 import app.receptor.broker.ui.screens.activity.FixActions
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
 import app.receptor.broker.ui.screens.connect.getReconnectFacts
@@ -33,7 +32,6 @@ import app.receptor.broker.ui.screens.module.findModuleUpdatesRoute
 import app.receptor.broker.ui.screens.module.listModuleUpdates
 import app.receptor.broker.ui.screens.setup.batteryFree
 import app.receptor.broker.ui.screens.setup.notificationsOn
-import app.receptor.broker.ui.screens.setup.setupStepsLeft
 
 internal data class NeedsYou(
     val title: String,
@@ -85,8 +83,7 @@ internal fun needsYou(
         findTriedAbilityCard(app, fixes, context, agent, notice)
     }
     if (!app.prefs.setupDone) {
-        val left = setupStepsLeft(app)
-        out += NeedsYou(SetupFlow.toBannerTitle(left, { context.getString(R.string.home_setup_finish) }, { context.resources.getCountedString(R.string.home_setup_steps_left_one, R.string.home_setup_steps_left_other, it, it) }), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
+        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     out += listConnectionNeedsYou(app, nav, context, s)
     app.listModuleUpdates().takeIf { it.isNotEmpty() }?.let { updates ->

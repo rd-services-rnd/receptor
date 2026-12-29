@@ -12,8 +12,8 @@ class ScreenIconsTest {
         return lines
     }
 
-    @Test fun `the welcome page shows no mark beside its title`() {
-        assertEquals(emptyList(), BrokerSourceTree.get("Setup.kt").readLines().filter { "Mark(" in it })
+    @Test fun `a set-up page shows no mark beside its title`() {
+        assertEquals(emptyList(), BrokerSourceTree.get("SetupPage.kt").readLines().filter { "Mark(" in it })
     }
 
     @Test fun `add a site only opens a sheet, so it carries no fingerprint`() {

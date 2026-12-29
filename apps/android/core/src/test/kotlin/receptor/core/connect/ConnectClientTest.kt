@@ -191,4 +191,10 @@ class ConnectClientTest {
     @Test fun everyAppIsFoundFromItsOwnDisplayName() {
         ConnectClient.entries.forEach { assertEquals(it, ConnectClient.fromClientName(it.displayName), it.name) }
     }
+
+    @Test fun theFirstQuestionOpensInTheChatAppsAndIsCopiedForTheRest() {
+        assertEquals("https://claude.ai/new?q=Am+I+there%3F", ConnectClient.CLAUDE.askLink?.toUrl("Am I there?"))
+        assertEquals("https://chatgpt.com/?q=Am+I+there%3F", ConnectClient.CHATGPT.askLink?.toUrl("Am I there?"))
+        assertEquals(listOf(null, null), listOf(ConnectClient.CLAUDE_CODE, ConnectClient.OTHER).map { it.askLink })
+    }
 }

@@ -17,8 +17,6 @@ import receptor.core.cli.Outbound
 class VoiceCopyTest {
     private fun text(id: Int, vararg args: Any) = StringsXml.getText(id).format(*args)
 
-    private fun linesOf(path: String) = BrokerSourceTree.get(path).readLines()
-
     @Test fun `an expired request says it expired and that nothing was done`() {
         assertEquals("The request from beta expired. Nothing was done.", text(R.string.approval_ran_out, "beta"))
         assertEquals("The request expired. Nothing was done.", text(R.string.approval_ran_out_unnamed))
@@ -106,15 +104,9 @@ class VoiceCopyTest {
 
     @Test fun `the connected page puts the outcome in its title once`() {
         assertFalse("connect_connected" in StringsXml.texts)
-        val connect = BrokerSourceTree.get("Connect.kt").readText()
+        val connect = BrokerSourceTree.get("Connected.kt").readText()
         val connected = connect.substringAfter("internal fun Connected(").substringBefore("\n}\n")
         assertEquals(1, Regex("R.string.connect_is_connected").findAll(connected).count())
         assertFalse("Glyphs.tick" in connected)
-    }
-
-    @Test fun `choosing no abilities still leaves a working button`() {
-        val without = linesOf("SetupShare.kt").single { "SetupFlow.ShareButton.CONTINUE_WITHOUT_SHARING ->" in it }
-        assertTrue("onNext" in without)
-        assertFalse("setup_turn_on_abilities_none" in StringsXml.texts)
     }
 }
