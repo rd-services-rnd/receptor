@@ -11,21 +11,16 @@ struct WelcomeQuestionsView: View {
     var body: some View {
         CardScreen {
             VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                HStack(spacing: Dimens.labelGap) {
-                    ReceptorMark()
-                    Text("Receptor")
-                        .font(ReceptorType.brand)
-                }
-                .accessibilityElement(children: .combine)
                 ScreenHeading(title: "What would you like to ask first?")
                 Text("Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun). Swipe to pick one.")
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text2)
             }
             .foregroundStyle(ReceptorPalette.text)
-            QuestionCards(questions: SetupQuestion.listOffered(isOnDevice: model.isOnDevice), shownId: $shownId)
+            QuestionCards(questions: SetupQuestion.listOffered(isOnDevice: canAnswer), shownId: $shownId)
             PageActionsAtLargeText { actions }
         }
+        .brandTitle("Receptor")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Sign in", action: onSignIn)
@@ -34,6 +29,10 @@ struct WelcomeQuestionsView: View {
         }
         .actionsAtStandardText { actions }
         .screenId(ScreenIds.welcome)
+    }
+
+    private func canAnswer(from ability: IosAbility) -> Bool {
+        ability == .motion ? SystemMotionSource.canCountSteps : model.isOnDevice(ability)
     }
 
     @ViewBuilder

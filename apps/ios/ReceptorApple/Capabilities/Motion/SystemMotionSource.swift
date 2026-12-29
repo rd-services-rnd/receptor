@@ -12,8 +12,15 @@ final class SystemMotionSource: MotionSource, @unchecked Sendable {
     private let pedometer = CMPedometer()
     private let queue = OperationQueue()
 
+    static var canCountSteps: Bool {
+        CMPedometer.isStepCountingAvailable()
+    }
+
     func findAccess() -> IosAccess {
-        switch CMMotionActivityManager.authorizationStatus() {
+        guard Self.canCountSteps else {
+            return .notOnDevice
+        }
+        return switch CMMotionActivityManager.authorizationStatus() {
         case .notDetermined: .notAsked
         case .restricted: .restricted
         case .denied: .denied
@@ -23,7 +30,7 @@ final class SystemMotionSource: MotionSource, @unchecked Sendable {
     }
 
     func askAccess() async -> IosAccess {
-        guard CMPedometer.isStepCountingAvailable() else {
+        guard Self.canCountSteps else {
             return findAccess()
         }
         let now = Date()
@@ -42,7 +49,7 @@ final class SystemMotionSource: MotionSource, @unchecked Sendable {
         case .magnetometer: manager.isMagnetometerAvailable
         case .motion: manager.isDeviceMotionAvailable
         case .barometer: CMAltimeter.isRelativeAltitudeAvailable()
-        case .pedometer: CMPedometer.isStepCountingAvailable()
+        case .pedometer: Self.canCountSteps
         }
     }
 

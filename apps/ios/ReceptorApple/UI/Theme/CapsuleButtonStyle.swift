@@ -88,6 +88,7 @@ struct QuietButtonStyle: ButtonStyle {
         configuration.label
             .font(ReceptorType.rowTitle)
             .foregroundStyle(ReceptorPalette.text2)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: Dimens.touch)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? CapsuleButtonStyle.pressedOpacity : 1)

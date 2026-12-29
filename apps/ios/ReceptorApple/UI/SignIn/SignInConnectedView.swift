@@ -15,16 +15,15 @@ struct SignInConnectedView: View {
     var body: some View {
         List {
             Section {
+                ConnectedNote(result: result)
+            }
+            Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    ReceptorMark()
                     if !SigningTeam.current.canReceivePush {
                         Text("Open Receptor to let agents in")
                             .font(ReceptorType.body)
                     }
-                    Text("\(result.name) is connected")
-                        .font(ReceptorType.screenTitle)
-                        .foregroundStyle(ReceptorPalette.text)
-                        .accessibilityAddTraits(.isHeader)
+                    ScreenHeading(title: heading)
                     if textSize.isAccessibilitySize {
                         noticesText
                     }
@@ -35,43 +34,31 @@ struct SignInConnectedView: View {
                 Text("“\(result.prompt)”")
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
-            } header: {
-                SectionTitle(title: "Try asking \(result.name)")
             } footer: {
-                Text("Your \(DeviceWord.noun) may take a few seconds to answer the first time.")
+                Text(footer)
                     .font(ReceptorType.second)
                     .foregroundStyle(ReceptorPalette.text2)
             }
-            Section {
-                IconRow(symbolName: result.mode.symbolName, title: result.mode.label, detail: result.mode.buildOffer(canAskToChange: false))
-            } header: {
-                SectionTitle(title: "Mode")
-            }
-            Section {
-                if result.abilities.isEmpty {
-                    Text("Nothing shared yet.")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text2)
-                }
-                ForEach(result.abilities, id: \.self) { ability in
-                    IconRow(symbolName: ability.symbolName, title: ability.label)
-                }
-            } header: {
-                SectionTitle(title: "Shared abilities")
-            }
             ListActionsAtLargeText { actions }
         }
-        .receptorList(startsWith: .bareRow)
+        .receptorList(startsWith: .card)
         .listActionsAtStandardText { actions }
         .task { noticePermission = await notifier?.findPermission() }
         .screenId(ScreenIds.signInConnected)
     }
 
+    private var heading: String {
+        result.abilities.isEmpty ? "Let \(result.name) help you choose" : "Ask your first question"
+    }
+
+    private var footer: String {
+        result.abilities.isEmpty
+            ? "\(result.name) can suggest things. Only you can turn them on."
+            : "Your \(DeviceWord.noun) may take a few seconds to answer the first time."
+    }
+
     @ViewBuilder
     private var actions: some View {
-        if !textSize.isAccessibilitySize {
-            noticesText
-        }
         if let link = result.app.buildAskLink(prompt: result.prompt) {
             Button(link.title) { ask(link) }
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
@@ -83,6 +70,9 @@ struct SignInConnectedView: View {
             }
         } else {
             CopyButton(value: result.prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
+        }
+        if !textSize.isAccessibilitySize {
+            noticesText
         }
         Button("Done", action: finish)
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
@@ -111,5 +101,29 @@ struct SignInConnectedView: View {
     private func finish() {
         onDone()
         Task { await notifier?.askPermissionIfUndecided() }
+    }
+}
+
+private struct ConnectedNote: View {
+    let result: SignInResult
+
+    var body: some View {
+        MarkBeside(alignment: .firstTextBaseline) {
+            Image(systemName: "checkmark")
+                .font(ReceptorType.bannerTitle)
+                .foregroundStyle(ReceptorPalette.ok)
+                .accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: Dimens.unit) {
+                Text("\(result.name) is connected")
+                    .font(ReceptorType.bannerTitle)
+                    .foregroundStyle(ReceptorPalette.ok)
+                Text(result.summary)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .listRowBackground(ReceptorPalette.okBg)
     }
 }

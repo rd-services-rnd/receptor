@@ -13,6 +13,7 @@ enum ReceptorPalette {
     static let ink = pair(light: 0x1B1B1B, dark: 0xF0F0F0)
     static let onInk = pair(light: 0xFFFFFF, dark: 0x1B1B1B)
     static let ok = pair(light: 0x1B7F4B, dark: 0x7BD9A4)
+    static let okBg = pair(light: 0xEDF8F1, dark: 0x173D28)
     static let ask = pair(light: 0x9A5B00, dark: 0xFFC06B)
     static let askBg = pair(light: 0xFFEFD6, dark: 0x4A3200)
     static let danger = pair(light: 0xB3261E, dark: 0xFFB4AB)

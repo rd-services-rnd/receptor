@@ -19,8 +19,10 @@ struct QuestionCard: View {
             Text(question.text)
                 .font(ReceptorType.title)
                 .foregroundStyle(ReceptorPalette.text)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Dimens.itemGap)
             QuestionExample(example: question.example)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Dimens.inset)
         .frame(maxWidth: .infinity, minHeight: Dimens.questionCard, maxHeight: .infinity, alignment: .topLeading)
