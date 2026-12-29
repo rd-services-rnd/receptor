@@ -4,9 +4,10 @@ import UIKit
 
 struct SignInConnectedView: View {
     @Environment(OwnerModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     let result: SignInResult
-    let onDone: () -> Void
+    var onDone: (() -> Void)?
     @State private var photoAccess: IosAccess?
 
     var body: some View {
@@ -20,7 +21,7 @@ struct SignInConnectedView: View {
                         Text("Open Receptor to let agents in")
                             .font(ReceptorType.body)
                     }
-                    ScreenHeading(title: heading)
+                    ScreenHeading(title: result.heading)
                 }
                 .bareRow()
             }
@@ -50,10 +51,6 @@ struct SignInConnectedView: View {
         .screenId(ScreenIds.signInConnected)
     }
 
-    private var heading: String {
-        result.abilities.isEmpty ? "Let \(result.name) help you choose" : "Your first question"
-    }
-
     private var footer: String {
         result.abilities.isEmpty
             ? "\(result.name) can suggest things. Only you can turn them on."
@@ -74,7 +71,7 @@ struct SignInConnectedView: View {
         } else {
             CopyButton(value: result.prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
         }
-        Button("Done", action: onDone)
+        Button("Done") { onDone?() ?? dismiss() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
     }

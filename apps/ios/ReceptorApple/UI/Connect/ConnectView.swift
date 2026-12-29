@@ -95,14 +95,8 @@ struct ConnectView: View {
 
     private func showConnected() {
         guard let approval = model.approvedSignIn, let agent = model.findAgent(approval.connectionId),
-              let mode = ModeOption.find(agent.access.record.view) else { return }
-        completed = SignInResult(
-            name: agent.name,
-            app: .find(clientName: agent.clientName),
-            mode: mode,
-            abilities: AbilityGroup.sort(agent.access.abilities),
-            question: approval.question
-        )
+              let result = SignInResult(agent: agent, question: approval.question) else { return }
+        completed = result
     }
 
     private var chooser: some View {

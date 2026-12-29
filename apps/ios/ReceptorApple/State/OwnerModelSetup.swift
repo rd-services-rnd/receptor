@@ -17,7 +17,22 @@ extension OwnerModel {
     }
 
     var hasAnsweredAnAgent: Bool {
-        activity.contains { $0.outcome == AuditLog.okOutcome && findAgent($0.actor) != nil }
+        activity.contains { ActivityEntries.isAnswer($0) && findAgent($0.actor) != nil }
+    }
+
+    var firstQuestion: SignInResult? {
+        guard state.isSetUp, !state.pause.isPaused, !hasAnsweredAnAgent, let setup = setupStore?.find(), setup.isStarted,
+              let agent = agents.first(where: { $0.signIn == .active }) else {
+            return nil
+        }
+        return SignInResult(agent: agent, question: setup.question)
+    }
+
+    func forgetSetupOnceAnswered() {
+        guard hasAnsweredAnAgent, setupStore?.find().isStarted == true else {
+            return
+        }
+        _ = setupStore?.save(.empty)
     }
 
     private func saveSetup(_ progress: SetupProgress) {

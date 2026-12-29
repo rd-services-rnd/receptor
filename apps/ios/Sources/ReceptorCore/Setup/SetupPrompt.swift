@@ -8,9 +8,10 @@ public enum SetupPrompt {
         shared: [IosAbility],
         example: (IosAbility) -> String
     ) -> String {
-        if let question, shared.contains(question.ability) {
-            return question.prompt
-        }
-        return shared.first.map(example) ?? helpMeChoose
+        findAnswerable(question, shared: shared)?.prompt ?? shared.first.map(example) ?? helpMeChoose
+    }
+
+    public static func findAnswerable(_ question: SetupQuestion?, shared: [IosAbility]) -> SetupQuestion? {
+        question.flatMap { shared.contains($0.ability) ? $0 : nil }
     }
 }

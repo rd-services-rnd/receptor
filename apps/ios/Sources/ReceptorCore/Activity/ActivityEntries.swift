@@ -12,6 +12,14 @@ public enum ActivityEntries {
         return entries.filter { !hiddenSeqs.contains($0.seq) }
     }
 
+    public static func isAnswer(_ entry: AuditEntry) -> Bool {
+        guard entry.outcome == AuditLog.okOutcome, entry.action == OwnerAuditAction.cmd.key,
+              let command = IosCommand.find(line: entry.detail) else {
+            return false
+        }
+        return command.tier != .metadata
+    }
+
     private static func listRepeatedFetches(_ oldestFirst: [AuditEntry]) -> Set<Int64> {
         var unmatchedFetches: [String: Int] = [:]
         var hiddenSeqs: Set<Int64> = []

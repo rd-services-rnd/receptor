@@ -80,6 +80,12 @@ struct HomeView: View {
             SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
         }
         ProblemCards(showActivity: actions.showActivity)
+        if let result = model.firstQuestion {
+            ProblemCard(title: result.askLabel, text: result.askLine, tone: .calm) {
+                Button("Show question") { open(.firstQuestion(result)) }
+                    .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
+            }
+        }
         if model.state.isSetUp {
             switch problems.noticePermission {
             case .refused: NoticesOffCard()

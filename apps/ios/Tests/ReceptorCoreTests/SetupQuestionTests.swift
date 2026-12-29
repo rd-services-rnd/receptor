@@ -9,6 +9,7 @@ import Testing
             "Have I been hitting 10k steps on average recently?",
         ])
         #expect(SetupQuestion.all.map(\.startLabel) == ["Start with my calendar", "Start with photos", "Start with steps"])
+        #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
         #expect(SetupQuestion.all.map(\.prompt) == [
             "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
@@ -60,6 +61,22 @@ import Testing
     @Test func withNoQuestionAndNothingSharedTheAppHelpsChoose() {
         #expect(SetupPrompt.build(question: nil, shared: []) { $0.key }
             == "Help me set up Receptor. Ask what I’d like help with, then suggest up to three things I could turn on.")
+    }
+}
+
+@Suite struct FullAccessAskTests {
+    @Test func onlyCalendarAsksIosForFullAccess() {
+        #expect(IosAbility.allCases.filter(FullAccessAsk.isMade) == [.calendar])
+    }
+
+    @Test func theNotePromisesReadOnlyOnlyInReadOnly() {
+        func build(isReadOnly: Bool) -> String {
+            FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly, deviceNoun: "iPhone")
+        }
+        #expect(build(isReadOnly: true)
+            == "Your iPhone will ask for Full Access for Receptor. Claude stays on Read only and can’t change your events.")
+        #expect(build(isReadOnly: false)
+            == "Your iPhone will ask for Full Access for Receptor. Claude gets only the access you allow in Receptor.")
     }
 }
 

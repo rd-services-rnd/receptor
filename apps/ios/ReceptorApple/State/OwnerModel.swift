@@ -85,6 +85,7 @@ final class OwnerModel {
         state = ownerStore.find()
         refreshAgents()
         activity = ActivityEntries.listShown(audit.recent(limit: Self.recentActivityLimit))
+        forgetSetupOnceAnswered()
     }
 
     func refreshAgents() {

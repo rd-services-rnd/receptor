@@ -9,11 +9,19 @@ struct AgentSummary: Identifiable, Sendable, Equatable {
     let clientHost: String
     let signIn: AgentSignIn
     let connectedAtMs: Int64
-    let lastUsedAtMs: Int64
+    let lastUsedAtMs: Int64?
     let access: AgentAccess
 
     var modeLabel: String {
         access.record.view.label
+    }
+
+    var latestAtMs: Int64 {
+        lastUsedAtMs ?? connectedAtMs
+    }
+
+    func buildLatest(usedWord: String = "Used", nowMs: Int64) -> String {
+        "\(lastUsedAtMs == nil ? "Connected" : usedWord) \(TimeText.buildAgo(latestAtMs, nowMs: nowMs))"
     }
 
     static func build(connection: Connection, access: AgentAccess, signIn: AgentSignIn) -> AgentSummary {
@@ -26,7 +34,7 @@ struct AgentSummary: Identifiable, Sendable, Equatable {
             clientHost: RequestText.toVisibleLine(receiver ?? connection.clientName),
             signIn: signIn,
             connectedAtMs: connection.createdAt,
-            lastUsedAtMs: connection.lastUsedAt,
+            lastUsedAtMs: connection.usedAt,
             access: access
         )
     }
