@@ -73,9 +73,11 @@ data class PhotoSearchSettings(val isSubjectOn: Boolean = false, val isTextOn: B
     }
 }
 
+private const val LOOK_THROUGH_SHEETS = "To see what's in recent ones, look through numbered sheets with --sheet."
+
 private fun buildDateOnlyNote(problem: String, action: String? = null): String =
     "Note: $problem on this phone, so these are filtered by date only. " +
-        "Checking what's in them means opening each one, which takes longer and uses more tokens." +
+        LOOK_THROUGH_SHEETS +
         if (action == null) "" else " The owner can turn $action on in Receptor."
 
 enum class PhotoSearchAvailability { READY, PREPARING, FAILED, UNAVAILABLE }
@@ -214,7 +216,7 @@ data class PhotoSearchCoverage(
 
     fun formatNotes(): List<String> = buildList {
         if (searchedCount + unreadablePhotoCount < totalCount) {
-            add(String.format(Locale.US, "Note: %,d of %,d photos searched so far.", searchedCount, totalCount))
+            add(String.format(Locale.US, "Note: %,d of %,d photos searched so far. $LOOK_THROUGH_SHEETS", searchedCount, totalCount))
         }
         if (unreadablePhotoCount == 1) add("Note: 1 photo couldn't be read.")
         else if (unreadablePhotoCount > 1) add(String.format(Locale.US, "Note: %,d photos couldn't be read.", unreadablePhotoCount))

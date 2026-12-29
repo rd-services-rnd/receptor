@@ -1,0 +1,16 @@
+package receptor.core.cli.health
+
+import java.time.LocalDate
+
+object HealthDayNotes {
+    const val ENOUGH_DAYS = 3
+
+    fun countComplete(hasData: Map<LocalDate, Boolean>, today: LocalDate): Int = hasData.count { (day, isKnown) -> isKnown && day < today }
+
+    fun list(hasData: Map<LocalDate, Boolean>, today: LocalDate): List<String> = buildList {
+        if (hasData.isEmpty()) return@buildList
+        if (today in hasData) add("Note: today isn't over, so leave it out of an average.")
+        if (hasData.containsValue(false)) add("Note: a day with no value has no record. That isn't zero, so leave it out of an average.")
+        if (countComplete(hasData, today) < ENOUGH_DAYS) add("Note: fewer than $ENOUGH_DAYS complete days, so there isn't enough yet for an average.")
+    }
+}

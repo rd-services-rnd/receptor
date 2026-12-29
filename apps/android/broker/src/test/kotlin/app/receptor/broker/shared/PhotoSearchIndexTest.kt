@@ -30,7 +30,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         val dates = runPhotos("search")
         assertEquals(listOf(first.id), dates.ids())
         assertEquals("Note: subject and text search are off on this phone, so these are filtered by date only. " +
-            "Checking what's in them means opening each one, which takes longer and uses more tokens. " +
+            "To see what's in recent ones, look through numbered sheets with --sheet. " +
             "The owner can turn search on in Receptor.\n", dates.err.toString())
         assertEquals(emptyList(), calls)
     }
@@ -124,7 +124,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         duringAnalysis = { delay(200) }
         val result = runPhotos("search", "--subject", "Cat")
         assertTrue(result.ids().isEmpty())
-        assertEquals("Note: 0 of 1 photos searched so far.\n", result.err.toString())
+        assertEquals("Note: 0 of 1 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet.\n", result.err.toString())
         assertTrue(storage.rows.isEmpty())
     }
 
@@ -140,7 +140,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         duringAnalysis = { nowMs += 6 }
         val result = runPhotos("search", "--subject", "Cat")
         assertEquals(listOf(photo(3).id), result.ids())
-        assertEquals("Note: 1 of 3 photos searched so far.\n", result.err.toString())
+        assertEquals("Note: 1 of 3 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet.\n", result.err.toString())
     }
 
     @Test fun corruptStoredLabelsAreRebuiltBeforeMatching() = runBlocking {
@@ -288,7 +288,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
     @Test fun temporaryFailuresLeaveWorkForTheNextSearchAndJob() = runBlocking {
         failure = PhotoAnalysisOutcome.TemporaryFailure
         repeat(2) {
-            assertEquals("Note: 0 of 1 photos searched so far.\n", runPhotos("search", "--subject", "Cat").err.toString())
+            assertEquals("Note: 0 of 1 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet.\n", runPhotos("search", "--subject", "Cat").err.toString())
         }
         assertTrue(index.indexInBackground { true })
         assertTrue(storage.rows.isEmpty())
@@ -309,7 +309,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         duringAnalysis = { nowMs += 6 }
         val result = runPhotos("search", "--subject", "Cat", "--since", "2025-11-01T00:00", "--until", "2025-11-30T23:59")
         assertEquals(listOf(photo(2).id), result.ids())
-        assertEquals("Note: 1 of 2 photos searched so far.\n", result.err.toString())
+        assertEquals("Note: 1 of 2 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet.\n", result.err.toString())
     }
 
     @Test fun cachedFolderUrisAvoidWalksUnlessStaleAndRespectRevocation() = runBlocking {

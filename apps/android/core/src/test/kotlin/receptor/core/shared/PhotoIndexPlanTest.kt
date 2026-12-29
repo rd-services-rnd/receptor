@@ -131,7 +131,7 @@ class PhotoIndexPlanTest {
         for (miss in listOf(search(listOf(row), text = "cloud"), search(listOf(row), subject = "cat"), search(listOf(row), minConfidence = 0.8f))) {
             assertEquals(emptyList(), miss.hits)
             assertEquals(PhotoSearchCoverage(1, 2), miss.coverage)
-            assertEquals(listOf("Note: 1 of 2 photos searched so far."), miss.coverage.formatNotes())
+            assertEquals(listOf("Note: 1 of 2 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet."), miss.coverage.formatNotes())
         }
     }
 

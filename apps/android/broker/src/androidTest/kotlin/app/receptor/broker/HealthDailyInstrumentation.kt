@@ -58,7 +58,7 @@ class HealthDailyInstrumentation : Instrumentation() {
     }
 
     private suspend fun readYesterday(client: HealthConnectClient, type: String): Map<String, String> {
-        val rows: List<JsonObject> = DailyHealth(client, zone).listRows(dailyHealthMeasures.getValue(type), yesterday, yesterday)
+        val rows: List<JsonObject> = DailyHealth(client, zone).listRows(dailyHealthMeasures.getValue(type), yesterday, yesterday).map { it.json }
         return rows.single().filterKeys { it != "date" && it != "sources" }.mapValues { it.value.jsonPrimitive.content }
     }
 

@@ -156,8 +156,8 @@ class SharedFileCommandsTest {
     }
 
     @Test fun `date only notes name exactly the searches that are off`() = runTest {
-        val middle = " off on this phone, so these are filtered by date only. Checking what's in them means opening each one, " +
-            "which takes longer and uses more tokens. The owner can turn "
+        val middle = " off on this phone, so these are filtered by date only. " +
+            "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn "
         for ((settings, note) in listOf(
             PhotoSearchSettings() to "Note: subject and text search are${middle}search on in Receptor.",
             PhotoSearchSettings(isTextOn = true) to "Note: subject search is${middle}subject search on in Receptor.",
@@ -227,7 +227,7 @@ class SharedFileCommandsTest {
             """{"id":"f_1","time":"1970-01-01T00:00:01Z","width":40,"height":30,"kind":"photo","path":"shared/Invoices/a.jpg","labels":["Cat"],"snippet":"sale today"}""",
             phone.rows.single().toString(),
         )
-        assertEquals("Note: there are more. Use --limit for more than 1.\nNote: 1,200 of 3,000 photos searched so far.\n" +
+        assertEquals("Note: there are more. Use --limit for more than 1.\nNote: 1,200 of 3,000 photos searched so far. To see what's in recent ones, look through numbered sheets with --sheet.\n" +
             "Note: 1 photo couldn't be read.\nNote: part of a shared folder couldn't be read, so some photos may be missing.\n", phone.error)
         assertEquals(listOf("photos search"), tainted)
     }

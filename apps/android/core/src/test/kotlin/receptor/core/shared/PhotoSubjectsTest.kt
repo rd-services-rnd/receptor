@@ -22,7 +22,7 @@ class PhotoSubjectsTest {
         assertEquals("Photo subject and text search aren't available on this phone.", failure.message)
         assertNull(failure.hint)
         val detail = " on this phone, so these are filtered by date only. " +
-            "Checking what's in them means opening each one, which takes longer and uses more tokens."
+            "To see what's in recent ones, look through numbered sheets with --sheet."
         assertEquals("Note: subject and text search aren't available$detail", state.dateOnlyNote())
         for (switch in PhotoSearchSwitch.entries) {
             val subject = switch == PhotoSearchSwitch.SUBJECT
