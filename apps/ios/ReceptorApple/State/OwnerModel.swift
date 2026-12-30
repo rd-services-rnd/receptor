@@ -24,7 +24,9 @@ final class OwnerModel {
     var pendingAsk: CommandAsk? {
         didSet {
             publishStatus()
-            if let pendingAsk, pendingAsk.id != oldValue?.id {
+            guard pendingAsk?.id != oldValue?.id else { return }
+            onAskChange?(pendingAsk)
+            if let pendingAsk {
                 onAskStart?(pendingAsk.id)
             }
         }
@@ -55,6 +57,7 @@ final class OwnerModel {
     @ObservationIgnored var onSignedOut: (@MainActor (String) -> Void)?
     @ObservationIgnored var forgetSession: (@MainActor (String) -> Void)?
     @ObservationIgnored var onAskStart: (@MainActor (String) -> Void)?
+    @ObservationIgnored var onAskChange: (@MainActor (CommandAsk?) -> Void)?
     @ObservationIgnored var pairing: PairingWindow?
     @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>?
     @ObservationIgnored var healthPermission: any HealthPermitting = SystemHealthPermission()

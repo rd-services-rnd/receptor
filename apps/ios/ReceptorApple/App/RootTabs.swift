@@ -62,9 +62,6 @@ struct RootTabs: View {
         .task(id: model.approvedSignIn?.pendingId) {
             await model.waitForSignInCompletion()
         }
-        .task(id: model.pendingAsk?.id) {
-            await noticeUnseenRequest()
-        }
         .onChange(of: scenePhase) { _, phase in
             handleScenePhase(phase)
         }
@@ -115,28 +112,6 @@ struct RootTabs: View {
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
-        }
-    }
-
-    private func noticeUnseenRequest() async {
-        guard let request = model.pendingAsk else {
-            notifier.removeRequestNotices()
-            return
-        }
-        guard await hasWaitedUnlessReplaced(ms: RequestNotice.presentGraceMs), model.pendingAsk?.id == request.id else {
-            return
-        }
-        if RequestNotice.shouldPost(isActive: scenePhase == .active, shownAskId: model.shownAskId, requestId: request.id) {
-            await notifier.post(RequestNotice.build(request, deviceNoun: DeviceWord.noun))
-        }
-    }
-
-    private func hasWaitedUnlessReplaced(ms: Int64) async -> Bool {
-        do {
-            try await Task.sleep(for: .milliseconds(ms))
-            return true
-        } catch {
-            return false
         }
     }
 

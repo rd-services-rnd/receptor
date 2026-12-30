@@ -1,6 +1,7 @@
 import Foundation
 import ReceptorCore
 import ReceptorProtocol
+import UIKit
 
 @MainActor
 final class AppAssembly {
@@ -89,6 +90,14 @@ final class AppAssembly {
         let requestNotifier = RequestNotifier()
         requestNotifier.register()
         self.requestNotifier = requestNotifier
+        let requestNotices = RequestNoticeWatch(
+            post: { await requestNotifier.post($0) },
+            removeAll: { requestNotifier.removeRequestNotices() },
+            isInFront: { UIApplication.shared.applicationState == .active },
+            findShownAskId: { model.shownAskId }
+        )
+        requestNotices.handleAskChange(nil)
+        model.onAskChange = { requestNotices.handleAskChange($0) }
         let sharedFiles = SharedFilesModel(
             shared: fileSharing.shared,
             owner: model,
