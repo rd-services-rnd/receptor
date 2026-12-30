@@ -153,14 +153,14 @@ struct PermissionRequestTests {
         #expect(fixture.model.openRequests.isEmpty)
     }
 
-    @Test func aNoticeNamesTheAgentTheAbilitiesAndItsWords() throws {
+    @Test func aNoticeNamesTheAgentAndKeepsItsWordsInsideReceptor() throws {
         let request = PermissionRequest(
             id: "r1", connectionId: "c1", abilities: [.calendar, .photos], words: try .parse("to plan the week"), askedAtMs: 0
         )
 
         let notice = PermissionNotice.build(request, agentName: "Claude")
 
-        #expect(notice.title == "Claude")
-        #expect(notice.body == "Wants to use \(NameList.build(["Calendar", "Photos"])): “to plan the week”")
+        #expect(notice.title == "Claude is asking for access")
+        #expect(notice.body == NoticeText.accessLine)
     }
 }

@@ -21,11 +21,9 @@ public enum NoticeText {
         return "\(ask) This leaves the \(deviceNoun). \(answerSoon)"
     }
 
-    public static func buildPermissionRequest(_ words: RequestWords, abilityNames: String) -> String {
-        "Wants to use \(abilityNames): \(words.quoted)"
+    public static func buildAccessTitle(agentName: String) -> String {
+        "\(RequestText.toVisibleLine(agentName)) is asking for access"
     }
 
-    public static func buildFileRequest(_ words: RequestWords) -> String {
-        "Wants to read a folder or file you choose: \(words.quoted)"
-    }
+    public static let accessLine = "Open Receptor to review it."
 }

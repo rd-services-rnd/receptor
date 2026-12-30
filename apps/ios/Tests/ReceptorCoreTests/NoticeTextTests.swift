@@ -34,10 +34,9 @@ struct NoticeTextTests {
         #expect(IosCommand.allCases.filter(\.leavesDevice) == [.filesShare, .shortcutsRun])
     }
 
-    @Test func aFileRequestQuotesTheAgentsWordsAndSetsNoMinute() throws {
-        let words = try RequestWords.parse("this year's “invoices”")
-        #expect(NoticeText.buildFileRequest(words)
-            == "Wants to read a folder or file you choose: “this year's 'invoices'”")
+    @Test func anAccessNoticeNamesOnlyTheAgent() {
+        #expect(NoticeText.buildAccessTitle(agentName: "Cla\u{200B}ude") == "Cla⟨U+200B⟩ude is asking for access")
+        #expect(NoticeText.accessLine == "Open Receptor to review it.")
     }
 
     @Test(arguments: [

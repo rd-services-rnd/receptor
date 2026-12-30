@@ -21,7 +21,6 @@ struct SignInSheet: View {
         }
         .tint(ReceptorPalette.text)
         .interactiveDismissDisabled()
-        .presentationDetents([.large])
     }
 
     @ViewBuilder

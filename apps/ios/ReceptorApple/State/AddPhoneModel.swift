@@ -9,6 +9,10 @@ final class AddPhoneModel {
     private(set) var isAdding = false
     var isPicking = false
 
+    var isChoosing: Bool {
+        if case .choose = step { true } else { false }
+    }
+
     @ObservationIgnored private let owner: OwnerModel
     @ObservationIgnored private let router: PhoneHttpRouter
     @ObservationIgnored private let base: String
@@ -38,7 +42,7 @@ final class AddPhoneModel {
         guard case .choose(let choice) = step, !isAdding, let agents = await findAgents() else { return }
         isAdding = true
         notice = nil
-        owner.phoneAsk = AddPhoneAsk(choice, replacing: phone, model: DeviceWord.model)
+        owner.phoneAsk = AddPhoneAsk(choice, replacing: phone, model: DeviceWord.model, lastSeen: phone.map(LastSeenText.build))
         let outcome = await PhoneAddition(agents: agents, router: router, base: base).run(choice, replacing: phone)
         isPicking = false
         switch outcome {

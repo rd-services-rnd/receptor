@@ -127,7 +127,8 @@ struct GatewayEnrolmentAndRoutesTests {
         let signatureText = String(repeating: "A", count: 85) + "Q"
         #expect(GatewaySignIn.buildChallenge(verifier: verifier) == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
         let started = try GatewaySignIn.start(verifier: verifier, nowMs: 1_000_000)
-        #expect(GatewaySignIn.buildSignInUrl(gatewayBase: "https://mcp.example.test/", started: started) == "https://mcp.example.test/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        #expect(GatewaySignIn.buildSignInUrl(gatewayBase: "https://mcp.example.test/", started: started)
+            == "https://mcp.example.test/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&joinsAgents=true")
         #expect(started.isCurrent(at: 1_000_000 + GatewaySignIn.signInWindowMs - 1))
         #expect(!started.isCurrent(at: 1_000_000 + GatewaySignIn.signInWindowMs))
 
