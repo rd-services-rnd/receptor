@@ -22,6 +22,7 @@ interface RequestState {
   socketOpenedAtMs: number | null;
   pendingBytes: number;
   pendingSinceMs: number;
+  activityDeadlineMs: number;
   wakePushes: CallWakePushes;
 }
 
@@ -78,6 +79,7 @@ export class GatewaySockets {
       socketOpenedAtMs: null,
       pendingBytes: 0,
       pendingSinceMs: now,
+      activityDeadlineMs: 0,
       wakePushes: NO_WAKE_PUSHES,
     } satisfies RequestState);
     return isAwaitingWake
@@ -90,7 +92,30 @@ export class GatewaySockets {
   }
 
   isAwaitingWake(id: string): boolean {
-    return this.ctx.getWebSockets(toRequestTag(id)).some((ws) => this.isAwaitingSocket(ws));
+    return this.findWaitingPushes(id) !== null;
+  }
+
+  findWaitingActivity(nowMs: number) {
+    for (const ws of this.ctx.getWebSockets(GATEWAY_AWAITING_WAKE_TAG)) {
+      const state = parseRequestState(ws.deserializeAttachment(), this.nowMs());
+      const start = state.wakePushes.liveactivity;
+      if (state.isEnded || !state.isAwaitingWake || !start || state.activityDeadlineMs <= nowMs) continue;
+      const id = this.findRequestId(ws);
+      if (id !== null) return { id, sentAtMs: start.atMs, deadlineMs: state.activityDeadlineMs };
+    }
+    return null;
+  }
+
+  findWaitingPushes(id: string): CallWakePushes | null {
+    return this.findWaitingRequest(id)?.wakePushes ?? null;
+  }
+
+  findWaitingRequest(id: string): RequestState | null {
+    for (const ws of this.ctx.getWebSockets(toRequestTag(id))) {
+      const state = parseRequestState(ws.deserializeAttachment(), this.nowMs());
+      if (state.isAwaitingWake && !state.isEnded) return state;
+    }
+    return null;
   }
 
   notifyPhoneAwake(): void {
@@ -104,10 +129,10 @@ export class GatewaySockets {
     }
   }
 
-  recordWakePush(id: string, kind: WakeKind, push: WakePushRecord): void {
+  recordWakePush(id: string, kind: WakeKind, push: WakePushRecord, deadlineMs?: number): void {
     for (const ws of this.ctx.getWebSockets(toRequestTag(id))) {
       const state = parseRequestState(ws.deserializeAttachment(), this.nowMs());
-      if (!state.isEnded) ws.serializeAttachment({ ...state, wakePushes: { ...state.wakePushes, [kind]: push } } satisfies RequestState);
+      if (!state.isEnded) ws.serializeAttachment({ ...state, activityDeadlineMs: deadlineMs ?? state.activityDeadlineMs, wakePushes: { ...state.wakePushes, [kind]: push } } satisfies RequestState);
     }
   }
 
@@ -271,7 +296,7 @@ function isSameDay(aMs: number, bMs: number): boolean {
 }
 
 function parseRequestState(value: unknown, nowMs: number): RequestState {
-  const { purpose, isEnded, isHeadSeen, isAwaitingWake, isWoken, isSent, startedAtMs, firstFrameAtMs, lastFrameAtMs, socketOpenedAtMs, pendingBytes, pendingSinceMs, wakePushes } = isJsonObject(value) ? value : {};
+  const { purpose, isEnded, isHeadSeen, isAwaitingWake, isWoken, isSent, startedAtMs, firstFrameAtMs, lastFrameAtMs, socketOpenedAtMs, pendingBytes, pendingSinceMs, activityDeadlineMs, wakePushes } = isJsonObject(value) ? value : {};
   return {
     purpose: Object.values(GatewayPurpose).find((known) => known === purpose) ?? GatewayPurpose.Request,
     isEnded: isEnded === true,
@@ -285,6 +310,7 @@ function parseRequestState(value: unknown, nowMs: number): RequestState {
     socketOpenedAtMs: typeof socketOpenedAtMs === "number" ? socketOpenedAtMs : null,
     pendingBytes: typeof pendingBytes === "number" ? pendingBytes : 0,
     pendingSinceMs: typeof pendingSinceMs === "number" ? pendingSinceMs : nowMs,
+    activityDeadlineMs: typeof activityDeadlineMs === "number" ? activityDeadlineMs : 0,
     wakePushes: parseCallWakePushes(wakePushes),
   };
 }

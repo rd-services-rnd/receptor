@@ -10,7 +10,16 @@ function findMarked<T extends HTMLElement = HTMLElement>(mark: ApprovalMark, roo
 }
 
 function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => { setTimeout(resolve, ms); });
+  return new Promise((resolve) => {
+    const end = () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", endIfShown);
+      resolve();
+    };
+    const endIfShown = () => { if (!document.hidden) end(); };
+    const timer = setTimeout(end, ms);
+    document.addEventListener("visibilitychange", endIfShown);
+  });
 }
 
 async function askRelay(step: string): Promise<ApprovalCheckReply | "signed-out" | "unanswered"> {
@@ -40,27 +49,19 @@ function show(root: HTMLElement, reply: Extract<ApprovalCheckReply, { kind: "wai
 
 function countDown(root: HTMLElement): (secondsLeft: number) => void {
   const text = findMarked(ApprovalMark.Seconds, root);
+  const number = findMarked(ApprovalMark.Number, root);
   let endsAtMs = Date.now() + Number(text?.getAttribute(ApprovalMark.Seconds) ?? 0) * 1000;
-  const update = () => { if (text) text.textContent = toTimeLeftText(Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000))); };
+  const update = () => {
+    const secondsLeft = Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000));
+    if (text) text.textContent = toTimeLeftText(secondsLeft);
+    if (number && secondsLeft === 0) number.hidden = true;
+  };
   setInterval(update, 1000);
+  document.addEventListener("visibilitychange", update);
   return (secondsLeft) => {
     endsAtMs = Date.now() + secondsLeft * 1000;
     update();
   };
-}
-
-function returnToApp(callback: string): void {
-  const approved = findMarked<HTMLTemplateElement>(ApprovalMark.Approved);
-  const card = document.querySelector("main");
-  if (approved && card) {
-    const page = approved.content;
-    findMarked<HTMLAnchorElement>(ApprovalMark.Return, page)?.setAttribute("href", callback);
-    const title = page.querySelector("h1");
-    document.title = document.title.replace(/^.* · /, `${title?.textContent ?? ""} · `);
-    card.replaceChildren(...card.querySelectorAll(".brand"), page);
-    title?.focus();
-  }
-  location.replace(callback);
 }
 
 async function watchApproval(root: HTMLElement): Promise<void> {
@@ -77,7 +78,6 @@ async function watchApproval(root: HTMLElement): Promise<void> {
       continue;
     }
     if (reply.kind === "moved") return location.replace(reply.location);
-    if (reply.kind === "approved") return returnToApp(reply.callback);
     show(root, reply);
     setSecondsLeft(reply.secondsLeft);
     await wait(Math.max(0, PAUSE_MS - (Date.now() - startedMs)));
@@ -88,5 +88,7 @@ const choice = findMarked(ApprovalMark.Choice);
 if (choice) watchChoice(choice);
 const approval = findMarked(ApprovalMark.Step);
 if (approval) void watchApproval(approval);
+const finish = findMarked<HTMLFormElement>(ApprovalMark.Finish);
+if (finish) finish.requestSubmit(finish.querySelector("button"));
 const back = findMarked<HTMLAnchorElement>(ApprovalMark.Return);
 if (back) location.replace(back.href);
