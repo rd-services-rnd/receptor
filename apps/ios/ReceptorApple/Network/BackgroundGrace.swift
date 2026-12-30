@@ -10,6 +10,7 @@ final class BackgroundGrace {
     static let endMarginMs: Int64 = 1_000
 
     private let budgetMs: Int64?
+    private let endMarginMs: Int64
     private let findTimeLeftMs: @MainActor () -> Int64?
     private let start: Begin
     private let stop: @MainActor (UIBackgroundTaskIdentifier) -> Void
@@ -21,6 +22,7 @@ final class BackgroundGrace {
 
     init(
         budgetMs: Int64? = nil,
+        endMarginMs: Int64 = BackgroundGrace.endMarginMs,
         record: ConnectionRecorder? = nil,
         findTimeLeftMs: @escaping @MainActor () -> Int64? = BackgroundGrace.findTimeLeftMs,
         start: @escaping Begin = { expire in
@@ -31,6 +33,7 @@ final class BackgroundGrace {
         stop: @escaping @MainActor (UIBackgroundTaskIdentifier) -> Void = { UIApplication.shared.endBackgroundTask($0) }
     ) {
         self.budgetMs = budgetMs
+        self.endMarginMs = endMarginMs
         self.record = record
         self.findTimeLeftMs = findTimeLeftMs
         self.start = start
@@ -61,7 +64,7 @@ final class BackgroundGrace {
             return 0
         }
         let stayMs = budgetMs ?? timeLeftMs ?? PushWake.wakeBudgetMs
-        let deadline = startedAt + .milliseconds(budgetMs ?? max(0, stayMs - Self.endMarginMs))
+        let deadline = startedAt + .milliseconds(budgetMs ?? max(0, stayMs - endMarginMs))
         ending = Task {
             do {
                 try await Task.sleep(until: deadline, clock: .continuous)

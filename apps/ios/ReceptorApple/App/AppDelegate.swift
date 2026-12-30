@@ -4,6 +4,7 @@ import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     let launcher: AppLauncher
+    private let liveCards = LiveCards()
 
     override convenience init() {
         self.init(launcher: AppLauncher())
@@ -21,7 +22,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         AppRunTime.recordLaunch()
         ConnectionLog.shared.record(.processStarted(lastStop: .unknown))
         Task.detached(priority: .utility) { SharedReports.deleteLeftovers() }
-        launcher.onStart = {
+        watchLiveCards()
+        launcher.onStart = { [weak self] in
+            self?.sendLiveActivityFacts()
             if SigningTeam.current.canReceivePush {
                 application.registerForRemoteNotifications()
             }
@@ -56,6 +59,31 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         Task { @MainActor in
             completionHandler(await handlePush(userInfo))
         }
+    }
+
+    private func watchLiveCards() {
+        liveCards.onFactsChange = { [weak self] _ in self?.sendLiveActivityFacts() }
+        liveCards.watch(isPushAvailable: SigningTeam.current.canReceivePush) { [launcher] card in
+            Task { await Self.handleStart(card, launcher: launcher) }
+        }
+    }
+
+    private func sendLiveActivityFacts() {
+        guard let wake = launcher.assembly?.wake else {
+            return
+        }
+        Task { [facts = liveCards.facts] in await wake.handleLiveActivities(facts) }
+    }
+
+    private static func handleStart(_ card: StartedCard, launcher: AppLauncher) async {
+        launcher.startIfReady()
+        guard let assembly = launcher.assembly else {
+            AppLog.record(.wakeCardBeforeUnlock)
+            await WakeCards.remove(card)
+            return
+        }
+        await assembly.wakeCards.handleStart(card)
+        assembly.problems.checkSoon()
     }
 
     private func handlePush(_ userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {

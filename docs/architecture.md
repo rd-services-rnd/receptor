@@ -85,6 +85,8 @@ iOS doesn't let an app control other apps, read their notifications or run downl
 
 iOS also stops apps in the background. When a request arrives for a sleeping iPhone, the relay sends a silent push notification through Apple. Receptor wakes, connects, answers and goes back to sleep. That's why an iPhone always needs the relay.
 
+Receptor can also be woken by starting a Live Activity, a card on the Lock Screen. iOS gives Receptor a separate token for this, and Receptor registers it with the relay. The card says that an AI app is waiting, then names the app and the ability it uses. It never shows the question, the command or a result. A start goes through the same steps as any other wake and grants nothing. The card goes when the connection closes, when Receptor opens or when the owner pauses it. If the start arrives after the relay has given up, Receptor removes the card and doesn't connect.
+
 The owner can turn on subject search and text search separately in Photos. Each switch needs Face ID to turn on. Apple Vision classifies local previews with `ClassifyImageRequest` and reads text with `RecognizeTextRequest`. Only background text indexing can download images from iCloud, over unmetered Wi-Fi. Receptor registers a `BGProcessingTask` at launch so iOS can run the indexer while the phone charges.
 
 The private SQLite index stays out of backups. Its `completeUntilFirstUserAuthentication` protection lets indexing continue with the screen locked after the first unlock. Receptor saves pending deletions before removing data and retries unfinished work after a restart.

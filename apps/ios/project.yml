@@ -53,6 +53,7 @@ targets:
         INFOPLIST_KEY_NSMotionUsageDescription: AI apps you connect can read your steps and movement only if you share them.
         INFOPLIST_KEY_NSHealthShareUsageDescription: Receptor shows your averages and trends. It also sends the types you allow, such as steps, workouts, sleep, heart rate, blood pressure, blood glucose, weight and nutrition, to the AI service you connect, so it can answer your health and fitness questions.
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: Receptor adds weight, body fat, workouts and nutrition that your AI service asks to add, only when you approve each request.
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_UIFileSharingEnabled: YES
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
         CODE_SIGN_ENTITLEMENTS: ReceptorApple/Receptor.entitlements
@@ -89,6 +90,9 @@ targets:
       - path: ReceptorApple/Storage/SigningTeam.swift
       - path: ReceptorApple/Storage/StorageFolder.swift
       - path: ReceptorApple/Storage/AppLog.swift
+      - path: ReceptorApple/WakeCard/WakeAttributes.swift
+      - path: ReceptorApple/UI/Common/AbilitySymbol.swift
+      - path: ReceptorApple/UI/Common/DeviceWord.swift
       - path: ReceptorApple/UI/Common/PastDay.swift
       - path: ReceptorApple/UI/Common/TimeText.swift
       - path: ReceptorApple/UI/Mark/ReceptorMark.swift

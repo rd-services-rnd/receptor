@@ -34,6 +34,21 @@ struct BackgroundGraceTests {
         #expect(system.ended.count == 1)
     }
 
+    @Test func theCardsHoldLastsForAllTheTimeSoTheCardCanEnd() async throws {
+        let system = System()
+        let cardHold = BackgroundGrace(
+            endMarginMs: 0,
+            findTimeLeftMs: { 1_200 },
+            start: { _ in UIBackgroundTaskIdentifier(rawValue: 1) },
+            stop: { system.ended.append($0) }
+        )
+        #expect(cardHold.begin {} == 1_200)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(system.ended.isEmpty)
+        try await Task.sleep(for: .milliseconds(1_200))
+        #expect(system.ended.count == 1)
+    }
+
     @Test func oldExpiryCannotEndANewTaskOrAnOverlappingWake() {
         let system = System()
         let scene = system.grace()

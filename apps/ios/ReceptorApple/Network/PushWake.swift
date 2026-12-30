@@ -168,6 +168,10 @@ final class PushWake {
         BackgroundGrace(budgetMs: wakeBudgetMs, record: ConnectionLog.shared.record)
     }
 
+    static func buildStartHold() -> BackgroundGrace {
+        BackgroundGrace(record: ConnectionLog.shared.record)
+    }
+
     func recordReceived(_ signal: PushWakeSignal, sentAtMs: Int64?) {
         let receipt = PushReceiptReading.read(
             signal, sentAtMs: sentAtMs, receivedAtMs: SystemClock().nowMs(), areLiveActivitiesOn: liveActivities.isAllowed
@@ -178,7 +182,7 @@ final class PushWake {
 
     func answer(_ signal: PushWakeSignal, hold: BackgroundGrace = PushWake.buildHold()) async -> PushWakeOutcome? {
         let receivedAt = ContinuousClock.now
-        hold.begin { [weak self, key = ObjectIdentifier(hold)] in
+        let budgetMs = hold.begin { [weak self, key = ObjectIdentifier(hold)] in
             AppLog.record(.pushWakeOutOfTime)
             guard let self else { return }
             self.waiters.expire(key) { self.expireBackgroundBudget() }
@@ -193,7 +197,7 @@ final class PushWake {
                     waiters.finish(signal.wakeId, outcome: .noData)
                     return
                 }
-                let remainingMs = max(0, Self.wakeBudgetMs - receivedAt.elapsedMs)
+                let remainingMs = max(0, budgetMs - receivedAt.elapsedMs)
                 await address.driver.handleReceivedPush(signal, budgetMs: remainingMs, receivedAt: receivedAt)
             }
         }

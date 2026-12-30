@@ -8,6 +8,8 @@ struct ReadyCommand: Sendable {
     let run: @Sendable () async -> CommandOutcome
 }
 
+typealias AbilityUseHandler = @Sendable (_ ability: IosAbility, _ connectionId: String) -> Void
+
 struct CommandFlow: Sendable {
     let ownerStore: FileOwnerStore
     let audit: AuditLog
@@ -17,6 +19,7 @@ struct CommandFlow: Sendable {
     let changes: any ChangeProviding
     let asker: any OwnerAsking
     let deviceNoun: String
+    var onUse: AbilityUseHandler = { _, _ in }
 
     func decideAndRun(_ call: IosCommandCall, line: String, caller: CommandCaller) async -> CommandResult {
         let decision = decide(call, caller: caller)
@@ -41,7 +44,11 @@ struct CommandFlow: Sendable {
         }
         return switch await provider.prepare(call, caller: caller) {
         case .refused(let outcome): .refused(outcome)
-        case .ready(let subject, let run): .ready(ReadyCommand(subject: subject, change: nil, run: run), items: [])
+        case .ready(let subject, let run):
+            .ready(ReadyCommand(subject: subject, change: nil) {
+                handleUse(call, caller: caller)
+                return await run()
+            }, items: [])
         }
     }
 
@@ -57,7 +64,14 @@ struct CommandFlow: Sendable {
         guard let provider = providers[call.command] else {
             return .refused(Reasons.fail(.unavailable, "Receptor can't run \(call.command.name) on this \(deviceNoun) yet."))
         }
+        handleUse(call, caller: caller)
         return await provider.run(call, caller: caller)
+    }
+
+    private func handleUse(_ call: IosCommandCall, caller: CommandCaller) {
+        if let ability = call.ability {
+            onUse(ability, caller.connectionId)
+        }
     }
 
     func record(_ call: IosCommandCall, line: String, caller: CommandCaller, result: CommandResult) {
@@ -89,7 +103,9 @@ struct CommandFlow: Sendable {
             let outcome = try await ChangeFlow.run(change) { preview in
                 await asker.ask(buildQuestion(call, line: line, change: preview), caller: caller)
             } findRefusal: {
-                findRefusal(call, caller: caller)
+                let refusal = findRefusal(call, caller: caller)
+                if refusal == nil { handleUse(call, caller: caller) }
+                return refusal
             }
             return CommandResult(outcome, item: item)
         } catch {
@@ -119,6 +135,7 @@ struct CommandFlow: Sendable {
         do {
             let change = try await changes.prepare(call, caller: caller)
             return .ready(ReadyCommand(subject: nil, change: change.preview) {
+                handleUse(call, caller: caller)
                 do {
                     return try await change.commit()
                 } catch {
