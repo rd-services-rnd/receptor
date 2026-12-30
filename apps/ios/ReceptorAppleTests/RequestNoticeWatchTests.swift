@@ -85,14 +85,24 @@ struct RequestNoticeWatchTests {
         #expect(notices.posted == ["left"])
     }
 
-    @Test func leavingBeforeTheWaitEndsAnnouncesItOnce() async throws {
+    @Test(arguments: [true, false])
+    func aRequestAroundTheMomentOfLeavingIsAnnouncedOnce(arrivesFirst: Bool) async throws {
         let notices = Notices()
+        notices.isInFront = arrivesFirst
+        let centre = NotificationCenter()
         let watch = notices.buildWatch(presentGraceMs: 40)
-        watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "early"))
-        await watch.announce()
+        watch.watchLeaving(centre: centre)
+        let steps = [
+            { watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "close")) },
+            {
+                notices.isInFront = false
+                centre.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            },
+        ]
+        for step in arrivesFirst ? steps : steps.reversed() { step() }
 
-        try await Task.sleep(for: .milliseconds(120))
-        #expect(notices.posted == ["early"])
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(notices.posted == ["close"])
     }
 
     @Test func aRequestAnnouncedWhileUnseenIsNotAnnouncedAgainOnLeaving() async throws {
