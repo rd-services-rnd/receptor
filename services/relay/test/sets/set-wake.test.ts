@@ -1,22 +1,11 @@
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WAKE_TIMEOUT_MS, WakeKind } from "../../src/phone/push-token.ts";
 import { SET_SUPPORT, SET_VERSION } from "../../src/sets/set-phone.ts";
 import { isJsonObject } from "../../src/shared/logic.ts";
-import { namespace } from "../support/gateway-world.ts";
 import { checkoutPhone } from "../support/agent-sign-in.ts";
-import { ids, OWNER, signedIn } from "../support/set-world.ts";
-import { setupWakeWorld } from "../support/wake-world.ts";
-
-async function sleepingMember(t: TestContext, expires = 900, hasIosToken = true) {
-  const world = await signedIn(2, expires);
-  const { env } = world;
-  const phones = env.PHONE;
-  const wake = await setupWakeWorld({ phoneId: ids[1], sets: env, hasIosToken });
-  t.after(wake.restore);
-  env.PHONE = namespace(id => id === ids[1] ? wake.phoneObj : phones.get(phones.idFromName(id))) as typeof phones;
-  return { ...world, ...wake };
-}
+import { ids, OWNER } from "../support/set-world.ts";
+import { sleepingMember } from "../support/sleeping-member.ts";
 
 test("only the selected sleeping member wakes and serves the set request on a capable socket", async t => {
   const { exec, frames, clock, pushes, connectPhone, phoneObj } = await sleepingMember(t);
