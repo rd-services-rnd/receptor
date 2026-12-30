@@ -441,6 +441,12 @@ export class PhoneDO extends DurableObject<Env> {
     if (await this.findOwner() !== accountId) return null;
     const seen = parseStoredPhoneSeen(await this.ctx.storage.get<unknown>(StorageKey.Seen));
     const choice = picker && await this.ctx.storage.get<unknown>(StorageKey.Picker);
-    return { ...buildPhoneStatus(seen, choice, this.sockets.hasOpen(), this.nowMs()), refusals: await this.refusals.getAll(), agentsToDrop: this.revokes.count() };
+    const isConnected = this.sockets.hasOpen();
+    return {
+      ...buildPhoneStatus(seen, choice, isConnected, this.nowMs()),
+      ...(!isConnected && this.canWake() && { isAsleep: true }),
+      refusals: await this.refusals.getAll(),
+      agentsToDrop: this.revokes.count(),
+    };
   }
 }

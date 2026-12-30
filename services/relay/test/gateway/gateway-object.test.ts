@@ -88,12 +88,12 @@ test("a request's Close frame is answered, even before its end, and a lost reque
   assert.deepEqual(phone.sent, [id, other].map((ended) => JSON.stringify({ t: "cancel", id: ended })));
 });
 
-test("a request to a phone that is offline is closed at once", async () => {
+test("a request to a phone that is offline is closed at once as never sent", async () => {
   const { object, sockets } = setUp(false);
   await object.fetch(upgrade(id));
   const [request] = sockets();
   await object.webSocketMessage(request as unknown as WebSocket, req(id));
-  assert.deepEqual(request.closed, [[GatewayClose.PhoneOffline, "offline"]]);
+  assert.deepEqual(request.closed, [[GatewayClose.NotSent, "offline"]]);
 });
 
 test("a request frame that names another request is not passed on", async () => {
@@ -105,12 +105,13 @@ test("a request frame that names another request is not passed on", async () => 
   assert.deepEqual(request.closed, [[GatewayClose.WrongRequest, "wrong request"]]);
 });
 
-test("the phone's socket closing closes every open request", async () => {
+test("the phone's socket closing closes every open request, and tells a sent one from one that was never sent", async () => {
   const { object, phone, sockets } = setUp();
   await object.fetch(upgrade(id));
   await object.fetch(upgrade(other));
+  await object.webSocketMessage(sockets()[0] as unknown as WebSocket, req(id));
   await object.webSocketClose(phone as unknown as WebSocket);
-  assert.deepEqual(sockets().map((s) => s.closed), [[[GatewayClose.PhoneOffline, "offline"]], [[GatewayClose.PhoneOffline, "offline"]]]);
+  assert.deepEqual(sockets().map((s) => s.closed), [[[GatewayClose.PhoneOffline, "offline"]], [[GatewayClose.NotSent, "offline"]]]);
 });
 
 test("an unknown phone or a bad request id gets no socket", async () => {
@@ -269,5 +270,5 @@ test("a credit for a request that has ended is not passed on, and the phone goin
   await offline.object.fetch(upgrade(id));
   const [offlineRequest] = offline.sockets();
   await offline.object.webSocketMessage(offlineRequest as unknown as WebSocket, credit(id));
-  assert.deepEqual(offlineRequest.closed, [[GatewayClose.PhoneOffline, "offline"]]);
+  assert.deepEqual(offlineRequest.closed, [[GatewayClose.NotSent, "offline"]]);
 });

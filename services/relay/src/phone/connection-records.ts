@@ -92,6 +92,7 @@ export enum RelayEnd {
   Timeout = "timeout",
   Closed = "closed",
   Offline = "offline",
+  NotSent = "not-sent",
   WakeTimeout = "wake-timeout",
   CallerLeft = "caller-left",
 }

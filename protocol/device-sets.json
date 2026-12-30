@@ -6,7 +6,8 @@
     "optional": ["last_seen"],
     "statuses": ["online", "asleep", "offline", "waiting_approval", "signed_out", "update_needed"]
   },
-  "failures": { "device-offline": "UNAVAILABLE", "device-signed-out": "UNAVAILABLE", "wake_timeout": "UNAVAILABLE", "over_limit": "UNAVAILABLE" },
+  "failures": { "device-offline": "UNAVAILABLE", "device-signed-out": "UNAVAILABLE", "wake_timeout": "UNAVAILABLE", "outcome_unknown": "TIMEOUT", "over_limit": "UNAVAILABLE" },
+  "adviceField": "advice",
   "gateway": {
     "platformHeader": "receptor-platform",
     "connectionRefField": "connection_ref",
