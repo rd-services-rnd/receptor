@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -58,20 +59,22 @@ import receptor.core.abilities.GrantKind
 import receptor.core.cli.health.HealthDayNotes
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
+import receptor.core.connect.DaysCheck
 import receptor.core.connect.FirstQuestion
 import receptor.core.connect.QuestionStep
 
 private val cameraFolder: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:DCIM/Camera")
+
+private val enoughDaysSaver = Saver<DaysCheck?, Boolean>(save = { days -> days?.hasEnough?.takeIf { it } }, restore = { DaysCheck(0, it) })
 
 @Composable
 internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, content: @Composable () -> Unit) {
     val resumed = rememberResumeCount()
     val question = remember(tick, resumed) { findPendingQuestion(app) }
     val hasAccess = remember(tick, resumed, question) { SignInOffer.find(app) != null }
-    var hasEnough by rememberSaveable(question) { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(resumed) { if (hasEnough == false) hasEnough = null }
+    var days by rememberSaveable(question, stateSaver = enoughDaysSaver) { mutableStateOf(null) }
     val agent = (step as? ConnectStep.AddClient)?.client ?: ConnectClient.OTHER
-    val stage = QuestionStep.decide(question, hasAccess, hasEnough)
+    val stage = QuestionStep.decide(question, hasAccess, days, resumed)
     if (stage == QuestionStep.READY || question == null) return content()
 
     fun ask(next: FirstQuestion) {
@@ -87,10 +90,11 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
             else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, agent.agentName, up, ::ask)
         }
         QuestionStep.CHECK_DAYS -> {
-            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question) {
-                hasEnough = BrokerLog.catchAndRecordFailureRethrowingCancellation("Recent days could not be counted") {
+            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
+                val hasEnough = BrokerLog.catchAndRecordFailureRethrowingCancellation("Recent days could not be counted") {
                     hasEnoughDays(app, question.healthType.orEmpty())
                 }.getOrDefault(true)
+                days = DaysCheck(resumed, hasEnough)
             }
             DecisionPage(stringResource(R.string.setup_days_checking_title), up, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
         }

@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class QuestionStepTest {
-    private fun decide(question: FirstQuestion?, hasAccess: Boolean = false, hasEnoughDays: Boolean? = null) =
-        QuestionStep.decide(question, hasAccess, hasEnoughDays)
+    private fun decide(question: FirstQuestion?, hasAccess: Boolean = false, hasEnoughDays: Boolean? = null, visit: Int = 1) =
+        QuestionStep.decide(question, hasAccess, hasEnoughDays?.let { DaysCheck(1, it) }, visit)
 
     @Test fun `no question, or help choosing one, needs nothing turned on`() {
         assertEquals(QuestionStep.READY, decide(null))
@@ -26,6 +26,11 @@ class QuestionStepTest {
         assertEquals(QuestionStep.CHECK_DAYS, decide(FirstQuestion.RECENT_STEPS, hasAccess = true))
         assertEquals(QuestionStep.TOO_FEW_DAYS, decide(FirstQuestion.RECENT_STEPS, hasAccess = true, hasEnoughDays = false))
         assertEquals(QuestionStep.READY, decide(FirstQuestion.RECENT_STEPS, hasAccess = true, hasEnoughDays = true))
+    }
+
+    @Test fun `too few days are counted again when the owner comes back, and enough days are not`() {
+        assertEquals(QuestionStep.CHECK_DAYS, decide(FirstQuestion.RECENT_STEPS, hasAccess = true, hasEnoughDays = false, visit = 2))
+        assertEquals(QuestionStep.READY, decide(FirstQuestion.RECENT_STEPS, hasAccess = true, hasEnoughDays = true, visit = 2))
     }
 
     @Test fun `access taken away again is asked for again`() {
