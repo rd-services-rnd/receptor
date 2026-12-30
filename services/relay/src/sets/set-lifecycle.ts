@@ -131,15 +131,23 @@ export class SetLifecycle extends StoredSet {
     return true;
   }
 
-  async compareWithPhone(account: string, phoneId: string, { connections, askedAtMs }: PhoneListing): Promise<void> {
+  async compareWithPhone(account: string, phoneId: string, { connections, askedAtMs }: PhoneListing): Promise<string | null> {
     const entry = this.findEntry();
     const member = entry?.members.find((item) => item.phoneId === phoneId);
-    if (!member?.connectionRef || entry?.account !== account) return;
+    if (!member?.connectionRef || entry?.account !== account) return null;
     const listed = connections.find(({ ref }) => ref === member.connectionRef);
-    if (listed) return this.savePhoneFacts(listed);
-    if (this.isFlowOpen() || !isGrantRef(member.connectionRef) || member.joinedAtMs >= askedAtMs) return;
+    if (listed) {
+      this.savePhoneFacts(listed);
+      return this.isCollected(entry) ? listed.ref : null;
+    }
+    if (this.isFlowOpen() || !isGrantRef(member.connectionRef) || member.joinedAtMs >= askedAtMs) return null;
     console.warn("Dropped a connection its phone had ended");
     await this.dropMemberEndedOnPhone(account, phoneId, member.connectionRef);
+    return null;
+  }
+
+  private isCollected({ signIns }: SetEntry): boolean {
+    return this.getRecord().phase === SetPhase.SignedIn && !this.isFlowOpen() && signIns.every(isComplete);
   }
 
   private savePhoneFacts(facts: PhoneFacts): void {

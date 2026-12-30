@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ApiPath } from "../../src/api/owner-api.ts";
-import { ids, OWNER, signedIn } from "../support/set-world.ts";
+import { ids, OWNER, setWorld, signedIn } from "../support/set-world.ts";
 
 test("authenticated set requests respect the body limit before dispatch", async () => {
   const { mcp, frames } = await signedIn(1);
@@ -134,6 +134,38 @@ test("only the owning socket can end a matching membership", async () => {
   await phone.webSocketMessage(socket as WebSocket, message);
   assert.equal((await send("ping")).status, 401);
   assert.deepEqual(await env.OWNER.get(env.OWNER.idFromName("user_owner1")).listAgentSets(), []);
+});
+
+test("a phone is told an agent is ready only once the agent has collected its sign-in", async () => {
+  const { PhoneDO, fixture } = await import("../support/durable-objects.ts");
+  const { env, stores } = await signedIn(1);
+  const sent: { t: string; id?: string; ref?: string }[] = [];
+  const socket = { tags: ["phone", "device-set-v1"], readyState: WebSocket.OPEN, send: (text: string) => sent.push(JSON.parse(text)) };
+  const phone = new PhoneDO(fixture({ id: ids[0], owner: OWNER }, [socket]).ctx, env);
+  const ref = "agent" + ids[0];
+  async function listConnections() {
+    await phone.askForConnections();
+    const { id } = sent.pop()!;
+    const answer = [{ t: "head", id, status: 200, headers: {} }, { t: "chunk", id, data: JSON.stringify({ connections: [{ ref }] }) }, { t: "end", id }];
+    for (const frame of answer) await phone.webSocketMessage(socket as unknown as WebSocket, JSON.stringify(frame));
+    return sent.splice(0);
+  }
+  assert.deepEqual(await listConnections(), [{ t: "connection_ready", ref }]);
+  const [store] = stores.values();
+  const [signIn] = store.rows.get("sign_ins");
+  store.rows.set("sign_ins", [signIn, { ...signIn, stage: "approved", grant: null }]);
+  assert.deepEqual(await listConnections(), []);
+  store.rows.set("sign_ins", [signIn]);
+  assert.deepEqual(await listConnections(), [{ t: "connection_ready", ref }]);
+});
+
+test("an agent still gets its sign-in when its phone can't be told", async () => {
+  const { approveAll, exchange, state } = await setWorld();
+  const code = await approveAll();
+  state.offline.add(ids[0]);
+  const response = await exchange(code);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).token_type, "Bearer");
 });
 
 test("opening the sign-in page or reading the dashboard ends nothing", async () => {

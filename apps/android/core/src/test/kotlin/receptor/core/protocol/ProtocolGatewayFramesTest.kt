@@ -75,11 +75,12 @@ class ProtocolGatewayFramesTest {
         assertEquals(frames.keys, GatewayFrameType.entries.map { it.wireName }.toSet())
     }
 
-    @Test fun theOptionalFieldsOfTheFramesAreTheByteCountOfARequestBodyTheFailureOfAReplyAndTheAccountOfAPhone() {
-        assertEquals(setOf("bodyBytes", "failed", "account"), frames.keys.flatMap(::listOptionalFields).toSet())
+    @Test fun theOptionalFieldsOfTheFramesAreTheByteCountOfARequestBodyTheFailureOfAReplyTheAccountOfAPhoneAndThePromiseToSayWhenAConnectionIsReady() {
+        assertEquals(setOf("bodyBytes", "failed", "account", "connectionReady"), frames.keys.flatMap(::listOptionalFields).toSet())
         assertEquals(listOf(GatewayInput.BODY_BYTES_FIELD), listOptionalFields("req"))
         assertEquals(listOf(GatewayReply.END_FAILED_FIELD), listOptionalFields("end"))
         assertEquals(listOf(GatewayInput.ACCOUNT_FIELD), listOptionalFields("owner"))
+        assertEquals(listOf(GatewayInput.ROUTE_READY_FIELD), listOptionalFields("route"))
     }
 
     private fun listPinnedOptionalValues(type: String): Map<String, JsonElement> =
@@ -181,7 +182,7 @@ class ProtocolGatewayFramesTest {
     }
 
     @Test fun theFramesThePhoneReadsAreExactlyTheFramesTheProtocolFileSaysTheRelaySendsWithTheirFields() {
-        val handled = setOf<KClass<out GatewayInput>>(GatewayInput.Request::class, GatewayInput.Cancel::class, GatewayInput.Credit::class, GatewayInput.UsageLimit::class, GatewayInput.Route::class, GatewayInput.Owner::class)
+        val handled = setOf<KClass<out GatewayInput>>(GatewayInput.Request::class, GatewayInput.Cancel::class, GatewayInput.Credit::class, GatewayInput.UsageLimit::class, GatewayInput.Route::class, GatewayInput.Owner::class, GatewayInput.ConnectionReady::class)
         listFrameTypesFrom("relay").forEach { type ->
             assertTrue(parseFrame(buildFrameWithout(type, missing = null))::class in handled, "the $type frame is not handled by the phone")
             listFields(type).forEach { field ->

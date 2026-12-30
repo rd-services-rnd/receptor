@@ -10,6 +10,7 @@ enum class GatewayFrameType(val wireName: String) {
     LIMIT("limit"),
     ROUTE("route"),
     OWNER("owner"),
+    CONNECTION_READY("connection_ready"),
     CONNECTION_ENDED("connection_ended"),
     ;
 

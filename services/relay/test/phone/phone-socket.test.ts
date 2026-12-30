@@ -79,7 +79,7 @@ test("a phone on a gateway is told its routing prefix as soon as its socket is a
   const request = new Request("https://api.example.test/v1/phone", { headers: { Upgrade: "websocket", Authorization: authorization } });
   await withSocketPair(async ({ server }) => {
     await phone.fetch(request);
-    assert.deepEqual(readSent(server), [{ t: "route", prefix: `${id}.${await buildRouteTag(id, env.GATEWAY_ROUTE_KEY)}.` }, { t: "owner", linked: false }]);
+    assert.deepEqual(readSent(server), [{ t: "route", prefix: `${id}.${await buildRouteTag(id, env.GATEWAY_ROUTE_KEY)}.`, connectionReady: true }, { t: "owner", linked: false }]);
   });
 });
 

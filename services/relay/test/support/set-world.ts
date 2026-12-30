@@ -19,6 +19,7 @@ export async function setWorld(phones = ids) {
   const { env } = await buildWorld();
   const state = { successor: "", tokenStatus: 200, named: true, lastSeenMs: null as number | null, refusal: "", pairingClosed: false, cut: false, isJson: false, isWaiting: false, matchNumber: "42", report: false as boolean | undefined, status: 200, headers: {} as Record<string, string>, padding: "", answers: [] as string[], expires: 900, offline: new Set<string>(), over: false };
   const frames: { id: string; frame: Frame }[] = [];
+  const asked: string[] = [];
   const endings: { id: string; ref: string; kind: string }[] = [];
   const locations = new Map<string, string>();
   const stores = new Map<string, ReturnType<typeof fixture>>();
@@ -41,7 +42,7 @@ export async function setWorld(phones = ids) {
     queueEnding: (ref: string, kind: string) => { endings.push({ id, ref, kind }); return true; },
     queueOwnerEnding: (_account: string, ref: string, kind: string) => { endings.push({ id, ref, kind }); return true; },
     waitForEnding: () => state.offline.has(id) ? "offline" : "done",
-    askForConnections: () => {},
+    askForConnections: async () => { if (state.offline.has(id)) throw new Error("The phone could not be asked"); asked.push(id); },
     issueNarrowSeq: () => ({ kind: "seq", seq: 12345 }),
     findPhoneStatus: (_account: string, picker: boolean) => {
       const headers = new Headers();
@@ -147,7 +148,7 @@ export async function setWorld(phones = ids) {
       grant_type: "authorization_code", client_id: client, redirect_uri: redirect, code_verifier: verifier, code, ...extra,
     }) }), env);
   }
-  return { env, state, frames, endings, locations, stores, secret, start, get, begin, press, check, moveOn, finish, readCode, approveAll, exchange };
+  return { env, state, frames, endings, asked, locations, stores, secret, start, get, begin, press, check, moveOn, finish, readCode, approveAll, exchange };
 }
 
 export async function signedIn(count = 2, expires = 900, phones = ids) {

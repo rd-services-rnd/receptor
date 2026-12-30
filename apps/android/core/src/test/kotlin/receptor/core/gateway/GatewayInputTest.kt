@@ -99,6 +99,7 @@ class GatewayInputTest {
     @Test fun `a route frame carries the routing prefix of the phone's tokens`() {
         val prefix = "0123456789ab.${"c".repeat(32)}."
         assertEquals(GatewayInput.Route(GatewayRoute.parse(prefix)!!), parse("""{"t":"route","prefix":"$prefix"}"""))
+        assertEquals(GatewayInput.Route(GatewayRoute.parse(prefix)!!, reportsReady = true), parse("""{"t":"route","prefix":"$prefix","connectionReady":true}"""))
         for (bad in listOf("", "0123456789ab.", "0123456789ab.${"c".repeat(32)}", "0123456789AB.${"c".repeat(32)}.", "../${"c".repeat(40)}.")) {
             assertEquals(GatewayInput.Invalid, parse("""{"t":"route","prefix":"$bad"}"""), bad)
         }

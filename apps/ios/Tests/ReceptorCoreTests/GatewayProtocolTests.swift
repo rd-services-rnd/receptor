@@ -77,9 +77,10 @@ struct GatewayProtocolTests {
     func optionalFieldsAndPinnedValuesMatchProtocol() throws {
         let document = try loadRelayDocument()
         let allOptional = Set(document.gateway.frames.values.flatMap { $0.optionalFields ?? [] })
-        #expect(allOptional == Set(["account", "bodyBytes", "failed"]))
+        #expect(allOptional == Set(["account", "bodyBytes", "connectionReady", "failed"]))
         #expect(document.gateway.frames["req"]?.optionalFields == [GatewayInput.bodyBytesField])
         #expect(document.gateway.frames["owner"]?.optionalFields == [GatewaySignIn.accountKey])
+        #expect(document.gateway.frames["route"]?.optionalFields == [GatewayConstants.routeReadyField])
         #expect(document.gateway.frames["end"]?.optionalFields == [GatewayReply.endFailedField])
 
         let framesWithPinned = document.gateway.frames.filter { !($0.value.optionalFieldValues ?? [:]).isEmpty }

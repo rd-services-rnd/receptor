@@ -314,7 +314,7 @@ class HostedLink(
     private fun handleInput(ws: WebSocketSession, input: GatewayInput, phone: EnrolledPhone) {
         val send: suspend (GatewayFrame) -> Unit = { ws.send(it.toWebSocketFrame()) }
         when (input) {
-            GatewayInput.Ignored, GatewayInput.Invalid -> Unit
+            GatewayInput.Ignored, GatewayInput.Invalid, is GatewayInput.ConnectionReady -> Unit
             is GatewayInput.Request -> gateway.start(input, phone, send)
             is GatewayInput.AwaitsBody -> gateway.holdUntilBody(input, send)
             is GatewayInput.Body -> gateway.startWithBody(input, phone, send)
