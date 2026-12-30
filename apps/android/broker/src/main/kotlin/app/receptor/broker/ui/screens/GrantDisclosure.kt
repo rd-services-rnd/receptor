@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantStepText
+import app.receptor.broker.health.HealthRecordTypes
 import app.receptor.broker.R
 import app.receptor.uikit.sheet.ConfirmSheet
 import app.receptor.uikit.sheet.SheetAction
@@ -36,7 +37,7 @@ private fun findDisclosure(app: BrokerApp, provider: Standard): String? {
 
 internal fun disclosureLines(step: GrantStep, chosen: Set<AbilityId>): List<Int> = when (step.kind) {
     GrantKind.NOTIFICATION_ACCESS -> listOf(notificationAccessLine(chosen))
-    GrantKind.HEALTH_CONNECT -> listOf(R.string.disclosure_health)
+    GrantKind.HEALTH_CONNECT -> listOf(if (HealthRecordTypes.isReadingOnly(step.permissions)) R.string.disclosure_health_read else R.string.disclosure_health)
     GrantKind.ACCESSIBILITY, GrantKind.TEXTS_PERMISSIONS -> emptyList()
     GrantKind.USAGE_ACCESS -> listOf(R.string.disclosure_usage)
     GrantKind.SHELL_ALL_FILES -> listOf(R.string.disclosure_files)

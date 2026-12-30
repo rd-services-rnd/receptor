@@ -27,6 +27,13 @@ class ConnectFlowTest {
         }
     }
 
+    @Test fun `trying again after turning down another app connects that app, not the one first chosen`() {
+        val step = ConnectStep.AddClient(ConnectClient.CLAUDE, isOnComputer = true)
+        assertEquals(step.copy(client = ConnectClient.CHATGPT, isReconnect = true), step.toTryAgain("ChatGPT"))
+        assertEquals(step.copy(isReconnect = true), step.toTryAgain("Claude"))
+        assertEquals(step.copy(isReconnect = true), step.toTryAgain("An unknown app"))
+    }
+
     @Test fun withoutAReceptorAddressEveryClientSetsOneUpFirst() {
         assertEquals(
             ConnectClient.entries.map { ConnectStep.SetUpAddress(it) },

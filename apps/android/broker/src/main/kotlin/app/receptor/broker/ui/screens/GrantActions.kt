@@ -87,9 +87,9 @@ internal class GrantActions(
         openIntentOrAppInfo(context, pages.first(), *pages.drop(1).toTypedArray())
     }
 
-    fun requestNotifications() {
+    fun requestNotifications(isDisclosed: Boolean = false) {
         val step = GrantStep(GrantKind.RUNTIME_PERMISSIONS, listOf(AskablePermissions.POST_NOTIFICATIONS))
-        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step, false) else request(step)
+        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step, isDisclosed) else request(step, isDisclosed)
     }
 
     fun canGuideAgain(kind: GrantKind): Boolean = kind.shouldGuide(wasTried = true, app.installSource)

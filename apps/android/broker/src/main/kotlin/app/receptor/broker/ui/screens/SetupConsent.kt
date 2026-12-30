@@ -1,10 +1,9 @@
 package app.receptor.broker.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,30 +16,18 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.LearnMore
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
-import app.receptor.uikit.page.Card
-import app.receptor.uikit.page.Gap
-import app.receptor.uikit.theme.Glyphs
-import app.receptor.uikit.theme.Icon
+import app.receptor.uikit.page.Para
 import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
-internal fun SetupConsent(onUp: (() -> Unit)?, onContinue: () -> Unit) {
-    SetupPage(stringResource(R.string.setup_consent_title), onUp, buttons = {
+internal fun SetupConsent(isWithoutAccount: Boolean, onUp: (() -> Unit)?, onContinue: () -> Unit) {
+    ShortPage(stringResource(if (isWithoutAccount) R.string.setup_consent_without_account else R.string.setup_consent_title), onUp, actions = {
         ConsentAgreement()
         FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
     }) {
-        Gap(Dimens.labelGap)
-        ConsentStatements()
-        Gap(Dimens.inset)
-        OwnerControls()
+        Para(stringResource(R.string.setup_consent_scope))
+        LearnMore(stringResource(R.string.setup_welcome_more))
     }
-}
-
-@Composable
-internal fun ConsentStatements() {
-    ConsentStatement(Glyphs.eye, stringResource(R.string.setup_consent_access))
-    Gap(Dimens.itemGap)
-    ConsentStatement(Glyphs.upRight, stringResource(R.string.setup_consent_sharing))
 }
 
 @Composable
@@ -52,33 +39,6 @@ internal fun ConsentAgreement() {
         ),
         style = ReceptorTheme.type.small,
         color = ReceptorTheme.colors.text2,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.unit),
     )
-}
-
-@Composable
-private fun OwnerControls() {
-    val controls = listOf(
-        R.string.setup_this_phone to R.string.setup_welcome_phone,
-        R.string.setup_each_agent to R.string.setup_welcome_agent,
-        R.string.setup_activity_pause to R.string.setup_welcome_activity,
-    )
-    Card {
-        controls.forEachIndexed { index, (title, body) ->
-            if (index > 0) Gap(Dimens.itemGap)
-            Column {
-                Text(stringResource(title), style = ReceptorTheme.type.bodyMedium, color = ReceptorTheme.colors.text)
-                Text(stringResource(body), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
-            }
-        }
-    }
-    LearnMore(stringResource(R.string.setup_welcome_more))
-}
-
-@Composable
-internal fun ConsentStatement(icon: Int, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.itemGap)) {
-        Icon(icon)
-        Text(text, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)
-    }
 }

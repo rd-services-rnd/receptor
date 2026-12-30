@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
@@ -17,11 +18,14 @@ import receptor.core.connect.ConnectStep
 @Composable
 internal fun OtherWays(app: BrokerApp, nav: Nav) {
     val ownServerHost = app.relayChoice.findOwnServerHost()
-    Page(stringResource(R.string.connect_other_ways), nav) {
+    val needsWebAddress = nav.isInSetup() && app.prefs.connectingClient?.appHost != null
+    DecisionPage(stringResource(R.string.connect_other_ways), onUp = { nav.pop() }, actions = {
+        if (!needsWebAddress) QuietButton(stringResource(R.string.connect_terminal_open), { nav.push(Route.Connect(ConnectStep.LocalAddress)) }, edge = QuietEdge.START)
+    }) {
         Para(stringResource(R.string.connect_other_ways_lead))
-        Gap(Dimens.section)
+        Gap(Dimens.inset)
         Group {
-            item {
+            if (!needsWebAddress) item {
                 ListRow(stringResource(R.string.common_tailscale), subtitle = stringResource(R.string.connect_tailscale_for),
                     onClick = { nav.push(Route.Connect(ConnectStep.Tailscale)) })
             }
@@ -34,8 +38,6 @@ internal fun OtherWays(app: BrokerApp, nav: Nav) {
                     onClick = { openOwnServer(nav, ownServerHost) })
             }
         }
-        Gap(Dimens.itemGap)
-        QuietButton(stringResource(R.string.connect_terminal_open), { nav.push(Route.Connect(ConnectStep.LocalAddress)) }, edge = QuietEdge.START)
     }
 }
 

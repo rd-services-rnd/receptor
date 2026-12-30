@@ -1,6 +1,7 @@
 package receptor.core.auth
 
 import kotlinx.serialization.Serializable
+import receptor.core.agents.PhoneAddition
 import kotlinx.serialization.json.JsonObject
 import receptor.core.mcp.Principal
 import receptor.core.wire.ExecMode
@@ -29,6 +30,7 @@ data class Connection(
     val createdAt: Long,
     val lastUsedAt: Long,
     val signedInAt: Long? = null,
+    val collectedAt: Long? = null,
     val name: String = clientName,
     val via: String = "",
     val path: SignInPath = SignInPath.Unknown,
@@ -74,7 +76,10 @@ data class PendingAuthorization(
     val approvalDeadlineMs: Long? = null,
     val issuer: String = "",
     val path: SignInPath = SignInPath.Unknown,
-)
+    @kotlinx.serialization.Transient val addition: PhoneAddition? = null,
+) {
+    val numberToMatch: MatchNumber? get() = match.takeIf { addition == null }
+}
 
 @Serializable
 data class AuthReply(
@@ -126,6 +131,7 @@ interface OAuthStore {
     fun connections(): List<Connection>
     fun touchConnection(id: String, at: Long)
     fun markSignedIn(id: String, at: Long)
+    fun markCollected(id: String, at: Long)
 
     fun deleteConnection(id: String)
     fun deleteCodesAndTokens(connectionId: String)

@@ -5,6 +5,7 @@ import app.receptor.broker.R
 import app.receptor.broker.StringsXml
 import androidx.compose.runtime.saveable.SaverScope
 import receptor.core.abilities.AbilityId
+import receptor.core.auth.Connection
 import receptor.core.auth.SignInTarget
 import receptor.core.policy.AgentMode
 import receptor.core.policy.AgentRecord
@@ -23,6 +24,14 @@ class SignInDraftTest {
     }
 
     @Test
+    fun `a request made on this phone skips the number and keeps every later choice`() {
+        val draft = SignInDraft(needsNumber = false)
+        assertEquals(SignInDraft.Page.MODE, draft.page)
+        assertEquals(AgentMode.READ_ONLY, draft.mode)
+        assertEquals(SignInDraft.Page.MODE, draft.withPreviousPage().page)
+    }
+
+    @Test
     fun `a sign-in with signed-out agents of its app asks first and chooses none`() {
         val draft = SignInDraft.build(hasReplaceable = true)
 
@@ -38,6 +47,25 @@ class SignInDraftTest {
 
         assertEquals(SignInTarget.Replace("recent"), draft.target)
         assertEquals(SignInDraft.Page.REPLACE, draft.page)
+    }
+
+    @Test
+    fun `a retry goes from the number to the short review with the last choices filled in`() {
+        val agent = OwnerPermissions.Agent(Connection("old", "client", "Claude", "", "grant", 0, 0), AgentRecord.build(AgentMode.CAREFUL))
+        val retry = checkNotNull(SignInRetry.build(agent, SignInOffer(AbilityId.FILES), excluded = setOf(AbilityId.FILES)))
+        val draft = SignInDraft.buildRetry(retry).copy(pickedNumber = "27")
+
+        assertEquals(SignInDraft.Page.MODE, draft.page)
+        assertEquals(AgentMode.CAREFUL, draft.mode)
+        assertEquals(setOf(AbilityId.FILES), draft.excluded)
+        assertEquals(SignInTarget.Replace("old"), draft.target)
+        assertEquals(SignInDraft.Page.VERIFY, draft.withPreviousPage().page)
+    }
+
+    @Test
+    fun `an agent that can run code is reconnected as it is instead of reviewed again`() {
+        val agent = OwnerPermissions.Agent(Connection("old", "client", "Claude", "", "grant", 0, 0), AgentRecord.build(AgentMode.TRUSTED))
+        assertNull(SignInRetry.build(agent, offer = null, excluded = emptySet()))
     }
 
     @Test

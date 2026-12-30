@@ -97,6 +97,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 BrokerOpenInput.ADDRESS -> nav.pushAddress()
                 BrokerOpenInput.MODULES -> nav.pushOrReturnTo(findModulesToCheckRoute(BrokerApp.of(this)))
                 BrokerOpenInput.HOME -> nav.openHomeUnlessInSetup()
+                BrokerOpenInput.FIRST_QUESTION -> nav.openFirstQuestion()
                 BrokerOpenInput.UNCHANGED -> Unit
             }
         }
@@ -108,13 +109,17 @@ class MainActivity : androidx.activity.ComponentActivity() {
         super.onResume()
         val app = BrokerApp.of(this)
         app.onActivityResumed()
+        app.connectedNotice.isReceptorOpen = true
         app.onOwnerOpened()
         app.shell.report()
         watcher = lifecycleScope.launch { app.changes.collectLatest { tick.longValue = it } }
     }
 
     override fun onPause() {
-        BrokerApp.of(this).onActivityPaused()
+        BrokerApp.of(this).run {
+            connectedNotice.isReceptorOpen = false
+            onActivityPaused()
+        }
         watcher?.cancel()
         super.onPause()
     }
@@ -128,5 +133,6 @@ class MainActivity : androidx.activity.ComponentActivity() {
         const val OPEN_ADDRESS = BrokerOpenInput.OPEN_ADDRESS
         const val OPEN_MODULES = BrokerOpenInput.OPEN_MODULES
         const val OPEN_HOME = BrokerOpenInput.OPEN_HOME
+        const val OPEN_FIRST_QUESTION = BrokerOpenInput.OPEN_FIRST_QUESTION
     }
 }

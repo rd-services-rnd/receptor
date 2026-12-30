@@ -17,6 +17,7 @@ import receptor.core.http.BodyLimit
 import receptor.core.FailureRecorder
 import receptor.core.auth.Authority
 import receptor.core.auth.AuthorizeReply
+import receptor.core.auth.SignInSource
 import receptor.server.hosted.GatewayExchange
 import kotlinx.serialization.json.JsonObject
 
@@ -54,20 +55,24 @@ internal suspend fun answerAuthorize(
     base: String,
     exchange: HttpExchange,
 ) {
-    val params = exchange.queryParameters()
-    val source = exchange.source()
-    suspend fun authorize(metadata: JsonObject?) = authority.authorize(params, metadata, base, "$base/mcp", source)
+    val reply = authority.authorizeWithMetadata(exchange.queryParameters(), base, exchange.source(), fetchClientMetadata)
+    val isPaused = reply.refusal == receptor.core.audit.SignInRefusal.Authorization.PAUSED.wire && reply.kind == "error"
+    exchange.respondApproval(if (isPaused) reply.copy(message = AuthServer.PAIRING_CLOSED) else reply)
+}
+
+suspend fun Authority.authorizeWithMetadata(
+    params: Map<String, String>,
+    base: String,
+    source: SignInSource,
+    fetchClientMetadata: suspend (url: String) -> JsonObject?,
+): AuthorizeReply {
+    suspend fun authorize(metadata: JsonObject?) = authorize(params, metadata, base, "$base/mcp", source)
 
     val initial = authorize(null)
-    if (initial.refusal == receptor.core.audit.SignInRefusal.Authorization.PAUSED.wire && initial.kind == "error") {
-        return exchange.respondApproval(initial.copy(message = AuthServer.PAIRING_CLOSED))
-    }
     val clientId = ClientIdInput.parse(params["client_id"])
-    if (clientId !is ClientIdInput.MetadataUrl || initial != AuthServer.pageError(AuthServer.APP_NOT_SET_UP)) {
-        return exchange.respondApproval(initial)
-    }
-    val metadata = if (authority.available()) fetchClientMetadata(clientId.url) else null
-    exchange.respondApproval(authorize(metadata ?: JsonObject(emptyMap())))
+    if (clientId !is ClientIdInput.MetadataUrl || initial != AuthServer.pageError(AuthServer.APP_NOT_SET_UP)) return initial
+    val metadata = if (available()) fetchClientMetadata(clientId.url) else null
+    return authorize(metadata ?: JsonObject(emptyMap()))
 }
 
 internal suspend fun answerAuthorizeWait(authority: Authority, base: String, exchange: HttpExchange) {

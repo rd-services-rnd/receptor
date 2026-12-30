@@ -35,6 +35,13 @@ class SetupPlaceTest {
         assertEquals(listOf(SetupPlace.EverythingItCanDo, SetupPlace.Question), listBack(SetupPlace.EverythingItCanDo))
     }
 
+    @Test fun `going back after signing in shows the apps, not the sign-in page again`() {
+        assertEquals(SetupPlace.WhichApp, SetupPlace.SignIn(ConnectClient.CLAUDE).skipSignIn(isDone = true))
+        assertEquals(SetupPlace.WhereItRuns, SetupPlace.SignIn(ConnectClient.OTHER).skipSignIn(isDone = true))
+        assertEquals(SetupPlace.SignIn(ConnectClient.CLAUDE), SetupPlace.SignIn(ConnectClient.CLAUDE).skipSignIn(isDone = false))
+        for (place in places.filterNot { it is SetupPlace.SignIn }) assertEquals(place, place.skipSignIn(isDone = true))
+    }
+
     @Test fun `set-up reopens at the furthest page the saved question and app allow`() {
         assertEquals(SetupPlace.Question, SetupPlace.resume(null, null))
         assertEquals(SetupPlace.Question, SetupPlace.resume(null, ConnectClient.CLAUDE))

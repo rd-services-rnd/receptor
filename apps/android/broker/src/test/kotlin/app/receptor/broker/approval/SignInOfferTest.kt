@@ -27,7 +27,7 @@ class SignInOfferTest {
 
     @Test fun `the photo question offers the picked folder by name, and nothing before one is picked`() {
         val offer = build(FirstQuestion.RECENT_PETS, files = SharedFiles(items = listOf(camera, alreadyShared)))
-        assertEquals(SignInOffer(AbilityId.FILES, listOf(camera), listOf("Camera folder · includes new photos")), offer)
+        assertEquals(SignInOffer(AbilityId.FILES, listOf(camera), listOf("All files in the Camera folder, including new ones")), offer)
         assertNull(build(FirstQuestion.RECENT_PETS))
     }
 
@@ -38,7 +38,7 @@ class SignInOfferTest {
 
     @Test fun `the steps question offers only the health records allowed in Health Connect`() {
         val offer = build(FirstQuestion.RECENT_STEPS, GrantFactsFixtures.facts(health = GrantFactsFixtures.healthAllowed))
-        assertEquals(SignInOffer(AbilityId.HEALTH, details = listOf("steps")), offer)
+        assertEquals(SignInOffer(AbilityId.HEALTH, title = R.string.setup_health_scope), offer)
         assertNull(build(FirstQuestion.RECENT_STEPS))
     }
 
@@ -67,8 +67,8 @@ class SignInOfferTest {
     }
 
     @Test fun `once connected, the Ask page names what that agent was given`() {
-        val shared = SignInOffer.build(FirstQuestion.RECENT_PETS, GrantFactsFixtures.nothingGranted, SharedFiles(items = listOf(camera, alreadyShared)), getText, "c1")
-        assertEquals(listOf("Notes folder · includes new photos"), shared?.details)
+        val shared = SignInOffer.build(FirstQuestion.RECENT_PETS, GrantFactsFixtures.nothingGranted, SharedFiles(items = listOf(camera, alreadyShared)), getText) { it.isSharedWith("c1") }
+        assertEquals(listOf("All files in the Notes folder, including new ones"), shared?.details)
     }
 
     @Test fun `sharing one thing or nothing asks only to connect`() {

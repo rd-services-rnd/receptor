@@ -1,8 +1,8 @@
 package app.receptor.broker.ui.screens.setup
 
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -11,17 +11,14 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.openUrl
 import app.receptor.broker.ui.screens.ConsentAgreement
-import app.receptor.broker.ui.screens.ConsentStatement
-import app.receptor.broker.ui.screens.ConsentStatements
-import app.receptor.broker.ui.screens.SetupPage
 import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
-import app.receptor.uikit.theme.Glyphs
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
@@ -30,11 +27,9 @@ import receptor.core.gateway.GatewaySignIn
 @Composable
 internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (() -> Unit)?) {
     val context = LocalContext.current
-    val resumed = rememberResumeCount()
-    val wasCancelled = remember(resumed) { app.prefs.gatewaySignIn is GatewaySignIn.Started }
-    val notice = app.shell.gatewaySignInNotice ?: R.string.setup_still_signed_out.takeIf { wasCancelled }
+    val notice = rememberResumeCount().let { app.shell.gatewaySignInNotice }
     val ownServerHost = app.relayChoice.findOwnServerHost()
-    SetupPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, buttons = {
+    ShortPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, actions = {
         ConsentAgreement()
         FilledButton(stringResource(if (ownServerHost != null) R.string.relay_continue else R.string.connect_gateway_sign_in), {
             app.prefs.acceptTerms()
@@ -46,18 +41,19 @@ internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (
                 openUrl(context, signInUrl)
             }
         }, Modifier.fillMaxWidth())
-        QuietButton(stringResource(R.string.setup_without_account), { leaveSetup(app, nav, ConnectStep.OtherWays) })
+        QuietButton(stringResource(R.string.setup_without_account), { leaveSetup(app, nav, ConnectStep.OtherWays) }, edge = QuietEdge.START)
     }) {
-        Gap(Dimens.labelGap)
         notice?.let {
             Para(stringResource(it))
             Gap(Dimens.itemGap)
         }
-        ConsentStatements()
-        Gap(Dimens.itemGap)
-        ConsentStatement(Glyphs.lock, stringResource(R.string.setup_nothing_shared))
-        Gap(Dimens.section)
-        WhoRunsTheAddress(ownServerHost, R.string.setup_passes_through)
+        val sent = stringResource(if (ownServerHost == null) R.string.setup_sign_in_servers else R.string.setup_sign_in_own_server, client.agentName)
+        val scope = stringResource(R.string.setup_sign_in_shares, client.agentName) + " " + sent
+        if (ownServerHost != null) {
+            Para(scope)
+            Gap(Dimens.stackGap)
+        }
+        WhoRunsTheAddress(ownServerHost, passesThrough = scope)
     }
 }
 

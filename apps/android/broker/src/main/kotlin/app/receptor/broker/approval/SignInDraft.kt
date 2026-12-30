@@ -13,12 +13,13 @@ internal data class SignInDraft(
     val target: SignInTarget? = SignInTarget.NewAgent,
     val asksReplace: Boolean = false,
     val hasReplaceStep: Boolean = asksReplace,
+    val needsNumber: Boolean = true,
 ) {
     enum class Page { VERIFY, REPLACE, MODE, SANDBOX }
 
     val page: Page
         get() = when {
-            pickedNumber == null -> Page.VERIFY
+            needsNumber && pickedNumber == null -> Page.VERIFY
             asksReplace -> Page.REPLACE
             showsSandbox && mode.settings.code.runsCode -> Page.SANDBOX
             else -> Page.MODE
@@ -30,7 +31,9 @@ internal data class SignInDraft(
     fun withAbilities(abilities: Set<AbilityId>, isOn: Boolean): SignInDraft =
         copy(excluded = if (isOn) excluded - abilities else excluded + abilities)
 
-    val hasPreviousPage: Boolean get() = page != Page.VERIFY
+    private val firstPage: Page get() = if (needsNumber) Page.VERIFY else if (hasReplaceStep) Page.REPLACE else Page.MODE
+
+    val hasPreviousPage: Boolean get() = page != firstPage
 
     fun withPreviousPage(): SignInDraft = when (page) {
         Page.VERIFY -> this
@@ -42,7 +45,13 @@ internal data class SignInDraft(
     fun withNewAgent(): SignInDraft = copy(target = SignInTarget.NewAgent, asksReplace = false)
 
     companion object {
-        private const val FIXED_FIELDS = 7
+        private const val FIXED_FIELDS = 8
+
+        fun build(request: Approvals.Request): SignInDraft = when {
+            request.retry != null -> buildRetry(request.retry)
+            request.isReconnect -> buildReconnect(request.replaceable.single().connection.id)
+            else -> build(request.replaceable.isNotEmpty())
+        }.copy(needsNumber = request.match != null)
 
         fun build(hasReplaceable: Boolean): SignInDraft =
             if (hasReplaceable) SignInDraft(target = null, asksReplace = true) else SignInDraft()
@@ -50,11 +59,14 @@ internal data class SignInDraft(
         fun buildReconnect(connectionId: String): SignInDraft =
             SignInDraft(target = SignInTarget.Replace(connectionId), asksReplace = true)
 
+        fun buildRetry(retry: SignInRetry): SignInDraft =
+            SignInDraft(mode = retry.mode, excluded = retry.excluded, target = SignInTarget.Replace(retry.agent.connection.id))
+
         val saver = listSaver<SignInDraft, Any>(
             save = {
                 val replaceId = (it.target as? SignInTarget.Replace)?.connectionId
                 listOf(it.pickedNumber.orEmpty(), it.mode.key, it.showsSandbox, replaceId.orEmpty(), it.asksReplace,
-                    it.target == SignInTarget.NewAgent, it.hasReplaceStep) +
+                    it.target == SignInTarget.NewAgent, it.hasReplaceStep, it.needsNumber) +
                     it.excluded.map(AbilityId::key)
             },
             restore = {
@@ -66,6 +78,7 @@ internal data class SignInDraft(
                     target = if (it[5] as Boolean) SignInTarget.NewAgent else (it[3] as String).ifEmpty { null }?.let(SignInTarget::Replace),
                     asksReplace = it[4] as Boolean,
                     hasReplaceStep = it[6] as Boolean,
+                    needsNumber = it[7] as Boolean,
                 )
             },
         )

@@ -214,7 +214,7 @@ object BrokerNotifications {
 
     internal fun nm(context: Context) = context.getSystemService(NotificationManager::class.java)
 
-    private fun openApp(context: Context, code: Int, extra: String? = null) = PendingIntent.getActivity(context, code,
+    internal fun openApp(context: Context, code: Int, extra: String? = null) = PendingIntent.getActivity(context, code,
         Intent(context, MainActivity::class.java).apply { extra?.let { putExtra(MainActivity.EXTRA_OPEN, it) } }
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

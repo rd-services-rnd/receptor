@@ -7,10 +7,10 @@ sealed interface SignInAnswer {
     data object Declined : SignInAnswer
 
     companion object {
-        fun decide(approved: Boolean, signed: Boolean, match: MatchNumber, pickedNumber: String?): SignInAnswer = when {
-            pickedNumber != null && !match.isAnswer(pickedNumber) -> WrongNumber
+        fun decide(approved: Boolean, signed: Boolean, match: MatchNumber?, pickedNumber: String?): SignInAnswer = when {
+            pickedNumber != null && match?.isAnswer(pickedNumber) != true -> WrongNumber
             !approved -> Declined
-            pickedNumber == null -> WrongNumber
+            pickedNumber == null && match != null -> WrongNumber
             !signed -> NoValidFingerprint
             else -> Approved
         }

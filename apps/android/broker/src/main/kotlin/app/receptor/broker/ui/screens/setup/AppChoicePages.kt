@@ -1,5 +1,10 @@
 package app.receptor.broker.ui.screens.setup
 
+import app.receptor.uikit.theme.ReceptorTheme
+import androidx.compose.material3.Text
+import app.receptor.uikit.sheet.Sheet
+import app.receptor.uikit.sheet.SheetTitle
+import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,12 +44,12 @@ internal fun EverythingItCanDoPage(app: BrokerApp, tick: Long, onUp: (() -> Unit
 
 @Composable
 internal fun WhichAppPage(onUp: (() -> Unit)?, onChoose: (ConnectClient) -> Unit, onAnother: () -> Unit) {
-    SetupPage(stringResource(R.string.setup_which_app_title), onUp, buttons = {}) {
-        Gap(Dimens.labelGap)
+    DecisionPage(stringResource(R.string.setup_which_app_title), onUp, actions = {}) {
         Group {
             item { ListRow(ConnectClient.CLAUDE.displayName, onClick = { onChoose(ConnectClient.CLAUDE) }) }
             item {
-                ListRow(ConnectClient.CHATGPT.displayName, subtitle = ConnectClient.CHATGPT.planNote,
+                ListRow(ConnectClient.CHATGPT.displayName,
+                    below = ConnectClient.CHATGPT.planNote?.let { { Text(it, style = ReceptorTheme.type.body) } },
                     onClick = { onChoose(ConnectClient.CHATGPT) })
             }
             item { ListRow(stringResource(R.string.setup_which_app_another), onClick = onAnother) }
@@ -57,21 +62,12 @@ internal fun WhichAppPage(onUp: (() -> Unit)?, onChoose: (ConnectClient) -> Unit
 }
 
 @Composable
-internal fun WhereItRunsPage(onUp: (() -> Unit)?, onChoose: (ConnectClient) -> Unit, onThisPhone: () -> Unit) {
-    SetupPage(stringResource(R.string.setup_where_title), onUp, buttons = {}) {
+internal fun WhereItRunsSheet(onDismiss: () -> Unit, onChoose: (ConnectClient) -> Unit, onThisPhone: () -> Unit) {
+    Sheet(onDismiss) {
+        SheetTitle(stringResource(R.string.setup_where_title))
         Gap(Dimens.labelGap)
-        Group {
-            item {
-                ListRow(stringResource(R.string.setup_where_web), subtitle = stringResource(R.string.setup_where_web_line),
-                    onClick = { onChoose(ConnectClient.OTHER) })
-            }
-            item {
-                ListRow(stringResource(R.string.setup_where_computer), subtitle = stringResource(R.string.setup_where_computer_line),
-                    onClick = { onChoose(ConnectClient.CLAUDE_CODE) })
-            }
-            item {
-                ListRow(stringResource(R.string.setup_where_phone), subtitle = stringResource(R.string.setup_where_phone_line), onClick = onThisPhone)
-            }
-        }
+        ListRow(stringResource(R.string.setup_where_web), subtitle = stringResource(R.string.setup_where_web_line), onClick = { onChoose(ConnectClient.OTHER) })
+        ListRow(stringResource(R.string.setup_where_computer), subtitle = stringResource(R.string.setup_where_computer_line), onClick = { onChoose(ConnectClient.CLAUDE_CODE) })
+        ListRow(stringResource(R.string.setup_where_phone), subtitle = stringResource(R.string.setup_where_phone_line), onClick = onThisPhone)
     }
 }

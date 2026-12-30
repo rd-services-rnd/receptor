@@ -6,6 +6,7 @@ import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
+import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
@@ -137,7 +138,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
     val ownServerHost = app.relayChoice.findOwnServerHost()
     val first = step == ConnectStep.Choose
     val destination = ConnectFlow.readyDestination(step, isReady && confirming == null && app.shell.findPublicAddress() != null)
-    val title = stringResource(when {
+    val title = if (confirming != null) stringResource(R.string.connect_gateway_confirm, confirming.account.value) else stringResource(when {
         ownServerHost != null -> R.string.relay_title
         first -> R.string.connect_get_address
         else -> R.string.common_receptor_address
@@ -150,8 +151,8 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         return
     }
     val content: @Composable ColumnScope.() -> Unit = {
-        Gap(Dimens.stackGap)
-        WhoRunsTheAddress(ownServerHost)
+        if (!first) Gap(Dimens.stackGap)
+        WhoRunsTheAddress(ownServerHost, stringResource(if (confirming != null) R.string.connect_requests_pass_through else R.string.connect_gateway_passes_through))
         Gap(Dimens.inset)
         if (chosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
         if (confirming != null) {
@@ -187,10 +188,12 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
             QuietButton(stringResource(R.string.connect_other_ways), { nav.push(Route.Connect(ConnectStep.OtherWays)) }, edge = QuietEdge.START)
         }
     }
-    if (first && nav.isInSetup()) {
+    if (confirming != null) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    else if (first && nav.isInSetup()) {
         SetupPage(title, onUp = { nav.pop() },
             buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
-    } else Page(title, nav, content = content)
+    } else if (first) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    else Page(title, nav, content = content)
 }
 
 @Composable

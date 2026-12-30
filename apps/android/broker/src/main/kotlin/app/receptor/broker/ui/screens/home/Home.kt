@@ -9,6 +9,7 @@ import app.receptor.uikit.page.Banner
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.EmptyState
 import app.receptor.uikit.page.Group
+import app.receptor.uikit.page.GroupScope
 import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
@@ -64,6 +65,7 @@ import app.receptor.broker.ui.screens.activity.rememberFixActions
 import app.receptor.broker.ui.screens.agent.DisconnectAgentSheet
 import app.receptor.broker.ui.screens.agent.DisconnectAllSheet
 import app.receptor.broker.ui.screens.agent.connectionRows
+import app.receptor.broker.ui.screens.agent.listConnectingLines
 import app.receptor.broker.ui.screens.agent.listModeTitles
 import app.receptor.broker.ui.screens.agent.listPausedAgentIds
 import app.receptor.broker.ui.screens.agent.rememberAgentResume
@@ -124,8 +126,11 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val facts = remember(tick, resumed, clock) { Abilities.getGrantFacts(app) }
     val chosen = remember(tick, resumed, clock) { Abilities.listChosen(app) }
     val grants = rememberGrantActions(app)
-    val cards = remember(tick, resumed, clock, shellStatus, conns, signedOutIds) {
-        needsYou(app, nav, fixes, grants::requestNotifications, context, shellStatus, conns, signedOutIds, Abilities.listNeedingAccess(facts, chosen)) { disconnectingId = it.id }
+    val unfinished = remember(tick, resumed, clock, shellStatus, conns) { findUnfinishedSetup(app, conns, shellStatus.readyConnections) }
+    val connectingLines = remember(tick, resumed, clock, shellStatus, conns) { listConnectingLines(conns, shellStatus.readyConnections, app.clock.now()) }
+    val saved = remember(unfinished, facts, chosen, paused, pausedIds, signedOutIds) { if (paused) null else findSavedQuestion(app, unfinished, pausedIds + signedOutIds) }
+    val cards = remember(tick, resumed, clock, shellStatus, conns, signedOutIds, unfinished, linkStatus) {
+        needsYou(app, nav, fixes, grants::requestNotifications, context, shellStatus, conns, signedOutIds, unfinished, linkStatus, Abilities.listNeedingAccess(facts, chosen)) { disconnectingId = it.id }
     }
     val abilities = remember(facts, chosen) { Abilities.toOwnerOrder(Abilities.listUsable(facts, chosen)) }
     val feed = remember(tick, cards) { lastFive(app, cards.mapNotNullTo(HashSet()) { it.fix }) }
@@ -134,7 +139,7 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val line = when {
         pausedBy != null -> buildPausedLine(pausedBy, app.access.pausedAtMs(), { clockOnDay(context, it) }) { id, args -> context.getStringWithArgs(id, args) }
         !setupDone -> stringResource(R.string.home_finish_setup)
-        else -> HomeLine.build(conns, pausedIds, signedOutIds).text()
+        else -> HomeLine.build(conns.filterNot { it.id in connectingLines }, pausedIds, signedOutIds).text()
     }
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
@@ -169,14 +174,15 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
                 }
             }
 
-            val visible = if (expanded) cards else cards.take(CARDS_SHOWN_FIRST)
+            val broken = linkHeader?.let { header ->
+                val actions = if (header.canLinkAgain) listOf(BannerAction(stringResource(R.string.home_link_again)) { nav.pushAddress() }) else emptyList()
+                NeedsYou(header.title, header.line, header.tone, actions, need = Need.BROKEN)
+            }
+            val needs = HomeNeeds.build(listOfNotNull(broken) + cards, rememberRiskContent(app, tick), expanded)
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.stackGap)) {
-                linkHeader?.let { header ->
-                    val actions = if (header.canLinkAgain) listOf(BannerAction(stringResource(R.string.home_link_again)) { nav.pushAddress() }) else emptyList()
-                    Banner(header.title, text = header.line, tone = header.tone, actions = actions)
-                }
-                visible.forEach { card -> Banner(card.title, text = card.text, tone = card.tone, actions = card.actions) }
-                val hidden = cards.size - visible.size
+                needs.shown.forEach { card -> Banner(card.title, text = card.text, tone = card.tone, actions = card.actions) }
+                needs.risk?.let { RiskCard(it, nav, asker) }
+                val hidden = needs.hidden
                 if (hidden > 0) {
                     Group {
                         item {
@@ -187,21 +193,34 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
                         }
                     }
                 }
-                RiskCard(app, nav, tick, asker)
             }
 
             SectionLabel(stringResource(R.string.abilities_agents), action = stringResource(R.string.common_see_all), onAction = { nav.push(Route.Connections) })
-            Group {
-                connectionRows(app, nav, conns, modes, pausedIds, signedOutIds, resume, singleLineSubtitle = true) { connection, mode ->
+            val agentRows: GroupScope.() -> Unit = {
+                connectionRows(app, nav, conns, modes, pausedIds, signedOutIds, connectingLines, resume, singleLineSubtitle = true) { connection, mode ->
                     val used = connection.findLastUsedAt()?.let { ago(it, context::getStringWithArgs) } ?: stringResource(R.string.home_connection_not_used_yet)
                     if (mode == null) used else stringResource(R.string.common_agent_line, mode, used)
                 }
+            }
+            val connectRow: GroupScope.() -> Unit = {
                 item {
                     ListRow(
                         stringResource(R.string.common_connect_agent),
                         icon = Glyphs.plus,
                         onClick = { nav.push(Route.Connect()) },
                     )
+                }
+            }
+            if (saved == null) {
+                Group {
+                    agentRows()
+                    connectRow()
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.stackGap)) {
+                    Group(content = agentRows)
+                    SavedQuestionCard(app, nav, saved)
+                    Group(content = connectRow)
                 }
             }
 

@@ -42,11 +42,11 @@ class BrokerNotificationsTest {
         val match = receptor.core.auth.MatchNumber.build(receptor.core.testIds())
         val request = signIn("Your Receptor address: abc.example.com", match)
         val choices = match.choices.joinToString(" · ")
-        assertEquals("$choices\nCame through your Receptor address", BrokerNotifications.findRequestText(request, ::text))
+        assertEquals(choices, BrokerNotifications.findRequestText(request, ::text))
     }
 
-    @Test fun `a sign-in notification names the route the way Connections does, and says nothing for this phone`() {
-        assertEquals("Came through your Receptor address", BrokerNotifications.findRequestText(signIn("Your Receptor address: abc.example.com"), ::text))
+    @Test fun `a sign-in notification names the route the way the request does, and says nothing for this phone or the Receptor address`() {
+        assertNull(BrokerNotifications.findRequestText(signIn("Your Receptor address: abc.example.com"), ::text))
         assertEquals("Came through Tailscale", BrokerNotifications.findRequestText(signIn("Tailscale: laptop"), ::text))
         assertEquals("Came through phone.example.com", BrokerNotifications.findRequestText(signIn("phone.example.com"), ::text))
         assertNull(BrokerNotifications.findRequestText(signIn("This phone"), ::text))

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -23,11 +24,13 @@ private val placeSaver = Saver<SetupPlace, String>(save = { it.toJson() }, resto
 
 @Composable
 fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
-    var place by rememberSaveable(stateSaver = placeSaver) { mutableStateOf(SetupPlace.resume(app.prefs.firstQuestion, app.prefs.connectingClient)) }
+    var reached by rememberSaveable(stateSaver = placeSaver) { mutableStateOf(SetupPlace.resume(app.prefs.firstQuestion, app.prefs.connectingClient)) }
+    val isSignedIn = remember(tick) { hasSignedIn(app) }
+    val place = reached.skipSignIn(isSignedIn)
     val pages = rememberSaveableStateHolder()
     val previous = place.previous()
     val up: (() -> Unit)? = when {
-        previous != null -> ({ place = previous })
+        previous != null -> ({ reached = previous })
         app.prefs.setupDone -> ({ nav.pop() })
         else -> null
     }
@@ -35,33 +38,37 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
 
     fun ask(question: FirstQuestion) {
         app.prefs.firstQuestion = question
-        place = SetupPlace.WhichApp
+        reached = SetupPlace.WhichApp
     }
 
     fun choose(client: ConnectClient) {
-        val hasAddress = app.shell.findPublicAddress() != null
         app.prefs.signInReturn = ConnectStep.SetUpAddress(client)
-        if (hasAddress && app.prefs.hasAcceptedTerms) leaveSetup(app, nav, ConnectFlow.toNextStep(client, hasAddress = true, isReconnect = false))
-        else place = SetupPlace.SignIn(client)
+        app.prefs.isConnectingOnComputer = false
+        if (hasSignedIn(app)) leaveSetup(app, nav, ConnectFlow.toNextStep(client, hasAddress = true, isReconnect = false))
+        else reached = SetupPlace.SignIn(client)
     }
 
-    pages.SaveableStateProvider(place.toJson()) {
-        when (val shown = place) {
+    val isAskingWhere = place == SetupPlace.WhereItRuns
+    val page = if (isAskingWhere) SetupPlace.WhichApp else place
+    pages.SaveableStateProvider(page.toJson()) {
+        when (page) {
             SetupPlace.Question -> QuestionPage(
                 app, tick, up, onAsk = ::ask,
-                onSeeEverything = { place = SetupPlace.EverythingItCanDo },
-                onSignIn = {
+                onSeeEverything = { reached = SetupPlace.EverythingItCanDo },
+                onSignIn = if (isSignedIn) null else ({
                     app.prefs.firstQuestion = null
                     leaveSetup(app, nav, ConnectStep.Choose)
-                },
+                }),
             )
             SetupPlace.EverythingItCanDo -> EverythingItCanDoPage(app, tick, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            SetupPlace.WhichApp -> WhichAppPage(up, onChoose = ::choose) { place = SetupPlace.WhereItRuns }
-            SetupPlace.WhereItRuns -> WhereItRunsPage(up, onChoose = ::choose) { leaveSetup(app, nav, ConnectStep.LocalAddress) }
-            is SetupPlace.SignIn -> SignInPage(app, nav, shown.client, up)
+            SetupPlace.WhichApp, SetupPlace.WhereItRuns -> WhichAppPage(up, onChoose = ::choose) { reached = SetupPlace.WhereItRuns }
+            is SetupPlace.SignIn -> SignInPage(app, nav, page.client, up)
         }
     }
+    if (isAskingWhere) WhereItRunsSheet({ reached = SetupPlace.WhichApp }, onChoose = ::choose) { leaveSetup(app, nav, ConnectStep.LocalAddress) }
 }
+
+private fun hasSignedIn(app: BrokerApp): Boolean = app.shell.findPublicAddress() != null && app.prefs.hasAcceptedTerms
 
 internal fun leaveSetup(app: BrokerApp, nav: Nav, step: ConnectStep) {
     if (app.prefs.hasAcceptedTerms) finishSetup(app)

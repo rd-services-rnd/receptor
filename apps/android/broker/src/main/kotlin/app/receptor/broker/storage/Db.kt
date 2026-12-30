@@ -161,23 +161,18 @@ class SqlOAuthStore(
         buildList { while (c.moveToNext()) add(ReceptorJson.decodeFromString(Connection.serializer(), c.getString(0))) }
     }
 
-    override fun touchConnection(id: String, at: Long) {
-        db.transaction {
-            val connection = connection(id) ?: return@transaction
-            if (at <= connection.lastUsedAt) return@transaction
-            w.update("connections", ContentValues().apply {
-                put("json", json(Connection.serializer(), connection.copy(lastUsedAt = at)))
-            }, "id = ?", arrayOf(id))
-        }
-    }
+    override fun touchConnection(id: String, at: Long) = change(id) { if (at > it.lastUsedAt) it.copy(lastUsedAt = at) else it }
 
-    override fun markSignedIn(id: String, at: Long) {
+    override fun markSignedIn(id: String, at: Long) = change(id) { if (it.signedInAt == null) it.copy(signedInAt = at) else it }
+
+    override fun markCollected(id: String, at: Long) = change(id) { if (it.collectedAt == null) it.copy(collectedAt = at) else it }
+
+    private fun change(id: String, toChanged: (Connection) -> Connection) {
         db.transaction {
             val connection = connection(id) ?: return@transaction
-            if (connection.signedInAt != null) return@transaction
-            w.update("connections", ContentValues().apply {
-                put("json", json(Connection.serializer(), connection.copy(signedInAt = at)))
-            }, "id = ?", arrayOf(id))
+            val changed = toChanged(connection)
+            if (changed == connection) return@transaction
+            w.update("connections", ContentValues().apply { put("json", json(Connection.serializer(), changed)) }, "id = ?", arrayOf(id))
         }
     }
 

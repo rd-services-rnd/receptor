@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.abilities
 
+import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,8 @@ import app.receptor.broker.ui.rememberPermissionAsker
 import app.receptor.broker.ui.screens.RestrictedAccessGuide
 import app.receptor.broker.ui.screens.connect.AskedAccess
 import app.receptor.broker.ui.screens.rememberGrantActions
+import app.receptor.broker.ui.screens.disclosureLines
+import app.receptor.broker.ui.screens.disclosureProvider
 import app.receptor.broker.ui.screens.toSharedUseLine
 import app.receptor.uikit.control.ButtonStack
 import app.receptor.uikit.control.FilledButton
@@ -36,13 +39,14 @@ import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.QuoteBlock
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.Trailing
-import app.receptor.uikit.sheet.SheetTitle
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.GrantKind
 import receptor.core.abilities.GrantStep
 import receptor.core.abilities.PermissionRequest
+import receptor.core.policy.AgentRecord
+import receptor.core.policy.ModeText
 
 @Composable
 internal fun PermissionRequestPage(app: BrokerApp, nav: Nav, requestId: String, tick: Long) {
@@ -67,7 +71,9 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
     var turnedDown by rememberSaveable(request.id) { mutableStateOf(emptyList<AbilityId>()) }
     val abilities = request.abilities.mapNotNull { Abilities.find(it, facts.features) }
     val chosen = request.abilities - turnedDown.toSet()
-    val step = Abilities.findStepBeforeUse(facts, chosen)
+    val canChange = agent.record.settings.canAct
+    val step = Abilities.findStepBeforeUse(facts, chosen, canChange)
+    val asked = abilities.filter { it.id in chosen }.ifEmpty { abilities }
     val usage = AskedAccess.SCREEN_TIME.takeIf { it.kind == step?.kind }
 
     fun answer(declined: Set<AbilityId>) {
@@ -75,34 +81,39 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
         nav.pop()
     }
 
-    Page(
-        stringResource(R.string.common_receptor), nav,
-        buttons = {
+    DecisionPage(
+        if (step == null) toShareTitle(agent.connection.name, asked, context::getStringWithArgs)
+        else toAndroidAccessTitle(asked, canChange, context::getStringWithArgs),
+        onUp = { nav.pop() },
+        actions = {
             ButtonStack {
                 val action = when {
                     step == null -> stringResource(R.string.abilities_request_share, agent.connection.name)
                     usage != null -> stringResource(usage.agree)
+                    step.kind == GrantKind.RUNTIME_PERMISSIONS && !actions.isBlocked(step) -> stringResource(R.string.setup_continue)
                     else -> stringResource(GrantStepText.toText(step, actions.isBlocked(step)).button)
                 }
                 FilledButton(action, {
-                    if (step != null) actions.request(step, isDisclosed = usage != null) { guided = step.kind }
+                    if (step != null) actions.request(step, isDisclosed = disclosureProvider(step.kind) == null) { guided = step.kind }
                     else asker.askToShareWithAgent(chosen, agent.connection) { answer(turnedDown.toSet()) }
                 }, Modifier.fillMaxWidth(), enabled = chosen.isNotEmpty())
                 OutlinedButton(stringResource(R.string.common_not_now), { answer(request.abilities) }, Modifier.fillMaxWidth())
             }
         },
     ) {
-        SheetTitle(toRequestTitle(agent.connection.name, abilities, context::getStringWithArgs))
-        Gap(Dimens.inset)
         SectionLabel(stringResource(R.string.abilities_request_says, agent.connection.name), top = 0.dp)
         QuoteBlock(request.words.quoted)
         Gap(Dimens.itemGap)
-        RequestedAbilities(abilities, agent, turnedDown) { id, isOn -> turnedDown = if (isOn) turnedDown - id else turnedDown + id }
+        if (step == null || abilities.size > 1) {
+            RequestedAbilities(abilities, agent, turnedDown) { id, isOn -> turnedDown = if (isOn) turnedDown - id else turnedDown + id }
+        }
         when {
             chosen.isEmpty() -> Unit
-            step == null -> Para(stringResource(R.string.abilities_request_ready, agent.connection.name), top = Dimens.itemGap)
+            step == null -> Para(stringResource(R.string.approval_stop_sharing, agent.connection.name), quiet = true, top = Dimens.itemGap)
             usage != null -> UsageDisclosure(usage, agent.connection.name)
-            else -> StepLine(step, actions.isBlocked(step))
+            step.kind == GrantKind.RUNTIME_PERMISSIONS && !actions.isBlocked(step) && findOnlyRead(asked, canChange) != null ->
+                Para(toAccessThenShare(agent.connection.name, asked, context::getStringWithArgs), top = Dimens.labelGap)
+            else -> AndroidAccess(step, chosen, actions.isBlocked(step), agent.connection.name)
         }
         if (hasOtherAgents) Para(stringResource(R.string.abilities_request_other_agents), quiet = true, top = Dimens.itemGap)
     }
@@ -114,10 +125,9 @@ private fun RequestedAbilities(abilities: List<Abilities.Ability>, agent: OwnerP
     Group {
         abilities.forEach { ability ->
             item {
-                val shares = stringResource(ability.shares).replaceFirstChar(Char::uppercase)
                 ListRow(
                     stringResource(ability.title),
-                    subtitle = shares + "\n" + toSharedUseLine(ability, agent.record),
+                    subtitle = toRequestedUse(ability, agent.record),
                     icon = ability.icon,
                     trailing = if (abilities.size == 1) null else Trailing.Switch(ability.id !in turnedDown) { onChange(ability.id, it) },
                 )
@@ -128,13 +138,24 @@ private fun RequestedAbilities(abilities: List<Abilities.Ability>, agent: OwnerP
 
 @Composable
 private fun UsageDisclosure(usage: AskedAccess, agent: String) {
-    usage.disclosure.forEach { Para(stringResource(it), top = Dimens.itemGap) }
-    Para(stringResource(R.string.setup_share_next, agent), top = Dimens.labelGap)
+    Para(stringResource(usage.disclosure), top = Dimens.itemGap)
     Para(stringResource(usage.how), top = Dimens.labelGap)
+    Para(stringResource(R.string.abilities_request_next_line, agent), top = Dimens.labelGap)
 }
 
 @Composable
-private fun StepLine(step: GrantStep, isBlocked: Boolean) {
+private fun toRequestedUse(ability: Abilities.Ability, record: AgentRecord): String {
+    val isReading = !ability.id.needsAgentOptIn && ModeText.toSharedUse(record.settings, ability.id) == ModeText.SharedUse.READS_WITHOUT_ASKING
+    if (!isReading) return toSharedUseLine(ability, record)
+    return stringResource(R.string.common_agent_line, ModeText.toTitle(record.view), stringResource(R.string.abilities_request_reads))
+}
+
+@Composable
+private fun AndroidAccess(step: GrantStep, chosen: Set<AbilityId>, isBlocked: Boolean, agent: String) {
+    val disclosed = disclosureLines(step, chosen)
+    disclosed.forEach { Para(stringResource(it), top = Dimens.labelGap) }
     val text = GrantStepText.toText(step, isBlocked)
-    if (step.kind != GrantKind.ACCESSIBILITY) Para(text.buildLine(LocalContext.current::getStringWithArgs), quiet = true, top = Dimens.itemGap)
+    val asksNext = step.kind == GrantKind.RUNTIME_PERMISSIONS && !isBlocked && disclosed.isNotEmpty()
+    if (step.kind != GrantKind.ACCESSIBILITY && !asksNext) Para(text.buildLine(LocalContext.current::getStringWithArgs), top = Dimens.labelGap)
+    Para(stringResource(R.string.abilities_request_next_line, agent), top = Dimens.labelGap)
 }

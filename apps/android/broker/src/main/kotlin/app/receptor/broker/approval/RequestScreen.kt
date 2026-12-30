@@ -1,5 +1,6 @@
 package app.receptor.broker.approval
 
+import app.receptor.uikit.page.ShortPageArrangement
 import app.receptor.uikit.page.pageColumn
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -32,7 +33,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.ApprovalActivity
 import app.receptor.broker.approval.Approvals
@@ -40,7 +40,9 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
 import app.receptor.uikit.page.Band
+import app.receptor.uikit.page.DecisionHeading
 import app.receptor.uikit.control.ButtonStack
+import app.receptor.uikit.page.Para
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.OutlinedButton
@@ -49,6 +51,7 @@ import app.receptor.broker.ui.RequestTopBar
 import app.receptor.broker.ui.getStringWithArgs
 import app.receptor.uikit.page.scrolled
 import kotlinx.coroutines.flow.first
+import receptor.core.policy.AgentMode
 import receptor.core.policy.ModeText
 
 private const val ENTRANCE_MS = 200
@@ -65,7 +68,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
     }
     var fingerprintProblem by remember(r.id) { mutableStateOf<String?>(null) }
     var draft by rememberSaveable(r.id, stateSaver = SignInDraft.saver) {
-        mutableStateOf(if (r.isReconnect) SignInDraft.buildReconnect(r.replaceable.single().connection.id) else SignInDraft.build(r.replaceable.isNotEmpty()))
+        mutableStateOf(SignInDraft.build(r))
     }
     var excluded by rememberSaveable(r.id) { mutableStateOf(emptySet<AppAccess>()) }
     val signIn = draft.takeIf { r.kind == Approvals.Kind.SIGN_IN }
@@ -113,21 +116,25 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     Band(band)
                     Spacer(Modifier.height(Dimens.labelGap))
                 }
-                val shared = Abilities.listChosen(BrokerApp.of(this@RequestScreen)).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
+                val shared = SignInOffer.listShared(BrokerApp.of(this@RequestScreen), r.offer)
                 val title = when {
                     hideDetail -> r.toPublicTitle(this@RequestScreen)
+                    r.addition != null -> r.title
                     showsModes && asksOnlyToConnect(r.offer, shared) -> stringResource(R.string.approval_connect_title, r.who)
                     showsModes -> stringResource(R.string.approval_choose_mode, r.who)
                     showsReplace -> stringResource(R.string.approval_replace_title, r.clientName)
                     else -> r.title
                 }
-                Text(title,
+                if (signIn != null) DecisionHeading(title)
+                else Text(title,
                     style = t.title, color = c.text, modifier = Modifier.padding(horizontal = Dimens.unit).semantics { heading() })
                 Spacer(Modifier.height(Dimens.inset))
                 if (!hideDetail) {
+                    r.addition?.let { AdditionDetail(it) }
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
-                        SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
+                        SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer, r.retry?.mode ?: AgentMode.AT_SIGN_IN) { draft = it }
+                        if (mustBeToldToReturn(app)) Para(stringResource(R.string.connect_finish_return_line), top = Dimens.labelGap)
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {
@@ -142,13 +149,13 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                         }
                     }
                 }
-                Spacer(Modifier.height(Dimens.inset))
+                Spacer(Modifier.height(Dimens.labelGap))
             }
         }
 
         @Composable
         fun AnswerColumn(modifier: Modifier) {
-            Column(modifier.padding(horizontal = Dimens.margin).navigationBarsPadding().padding(vertical = Dimens.stackGap).then(risen)) {
+            Column(modifier.padding(horizontal = Dimens.margin).navigationBarsPadding().padding(top = Dimens.inset, bottom = Dimens.stackGap).then(risen)) {
                 Countdown(r, onRanOut)
                 Spacer(Modifier.height(Dimens.inset))
                 fingerprintProblem?.let {
@@ -181,9 +188,12 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     AnswerColumn(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()))
                 }
             } else {
-                Content(Modifier.weight(1f), Modifier.pageColumn())
-                if (scroll.canScrollForward) androidx.compose.material3.HorizontalDivider(thickness = Dimens.divider, color = c.divider)
-                AnswerColumn(Modifier.pageColumn())
+                val isDecision = signIn != null && !hideDetail
+                Column(Modifier.weight(1f), verticalArrangement = ShortPageArrangement) {
+                    Content(Modifier.weight(1f, fill = !isDecision), Modifier.pageColumn())
+                    if (scroll.canScrollForward) androidx.compose.material3.HorizontalDivider(thickness = Dimens.divider, color = c.divider)
+                    AnswerColumn(Modifier.pageColumn())
+                }
             }
         }
     }

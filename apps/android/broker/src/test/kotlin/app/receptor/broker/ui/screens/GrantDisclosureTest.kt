@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens
 
 import app.receptor.broker.StringsXml
+import app.receptor.broker.health.HealthRecordTypes
 import receptor.core.connect.FirstQuestion
 import app.receptor.broker.ui.screens.connect.AskedAccess
 import android.Manifest.permission
@@ -53,6 +54,7 @@ class GrantDisclosureTest {
         assertEquals(Standard.SCREEN, disclosureProvider(GrantKind.ACCESSIBILITY))
         assertEquals(Standard.TEXTS, disclosureProvider(GrantKind.TEXTS_PERMISSIONS))
         assertEquals(listOf(R.string.disclosure_health), linesFor(GrantStep(GrantKind.HEALTH_CONNECT)))
+        assertEquals(listOf(R.string.disclosure_health_read), linesFor(GrantStep(GrantKind.HEALTH_CONNECT, HealthRecordTypes.readPermissions().toList())))
         assertEquals(listOf(R.string.disclosure_usage), linesFor(GrantStep(GrantKind.USAGE_ACCESS)))
         assertEquals(emptyList(), linesFor(GrantStep.INSTALL_SHELL))
     }
@@ -72,15 +74,14 @@ class GrantDisclosureTest {
 
     @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
         assertEquals(
-            listOf("Receptor needs to read your step counts. It won't change them.", "We never sell health data or use it for ads."),
-            AskedAccess.STEPS.disclosure.map(StringsXml::getText),
+            listOf("Let Receptor read your steps?", "Step counts only", "Read only.", "We never sell health data or use it for ads."),
+            (AskedAccess.STEPS.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
         )
         assertEquals(
-            listOf("Receptor can see when you unlock your phone, which apps you open and how long you use them."),
-            AskedAccess.SCREEN_TIME.disclosure.map(StringsXml::getText),
+            listOf("Let Receptor see your screen time?", "Unlock times, apps you open and time spent in each."),
+            (AskedAccess.SCREEN_TIME.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
         )
         assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
-        assertEquals("Next, you decide whether Claude can use this for your answer.", StringsXml.getText(R.string.setup_share_next).format("Claude"))
     }
 
     @Test fun `the steps page asks Health Connect for steps and nothing else`() {

@@ -16,6 +16,7 @@ object NotificationIds {
     fun agentPaused(connectionId: String): Int = ("paused$connectionId").hashCode()
     fun fileRequest(connectionId: String): Int = ("fileRequest$connectionId").hashCode()
     fun permissionRequest(connectionId: String): Int = ("permissionRequest$connectionId").hashCode()
+    fun agentConnected(connectionId: String): Int = ("agentConnected$connectionId").hashCode()
     fun accessCheckIn(connectionId: String): Int = ("accessCheckIn$connectionId").hashCode()
     fun accessStepDown(connectionId: String): Int = ("accessStepDown$connectionId").hashCode()
 }

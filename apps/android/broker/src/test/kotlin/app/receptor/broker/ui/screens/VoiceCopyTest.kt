@@ -48,7 +48,7 @@ class VoiceCopyTest {
                 "Agents you choose can read the health records you choose in Health Connect.",
                 "Agents you choose can see where the phone is now.",
                 "Agents you choose can see when a call is in progress.",
-                "Agents you choose can read your contacts and calendar events.",
+                "Agents you choose can read your contacts and calendar.",
                 "Agents you choose can open the photos, folders and files you pick.",
                 "Agents you choose can see your screen time and when you used each app.",
                 "Agents you choose can read steps, motion, heart rate and Bluetooth events.",

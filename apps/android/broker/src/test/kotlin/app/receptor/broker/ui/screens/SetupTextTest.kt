@@ -20,12 +20,47 @@ class SetupTextTest {
     fun `a refused, declined or first question is said plainly`() {
         assertEquals("Step access is off", StringsXml.getText(R.string.setup_health_off))
         assertEquals("Screen time access is off", StringsXml.getText(R.string.setup_usage_off))
-        assertEquals("The numbers didn't match. Nothing was shared with Claude.", StringsXml.getText(R.string.connect_mismatch).format("Claude"))
-        assertEquals("You're still signed out. Your question is saved.", StringsXml.getText(R.string.setup_still_signed_out))
+        assertEquals("The numbers didn't match", StringsXml.getText(R.string.connect_mismatch))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
         assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
-        assertEquals("Everything else stays off.", StringsXml.getText(R.string.approval_rest_off))
-        assertEquals("We'll copy the question. If the chat opens blank, paste it and send it.", StringsXml.getText(R.string.setup_ask_copied))
+        assertEquals("The connection timed out.", StringsXml.getText(R.string.connect_not_collected_line))
+        assertEquals("Claude can read without asking again.", StringsXml.getText(R.string.approval_reads_without_asking).format("Claude"))
+        assertEquals("To stop sharing, tap Claude in Receptor.", StringsXml.getText(R.string.approval_stop_sharing).format("Claude"))
+        assertEquals("Help me choose with my AI app", StringsXml.getText(R.string.setup_help_me_choose))
+        assertEquals("If the chat is empty, just paste. Your question is copied.", StringsXml.getText(R.string.setup_ask_copied))
+    }
+
+    @Test
+    fun `signing in and connecting without an account say who receives what, who decides and how to stop`() {
+        assertEquals("Signing in shares no phone data with Claude. You choose what it can see or change.", StringsXml.getText(R.string.setup_sign_in_shares).format("Claude"))
+        assertEquals("Requests and replies go through Receptor's servers.", StringsXml.getText(R.string.setup_sign_in_servers))
+        assertEquals("Only what you allow goes to Claude.", StringsXml.getText(R.string.setup_sign_in_own_server).format("Claude"))
+        assertEquals(
+            "You choose what your AI app can see and use on this phone. It receives only what you allow. To stop access, tap Pause on Home.",
+            StringsXml.getText(R.string.setup_consent_scope),
+        )
+    }
+
+    @Test
+    fun `each access page says what is read, and how to turn it on`() {
+        assertEquals("Read only.", StringsXml.getText(R.string.setup_health_disclosure))
+        assertEquals("We never sell health data or use it for ads.", StringsXml.getText(R.string.privacy_health_use))
+        assertEquals("Unlock times, apps you open and time spent in each.", StringsXml.getText(R.string.setup_usage_disclosure))
+        assertEquals("Turn on Usage access for Receptor.", StringsXml.getText(R.string.setup_usage_how))
+        assertEquals("Next, you choose whether to share this with Claude.", StringsXml.getText(R.string.abilities_request_next_line).format("Claude"))
+        assertEquals("In Health Connect, open App permissions → Receptor and turn on Steps.", StringsXml.getText(R.string.setup_health_off_how))
+        assertEquals("Can read without asking again. Can't make changes.", StringsXml.getText(R.string.approval_read_only))
+    }
+
+    @Test
+    fun `notifications are explained before Android asks, and the owner is told when to come back`() {
+        assertEquals("Turn on notifications", StringsXml.getText(R.string.setup_notify_title))
+        assertEquals("Receptor will tell you when Claude is connected and when it needs your OK.", StringsXml.getText(R.string.setup_notify_body).format("Claude"))
+        assertEquals("Turn on", StringsXml.getText(R.string.setup_notify_turn_on))
+        assertEquals("Claude is connected", StringsXml.getText(R.string.connect_is_connected).format("Claude"))
+        assertEquals("Tap to ask your first question.", StringsXml.getText(R.string.notify_connected_text))
+        assertEquals("Finish in your browser, then come back to Receptor.", StringsXml.getText(R.string.connect_finish_return_line))
+        assertEquals("To disconnect, open Claude on Home.", StringsXml.getText(R.string.approval_disconnect_later).format("Claude"))
     }
 
     @Test
@@ -36,15 +71,12 @@ class SetupTextTest {
     @Test
     fun `setup resources use the wireframe copy and drop removed SetupAccess strings`() {
         val copy = mapOf(
-            R.string.setup_welcome_phone to "Choose what this phone shares",
-            R.string.setup_welcome_agent to "Pick a mode and narrow its abilities",
-            R.string.setup_welcome_activity to "See what Receptor did, and pause in one tap",
             R.string.setup_connection_service to "Receptor Code",
             R.string.setup_share_screen to "Read the screen and use apps",
             R.string.setup_connected_example to "What notifications do I have?",
             R.string.setup_abilities_on to "%1\$d on",
             R.string.abilities_step_open_page to "Open %1\$s and tap %2\$s. If Android says \"Restricted setting\", tap OK.",
-            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
+            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap the three dots and choose Allow restricted settings.",
             R.string.abilities_step_go_back to "Go back to %1\$s and turn %2\$s on.",
         )
         copy.forEach { (id, text) -> assertEquals(text, StringsXml.getText(id), StringsXml.getNameOf(id)) }

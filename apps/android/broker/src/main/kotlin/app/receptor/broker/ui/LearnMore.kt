@@ -1,5 +1,6 @@
 package app.receptor.broker.ui
 
+import androidx.annotation.StringRes
 import app.receptor.uikit.R as KitR
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
@@ -30,19 +31,19 @@ import androidx.compose.ui.unit.dp
 import app.receptor.broker.R
 
 @Composable
-fun LearnMore(text: String, modifier: Modifier = Modifier) = LearnMore(modifier) {
+fun LearnMore(text: String, modifier: Modifier = Modifier, @StringRes label: Int = R.string.common_learn_more) = LearnMore(modifier, label) {
     Text(text, style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
 }
 
 @Composable
-fun LearnMore(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun LearnMore(modifier: Modifier = Modifier, @StringRes label: Int = R.string.common_learn_more, content: @Composable () -> Unit) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val state = stringResource(if (isExpanded) KitR.string.common_expanded else KitR.string.common_collapsed)
     val expandLabel = stringResource(KitR.string.common_expand)
     val collapseLabel = stringResource(KitR.string.common_collapse)
     Column(modifier.padding(horizontal = 4.dp)) {
         QuietButton(
-            stringResource(R.string.common_learn_more),
+            stringResource(label),
             onClick = { isExpanded = !isExpanded },
             modifier = Modifier.semantics {
                 stateDescription = state

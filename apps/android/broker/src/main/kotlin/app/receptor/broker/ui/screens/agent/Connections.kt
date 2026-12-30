@@ -98,6 +98,7 @@ internal fun GroupScope.connectionRows(
     modes: Map<String, String>,
     pausedIds: Set<String>,
     signedOutIds: Set<String>,
+    connectingLines: Map<String, Int>,
     resume: (Connection) -> Unit,
     singleLineSubtitle: Boolean = false,
     activeSubtitle: @Composable (Connection, String?) -> String,
@@ -109,7 +110,7 @@ internal fun GroupScope.connectionRows(
             val subtitle = when {
                 conn.id in signedOutIds -> EndedAccess.toEndedAccess(conn).let { if (mode == null) stringResource(it.row) else stringResource(it.rowWithMode, mode) }
                 agentPaused -> if (mode == null) stringResource(R.string.common_paused) else stringResource(R.string.connections_paused_mode, mode)
-                else -> activeSubtitle(conn, mode)
+                else -> connectingLines[conn.id]?.let { stringResource(it) } ?: activeSubtitle(conn, mode)
             }
             ListRow(
                 conn.name,
@@ -149,7 +150,7 @@ fun ConnectionsScreen(app: BrokerApp, nav: Nav, tick: Long) {
             EmptyState(stringResource(R.string.common_nothing_connected))
         } else {
             Group {
-                connectionRows(app, nav, conns, modes, pausedIds, signedOutIds, resume) { connection, mode ->
+                connectionRows(app, nav, conns, modes, pausedIds, signedOutIds, listConnectingLines(conns, status.readyConnections, app.clock.now()), resume) { connection, mode ->
                     connectionLine(context.resources, connection, mode, paused, triggers[connection.id] ?: 0)
                 }
             }

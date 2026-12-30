@@ -58,9 +58,9 @@ private fun PlacedRow(index: Int, count: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(ReceptorShapes.group).background(ReceptorTheme.colors.surface).padding(Dimens.inset),
-        content = content,
-    )
+fun Card(modifier: Modifier = Modifier, picture: (@Composable () -> Unit)? = null, content: (@Composable ColumnScope.() -> Unit)?) {
+    Column(modifier.fillMaxWidth().clip(ReceptorShapes.group).background(ReceptorTheme.colors.surface)) {
+        picture?.invoke()
+        content?.let { Column(Modifier.fillMaxWidth().padding(Dimens.inset), content = it) }
+    }
 }

@@ -10,6 +10,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.server.application.install
 import io.ktor.server.response.respondText
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
@@ -105,6 +106,7 @@ abstract class GatewayLinkFixture : TemporaryHomes() {
 
     protected fun gateway(
         config: HttpConfig = HttpConfig(mcp, auth, recordInputFailure = {}, allowedHosts = { testHosts() }, deviceSetBroker = deviceSetBroker),
+        routes: Route.() -> Unit = {},
         block: suspend ApplicationTestBuilder.() -> Unit,
     ) = testApplication {
         application { install(ServerWebSockets) }
@@ -119,6 +121,7 @@ abstract class GatewayLinkFixture : TemporaryHomes() {
                 linkCodeBearers += call.request.headers[HttpHeaders.Authorization]
                 call.respondText("""{"code":"ABCD-EFGH-JKMN","expiresInSeconds":600}""", ContentType.Application.Json)
             }
+            routes()
         }
         link = HostedLink(
             relay, HostedEnrolPass.SignIn(grantedSignInForTest), MemoryHostedStore(enrolment),

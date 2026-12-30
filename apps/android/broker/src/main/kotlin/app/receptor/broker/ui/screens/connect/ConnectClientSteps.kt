@@ -1,31 +1,29 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.isRowStacked
+import app.receptor.uikit.page.SectionLabel
+import androidx.compose.ui.platform.LocalDensity
+import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.R as KitR
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
-import app.receptor.uikit.control.Chip
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
+import app.receptor.uikit.control.QuietLinks
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
-import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.StepNumber
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.ui.*
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +43,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
+import receptor.core.agents.AdditionProgress
 import receptor.core.auth.Connection
 import receptor.core.connect.AppLink
 import receptor.core.connect.ClientSteps
@@ -52,18 +51,25 @@ import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.ReconnectSteps
+import receptor.core.connect.SignInPlace
+import app.receptor.uikit.page.IconButton
+import app.receptor.uikit.page.ShortPage
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
 
 @Composable
-internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient) {
+internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, tryAgain: (ConnectStep.AddClient) -> Unit) {
     val client = step.client
     val address = remember(tick) { app.shell.findPublicAddress() }
-    val listenState = rememberListenState(app)
-    if (signedIn != null) {
-        Connected(app, nav, signedIn, client, tick)
+    var isOnComputer by rememberSaveable(client) { mutableStateOf(step.isOnComputer || !client.opensOnPhone) }
+    val isAddingPhone = remember(tick) { app.shell.agentPhones.progress == AdditionProgress.Working }
+    if (signedIn != null && !isAddingPhone) {
+        Connected(app, nav, signedIn, client, tick, SignInPlace.find(client, isOnComputer)) { onComputer ->
+            tryAgain(ConnectStep.AddClient(client, isReconnect = onComputer == isOnComputer, isOnComputer = onComputer))
+        }
         return
     }
     var isReconnect by rememberSaveable(client, step.isReconnect) { mutableStateOf(step.isReconnect) }
+    if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav)
     if (address == null) {
         if (!LocalIsPreviewBeneath.current) {
             LaunchedEffect(Unit) { nav.replace(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = false, isReconnect))) }
@@ -71,34 +77,87 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         OpeningNextStep(stringResource(R.string.connect_add_to, client.displayName), nav)
         return
     }
-    val title = if (client == ConnectClient.OTHER) stringResource(R.string.connect_add_address)
-        else stringResource(R.string.connect_add_to, client.displayName)
-    var isOnComputer by rememberSaveable(client) { mutableStateOf(!client.opensOnPhone) }
-    Page(title, nav) {
-        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
-        Gap(Dimens.itemGap)
-        if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url)
-        else ClientInstructions(client.steps, address.url, isOnComputer)
-        Gap(Dimens.section)
-        if (!isReconnect && client.opensOnPhone) {
-            QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { isOnComputer = !isOnComputer }, edge = QuietEdge.START)
-        }
-        QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), { isReconnect = !isReconnect }, edge = QuietEdge.START)
-        QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
-        if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+    if (isReconnect) return AddAgent(app, nav, step, tick, address.url, isReconnect = true, isOnComputer, { isOnComputer = it }) { isReconnect = false }
+    OrAddPhone(app, client, tick, onUp = { nav.pop() }, onReconnect = { isReconnect = true }, resume = { Connected(app, nav, it, client, tick) }) { alreadyAdded ->
+        AddAgent(app, nav, step, tick, address.url, isReconnect = false, isOnComputer, { isOnComputer = it }, alreadyAdded)
     }
 }
 
 @Composable
-internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String) {
-    steps.link?.let {
+private fun OutOfReach(nav: Nav) = ShortPage(stringResource(R.string.connect_out_of_reach), onUp = { nav.pop() }, actions = {
+    QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+}) {
+    Para(stringResource(R.string.connect_out_of_reach_line))
+}
+
+@Composable
+private fun AddAgent(
+    app: BrokerApp, nav: Nav, step: ConnectStep.AddClient, tick: Long, address: String,
+    isReconnect: Boolean, isOnComputer: Boolean, onMove: (toComputer: Boolean) -> Unit, onSwap: () -> Unit,
+) {
+    val client = step.client
+    if (!LocalIsPreviewBeneath.current) LaunchedEffect(isOnComputer) { app.prefs.isConnectingOnComputer = SignInPlace.find(client, isOnComputer) == SignInPlace.COMPUTER }
+    val hasLeft = rememberHasLeft()
+    val listenState = rememberListenState(app)
+    val title = when {
+        client == ConnectClient.OTHER -> stringResource(R.string.connect_add_address)
+        isReconnect && client.appHost != null -> stringResource(R.string.agent_reconnect_title, client.agentName)
+        isOnComputer && client.opensOnPhone -> stringResource(R.string.connect_add_on_computer)
+        else -> stringResource(R.string.connect_add_to, client.displayName)
+    }
+    val walkthrough = client.steps as? ClientSteps.Walkthrough
+    if (walkthrough != null && !isReconnect && !isOnComputer) {
+        return AddOnThisPhone(title, nav, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft) }) {
+            QuietButton(stringResource(R.string.connect_use_computer), { onMove(true) }, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.connect_already_added), onSwap, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
+            if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+        }
+    }
+    val content: @Composable ColumnScope.() -> Unit = {
+        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null), hasLeft = hasLeft)
+        Gap(Dimens.itemGap)
+        if (isReconnect) ReconnectInstructions(client.reconnectSteps, address, step.isOnComputer)
+        else ClientInstructions(client.steps, address, isOnComputer)
+        Gap(Dimens.section)
+        if (!isReconnect && client.opensOnPhone) {
+            QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { onMove(!isOnComputer) }, edge = QuietEdge.START)
+        }
+        QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), onSwap, edge = QuietEdge.START)
+        if (isReconnect && client.appHost != null) OpenAgentsButton(app)
+        QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
+        if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+    }
+    DecisionPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+}
+
+@Composable
+private fun AddOnThisPhone(
+    title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String,
+    waiting: @Composable () -> Unit, others: @Composable () -> Unit,
+) {
+    DecisionPage(title, onUp = { nav.pop() }, actions = {
+        OpenApp(steps.link, address)
+        QuietLinks(others)
+    }) {
+        waiting()
+        Para(steps.finish)
+        Gap(Dimens.inset)
+        AddressToCopy(address)
+    }
+}
+
+@Composable
+internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String, isOnComputer: Boolean = false) {
+    if (!isOnComputer) steps.link?.let {
         OpenApp(it, address)
         Gap(Dimens.section)
     }
-    if (steps.steps.size == 1) {
-        Para(steps.steps.single())
+    val lines = listOfNotNull(steps.link?.takeIf { isOnComputer }?.let { stringResource(R.string.connect_open_on_computer, it.page.substringAfter("://")) }) + steps.steps
+    if (lines.size == 1) {
+        Para(lines.single())
     } else {
-        steps.steps.forEachIndexed { i, text ->
+        lines.forEachIndexed { i, text ->
             if (i > 0) Gap(Dimens.itemGap)
             Numbered(i + 1, text)
         }
@@ -127,16 +186,7 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
-            if (!isOnComputer || !steps.opensOnPhone) {
-                OpenApp(steps.link, address)
-                Gap(Dimens.itemGap)
-            }
-            if (isOnComputer) WalkthroughSteps(steps, address)
-            else {
-                Para(steps.finish)
-                Gap(Dimens.itemGap)
-                ConnectCopy(address)
-            }
+            WalkthroughSteps(steps, address, opensHere = !isOnComputer || !steps.opensOnPhone)
         }
         is ClientSteps.Command -> CommandSteps(steps.intro, steps.toCommand(address), steps.signIn)
         is ClientSteps.Address -> {
@@ -148,22 +198,23 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String,
 }
 
 @Composable
-private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String) {
-    steps.beforeAddress.forEachIndexed { i, text ->
-        Numbered(i + 1, text)
-        Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
-    }
-    ConnectCopy(address)
-    (steps.afterAddress + steps.finish).forEachIndexed { i, text ->
+private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String, opensHere: Boolean) {
+    SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
+    AddressToCopy(address)
+    if (opensHere) {
         Gap(Dimens.itemGap)
-        Numbered(steps.beforeAddress.size + i + 1, text)
+        OpenApp(steps.link, address)
+    }
+    (steps.steps + steps.finishOnComputer).forEachIndexed { i, text ->
+        Gap(Dimens.itemGap)
+        Numbered(i + 1, text)
     }
 }
 
 @Composable
 private fun ColumnScope.OpenApp(link: AppLink, address: String) {
     val context = LocalContext.current
-    FilledButton(link.label, { openUrl(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
+    FilledButton(link.label, { openInBrowser(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
     link.note?.let {
         Gap(Dimens.labelGap)
         Para(it, quiet = true)
@@ -181,18 +232,34 @@ internal fun ColumnScope.CommandSteps(intro: String, command: String, signIn: St
 
 @Composable
 internal fun ColumnScope.ConnectCopy(value: String, isCommand: Boolean = false, showAddressCheck: Boolean = true) {
-    val context = LocalContext.current
-    val action = stringResource(if (isCommand) R.string.activity_copy_command else R.string.connect_copy_address)
     CodeBlock(value)
     if (showAddressCheck) ReportedByShell()
     Gap(Dimens.itemGap)
+    CopyButton(value, isCommand)
+}
+
+@Composable
+private fun ColumnScope.AddressToCopy(address: String) {
+    if (isRowStacked(LocalDensity.current.fontScale)) return ConnectCopy(address, showAddressCheck = false)
+    val context = LocalContext.current
+    val action = stringResource(R.string.connect_copy_address)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.unit), verticalAlignment = Alignment.CenterVertically) {
+        CodeBlock(address, Modifier.weight(1f))
+        IconButton(Glyphs.copy, action) { copy(context, action, address) }
+    }
+}
+
+@Composable
+private fun CopyButton(value: String, isCommand: Boolean = false) {
+    val context = LocalContext.current
+    val action = stringResource(if (isCommand) R.string.activity_copy_command else R.string.connect_copy_address)
     TonalButton(action, { copy(context, action, value) }, Modifier.fillMaxWidth(), icon = Glyphs.copy)
 }
 
 @Composable
 private fun ColumnScope.Numbered(n: Int, text: String) {
     val c = ReceptorTheme.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         StepNumber(n)
         Text(text, style = ReceptorTheme.type.body, color = c.text)
     }

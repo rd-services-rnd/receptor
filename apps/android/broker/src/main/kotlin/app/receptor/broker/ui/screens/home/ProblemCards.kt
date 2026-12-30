@@ -78,4 +78,4 @@ internal fun buildUsageLimitCard(pause: UsagePause, dismiss: () -> Unit, getText
     NeedsYou(pause.notice.title, pause.notice.body, actions = listOf(BannerAction(getText(R.string.common_dismiss, emptyList()), dismiss)))
 
 internal fun buildRequestChannelCard(fix: () -> Unit, getText: (Int, List<Any>) -> String): NeedsYou =
-    NeedsYou(getText(R.string.home_request_notifications_off, emptyList()), actions = listOf(BannerAction(getText(R.string.common_fix, emptyList()), fix)))
+    NeedsYou(getText(R.string.home_request_notifications_off, emptyList()), actions = listOf(BannerAction(getText(R.string.home_turn_on_notifications, emptyList()), fix)))

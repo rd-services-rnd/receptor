@@ -21,8 +21,6 @@ import receptor.core.gateway.GatewaySignIn
 internal fun ColumnScope.GatewayConfirm(app: BrokerApp, nav: Nav, confirming: GatewaySignIn.Confirming) {
     val context = LocalContext.current
     val fingerprint = rememberFingerprint()
-    Para(stringResource(R.string.connect_gateway_confirm, confirming.account.value))
-    Gap(Dimens.stackGap)
     Para(stringResource(R.string.connect_gateway_confirm_about), quiet = true)
     Gap(Dimens.stackGap)
     FilledButton(stringResource(R.string.connect_gateway_confirm_link), {

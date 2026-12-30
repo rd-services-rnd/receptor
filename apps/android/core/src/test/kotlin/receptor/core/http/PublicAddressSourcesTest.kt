@@ -4,7 +4,9 @@ import receptor.core.connection.HostedKind
 import receptor.core.wire.RuntimeHeartbeat
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PublicAddressSourcesTest {
     private val gateway = HostedKind.Gateway("https://mcp.example.test")
@@ -29,6 +31,15 @@ class PublicAddressSourcesTest {
             assertNull(PublicAddress.find(sources(gateway, savedHostedUrl = "https://old.example/mcp", hostedState = state)), state)
             assertNull(PublicAddress.find(sources(gateway, savedHostedUrl = "https://old.example/mcp", reportedHostedUrl = "https://h.example/mcp", hostedState = state)), state)
         }
+    }
+
+    @Test fun `only a phone that has an address and lost its connection is out of reach`() {
+        fun isOutOfReach(kind: HostedKind, state: String, saved: String = "https://old.example/mcp") = PublicAddress.isOutOfReach(sources(kind, saved, hostedState = state))
+        assertTrue(isOutOfReach(gateway, RuntimeHeartbeat.HOSTED_FAILED))
+        assertFalse(isOutOfReach(gateway, RuntimeHeartbeat.HOSTED_FAILED, saved = ""))
+        assertFalse(isOutOfReach(gateway, RuntimeHeartbeat.HOSTED_NOT_LINKED))
+        assertFalse(isOutOfReach(gateway, RuntimeHeartbeat.HOSTED_GIVEN_UP))
+        assertFalse(isOutOfReach(HostedKind.Off, RuntimeHeartbeat.HOSTED_FAILED))
     }
 
     @Test fun `a gateway phone the relay says no account owns has no ready public address`() {

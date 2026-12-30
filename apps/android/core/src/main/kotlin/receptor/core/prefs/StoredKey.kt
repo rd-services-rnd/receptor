@@ -10,6 +10,7 @@ sealed interface StoredKey {
         ALLOWED_SITES("allowed_sites"),
         APPS("apps"),
         BLOCKED_SITES("blocked_sites"),
+        CONNECTING_ON_COMPUTER("connecting_on_computer"),
         CONTROL("control"),
         DENY_LIST("deny_list"),
         DIRECT_ORIGIN("direct_origin"),

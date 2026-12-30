@@ -1,8 +1,12 @@
 package receptor.core.setup
 
 import receptor.core.auth.Connection
+import receptor.core.auth.SignInPath
+import receptor.core.auth.hostedRef
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.FirstQuestion
+import receptor.core.connect.SignInCollection
+import receptor.core.remote.ConnectionRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,29 +17,56 @@ class UnfinishedSetupTest {
     private val question = FirstQuestion.RECENT_PETS
     private val fresh = Connection("a", "", "Claude", "", "", createdAt = 10, lastUsedAt = 10)
     private val used = fresh.copy(lastUsedAt = 20)
+    private val hosted = fresh.copy(path = SignInPath.ReceptorAddress)
+
+    private fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>? = null, nowMs: Long = 11) =
+        UnfinishedSetup.find(question, client, connections, ready, nowMs)
 
     @Test fun `someone who left before connecting goes back to the app they chose`() {
-        assertEquals(UnfinishedSetup.Connect(ConnectClient.CHATGPT), UnfinishedSetup.find(question, ConnectClient.CHATGPT, emptyList()))
-        assertEquals(UnfinishedSetup.Connect(null), UnfinishedSetup.find(question, null, emptyList()))
-        assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), UnfinishedSetup.find(null, ConnectClient.CLAUDE, emptyList()))
+        assertEquals(UnfinishedSetup.Connect(ConnectClient.CHATGPT), find(question, ConnectClient.CHATGPT, emptyList()))
+        assertEquals(UnfinishedSetup.Connect(null), find(question, null, emptyList()))
+        assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), find(null, ConnectClient.CLAUDE, emptyList()))
     }
 
     @Test fun `a connected app that hasn't been asked still has the question waiting`() {
-        val waiting = UnfinishedSetup.find(question, ConnectClient.CHATGPT, listOf(fresh))
+        val waiting = find(question, ConnectClient.CHATGPT, listOf(fresh))
         assertEquals(UnfinishedSetup.Ask(question, fresh), waiting)
         assertEquals(ConnectClient.CLAUDE, (waiting as UnfinishedSetup.Ask).client)
     }
 
     @Test fun `nothing is left to do once an app has used the phone or no question was picked`() {
-        assertNull(UnfinishedSetup.find(question, ConnectClient.CLAUDE, listOf(used)))
-        assertNull(UnfinishedSetup.find(null, ConnectClient.CLAUDE, listOf(fresh)))
-        assertNull(UnfinishedSetup.find(null, null, emptyList()))
-        assertNull(UnfinishedSetup.find(question, ConnectClient.CLAUDE, listOf(fresh, fresh.copy(id = "b"))))
+        assertNull(find(question, ConnectClient.CLAUDE, listOf(used)))
+        assertNull(find(null, ConnectClient.CLAUDE, listOf(fresh)))
+        assertNull(find(null, null, emptyList()))
+        assertNull(find(question, ConnectClient.CLAUDE, listOf(fresh, used.copy(id = "b"))))
+    }
+
+    @Test fun `the question waits for the app that connected last`() {
+        val again = fresh.copy(id = "b", createdAt = 12, lastUsedAt = 12)
+        assertEquals(UnfinishedSetup.Ask(question, again), find(question, ConnectClient.CLAUDE, listOf(again, fresh)))
+    }
+
+    @Test fun `an app that hasn't collected its sign-in finishes first, then tries again`() {
+        assertEquals(UnfinishedSetup.Finish(hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), emptySet()))
+        assertEquals(UnfinishedSetup.TryAgain(hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), emptySet(), nowMs = 10 + SignInCollection.LIMIT_MS))
+        assertEquals(UnfinishedSetup.Ask(question, hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), ready = null))
+        assertEquals(UnfinishedSetup.Ask(question, hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), setOf(checkNotNull(ConnectionRef.find(hosted.hostedRef())))))
     }
 
     @Test fun `the question is answered by the first use, not by connecting`() {
         assertFalse(UnfinishedSetup.isAnswered(emptyList()))
         assertFalse(UnfinishedSetup.isAnswered(listOf(fresh)))
         assertTrue(UnfinishedSetup.isAnswered(listOf(fresh, used)))
+    }
+
+    @Test fun `the owner is told once their app has its sign-in and a question is waiting`() {
+        val connected = hosted.copy(collectedAt = 12)
+        val waiting = UnfinishedSetup.Ask(question, connected)
+        assertEquals(waiting, UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = true))
+        assertNull(UnfinishedSetup.findToTell(emptyList(), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted.copy(id = "b")), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), null, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), UnfinishedSetup.Finish(hosted), isReceptorOpen = false))
     }
 }

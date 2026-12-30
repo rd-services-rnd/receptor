@@ -18,6 +18,7 @@ class StoredKeyTest {
             "GATEWAY_SIGN_IN" to "gateway_sign_in",
             "GATEWAY_SIGN_IN_RETURN" to "gateway_sign_in_return",
             "GATEWAY_URL" to "gateway_url",
+            "CONNECTING_ON_COMPUTER" to "connecting_on_computer",
             "FIRST_QUESTION" to "first_question",
             "HOST" to "host",
             "HOSTED_CONTROL" to "hosted_control",

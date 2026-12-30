@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
 import receptor.core.auth.Connection
+import receptor.core.connect.SignInCollection
 import receptor.core.shared.FileRequest
 import receptor.core.shared.PhotoIndexDeletion
 import receptor.core.shared.PhotoSearchAvailability
@@ -116,10 +117,19 @@ internal class SharedFilesOwner(
         change({ it.withoutItem(item.id) }) { record(AuditAction.FILES_SHARE_OFF, item.buildAuditDetail(SharedItem.PHONE_SCOPE)) }
     }
 
-    fun setAccess(item: SharedItem, agent: Connection, isShared: Boolean) {
-        change({ it.withAccess(item.id, agent.id, isShared) }) {
-            record(if (isShared) AuditAction.FILES_SHARE_ON else AuditAction.FILES_SHARE_OFF, item.buildAuditDetail(agent.name))
-        }
+    fun setAccess(item: SharedItem, agent: Connection, isShared: Boolean) =
+        setAccess(item, agent, isShared, if (isShared) AuditAction.FILES_SHARE_ON else AuditAction.FILES_SHARE_OFF)
+
+    fun approveAccess(item: SharedItem, agent: Connection) {
+        val hasCollected = app.auth.connections().any { it.id == agent.id && SignInCollection.hasEverCollected(it) }
+        setAccess(item, agent, isShared = true, if (hasCollected) AuditAction.FILES_SHARE_ON else AuditAction.FILES_SHARE_APPROVED)
+    }
+
+    fun recordCollected(agent: Connection) =
+        get().listItemsFor(agent.id).forEach { record(AuditAction.FILES_SHARE_ON, it.buildAuditDetail(agent.name)) }
+
+    private fun setAccess(item: SharedItem, agent: Connection, isShared: Boolean, action: AuditAction) {
+        change({ it.withAccess(item.id, agent.id, isShared) }) { record(action, item.buildAuditDetail(agent.name)) }
     }
 
     fun shareForRequest(item: PickedItem, request: FileRequest, agent: Connection) {
