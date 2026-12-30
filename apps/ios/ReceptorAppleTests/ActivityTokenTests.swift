@@ -9,7 +9,7 @@ struct ActivityTokenTests {
     private static let token = Data(repeating: 0x5a, count: 80)
     private static let nextToken = Data(repeating: 0x7b, count: 80)
 
-    private func buildDelivery(_ http: RecordingHttp) -> ActivityTokenDelivery {
+    private func buildDelivery(_ http: RecordingHttp, clock: any Clock = SystemClock()) -> ActivityTokenDelivery {
         ActivityTokenDelivery(registrar: PushTokenRegistrar(
             kind: .activity,
             http: http,
@@ -17,7 +17,7 @@ struct ActivityTokenTests {
             controlBase: "https://relay.example",
             bundleId: "app.receptor.ios",
             environment: .production
-        ))
+        ), clock: clock)
     }
 
     @Test func aStartTokenIsSentWithExactlyFourFieldsAndTheUsualSignIn() async throws {
@@ -44,6 +44,48 @@ struct ActivityTokenTests {
         await delivery.send(.token(Self.nextToken), at: .changed)
         #expect(await http.sent.count == 2)
         #expect(delivery.confirmed == .token(Self.nextToken))
+    }
+
+    @Test func openingReceptorSendsATokenAgainOnceItIsOverAnHourOld() async {
+        let http = RecordingHttp(status: 204)
+        let clock = MovingClock(startMs: 1_000_000)
+        let delivery = buildDelivery(http, clock: clock)
+        await delivery.send(.token(Self.token), at: .changed)
+        clock.advance(ms: ActivityTokenDelivery.resendAfterMs)
+        await delivery.send(.token(Self.token), at: .opened)
+        #expect(await http.sent.count == 1)
+        clock.advance(ms: 1)
+        await delivery.send(.token(Self.token), at: .linked)
+        await delivery.send(.token(Self.token), at: .changed)
+        #expect(await http.sent.count == 1)
+        await delivery.send(.token(Self.token), at: .opened)
+        await delivery.send(.token(Self.token), at: .opened)
+        #expect(await http.sent.map(\.method) == ["PUT", "PUT"])
+    }
+
+    @Test func aTokenThatFailsToGoAgainIsSentOnceTheLinkIsReady() async {
+        let http = RecordingHttp(status: 204)
+        let clock = MovingClock(startMs: 1_000_000)
+        let delivery = buildDelivery(http, clock: clock)
+        await delivery.send(.token(Self.token), at: .changed)
+        clock.advance(ms: ActivityTokenDelivery.resendAfterMs + 1)
+        await http.respond(with: 503)
+        await delivery.send(.token(Self.token), at: .opened)
+        #expect(delivery.confirmed == nil)
+        await http.respond(with: 204)
+        await delivery.send(.token(Self.token), at: .linked)
+        #expect(await http.sent.count == 3)
+        #expect(delivery.confirmed == .token(Self.token))
+    }
+
+    @Test func turningLiveActivitiesOffIsSaidOnlyOnceHoweverLongAgo() async {
+        let http = RecordingHttp(status: 204)
+        let clock = MovingClock(startMs: 1_000_000)
+        let delivery = buildDelivery(http, clock: clock)
+        await delivery.send(.withdrawn, at: .changed)
+        clock.advance(ms: ActivityTokenDelivery.resendAfterMs + 1)
+        await delivery.send(.withdrawn, at: .opened)
+        #expect(await http.sent.map(\.method) == ["DELETE"])
     }
 
     @Test func anOlderRelayIsAskedAgainOnlyWhenReceptorIsOpened() async {

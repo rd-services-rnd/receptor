@@ -1,4 +1,5 @@
 import Foundation
+import ReceptorCore
 
 enum ActivityRegistration: Equatable {
     case token(Data)
@@ -22,14 +23,19 @@ final class ActivityTokenDelivery {
         case opened
     }
 
+    static let resendAfterMs: Int64 = 3_600_000
+
     private let registrar: PushTokenRegistrar
+    private let clock: any Clock
     private var pending: Task<Void, Never>?
     private var wanted: ActivityRegistration?
     private var isRelayTooOld = false
+    private var confirmedAtMs: Int64 = 0
     private(set) var confirmed: ActivityRegistration?
 
-    init(registrar: PushTokenRegistrar) {
+    init(registrar: PushTokenRegistrar, clock: any Clock = SystemClock()) {
         self.registrar = registrar
+        self.clock = clock
     }
 
     func send(_ registration: ActivityRegistration, at moment: Moment) async {
@@ -37,13 +43,23 @@ final class ActivityTokenDelivery {
         let previous = pending
         let delivery = Task {
             await previous?.value
-            guard wanted == registration, confirmed != registration, !(isRelayTooOld && moment == .linked) else { return }
+            guard wanted == registration, shouldSend(registration, at: moment) else { return }
             confirmed = nil
             let isConfirmed = await push(registration)
-            if isConfirmed { confirmed = registration }
+            if isConfirmed {
+                confirmed = registration
+                confirmedAtMs = clock.nowMs()
+            }
         }
         pending = delivery
         await delivery.value
+    }
+
+    private func shouldSend(_ registration: ActivityRegistration, at moment: Moment) -> Bool {
+        guard confirmed == registration else {
+            return !(isRelayTooOld && moment == .linked)
+        }
+        return moment == .opened && registration != .withdrawn && clock.nowMs() - confirmedAtMs > Self.resendAfterMs
     }
 
     private func push(_ registration: ActivityRegistration) async -> Bool {
