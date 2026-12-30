@@ -34,6 +34,7 @@ extension PushWakeMachine {
         }
         switch phase {
         case .sleeping:
+            isHeld = false
             appendPendingWake(signal.wakeId)
             backgroundDeadlineMs = cutoff
             backgroundConnectAttempts = 0
@@ -66,6 +67,7 @@ extension PushWakeMachine {
 
     mutating func handleForegroundEntered(nowMs: Int64, into actions: inout [PushWakeAction]) {
         isForeground = true
+        isHeld = false
         cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelTimerIfActive(.backgroundBudget, into: &actions)
         backgroundDeadlineMs = nil
@@ -82,6 +84,7 @@ extension PushWakeMachine {
     }
 
     mutating func handleBackgroundEntered(budgetMs: Int64?, nowMs: Int64, into actions: inout [PushWakeAction]) {
+        isHeld = isHeld || isForeground
         isForeground = false
         cancelTimerIfActive(.reconnectBackoff, into: &actions)
         guard isEnrolled, phase != .sleeping, phase != .paused, phase != .retired else {

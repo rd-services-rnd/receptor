@@ -7,7 +7,10 @@ final class BackgroundGrace {
     typealias Expiry = @MainActor @Sendable () -> Void
     typealias Begin = @MainActor (@escaping Expiry) -> UIBackgroundTaskIdentifier
 
-    private let budgetMs: Int64
+    static let endMarginMs: Int64 = 1_000
+
+    private let budgetMs: Int64?
+    private let findTimeLeftMs: @MainActor () -> Int64?
     private let start: Begin
     private let stop: @MainActor (UIBackgroundTaskIdentifier) -> Void
     private let record: ConnectionRecorder?
@@ -17,8 +20,9 @@ final class BackgroundGrace {
     private(set) var expired = false
 
     init(
-        budgetMs: Int64,
+        budgetMs: Int64? = nil,
         record: ConnectionRecorder? = nil,
+        findTimeLeftMs: @escaping @MainActor () -> Int64? = BackgroundGrace.findTimeLeftMs,
         start: @escaping Begin = { expire in
             UIApplication.shared.beginBackgroundTask(withName: StorageNames.backgroundGraceName) {
                 MainActor.assumeIsolated { expire() }
@@ -28,13 +32,15 @@ final class BackgroundGrace {
     ) {
         self.budgetMs = budgetMs
         self.record = record
+        self.findTimeLeftMs = findTimeLeftMs
         self.start = start
         self.stop = stop
     }
 
-    func begin(onExpiry: @escaping Expiry) {
+    @discardableResult
+    func begin(onExpiry: @escaping Expiry) -> Int64 {
         end()
-        let deadline = ContinuousClock.now + .milliseconds(budgetMs)
+        let startedAt = ContinuousClock.now
         expired = false
         let expire: Expiry = { [weak self, generation] in
             guard let self, self.generation == generation else { return }
@@ -43,16 +49,19 @@ final class BackgroundGrace {
             if self.generation == generation { self.end() }
         }
         taskId = start(expire)
+        let timeLeftMs = findTimeLeftMs()
         if taskId == .invalid {
             AppLog.record(.backgroundGraceRefused)
-            record?(.backgroundTask(state: .refused))
+            record?(.backgroundTask(state: .refused, remainingMs: timeLeftMs))
         } else {
-            record?(.backgroundTask(state: .started))
+            record?(.backgroundTask(state: .started, remainingMs: timeLeftMs))
         }
         if expired {
             end()
-            return
+            return 0
         }
+        let stayMs = budgetMs ?? timeLeftMs ?? PushWake.wakeBudgetMs
+        let deadline = startedAt + .milliseconds(budgetMs ?? max(0, stayMs - Self.endMarginMs))
         ending = Task {
             do {
                 try await Task.sleep(until: deadline, clock: .continuous)
@@ -62,6 +71,7 @@ final class BackgroundGrace {
             }
             expire()
         }
+        return stayMs
     }
 
     func end() {
@@ -73,5 +83,10 @@ final class BackgroundGrace {
         taskId = .invalid
         record?(.backgroundTask(state: .ended))
         stop(ended)
+    }
+
+    private static func findTimeLeftMs() -> Int64? {
+        let seconds = UIApplication.shared.backgroundTimeRemaining
+        return seconds < .greatestFiniteMagnitude ? Int64(seconds * 1_000) : nil
     }
 }

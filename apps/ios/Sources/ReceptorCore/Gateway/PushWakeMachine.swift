@@ -9,6 +9,7 @@ public struct PushWakeMachine: Equatable, Sendable {
     public internal(set) var activeRequestIds: Set<String>
     public internal(set) var pendingApprovalRequestIds: Set<String>
     public internal(set) var backgroundDeadlineMs: Int64?
+    public internal(set) var isHeld: Bool
     public internal(set) var servedRequestsInSession: Int
     public internal(set) var backoffMs: Int64
     public internal(set) var backgroundConnectAttempts: Int
@@ -29,6 +30,7 @@ public struct PushWakeMachine: Equatable, Sendable {
         self.activeRequestIds = []
         self.pendingApprovalRequestIds = []
         self.backgroundDeadlineMs = nil
+        self.isHeld = false
         self.servedRequestsInSession = 0
         self.backoffMs = config.initialBackoffMs
         self.backgroundConnectAttempts = 0
@@ -91,6 +93,7 @@ public struct PushWakeMachine: Equatable, Sendable {
             closeForBackground(reason: PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget, into: &actions)
             return
         }
+        guard !isHeld else { return }
         scheduleTimer(.idleTimeout, deadlineMs: min(nowMs + idleWindow, cutoff), into: &actions)
     }
 
@@ -98,6 +101,7 @@ public struct PushWakeMachine: Equatable, Sendable {
         cancelTimerIfActive(.connectTimeout, into: &actions)
         cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelActiveRequestsIfNeeded(into: &actions)
+        isHeld = false
         phase = .closing
         closeTarget = .sleeping
         actions.append(.closeWebSocket(

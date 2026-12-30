@@ -25,7 +25,6 @@ import Testing
         #expect(machine.backgroundDeadlineMs == 24_000)
         #expect(bgActions == [
             .scheduleTimer(kind: .backgroundBudget, deadlineMs: 24_000),
-            .scheduleTimer(kind: .idleTimeout, deadlineMs: 7_000),
         ])
 
         _ = machine.handle(.foregroundEntered, atMs: 3_000)

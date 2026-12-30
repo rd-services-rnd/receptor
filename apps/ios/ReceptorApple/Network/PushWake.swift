@@ -31,7 +31,7 @@ final class PushWake {
     @ObservationIgnored private var deviceToken: Data?
     @ObservationIgnored private var finding: Task<HostedAddress?, Never>?
     @ObservationIgnored private let waiters = PushWakeWaiters()
-    @ObservationIgnored private let grace = BackgroundGrace(budgetMs: wakeBudgetMs)
+    @ObservationIgnored private let grace = BackgroundGrace(record: ConnectionLog.shared.record)
     @ObservationIgnored private let network = NetworkWatch()
 
     init(findAddress: @escaping AddressFinder, enrolAddress: @escaping AddressEnroller) {
@@ -200,8 +200,8 @@ final class PushWake {
             }
             return
         }
-        grace.begin { [weak self] in self?.expireBackgroundBudget() }
-        await address.driver.handle(.backgroundEntered(budgetMs: Self.wakeBudgetMs))
+        let budgetMs = grace.begin { [weak self] in self?.expireBackgroundBudget() }
+        await address.driver.handle(.backgroundEntered(budgetMs: budgetMs))
     }
 
     private func watch(_ address: HostedAddress) {
