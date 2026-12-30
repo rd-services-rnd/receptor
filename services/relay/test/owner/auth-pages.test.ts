@@ -40,8 +40,8 @@ test("phone choices say each phone's state in words alone, with no dot beside th
   ]);
   assert.equal(res.headers.get("content-security-policy"), MESSAGE_CSP);
   const html = await res.text();
-  assert.ok(html.includes("<title>Add this phone · Receptor</title>"));
-  assert.ok(html.includes(`<h1>Add this phone</h1><p class="lead">It will be linked to owner@example.com.</p>`));
+  assert.ok(html.includes("<title>Link this phone · Receptor</title>"));
+  assert.ok(html.includes(`<h1>Link this phone</h1><p class="lead">It will be linked to owner@example.com.</p>`));
   assert.ok(html.includes(`<form method="post" action="/enrol?challenge=c&amp;x=1">`));
   assert.ok(html.includes(`<p class="field-note">${REPLACE_PHONE_WARNING}</p>`));
   assert.match(html, /<input type="radio" name="link" value="new" required>.*Add a new phone/);
@@ -86,14 +86,14 @@ test("enrol complete, link form, message and account-full pages share the Recept
 });
 
 const expectedPages = [
-  expectedAuthPage("Add this phone", `
-<form method="post" action="/enrol?challenge=c&amp;x=1"><input type="hidden" name="link" value="new"><div class="actions"><button class="btn primary" type="submit">Add this phone</button></div></form>`),
-  expectedAuthPage("Add this phone", `<p class="lead">It will be linked to owner&amp;co@example.com.</p>
+  expectedAuthPage("Link this phone", `
+<form method="post" action="/enrol?challenge=c&amp;x=1"><input type="hidden" name="link" value="new"><div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`),
+  expectedAuthPage("Link this phone", `<p class="lead">It will be linked to owner&amp;co@example.com.</p>
 <form method="post" action="/enrol?challenge=c&amp;x=1"><fieldset class="choices-group"><legend class="field-label">How to link this phone</legend><div class="choice-list">
 <label class="choice"><input type="radio" name="link" value="new" required><span class="choice-body"><span class="choice-title">Add a new phone</span></span></label>
 <label class="choice"><input type="radio" name="link" value="111111111111"><span class="choice-body"><span class="choice-title">Replace Pixel &lt;9&gt;</span><span class="choice-sub">Connected</span></span></label>
 <label class="choice"><input type="radio" name="link" value="222222222222"><span class="choice-body"><span class="choice-title">Replace Phone ending 2222</span><span class="choice-sub">Disconnected since 1 Dec 2026, 12:00 UTC</span></span></label>
-</div><p class="field-note">Replacing a phone unlinks the old phone. Its agents must connect again.</p></fieldset><div class="actions"><button class="btn primary" type="submit">Add this phone</button></div></form>`),
+</div><p class="field-note">Replacing a phone unlinks the old phone. Its agents must connect again.</p></fieldset><div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`),
   expectedAuthPage("Link your phone", `
 <p class="lead">Get a link code in Receptor on your phone.</p>
 <form method="post" action="/link"><div class="field"><label class="field-label" for="link-code">Link code</label><input id="link-code" class="code-input" name="code" placeholder="XXXX-XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required></div><input type="hidden" name="link" value="new"><div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`),

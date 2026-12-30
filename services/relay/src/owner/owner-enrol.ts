@@ -2,7 +2,7 @@ import type { Env } from "../env.ts";
 import { randomHex, sha256Hex } from "../shared/logic.ts";
 import { saveAccountEmail } from "./account-email.ts";
 import { parsePhoneLinkChoice, type PhoneLinkChoice } from "./account-phones.ts";
-import { buildEnrolAppAddress, buildEnrolGrant, ENROL_GRANT_SECRET_BYTES, parseEnrolChallenge } from "./enrol-grant.ts";
+import { buildEnrolAppAddress, buildEnrolGrant, ENROL_GRANT_SECRET_BYTES, parseEnrolChallenge, asksInApp } from "./enrol-grant.ts";
 import { signEnrolStatement } from "./enrol-statement.ts";
 import { parseNarrowSigningKey } from "./narrow-command.ts";
 import { listPhoneLabels } from "./owner-devices.ts";
@@ -12,7 +12,7 @@ import { isAccountFull } from "./owner-phone.ts";
 import type { OwnerRequest } from "./owner-request.ts";
 import type { OwnerSession } from "./owner-session.ts";
 import { isOwnerKey } from "./owner-sign-in.ts";
-import { buildAccountFullPage, buildEnrolFormPage, LINK_CHOICE_FIELD } from "./phone-choice-pages.ts";
+import { buildAccountFullPage, buildEnrolFormPage, buildEnrolPageForAskingApp, LINK_CHOICE_FIELD } from "./phone-choice-pages.ts";
 
 type EnrolCall = OwnerRequest & { session: OwnerSession | null };
 
@@ -21,7 +21,8 @@ export async function serveEnrolPage({ url, env, auth, session }: EnrolCall): Pr
   if (auth.kind === "none") return buildKeyForm(url.pathname + url.search, "setup", false);
   const account = session!;
   const phones = await env.OWNER.get(env.OWNER.idFromName(account.accountId)).listPhones();
-  return buildEnrolFormPage(url.pathname + url.search, account.accountLabel, await listPhoneLabels(env, account.accountId, phones));
+  const buildPage = asksInApp(url.searchParams) ? buildEnrolPageForAskingApp : buildEnrolFormPage;
+  return buildPage(url.pathname + url.search, account.accountLabel, await listPhoneLabels(env, account.accountId, phones));
 }
 
 export async function serveEnrol({ url, env, auth, session }: EnrolCall, form: URLSearchParams): Promise<Response> {

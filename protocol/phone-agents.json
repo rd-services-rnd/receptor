@@ -2,6 +2,7 @@
   "enrol": {
     "call": { "method": "POST", "path": "/v1/enrol" },
     "field": "joinsAgents",
+    "page": { "path": "/enrol", "query": { "joinsAgents": "true" } },
     "waitSeconds": 86400,
     "exampleRequest": {
       "kind": "gateway",
