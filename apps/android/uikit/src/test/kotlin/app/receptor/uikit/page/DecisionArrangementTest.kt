@@ -13,10 +13,6 @@ class DecisionArrangementTest {
         assertEquals(180, toSpaceAbove(room = 1_000, content = 400))
     }
 
-    @Test fun aShortResultIsCentred() {
-        assertEquals(400, toSpaceAbove(room = 1_000, content = 200))
-    }
-
     @Test fun anOverflowingDecisionStartsAtTheTop() {
         assertEquals(0, toSpaceAbove(room = 1_000, content = 1_400))
     }

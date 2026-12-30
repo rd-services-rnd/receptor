@@ -18,6 +18,7 @@ import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.DecisionPage
+import app.receptor.uikit.page.ResultPage
 import app.receptor.uikit.page.Para
 
 @Composable
@@ -35,7 +36,7 @@ internal fun FinishConnecting(agent: String, isOnThisPhone: Boolean, onUp: () ->
 
 @Composable
 internal fun NotCollected(agent: String, isOnThisPhone: Boolean, tryAgain: (Boolean) -> Unit, onUp: () -> Unit) =
-    DecisionPage(stringResource(R.string.connect_not_collected, agent), onUp, actions = {
+    ResultPage(stringResource(R.string.connect_not_collected, agent), onUp, actions = {
         FilledButton(stringResource(KitR.string.common_try_again), { tryAgain(!isOnThisPhone) }, Modifier.fillMaxWidth())
         if (isOnThisPhone) QuietButton(stringResource(R.string.connect_try_computer), { tryAgain(true) }, edge = QuietEdge.START)
     }) {

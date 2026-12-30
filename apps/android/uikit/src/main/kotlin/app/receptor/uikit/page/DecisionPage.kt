@@ -34,9 +34,26 @@ fun DecisionPage(
 ) = DecisionPage(title, bar = { isScrolled -> UpBar(isScrolled, onUp) }, actions, facts)
 
 @Composable
+fun ResultPage(
+    title: String,
+    onUp: (() -> Unit)?,
+    actions: @Composable ColumnScope.() -> Unit,
+    facts: @Composable ColumnScope.() -> Unit,
+) = PlacedPage(title, bar = { isScrolled -> UpBar(isScrolled, onUp) }, Arrangement.Center, actions, facts)
+
+@Composable
 fun DecisionPage(
     title: String,
     bar: @Composable (Boolean) -> Unit,
+    actions: @Composable ColumnScope.() -> Unit,
+    facts: @Composable ColumnScope.() -> Unit,
+) = PlacedPage(title, bar, DecisionArrangement, actions, facts)
+
+@Composable
+private fun PlacedPage(
+    title: String,
+    bar: @Composable (Boolean) -> Unit,
+    placed: Arrangement.Vertical,
     actions: @Composable ColumnScope.() -> Unit,
     facts: @Composable ColumnScope.() -> Unit,
 ) {
@@ -45,7 +62,7 @@ fun DecisionPage(
         bar(scroll.scrolled)
         Column(
             Modifier.weight(1f).navigationBarsPadding().verticalScroll(scroll).pageColumn().padding(Dimens.margin),
-            verticalArrangement = DecisionArrangement,
+            verticalArrangement = placed,
         ) {
             DecisionHeading(title)
             Gap(Dimens.itemGap)
