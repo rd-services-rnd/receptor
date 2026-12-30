@@ -7,12 +7,14 @@ struct ConnectView: View {
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
     @Environment(AddPhoneModel.self) private var addPhone
+    @Environment(OwnerProblems.self) private var problems
     @Environment(\.dismiss) private var dismiss
     var reconnectingId: String?
     var startsWithSignIn = false
     @State private var wait: ConnectWait?
     @State private var completed: SignInResult?
     @State private var hasLoaded = false
+    @State private var hasAnsweredNotices = false
 
     var body: some View {
         content
@@ -29,6 +31,9 @@ struct ConnectView: View {
         }
         .task {
             await hosted.refresh()
+            if problems.noticePermission == nil {
+                await problems.check()
+            }
             if !hasLoaded {
                 let returned = hosted.takeReturnApp()
                 if let id = reconnectingId, let agent = model.findAgent(id) {
@@ -56,6 +61,7 @@ struct ConnectView: View {
             case .chooseApp: chooser
             case .signIn: AddressView(isConnecting: true, selected: wait?.app)
             case .allowSharing: SharingConsentView(isConnecting: true)
+            case .offerNotices(let app): NoticesOfferView(app: app) { hasAnsweredNotices = true }
             case .steps(let app, let url) where app.host != nil && reconnectingId == nil:
                 AddPhoneGate(app: app, onHere: { completed = $0 }) { isAlreadyAdded in
                     buildSteps(app, url: url, isAlreadyAdded: isAlreadyAdded)
@@ -71,7 +77,8 @@ struct ConnectView: View {
             progress: hosted.progress,
             app: wait?.app,
             startsWithSignIn: startsWithSignIn,
-            isSharingAllowed: consent.choice == .allow
+            isSharingAllowed: consent.choice == .allow,
+            areNoticesUndecided: problems.noticePermission == .notAsked && reconnectingId == nil && !hasAnsweredNotices
         )
     }
 

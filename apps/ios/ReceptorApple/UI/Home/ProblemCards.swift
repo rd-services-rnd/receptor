@@ -75,10 +75,7 @@ struct NoticesOfferCard: View {
     }
 
     private func askIos() {
-        Task {
-            await notifier?.askPermissionIfUndecided()
-            await problems.check()
-        }
+        Task { await problems.turnOnNotices(with: notifier) }
     }
 }
 

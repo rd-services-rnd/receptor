@@ -56,6 +56,11 @@ final class OwnerProblems {
         startActivityCheckIfDue()
     }
 
+    func turnOnNotices(with notifier: RequestNotifier?) async {
+        await notifier?.askPermissionIfUndecided()
+        await check()
+    }
+
     func checkSoon() {
         Task { await check() }
     }

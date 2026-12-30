@@ -43,6 +43,10 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         "\(self == .other ? "Your app" : label) didn’t connect. Try again."
     }
 
+    public var noticesLine: String {
+        "Receptor will tell you when \(self == .other ? "your AI app" : label) is connected and when it needs your OK."
+    }
+
     public var planNote: String? {
         self == .chatGpt ? "Plus, Pro, Business, Enterprise or Edu" : nil
     }

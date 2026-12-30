@@ -4,7 +4,7 @@ import SwiftUI
 struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
-    @Environment(\.aiAppExit) private var exit
+    @Environment(OwnerProblems.self) private var problems
     @Environment(\.scenePhase) private var scenePhase
     let app: ConnectApp
     let url: String
@@ -40,6 +40,12 @@ struct ConnectStepsView: View {
                     ConnectReconnectSteps(app: app, url: url)
                 } else {
                     ConnectFirstSteps(app: app, url: url, link: shownLink)
+                }
+            } footer: {
+                if !isAlreadyAdded && problems.noticePermission != .allowed {
+                    Text(ConnectSteps.finishInBrowser)
+                        .font(ReceptorType.second)
+                        .foregroundStyle(ReceptorPalette.text2)
                 }
             }
             waiting
@@ -88,16 +94,9 @@ struct ConnectStepsView: View {
             AiAppLinkButton(link: shownLink)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
         }
-        Button(isOnComputer ? "Use this \(DeviceWord.noun)" : "Use a computer") { changePlace() }
+        Button(isOnComputer ? "Use this \(DeviceWord.noun)" : "Use a computer") { isOnComputer.toggle() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.connectComputer)
-    }
-
-    private func changePlace() {
-        isOnComputer.toggle()
-        if isOnComputer {
-            Task { await exit?.askNotices() }
-        }
     }
 
     @ViewBuilder

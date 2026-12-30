@@ -9,9 +9,16 @@ import Testing
         _ progress: HostedAddressProgress,
         app: ConnectApp? = nil,
         startsWithSignIn: Bool = false,
-        isSharingAllowed: Bool = true
+        isSharingAllowed: Bool = true,
+        areNoticesUndecided: Bool = false
     ) -> ConnectPage {
-        .decide(progress: progress, app: app, startsWithSignIn: startsWithSignIn, isSharingAllowed: isSharingAllowed)
+        .decide(
+            progress: progress,
+            app: app,
+            startsWithSignIn: startsWithSignIn,
+            isSharingAllowed: isSharingAllowed,
+            areNoticesUndecided: areNoticesUndecided
+        )
     }
 
     @Test func theAppIsChosenBeforeSigningIn() {
@@ -37,6 +44,19 @@ import Testing
     @Test(arguments: ConnectApp.allCases)
     func aSignedInPhoneGoesStraightToTheStepsOfTheChosenApp(app: ConnectApp) {
         #expect(Self.decide(Self.linked, app: app) == .steps(app: app, url: Self.url))
+    }
+
+    @Test(arguments: ConnectApp.allCases)
+    func notificationsAreOfferedRightBeforeTheStepsOfTheChosenApp(app: ConnectApp) {
+        #expect(Self.decide(Self.linked, app: app, areNoticesUndecided: true) == .offerNotices(app: app))
+        #expect(Self.decide(Self.linked, areNoticesUndecided: true) == .chooseApp)
+        #expect(Self.decide(Self.linked, app: app, isSharingAllowed: false, areNoticesUndecided: true) == .allowSharing)
+        #expect(Self.decide(.signedOut(refusal: nil), app: app, areNoticesUndecided: true) == .signIn)
+    }
+
+    @Test func theNotificationsPageNamesTheChosenApp() {
+        #expect(ConnectApp.claude.noticesLine == "Receptor will tell you when Claude is connected and when it needs your OK.")
+        #expect(ConnectApp.other.noticesLine == "Receptor will tell you when your AI app is connected and when it needs your OK.")
     }
 
     @Test(arguments: [nil, ConnectApp.claude])
