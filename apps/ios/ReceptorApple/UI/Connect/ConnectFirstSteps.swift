@@ -24,7 +24,6 @@ struct ConnectFirstSteps: View {
 }
 
 struct ConnectValue: View {
-    @Environment(\.openURL) private var openURL
     let value: String
     var copyTitle: String?
     var copyKind = CapsuleKind.outline
@@ -51,9 +50,8 @@ struct ConnectValue: View {
     @ViewBuilder
     private func copyAndOpen(_ copyTitle: String, _ site: ConnectLink) -> some View {
         CopyButton(value: value, title: copyTitle)
-        Button(site.title) { openURL(site.url) }
+        AiAppLinkButton(link: site, identifier: ScreenIds.connectOpenSite)
             .buttonStyle(PillButtonStyle())
-            .accessibilityIdentifier(ScreenIds.connectOpenSite)
     }
 }
 

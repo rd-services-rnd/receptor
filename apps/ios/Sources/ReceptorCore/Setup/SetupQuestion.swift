@@ -10,33 +10,39 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
     public let text: String
     public let startLabel: String
     public let askLabel: String
-    public let prompt: String
     public let scene: Scene
     let reads: String
+    private let promptAroundDevice: [String]
 
     public static let all = [
         SetupQuestion(
             id: "calendar-this-month", ability: .calendar, text: "What’s on my calendar this month?",
             startLabel: "Start with my calendar", askLabel: "Ask your calendar question",
-            prompt: "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
             scene: .calendar,
-            reads: "read your calendars"
+            reads: "read your calendars",
+            promptAroundDevice: [
+                "Use Receptor to check the calendar on my ", ". What’s on this month? If the month is nearly over, include next month.",
+            ]
         ),
         SetupQuestion(
             id: "recent-cats-dogs", ability: .photos, text: "Find recent photos of cats or dogs in my gallery",
             startLabel: "Start with photos", askLabel: "Ask your photo question",
-            prompt: "Use Receptor to find recent photos of cats or dogs in my gallery.",
             scene: .pets,
-            reads: "look at the photos you allow"
+            reads: "look at the photos you allow",
+            promptAroundDevice: ["Use Receptor to find recent photos of cats or dogs on my ", "."]
         ),
         SetupQuestion(
             id: "recent-steps", ability: .motion, text: "Have I been hitting 10k steps on average recently?",
             startLabel: "Start with steps", askLabel: "Ask your steps question",
-            prompt: "Use Receptor to check whether I’ve been averaging 10,000 steps a day recently.",
             scene: .steps,
-            reads: "read your steps and motion data"
+            reads: "read your steps and motion data",
+            promptAroundDevice: ["Use Receptor to check my step counts on my ", ". Have I been averaging 10,000 steps a day recently?"]
         ),
     ]
+
+    public func buildPrompt(device: String) -> String {
+        promptAroundDevice.joined(separator: device)
+    }
 
     public func buildSharing(agentName: String) -> String {
         "\(agentName) can \(reads)."

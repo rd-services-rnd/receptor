@@ -12,10 +12,10 @@ import Testing
         #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
         #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])
-        #expect(SetupQuestion.all.map(\.prompt) == [
-            "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
-            "Use Receptor to find recent photos of cats or dogs in my gallery.",
-            "Use Receptor to check whether I’ve been averaging 10,000 steps a day recently.",
+        #expect(SetupQuestion.all.map { $0.buildPrompt(device: "iPhone") } == [
+            "Use Receptor to check the calendar on my iPhone. What’s on this month? If the month is nearly over, include next month.",
+            "Use Receptor to find recent photos of cats or dogs on my iPhone.",
+            "Use Receptor to check my step counts on my iPhone. Have I been averaging 10,000 steps a day recently?",
         ])
     }
 
@@ -51,16 +51,16 @@ import Testing
     @Test(arguments: SetupQuestion.all)
     func theChosenQuestionIsAskedOnlyWhenItsAbilityWasShared(question: SetupQuestion) {
         func build(_ shared: [IosAbility]) -> String {
-            SetupPrompt.build(question: question, shared: shared) { "Try \($0.key)" }
+            SetupPrompt.build(question: question, shared: shared, device: "iPad") { "Try \($0.key)" }
         }
-        #expect(build([.contacts, question.ability]) == question.prompt)
-        #expect(build([.contacts]) == "Try contacts")
-        #expect(build([]) == SetupPrompt.helpMeChoose)
+        #expect(build([.contacts, question.ability]) == question.buildPrompt(device: "iPad"))
+        #expect(build([.contacts]) == "Use Receptor on my iPad. Try contacts")
+        #expect(build([]).hasPrefix("Help me set up Receptor on my iPad."))
     }
 
     @Test func withNoQuestionAndNothingSharedTheAppHelpsChoose() {
-        #expect(SetupPrompt.build(question: nil, shared: []) { $0.key }
-            == "Help me set up Receptor. Ask what I’d like help with, then suggest up to three things I could turn on.")
+        #expect(SetupPrompt.build(question: nil, shared: [], device: "iPhone") { $0.key }
+            == "Help me set up Receptor on my iPhone. Ask what I’d like help with, then suggest up to three things I could turn on.")
     }
 }
 

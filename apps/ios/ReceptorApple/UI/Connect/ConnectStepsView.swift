@@ -4,7 +4,7 @@ import SwiftUI
 struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
-    @Environment(\.openURL) private var openURL
+    @Environment(\.aiAppExit) private var exit
     @Environment(\.scenePhase) private var scenePhase
     let app: ConnectApp
     let url: String
@@ -43,6 +43,7 @@ struct ConnectStepsView: View {
                 }
             }
             waiting
+            NoticesHint(isMatchingNext: true)
             Section {
                 ChevronButton(action: { isAlreadyAdded.toggle() }) {
                     Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
@@ -85,13 +86,19 @@ struct ConnectStepsView: View {
     @ViewBuilder
     private var actions: some View {
         if let shownLink {
-            Button(shownLink.title) { openURL(shownLink.url) }
+            AiAppLinkButton(link: shownLink)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .accessibilityIdentifier(ScreenIds.connectOpenLink)
         }
-        Button(isOnComputer ? "I’ll use this \(DeviceWord.noun)" : "I’ll use a computer") { isOnComputer.toggle() }
+        Button(isOnComputer ? "I’ll use this \(DeviceWord.noun)" : "I’ll use a computer") { changePlace() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.connectComputer)
+    }
+
+    private func changePlace() {
+        isOnComputer.toggle()
+        if isOnComputer {
+            Task { await exit?.askNotices() }
+        }
     }
 
     @ViewBuilder

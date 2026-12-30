@@ -1,14 +1,19 @@
 public enum SetupPrompt {
-    public static let helpMeChoose = """
-        Help me set up Receptor. Ask what I’d like help with, then suggest up to three things I could turn on.
-        """
-
     public static func build(
         question: SetupQuestion?,
         shared: [IosAbility],
+        device: String,
         example: (IosAbility) -> String
     ) -> String {
-        findAnswerable(question, shared: shared)?.prompt ?? shared.first.map(example) ?? helpMeChoose
+        if let asked = findAnswerable(question, shared: shared) {
+            return asked.buildPrompt(device: device)
+        }
+        if let ability = shared.first {
+            return "Use Receptor on my \(device). \(example(ability))"
+        }
+        return """
+            Help me set up Receptor on my \(device). Ask what I’d like help with, then suggest up to three things I could turn on.
+            """
     }
 
     public static func findAnswerable(_ question: SetupQuestion?, shared: [IosAbility]) -> SetupQuestion? {

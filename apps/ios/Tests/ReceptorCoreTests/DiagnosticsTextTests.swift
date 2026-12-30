@@ -11,7 +11,7 @@ struct DiagnosticsTextTests {
 
     @Test func wakeTaskAndReplyChecksSurviveTheReport() throws {
         let checks: [(ConnectionEvent.Kind, String, Int64?)] = [
-            (.backgroundTask(state: .started), "Background time started", nil),
+            (.backgroundTask(state: .started, remainingMs: 29_400), "Background time started", 29_400),
             (.backgroundTask(state: .refused), "Background time refused", nil),
             (.backgroundTask(state: .ended), "Background time finished", nil),
             (.replyConfirmation(requestId: nil, confirmed: true, afterMs: 42), "Reply confirmed", 42),
