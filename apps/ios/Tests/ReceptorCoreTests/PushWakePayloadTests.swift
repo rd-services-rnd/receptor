@@ -69,6 +69,41 @@ import ReceptorProtocol
         ]))
     }
 
+    @Test func aCardStartIsNeverReadFromAnOrdinaryPush() {
+        let push = Data(#"{"aps":{"content-available":1},"wake":"w","wakeKind":"liveactivity"}"#.utf8)
+        #expect(PushWakePayloadParser.find(from: push) == nil)
+    }
+
+    @Test func theActivityTokenCallAndTheStartMatchTheRelay() throws {
+        let path = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../../../protocol/relay.json").standardizedFileURL
+        let pushWake = try #require(JsonValue.parseData(Data(contentsOf: path))["pushWake"])
+        let start = try #require(pushWake["activityStart"])
+        typealias Endpoint = PushWakeOpenWireNames.ProvisionalEndpoint
+        typealias Field = PushWakeOpenWireNames.ActivityStart
+        #expect(pushWake["phoneCalls"] == .array([PushTokenKind.device, .activity].flatMap { kind in
+            [Endpoint.registerPushTokenMethod, Endpoint.unregisterPushTokenMethod].map {
+                .object(["method": .string($0), "path": .string(kind.path)])
+            }
+        }))
+        #expect(pushWake["wakeKinds"] == .array(PushWakeOpenWireNames.ProvisionalWakeKind.allCases.map { .string($0.rawValue) }))
+        let registration = try #require(PushTokenRegistration.parse(
+            kind: .activity, apnsTokenHex: String(repeating: "ab", count: 80), environment: .production, bundleId: "app.receptor.ios"
+        ))
+        let tokenFields = try #require(pushWake["activityTokenFields"]?.arrayValue).compactMap(\.stringValue)
+        #expect(Set(registration.toJsonObject().keys) == Set(tokenFields))
+        #expect(registration.toJsonObject()["activityToken"] == .string(String(repeating: "ab", count: 80)))
+        #expect(start["attributesType"] == .string(Field.attributesType))
+        #expect(start["attributeFields"] == .array([Field.wakeId, Field.sentAtMs, Field.deadlineMs].map { .string($0) }))
+        #expect(start["contentState"] == .object([Field.phase: .string(WakeCardState.Phase.connecting.rawValue)]))
+    }
+
+    @Test func anActivityTokenMayBeLongerThanADeviceToken() {
+        let long = String(repeating: "ab", count: 200)
+        #expect(PushTokenRegistration.parse(kind: .activity, apnsTokenHex: long, environment: .sandbox, bundleId: "b") != nil)
+        #expect(PushTokenRegistration.parse(kind: .device, apnsTokenHex: long, environment: .sandbox, bundleId: "b") == nil)
+        #expect(PushTokenRegistration.parse(kind: .activity, apnsTokenHex: long + long, environment: .sandbox, bundleId: "b") == nil)
+    }
+
     @Test func theSendTimeIsReadWithoutChangingWhichWakeItIs() {
         let timed = Data(#"{"aps":{"content-available":1},"wake":"w","wakeKind":"alert","sentAtMs":1700000000123}"#.utf8)
         #expect(PushWakePayloadParser.findSentAtMs(from: timed) == 1_700_000_000_123)

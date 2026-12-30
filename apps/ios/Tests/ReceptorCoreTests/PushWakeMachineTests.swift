@@ -14,6 +14,21 @@ import Testing
         #expect(machine.phase == .serving)
     }
 
+    @Test(arguments: [PushWakeOpenWireNames.ProvisionalWakeKind.alert, .background, .activity])
+    func aCardStartAndAnotherPushForOneCallConnectAndFinishOnce(second: PushWakeOpenWireNames.ProvisionalWakeKind) {
+        var machine = PushWakeMachine()
+        let connects = machine.handle(.pushReceived(PushWakeSignal(wakeId: "w", kind: .activity), budgetMs: nil), atMs: 0)
+        #expect(connects.contains(.connectWebSocket(wakeId: "w")))
+        let again = machine.handle(.pushReceived(PushWakeSignal(wakeId: "w", kind: second), budgetMs: nil), atMs: 100)
+        #expect(again == [.scheduleTimer(kind: .backgroundBudget, deadlineMs: 22_100)])
+        _ = machine.handle(.webSocketConnected, atMs: 200)
+        _ = machine.handle(.requestStarted(id: "r"), atMs: 300)
+        _ = machine.handle(.requestFinished(id: "r"), atMs: 400)
+        _ = machine.handle(.timerFired(.backgroundBudget), atMs: 22_100)
+        let closed = machine.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false), atMs: 22_200)
+        #expect(closed.filter { $0 == .finishBackgroundWake(wakeId: "w", outcome: .served) }.count == 1)
+    }
+
     @Test func backgroundPushWakesServesAndStaysUntilItsTimeEnds() {
         var machine = PushWakeMachine()
         let signal = PushWakeSignal(wakeId: "w1", kind: .background)

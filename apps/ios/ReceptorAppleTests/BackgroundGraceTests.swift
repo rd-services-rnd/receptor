@@ -34,6 +34,21 @@ struct BackgroundGraceTests {
         #expect(system.ended.count == 1)
     }
 
+    @Test func theCardsHoldLastsForAllTheTimeSoTheCardCanEnd() async throws {
+        let system = System()
+        let cardHold = BackgroundGrace(
+            endMarginMs: 0,
+            findTimeLeftMs: { 1_200 },
+            start: { _ in UIBackgroundTaskIdentifier(rawValue: 1) },
+            stop: { system.ended.append($0) }
+        )
+        #expect(cardHold.begin {} == 1_200)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(system.ended.isEmpty)
+        try await Task.sleep(for: .milliseconds(1_200))
+        #expect(system.ended.count == 1)
+    }
+
     @Test func oldExpiryCannotEndANewTaskOrAnOverlappingWake() {
         let system = System()
         let scene = system.grace()
@@ -104,7 +119,21 @@ struct BackgroundGraceTests {
         let hold = system.grace(budgetMs: nil, timeLeftMs: 29_400)
         #expect(hold.begin {} == 29_400)
         hold.end()
-        #expect(system.history == [.backgroundTask(state: .started, remainingMs: 29_400), .backgroundTask(state: .ended)])
+        #expect(system.history == [.backgroundTask(state: .started, remainingMs: 29_400), .backgroundTask(state: .ended, remainingMs: 29_400)])
+    }
+
+    @Test func aHoldIosGaveNoTimeForStillSaysHowMuchWasLeftWhenItEnded() {
+        var readings: [Int64?] = [nil, 6_200]
+        let recorded = Mutex<[ConnectionEvent.Kind]>([])
+        let hold = BackgroundGrace(
+            record: { event in recorded.withLock { $0.append(event) } },
+            findTimeLeftMs: { readings.removeFirst() },
+            start: { _ in UIBackgroundTaskIdentifier(rawValue: 1) },
+            stop: { _ in }
+        )
+        #expect(hold.begin {} == PushWake.wakeBudgetMs)
+        hold.end()
+        #expect(recorded.withLock { $0 } == [.backgroundTask(state: .started), .backgroundTask(state: .ended, remainingMs: 6_200)])
     }
 
     @Test func aHoldEndsItselfBeforeIosWould() async {

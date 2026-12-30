@@ -58,14 +58,14 @@ struct PushWakeDriverTests {
 
     @Test(arguments: [PushWakeOutcome.paused, .retired, .failed, .idle])
     func overlappingWakesFinishOncePerId(outcome: PushWakeOutcome) async {
-        let rig = makeRig(machine: PushWakeMachine(config: PushWakeConfig(maxBackgroundConnectAttempts: 0)))
+        let rig = makeRig()
         for signal in [Self.wakeOne, Self.wakeTwo, Self.wakeOne] {
             await rig.driver.handle(.pushReceived(signal, budgetMs: 25_000))
         }
         switch outcome {
         case .paused: await rig.driver.handle(.ownerPaused)
         case .retired: await rig.driver.handle(.enrolmentChanged(isEnrolled: false))
-        case .failed: await rig.driver.handle(.webSocketDisconnected(closeCode: nil, isUnauthorized: false))
+        case .failed: await rig.driver.handle(.signInRefused)
         default: await rig.driver.handle(.backgroundBudgetExpiring)
         }
         if outcome != .failed { #expect(rig.reports.items.isEmpty) }
@@ -179,6 +179,10 @@ struct PushWakeDriverTests {
 
         rig.clock.set(16_000)
         await rig.sleeper.wake(connectTimeout)
+        await rig.sleeper.waitForSleeps(3)
+        #expect(await rig.sleeper.durations.last == 500)
+        rig.clock.set(16_500)
+        await rig.sleeper.wake(2)
         await rig.port.waitForCalls(3)
         #expect(await rig.port.calls == [
             .connect(wakeId: "wake-1"),

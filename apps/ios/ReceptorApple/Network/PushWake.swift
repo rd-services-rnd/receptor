@@ -29,6 +29,7 @@ final class PushWake {
     @ObservationIgnored private let enrolAddress: AddressEnroller
     @ObservationIgnored private var isForeground = false
     @ObservationIgnored private var deviceToken: Data?
+    @ObservationIgnored private var liveActivities = LiveActivityFacts()
     @ObservationIgnored private var finding: Task<HostedAddress?, Never>?
     @ObservationIgnored private let waiters = PushWakeWaiters()
     @ObservationIgnored private let grace = BackgroundGrace(record: ConnectionLog.shared.record)
@@ -99,6 +100,12 @@ final class PushWake {
         await address.tokens.send(deviceToken)
     }
 
+    func handleLiveActivities(_ facts: LiveActivityFacts) async {
+        liveActivities = facts
+        guard let wanted = facts.wantedRegistration, let address = await findCachedAddress(), liveActivities == facts else { return }
+        await address.activityTokens.send(wanted, at: .changed)
+    }
+
     func findCurrentAddress() async -> HostedAddress? {
         await findCachedAddress()
     }
@@ -147,25 +154,41 @@ final class PushWake {
 
     func handlePush(
         _ payload: Data,
-        hold: BackgroundGrace = BackgroundGrace(budgetMs: PushWake.wakeBudgetMs, record: ConnectionLog.shared.record)
+        hold: BackgroundGrace = PushWake.buildHold()
     ) async -> UIBackgroundFetchResult {
         guard let signal = PushWakePayloadParser.find(from: payload) else {
             AppLog.record(.pushWakeUnreadable)
             return .noData
         }
-        let receivedAt = ContinuousClock.now
+        recordReceived(signal, sentAtMs: PushWakePayloadParser.findSentAtMs(from: payload))
+        return Self.toFetchResult(await answer(signal, hold: hold))
+    }
+
+    static func buildHold() -> BackgroundGrace {
+        BackgroundGrace(budgetMs: wakeBudgetMs, record: ConnectionLog.shared.record)
+    }
+
+    static func buildStartHold() -> BackgroundGrace {
+        BackgroundGrace(record: ConnectionLog.shared.record)
+    }
+
+    func recordReceived(_ signal: PushWakeSignal, sentAtMs: Int64?) {
         let receipt = PushReceiptReading.read(
-            kind: signal.kind, sentAtMs: PushWakePayloadParser.findSentAtMs(from: payload), receivedAtMs: SystemClock().nowMs()
+            signal, sentAtMs: sentAtMs, receivedAtMs: SystemClock().nowMs(), areLiveActivitiesOn: liveActivities.isAllowed
         )
         ConnectionLog.shared.record(.wakeChanged(wake: .pushReceived, afterMs: 0, push: receipt))
-        hold.begin { [weak self, key = ObjectIdentifier(hold)] in
+        AppLog.record(.pushWakeReceived)
+    }
+
+    func answer(_ signal: PushWakeSignal, hold: BackgroundGrace = PushWake.buildHold()) async -> PushWakeOutcome? {
+        let receivedAt = ContinuousClock.now
+        let budgetMs = hold.begin { [weak self, key = ObjectIdentifier(hold)] in
             AppLog.record(.pushWakeOutOfTime)
             guard let self else { return }
             self.waiters.expire(key) { self.expireBackgroundBudget() }
         }
         defer { hold.end() }
-        AppLog.record(.pushWakeReceived)
-        let outcome = await waiters.wait(for: signal.wakeId, grace: hold) {
+        return await waiters.wait(for: signal.wakeId, grace: hold) {
             Task {
                 let address = await findCachedAddress()
                 guard waiters.isPending(signal.wakeId, startedBy: hold) else { return }
@@ -174,11 +197,10 @@ final class PushWake {
                     waiters.finish(signal.wakeId, outcome: .noData)
                     return
                 }
-                let remainingMs = max(0, Self.wakeBudgetMs - receivedAt.elapsedMs)
+                let remainingMs = max(0, budgetMs - receivedAt.elapsedMs)
                 await address.driver.handleReceivedPush(signal, budgetMs: remainingMs, receivedAt: receivedAt)
             }
         }
-        return Self.toFetchResult(outcome)
     }
 
     private func handleForeground(_ isForeground: Bool) async {
@@ -198,6 +220,9 @@ final class PushWake {
             if let deviceToken, self.address === address {
                 await address.tokens.send(deviceToken)
             }
+            if let wanted = liveActivities.wantedRegistration, self.address === address {
+                await address.activityTokens.send(wanted, at: .opened)
+            }
             return
         }
         let budgetMs = grace.begin { [weak self] in self?.expireBackgroundBudget() }
@@ -214,6 +239,10 @@ final class PushWake {
             Task {
                 guard self.address === address, let token = self.deviceToken else { return }
                 await address.tokens.send(token, onlyIfNeeded: true)
+            }
+            Task {
+                guard self.address === address, let wanted = self.liveActivities.wantedRegistration else { return }
+                await address.activityTokens.send(wanted, at: .linked)
             }
         }
     }

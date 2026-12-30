@@ -1,6 +1,7 @@
 import Foundation
 import ReceptorCore
 import ReceptorProtocol
+import UIKit
 
 @MainActor
 final class AppAssembly {
@@ -23,6 +24,7 @@ final class AppAssembly {
     let listener: LocalHttpListener?
     let requestNotifier: RequestNotifier
     let wake: PushWake
+    let wakeCards: WakeCards
     let address: AddressModel
     let addPhone: AddPhoneModel
     let problems: OwnerProblems
@@ -89,6 +91,14 @@ final class AppAssembly {
         let requestNotifier = RequestNotifier()
         requestNotifier.register()
         self.requestNotifier = requestNotifier
+        let requestNotices = RequestNoticeWatch(
+            post: { await requestNotifier.post($0) },
+            removeAll: { requestNotifier.removeRequestNotices() },
+            isInFront: { UIApplication.shared.applicationState == .active },
+            findShownAskId: { model.shownAskId }
+        )
+        requestNotices.handleAskChange(nil)
+        model.onAskChange = { requestNotices.handleAskChange($0) }
         let sharedFiles = SharedFilesModel(
             shared: fileSharing.shared,
             owner: model,
@@ -149,7 +159,8 @@ final class AppAssembly {
             model: model,
             asker: asker,
             readMarks: readMarks,
-            deviceNoun: DeviceWord.noun
+            deviceNoun: DeviceWord.noun,
+            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
         )
         let viewer = AppFileViewer(
             roots: fileSharing.roots,
@@ -157,7 +168,8 @@ final class AppAssembly {
             audit: audit,
             references: fileSharing.references,
             clock: clock,
-            asker: asker
+            asker: asker,
+            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
         )
         let host = ReceptorOnlyToolHost(
             commandRunner: runner,
@@ -171,7 +183,10 @@ final class AppAssembly {
             host: UseRecordingHost(
                 host: HealthSweepingHost(host: host, sweep: healthSweep),
                 isPaused: { ownerStore.find().isPaused(connectionId: $0) },
-                recordUse: { authority.recordCallUse(connectionId: $0) }
+                recordUse: { connectionId in
+                    authority.recordCallUse(connectionId: connectionId)
+                    Self.showUseOnCard(ability: nil, connectionId: connectionId)
+                }
             ),
             serverName: Self.serverName,
             serverVersion: AppVersion.find(),
@@ -225,6 +240,9 @@ final class AppAssembly {
         )
         wake.watchForeground()
         wake.watchNetwork()
+        let wakeCards = WakeCards(wake: wake, isPaused: { model.state.pause.isPaused })
+        wakeCards.watchForeground()
+        self.wakeCards = wakeCards
         let cleanup = AgentCleanup(
             sessions: sessions,
             healthOwners: healthOwners,
@@ -255,6 +273,9 @@ final class AppAssembly {
             Task { await link.sendConnectionEnded(ref) }
         }
         model.onPauseChange = { isPaused in
+            if isPaused {
+                Task { await wakeCards.clear() }
+            }
             Task { await wake.handleOwnerPause(isPaused: isPaused) }
         }
         model.onAskStart = { requestId in

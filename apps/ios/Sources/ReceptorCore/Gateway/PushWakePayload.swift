@@ -3,10 +3,16 @@ import Foundation
 public struct PushWakeSignal: Equatable, Hashable, Sendable {
     public let wakeId: String
     public let kind: PushWakeOpenWireNames.ProvisionalWakeKind
+    public let deadlineMs: Int64?
 
-    public init(wakeId: String, kind: PushWakeOpenWireNames.ProvisionalWakeKind) {
+    public init(wakeId: String, kind: PushWakeOpenWireNames.ProvisionalWakeKind, deadlineMs: Int64? = nil) {
         self.wakeId = wakeId
         self.kind = kind
+        self.deadlineMs = deadlineMs
+    }
+
+    public var requestId: ConnectionEvent.RequestId? {
+        ConnectionEvent.RequestId(wakeId)
     }
 }
 
@@ -26,7 +32,8 @@ public enum PushWakePayloadParser {
         }
         if let rawKindValue = object[PushWakeOpenWireNames.ProvisionalApnsPayloadField.wakeKind] {
             guard let rawKind = rawKindValue.stringValue,
-                  let kind = PushWakeOpenWireNames.ProvisionalWakeKind(rawValue: rawKind)
+                  let kind = PushWakeOpenWireNames.ProvisionalWakeKind(rawValue: rawKind),
+                  kind != .activity
             else {
                 return nil
             }
@@ -50,7 +57,7 @@ public enum PushWakePayloadParser {
         return sentAtMs
     }
 
-    private static func parseWakeId(_ raw: String) -> String? {
+    static func parseWakeId(_ raw: String) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let scalars = Array(trimmed.unicodeScalars)
         guard !scalars.isEmpty && scalars.count <= maxWakeIdLength else {
@@ -67,32 +74,61 @@ public enum PushWakePayloadParser {
     }
 }
 
+public enum PushTokenKind: CaseIterable, Sendable {
+    case device
+    case activity
+
+    public var path: String {
+        switch self {
+        case .device: PushWakeOpenWireNames.ProvisionalEndpoint.pushTokenPath
+        case .activity: PushWakeOpenWireNames.ProvisionalEndpoint.activityTokenPath
+        }
+    }
+
+    var bodyField: String {
+        switch self {
+        case .device: PushWakeOpenWireNames.ProvisionalPushTokenBodyField.apnsToken
+        case .activity: PushWakeOpenWireNames.ProvisionalPushTokenBodyField.activityToken
+        }
+    }
+
+    var maxHexLength: Int {
+        switch self {
+        case .device: 256
+        case .activity: 512
+        }
+    }
+}
+
 public struct PushTokenRegistration: Equatable, Hashable, Sendable {
     private static let minHexLength = 64
-    private static let maxHexLength = 256
 
+    public let kind: PushTokenKind
     public let apnsTokenHex: String
     public let environment: PushWakeOpenWireNames.ProvisionalApnsEnvironment
     public let bundleId: String
 
     private init(
+        kind: PushTokenKind,
         apnsTokenHex: String,
         environment: PushWakeOpenWireNames.ProvisionalApnsEnvironment,
         bundleId: String
     ) {
+        self.kind = kind
         self.apnsTokenHex = apnsTokenHex
         self.environment = environment
         self.bundleId = bundleId
     }
 
     public static func parse(
+        kind: PushTokenKind = .device,
         apnsTokenHex: String,
         environment: PushWakeOpenWireNames.ProvisionalApnsEnvironment,
         bundleId: String
     ) -> PushTokenRegistration? {
         let hexBytes = Array(apnsTokenHex.utf8)
         guard hexBytes.count >= minHexLength,
-              hexBytes.count <= maxHexLength,
+              hexBytes.count <= kind.maxHexLength,
               hexBytes.count.isMultiple(of: 2),
               hexBytes.allSatisfy(isHexByte)
         else {
@@ -106,6 +142,7 @@ public struct PushTokenRegistration: Equatable, Hashable, Sendable {
             return nil
         }
         return PushTokenRegistration(
+            kind: kind,
             apnsTokenHex: apnsTokenHex.lowercased(),
             environment: environment,
             bundleId: trimmedBundleId
@@ -117,7 +154,7 @@ public struct PushTokenRegistration: Equatable, Hashable, Sendable {
             PushWakeOpenWireNames.ProvisionalPushTokenBodyField.platform: .string(
                 PushWakeOpenWireNames.ProvisionalPushPlatform.ios
             ),
-            PushWakeOpenWireNames.ProvisionalPushTokenBodyField.apnsToken: .string(apnsTokenHex),
+            kind.bodyField: .string(apnsTokenHex),
             PushWakeOpenWireNames.ProvisionalPushTokenBodyField.apnsEnv: .string(environment.rawValue),
             PushWakeOpenWireNames.ProvisionalPushTokenBodyField.bundleId: .string(bundleId),
         ]

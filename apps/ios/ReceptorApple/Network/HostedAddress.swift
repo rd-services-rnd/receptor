@@ -16,16 +16,23 @@ final class HostedAddress {
     @ObservationIgnored let link: HostedLink
     @ObservationIgnored let driver: PushWakeDriver
     @ObservationIgnored let tokens: PushTokenDelivery
+    @ObservationIgnored let activityTokens: ActivityTokenDelivery
     @ObservationIgnored var onStateChange: (@MainActor (HostedLinkState, LinkedAccount.Change) -> Void)?
     @ObservationIgnored private var stateFeed: Task<Void, Never>?
     @ObservationIgnored private var failure: LinkFailure?
     @ObservationIgnored private var failureGrace: Task<Void, Never>?
 
-    private init(link: HostedLink, driver: PushWakeDriver, registrar: PushTokenRegistrar, socket: URLSessionGatewayWebSocket) {
+    private init(
+        link: HostedLink,
+        driver: PushWakeDriver,
+        socket: URLSessionGatewayWebSocket,
+        buildRegistrar: (PushTokenKind) -> PushTokenRegistrar
+    ) {
         self.socket = socket
         self.link = link
         self.driver = driver
-        self.tokens = PushTokenDelivery(registrar: registrar)
+        self.tokens = PushTokenDelivery(registrar: buildRegistrar(.device))
+        self.activityTokens = ActivityTokenDelivery(registrar: buildRegistrar(.activity))
     }
 
     deinit {
@@ -95,14 +102,16 @@ final class HostedAddress {
             recordConnection: ConnectionLog.shared.record,
             onReport: onReport
         )
-        let registrar = PushTokenRegistrar(
-            http: http,
-            enrolments: context.store,
-            controlBase: HostedLink.controlBase(for: control),
-            bundleId: StorageNames.keychainService,
-            environment: PushTokenRegistrar.environment(for: Bundle.main.object(forInfoDictionaryKey: "ReceptorAPSEnvironment") as? String)
-        )
-        let address = HostedAddress(link: link, driver: driver, registrar: registrar, socket: socket)
+        let address = HostedAddress(link: link, driver: driver, socket: socket) { kind in
+            PushTokenRegistrar(
+                kind: kind,
+                http: http,
+                enrolments: context.store,
+                controlBase: HostedLink.controlBase(for: control),
+                bundleId: StorageNames.keychainService,
+                environment: PushTokenRegistrar.environment(for: Bundle.main.object(forInfoDictionaryKey: "ReceptorAPSEnvironment") as? String)
+            )
+        }
         address.stateFeed = Task { [weak address] in
             await busy.attach(driver)
             for await (state, change) in states {

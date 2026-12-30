@@ -69,7 +69,8 @@ struct DiagnosticsTextTests {
         check(.signInRenewal(renewal: .refused), "Sign-in renewal refused")
         check(.signInRenewal(renewal: .interrupted), "Sign-in renewal interrupted")
         check(.wakeChanged(wake: .pushReceived, afterMs: 0), "Woken by push")
-        check(.wakeChanged(wake: .connected, afterMs: 50), "Connected after push", 50)
+        check(.wakeChanged(wake: .connected, afterMs: 50, tries: 3), "Connected after push", 50)
+        check(.wakeChanged(wake: .notConnected, afterMs: 70, tries: 9), "Couldn’t connect after push", 70)
         check(.wakeChanged(wake: .backgroundTimeEnded, afterMs: 600), "Background time ended", 600)
     }
 

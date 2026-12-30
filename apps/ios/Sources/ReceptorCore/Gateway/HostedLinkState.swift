@@ -4,7 +4,7 @@ public enum HostedLinkState: Equatable, Sendable {
     case off
     case connecting
     case asleep(host: String, isLinked: Bool)
-    case failed(message: String)
+    case failed(message: String, isSignInRefused: Bool = false)
     case givenUp
 
     public enum ConnectionStatus: Sendable {
