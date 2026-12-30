@@ -51,7 +51,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                     "Open claude.ai/customize/connectors.",
                     "Choose Add, then Add custom connector, and paste this address:"
                 ],
-                afterValue: ["Choose Continue, then Add.", "Choose Connect.", ConnectSteps.matchNumber]
+                afterValue: ["Choose Continue, then Confirm and add.", "On the next page, choose Connect.", ConnectSteps.matchNumber]
             )
         case .chatGpt:
             ConnectSteps(

@@ -36,8 +36,8 @@ enum ClaudeConnectors {
         ConnectLink(
             title: "Open claude.ai",
             steps: ConnectSteps(
-                beforeValue: ["On Claude’s website, check the address, then tap Continue and Add."],
-                afterValue: ["Tap Connect.", ConnectSteps.matchNumber]
+                beforeValue: ["On Claude’s website, check this address, then tap Continue."],
+                afterValue: ["Tap Confirm and add.", "On the next page, tap Connect.", ConnectSteps.matchNumber]
             ),
             address: page + "?modal=add-custom-connector&connectorName=Receptor&connectorUrl=\(PathSegment.encode(address))"
         )

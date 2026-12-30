@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct ConnectAppTests {
     private static let url = "https://example.org/mcp"
-    private static let matchNumber = "When a number appears, return to Receptor and match it."
+    private static let matchNumber = "When a number appears, go back to Receptor yourself and tap the same number."
 
     @Test func eachChoiceHasTheApprovedHeading() {
         #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "Another AI app"])
@@ -36,8 +36,8 @@ import Testing
         #expect(link.title == "Open claude.ai")
         #expect(link.note == nil)
         #expect(link.steps == ConnectSteps(
-            beforeValue: ["On Claude’s website, check the address, then tap Continue and Add."],
-            afterValue: ["Tap Connect.", Self.matchNumber]
+            beforeValue: ["On Claude’s website, check this address, then tap Continue."],
+            afterValue: ["Tap Confirm and add.", "On the next page, tap Connect.", Self.matchNumber]
         ))
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
             + "&connectorName=Receptor&connectorUrl=https%3A%2F%2Fexample.org%2Fmcp")
@@ -58,7 +58,7 @@ import Testing
     @Test func claudeAlsoHasStepsForAComputer() {
         #expect(ConnectApp.claude.buildSteps() == ConnectSteps(
             beforeValue: ["Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"],
-            afterValue: ["Choose Continue, then Add.", "Choose Connect.", Self.matchNumber]
+            afterValue: ["Choose Continue, then Confirm and add.", "On the next page, choose Connect.", Self.matchNumber]
         ))
     }
 
