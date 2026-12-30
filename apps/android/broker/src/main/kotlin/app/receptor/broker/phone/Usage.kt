@@ -5,7 +5,6 @@ import app.receptor.broker.risk.requireAccess
 import receptor.core.abilities.AbilityId
 import receptor.core.apps.AppLabels.Fallback
 import android.app.AppOpsManager
-import android.app.usage.UsageEvents as AndroidUsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.os.Process
@@ -62,33 +61,13 @@ class UsageEvents(private val app: BrokerApp) : Command() {
         requireAccess(hasUsageAccess(app), "Usage access", AbilityId.USAGE)
         val since = call.arguments(arguments).getOrThrow().toEpochMillis(
             { System.currentTimeMillis() - 3_600_000 }, System::currentTimeMillis, java.time.ZoneId::systemDefault)
-        val events = app.getSystemService(UsageStatsManager::class.java).queryEvents(since, System.currentTimeMillis())
-        val rows = mutableListOf<kotlinx.serialization.json.JsonObject>()
-        val e = AndroidUsageEvents.Event()
-        while (events.hasNextEvent()) {
-            events.getNextEvent(e)
-            val kind = KINDS[e.eventType] ?: continue
-            if (app.denyList.isDenied(e.packageName)) continue
-            rows += buildJsonObject {
-                put("time", Instant.ofEpochMilli(e.timeStamp).toString())
-                put("event", kind)
-                e.packageName?.takeIf { kind.startsWith("app") }?.let { put("package", it) }
+        call.emitList(AndroidUsageRecord(app).listEvents(since, System.currentTimeMillis()).filterNot { app.denyList.isDenied(it.packageName) }.map { event ->
+            buildJsonObject {
+                put("time", Instant.ofEpochMilli(event.atMs).toString())
+                put("event", event.kind.text)
+                event.packageName?.takeIf { event.kind.isAboutAnApp }?.let { put("package", it) }
             }
-        }
-        call.emitList(rows)
+        })
         return Exit.OK
-    }
-
-    companion object {
-        private val KINDS = mapOf(
-            AndroidUsageEvents.Event.ACTIVITY_RESUMED to "app opened",
-            AndroidUsageEvents.Event.ACTIVITY_PAUSED to "app left",
-            AndroidUsageEvents.Event.SCREEN_INTERACTIVE to "screen on",
-            AndroidUsageEvents.Event.SCREEN_NON_INTERACTIVE to "screen off",
-            AndroidUsageEvents.Event.KEYGUARD_SHOWN to "locked",
-            AndroidUsageEvents.Event.KEYGUARD_HIDDEN to "unlocked",
-            AndroidUsageEvents.Event.DEVICE_SHUTDOWN to "shut down",
-            AndroidUsageEvents.Event.DEVICE_STARTUP to "started up",
-        )
     }
 }

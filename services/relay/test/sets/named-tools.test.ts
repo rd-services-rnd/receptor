@@ -108,9 +108,10 @@ test("signing in names the address the agent used", async () => {
   assert.equal((await exchange("bad", { resource: origin + "/tools/mcp" })).status, 400);
 });
 
-const OLD_PHONE_REPLIES = {
-  request_phone_access: "receptor perms: unknown option --why\nRun 'receptor perms --help'.\n",
-};
+const OLD_PHONE_REPLIES = [
+  { tool: "request_phone_access", args: { abilities: ["usage"], reason: "to see which apps you've stopped using" }, output: "receptor perms: unknown option --why\nRun 'receptor perms --help'.\n" },
+  { tool: "get_app_usage_summary", args: {}, output: "receptor: unknown command 'usage summary'\n\nreceptor usage: Screen time and app use\n" },
+];
 
 function usageReply(output: string) {
   return JSON.stringify({ jsonrpc: "2.0", id: 3, result: { content: [{ type: "text", text: output }], isError: true, structuredContent: { exit_code: 2, output } } });
@@ -118,17 +119,16 @@ function usageReply(output: string) {
 
 test("a phone too old for a new tool is named as needing an update, in both kinds of reply", async () => {
   const { callTool, state } = await namedWorld();
-  const args = { phone: "tablet", abilities: ["usage"], reason: "to see which apps you've stopped using" };
-  for (const [tool, output] of Object.entries(OLD_PHONE_REPLIES)) {
+  for (const { tool, args, output } of OLD_PHONE_REPLIES) {
     state.headers = { "content-type": "application/json" };
     state.answers = [usageReply(output)];
-    const { result } = await (await callTool(tool, args)).json();
+    const { result } = await (await callTool(tool, { phone: "tablet", ...args })).json();
     assert.deepEqual([result.isError, result.content[0].text], [true, "Update Receptor on tablet."]);
     state.headers = { "content-type": "text/event-stream" };
     state.answers = [`event: message\ndata: ${usageReply(output)}\n\n`];
-    const streamed = await (await callTool(tool, args)).text();
+    const streamed = await (await callTool(tool, { phone: "tablet", ...args })).text();
     assert.match(streamed, /Update Receptor on tablet\./);
-    assert.doesNotMatch(streamed, /unknown option/);
+    assert.doesNotMatch(streamed, /unknown (option|command)/);
   }
 });
 

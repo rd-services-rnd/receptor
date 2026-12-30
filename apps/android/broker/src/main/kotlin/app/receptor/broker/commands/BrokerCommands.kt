@@ -69,12 +69,14 @@ import app.receptor.broker.phone.SmsSend
 import app.receptor.broker.phone.UpdateCheck
 import app.receptor.broker.phone.UpdateInstall
 import app.receptor.broker.phone.UpdateStatus
+import app.receptor.broker.phone.AndroidUsageRecord
 import app.receptor.broker.phone.UsageEvents
 import app.receptor.broker.phone.UsageStats
 import app.receptor.broker.pin.ScreenPin
 import app.receptor.broker.pin.ScreenUnlock
 import app.receptor.broker.phone.AndroidPlayback
 import app.receptor.broker.risk.markSessionUntrustedAndWarn
+import receptor.core.apps.UsageSummary
 import receptor.core.changes.CalendarAdd
 import receptor.core.changes.CalendarDelete
 import receptor.core.changes.CalendarEdit
@@ -175,6 +177,7 @@ object BrokerCommands {
         add(SensorList(app))
         add(SensorRead(app))
         add(UsageStats(app))
+        add(UsageSummary({ AndroidUsageRecord(app) }, ZoneId::systemDefault))
         add(UsageEvents(app))
         add(HealthTypes(app))
         add(HealthRead(app))

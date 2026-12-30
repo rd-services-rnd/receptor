@@ -30,8 +30,10 @@ import app.receptor.broker.phone.NotifSnooze
 import app.receptor.broker.phone.SensorRead
 import app.receptor.broker.phone.SmsSend
 import app.receptor.broker.phone.UpdateInstall
+import app.receptor.broker.phone.AndroidUsageRecord
 import app.receptor.broker.phone.UsageEvents
 import app.receptor.broker.phone.UsageStats
+import receptor.core.apps.UsageSummary
 import app.receptor.broker.screen.ScreenFind
 import app.receptor.broker.screen.ScreenKey
 import app.receptor.broker.screen.ScreenSwipe
@@ -155,6 +157,8 @@ class CommandBoundaryInstrumentation : Instrumentation() {
             "receptor usage stats: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
         checkCommand(UsageEvents(app), listOf("--since=bad"), Exit.DENIED,
             "receptor usage events: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
+        checkCommand(UsageSummary({ AndroidUsageRecord(app) }, java.time.ZoneId::systemDefault), listOf("--since=bad"), Exit.DENIED,
+            "receptor usage summary: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
         checkCommand(LocHistory(app), listOf("--since=bad", "--limit=bad"), Exit.USAGE,
             "receptor loc history: 'bad' isn't a time like 2h, 2026-10-14, 2026-10-14T08:00 or 2026-10-14T08:00+11:00\nRun 'receptor loc history --help'.\n")
         checkCommand(ContentQuery(app), emptyList(), Exit.USAGE,
