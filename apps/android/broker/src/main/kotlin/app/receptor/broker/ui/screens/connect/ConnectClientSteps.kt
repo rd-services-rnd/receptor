@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.R as KitR
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.role
@@ -76,6 +77,15 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     }
     val title = if (client == ConnectClient.OTHER) stringResource(R.string.connect_add_address)
         else stringResource(R.string.connect_add_to, client.displayName)
+    val walkthrough = client.steps as? ClientSteps.Walkthrough
+    if (walkthrough != null && !isReconnect && !isOnComputer) {
+        return AddOnThisPhone(title, nav, walkthrough, address.url, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false) }) {
+            QuietButton(stringResource(R.string.connect_use_computer), { isOnComputer = true }, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.connect_already_added), { isReconnect = true }, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
+            if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+        }
+    }
     Page(title, nav) {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
         Gap(Dimens.itemGap)
@@ -88,6 +98,24 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), { isReconnect = !isReconnect }, edge = QuietEdge.START)
         QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
         if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+    }
+}
+
+@Composable
+private fun AddOnThisPhone(
+    title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String,
+    waiting: @Composable () -> Unit, others: @Composable () -> Unit,
+) {
+    DecisionPage(title, { nav.pop() }, actions = {
+        OpenApp(steps.link, address)
+        CopyButton(address)
+        others()
+    }) {
+        waiting()
+        Para(steps.finish)
+        Gap(Dimens.inset)
+        CodeBlock(address)
+        ReportedByShell()
     }
 }
 
@@ -134,12 +162,7 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String,
                 OpenApp(steps.link, address)
                 Gap(Dimens.itemGap)
             }
-            if (isOnComputer) WalkthroughSteps(steps, address)
-            else {
-                Para(steps.finish)
-                Gap(Dimens.itemGap)
-                ConnectCopy(address)
-            }
+            WalkthroughSteps(steps, address)
         }
         is ClientSteps.Command -> CommandSteps(steps.intro, steps.toCommand(address), steps.signIn)
         is ClientSteps.Address -> {
@@ -184,11 +207,16 @@ internal fun ColumnScope.CommandSteps(intro: String, command: String, signIn: St
 
 @Composable
 internal fun ColumnScope.ConnectCopy(value: String, isCommand: Boolean = false, showAddressCheck: Boolean = true) {
-    val context = LocalContext.current
-    val action = stringResource(if (isCommand) R.string.activity_copy_command else R.string.connect_copy_address)
     CodeBlock(value)
     if (showAddressCheck) ReportedByShell()
     Gap(Dimens.itemGap)
+    CopyButton(value, isCommand)
+}
+
+@Composable
+private fun CopyButton(value: String, isCommand: Boolean = false) {
+    val context = LocalContext.current
+    val action = stringResource(if (isCommand) R.string.activity_copy_command else R.string.connect_copy_address)
     TonalButton(action, { copy(context, action, value) }, Modifier.fillMaxWidth(), icon = Glyphs.copy)
 }
 

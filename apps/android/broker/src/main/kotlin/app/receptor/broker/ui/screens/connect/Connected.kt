@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.DecisionPage
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -18,7 +19,6 @@ import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.approval.SharedAbilityRows
 import app.receptor.broker.approval.SignInOffer
 import app.receptor.broker.ui.*
-import app.receptor.broker.ui.screens.SetupPage
 import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
 import app.receptor.broker.ui.screens.toSharedAbilityNames
 import app.receptor.uikit.control.FilledButton
@@ -70,31 +70,30 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
     }
     val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
-    SetupPage(
+    DecisionPage(
         if (question == null) outcome else stringResource(R.string.setup_ask_title),
-        buttons = {
+        onUp = null,
+        actions = {
             if (question == null) FilledButton(stringResource(R.string.connect_done), finish, Modifier.fillMaxWidth())
             else {
                 AskButton(client, question.prompt)
-                QuietButton(stringResource(R.string.connect_done), finish)
+                QuietButton(stringResource(R.string.connect_done), finish, edge = QuietEdge.START)
             }
         },
     ) {
         if (question != null) {
-            Gap(Dimens.labelGap)
-            QuoteBlock(question.prompt)
-            SectionLabel(outcome)
-            if (collection == SignInCollection.UNREPORTED) {
-                Para(stringResource(R.string.connect_approved_line, conn.name))
-                Gap(Dimens.itemGap)
-            }
+            Para(outcome)
+            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name), top = Dimens.labelGap)
+            Gap(Dimens.inset)
             if (shared.isEmpty()) Para(stringResource(R.string.setup_ask_nothing_shared))
             else SharedAbilityRows(app.features, shared, remember(tick, question) { SignInOffer.findShared(app, question, conn.id) }) { null }
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
-            return@SetupPage
+            Gap(Dimens.itemGap)
+            QuoteBlock(question.prompt)
+            return@DecisionPage
         }
-        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name), top = Dimens.labelGap)
-        Gap(Dimens.inset)
+        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name))
+        Gap(Dimens.labelGap)
         Group {
             record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }
             item { ListRow(stringResource(R.string.common_abilities), subtitle = toSharedAbilityNames(app.features, shared).ifEmpty { null }, value = stringResource(R.string.setup_abilities_on, shared.size)) }

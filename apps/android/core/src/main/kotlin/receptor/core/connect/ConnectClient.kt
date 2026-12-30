@@ -59,7 +59,7 @@ enum class ConnectClient(
             parameter = "q",
             note = "Ask in ChatGPT, on its website if the app doesn't offer Receptor.",
         ),
-        planNote = "Needs a ChatGPT Business, Enterprise or Edu plan. On Business, only an admin or owner can add Receptor.",
+        planNote = "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT's website.",
     ),
     CLAUDE_CODE(
         "Claude Code",

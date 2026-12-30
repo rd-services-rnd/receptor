@@ -45,8 +45,10 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
         else place = SetupPlace.SignIn(client)
     }
 
-    pages.SaveableStateProvider(place.toJson()) {
-        when (val shown = place) {
+    val isAskingWhere = place == SetupPlace.WhereItRuns
+    val page = if (isAskingWhere) SetupPlace.WhichApp else place
+    pages.SaveableStateProvider(page.toJson()) {
+        when (page) {
             SetupPlace.Question -> QuestionPage(
                 app, tick, up, onAsk = ::ask,
                 onSeeEverything = { place = SetupPlace.EverythingItCanDo },
@@ -56,11 +58,11 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
                 },
             )
             SetupPlace.EverythingItCanDo -> EverythingItCanDoPage(app, tick, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            SetupPlace.WhichApp -> WhichAppPage(up, onChoose = ::choose) { place = SetupPlace.WhereItRuns }
-            SetupPlace.WhereItRuns -> WhereItRunsPage(up, onChoose = ::choose) { leaveSetup(app, nav, ConnectStep.LocalAddress) }
-            is SetupPlace.SignIn -> SignInPage(app, nav, shown.client, up)
+            SetupPlace.WhichApp, SetupPlace.WhereItRuns -> WhichAppPage(up, onChoose = ::choose) { place = SetupPlace.WhereItRuns }
+            is SetupPlace.SignIn -> SignInPage(app, nav, page.client, up)
         }
     }
+    if (isAskingWhere) WhereItRunsSheet({ place = SetupPlace.WhichApp }, onChoose = ::choose) { leaveSetup(app, nav, ConnectStep.LocalAddress) }
 }
 
 internal fun leaveSetup(app: BrokerApp, nav: Nav, step: ConnectStep) {

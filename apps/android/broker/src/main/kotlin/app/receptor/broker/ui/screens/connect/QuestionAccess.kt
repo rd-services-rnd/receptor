@@ -1,8 +1,8 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.sheet.Sheet
 import android.net.Uri
 import android.provider.DocumentsContract
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +28,6 @@ import app.receptor.broker.health.hasEnoughDays
 import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.screens.RestrictedAccessGuide
-import app.receptor.broker.ui.screens.SetupPage
 import app.receptor.broker.ui.screens.abilities.addHealthChosen
 import app.receptor.broker.ui.screens.files.PickFailure
 import app.receptor.broker.ui.screens.files.rememberItemPicker
@@ -92,9 +91,9 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
                     hasEnoughDays(app, question.healthType.orEmpty())
                 }.getOrDefault(true)
             }
-            SetupPage(stringResource(R.string.setup_days_checking_title), up, buttons = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
+            DecisionPage(stringResource(R.string.setup_days_checking_title), up, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
         }
-        else -> OtherQuestions(app, tick, stringResource(R.string.setup_days_title), stringResource(R.string.setup_days_line, HealthDayNotes.ENOUGH_DAYS), question, up, ::ask)
+        else -> TooFewDays(app, tick, question, up, ::ask)
     }
 }
 
@@ -141,8 +140,6 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         val wanted = step.permissions.toSet()
         if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
     }
-    BackHandler(enabled = isChoosing && !LocalIsPreviewBeneath.current) { isChoosing = false }
-    if (isChoosing) return OtherQuestions(app, tick, stringResource(R.string.setup_another_question), null, question, { isChoosing = false }, onAsk)
     AccessPage(
         stringResource(if (isRefused) access.off else access.title), agent, access.without, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
         buttons = {
@@ -154,12 +151,21 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
             if (isRefused) QuietButton(stringResource(R.string.setup_another_question), { isChoosing = true }, edge = QuietEdge.START)
         },
     ) {
-        if (isRefused) Para(stringResource(access.offHow))
+        Group {
+            item {
+                ListRow(stringResource(access.scope), icon = access.icon, below = { Text(stringResource(access.disclosure), style = ReceptorTheme.type.body) })
+            }
+        }
+        Para(stringResource(if (isRefused) access.offHow else access.how), top = Dimens.inset)
         if (isRefused && access.kind.canBeRestricted && actions.canGuideAgain(access.kind)) {
             QuietButton(stringResource(R.string.setup_usage_greyed), { isGuided = true }, edge = QuietEdge.START)
         }
-        access.disclosure.forEach { Para(stringResource(it), top = Dimens.labelGap) }
-        if (!isRefused) Para(stringResource(access.how), top = Dimens.itemGap)
+        access.alsoTold.forEach { Para(stringResource(it), top = Dimens.labelGap) }
+    }
+    if (isChoosing) Sheet({ isChoosing = false }) {
+        SheetTitle(stringResource(R.string.setup_another_question))
+        Gap(Dimens.labelGap)
+        rememberOtherQuestions(app, tick, question).forEach { other -> ListRow(other.title, onClick = { onAsk(other) }) }
     }
     if (isGuided) {
         val facts = remember(tick, resumed) { Abilities.getGrantFacts(app) }
@@ -177,21 +183,20 @@ private fun AccessPage(
         QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
     }) {
         content()
-        Para(stringResource(R.string.setup_share_next, agent), top = Dimens.itemGap)
+        Para(stringResource(R.string.setup_share_next, agent), top = Dimens.labelGap)
     }
 }
 
 @Composable
-private fun OtherQuestions(app: BrokerApp, tick: Long, title: String, line: String?, question: FirstQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
-    val others = remember(tick, question) { FirstQuestion.listOffered(Abilities.listAvailable(app)) - question + FirstQuestion.HELP_ME_CHOOSE }
-    SetupPage(title, onUp, buttons = {}) {
-        if (line == null) Gap(Dimens.labelGap)
-        else {
-            Para(line)
-            SectionLabel(stringResource(R.string.setup_another_question))
-        }
-        Group {
-            others.forEach { other -> item { ListRow(other.title, onClick = { onAsk(other) }) } }
-        }
+private fun TooFewDays(app: BrokerApp, tick: Long, question: FirstQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
+    DecisionPage(stringResource(R.string.setup_days_title), onUp, actions = {}) {
+        Para(stringResource(R.string.setup_days_line, HealthDayNotes.ENOUGH_DAYS))
+        SectionLabel(stringResource(R.string.setup_another_question))
+        val others = rememberOtherQuestions(app, tick, question)
+        Group { others.forEach { other -> item { ListRow(other.title, onClick = { onAsk(other) }) } } }
     }
 }
+
+@Composable
+private fun rememberOtherQuestions(app: BrokerApp, tick: Long, question: FirstQuestion): List<FirstQuestion> =
+    remember(tick, question) { FirstQuestion.listOffered(Abilities.listAvailable(app)) - question + FirstQuestion.HELP_ME_CHOOSE }

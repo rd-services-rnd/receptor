@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens
 
+import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,11 +26,10 @@ import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
 internal fun SetupConsent(onUp: (() -> Unit)?, onContinue: () -> Unit) {
-    SetupPage(stringResource(R.string.setup_consent_title), onUp, buttons = {
+    DecisionPage(stringResource(R.string.setup_consent_title), onUp, actions = {
         ConsentAgreement()
         FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
     }) {
-        Gap(Dimens.labelGap)
         ConsentStatements()
         Gap(Dimens.inset)
         OwnerControls()

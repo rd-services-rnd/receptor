@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.abilities
 
+import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,9 +76,9 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
         nav.pop()
     }
 
-    Page(
-        stringResource(R.string.common_receptor), nav,
-        buttons = {
+    DecisionPage(
+        toRequestTitle(agent.connection.name, abilities, context::getStringWithArgs), { nav.pop() },
+        actions = {
             ButtonStack {
                 val action = when {
                     step == null -> stringResource(R.string.abilities_request_share, agent.connection.name)
@@ -92,8 +93,6 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
             }
         },
     ) {
-        SheetTitle(toRequestTitle(agent.connection.name, abilities, context::getStringWithArgs))
-        Gap(Dimens.inset)
         SectionLabel(stringResource(R.string.abilities_request_says, agent.connection.name), top = 0.dp)
         QuoteBlock(request.words.quoted)
         Gap(Dimens.itemGap)
@@ -128,7 +127,7 @@ private fun RequestedAbilities(abilities: List<Abilities.Ability>, agent: OwnerP
 
 @Composable
 private fun UsageDisclosure(usage: AskedAccess, agent: String) {
-    usage.disclosure.forEach { Para(stringResource(it), top = Dimens.itemGap) }
+    Para(stringResource(usage.disclosure), top = Dimens.itemGap)
     Para(stringResource(R.string.setup_share_next, agent), top = Dimens.labelGap)
     Para(stringResource(usage.how), top = Dimens.labelGap)
 }

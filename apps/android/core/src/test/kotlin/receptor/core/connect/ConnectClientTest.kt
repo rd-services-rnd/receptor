@@ -84,7 +84,7 @@ class ConnectClientTest {
 
     @Test fun chatGptSaysWhoCanAddReceptorAndWhereToAskAndNoOtherAppDoes() {
         val chatGpt = ConnectClient.CHATGPT
-        assertEquals("Needs a ChatGPT Business, Enterprise or Edu plan. On Business, only an admin or owner can add Receptor.", chatGpt.planNote)
+        assertEquals("Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT's website.", chatGpt.planNote)
         assertEquals("Ask in ChatGPT, on its website if the app doesn't offer Receptor.", chatGpt.askLink?.note)
         val others = ConnectClient.entries - chatGpt
         assertTrue(others.all { it.planNote == null && it.askLink?.note == null })
