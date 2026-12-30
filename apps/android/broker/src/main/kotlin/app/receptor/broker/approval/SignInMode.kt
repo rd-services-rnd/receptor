@@ -63,7 +63,8 @@ internal fun SignInMode(
         Group {
             item {
                 ListRow(
-                    draft.mode.label, subtitle = features.toSubtitle(draft.mode),
+                    draft.mode.label,
+                    below = { Text(features.toSubtitle(draft.mode), style = ReceptorTheme.type.body) },
                     trailing = Trailing.Disclosure(isExpanded = false), onClick = { isChangingAccess = true },
                 )
             }

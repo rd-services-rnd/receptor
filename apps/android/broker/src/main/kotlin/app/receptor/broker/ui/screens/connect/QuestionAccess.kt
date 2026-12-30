@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,6 +121,7 @@ private fun PhotoChoice(@StringRes title: Int, @StringRes scope: Int, scene: Sce
     val hasDrawing = hasRoomForRowDrawings()
     ListRow(
         stringResource(title),
+        if (hasDrawing) Modifier.heightIn(min = Dimens.drawnRow) else Modifier,
         leading = { if (hasDrawing) SceneDrawing(scene, Modifier.size(Dimens.rowDrawing)) else Icon(icon) },
         below = { Text(stringResource(scope), style = ReceptorTheme.type.body) },
         onClick = onClick,

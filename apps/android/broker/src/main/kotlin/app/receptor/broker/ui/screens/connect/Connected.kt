@@ -84,7 +84,10 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             Gap(Dimens.labelGap)
             QuoteBlock(question.prompt)
             SectionLabel(outcome)
-            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line))
+            if (collection == SignInCollection.UNREPORTED) {
+                Para(stringResource(R.string.connect_approved_line))
+                Gap(Dimens.itemGap)
+            }
             if (shared.isEmpty()) Para(stringResource(R.string.setup_ask_nothing_shared))
             else SharedAbilityRows(app.features, shared, remember(tick, question) { SignInOffer.findShared(app, question, conn.id) }) { null }
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }

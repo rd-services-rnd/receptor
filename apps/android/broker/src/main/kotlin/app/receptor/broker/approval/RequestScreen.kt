@@ -41,6 +41,7 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
 import app.receptor.uikit.page.Band
+import app.receptor.uikit.page.DecisionHeading
 import app.receptor.uikit.control.ButtonStack
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
@@ -122,7 +123,8 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     showsReplace -> stringResource(R.string.approval_replace_title, r.clientName)
                     else -> r.title
                 }
-                Text(title,
+                if (signIn != null) DecisionHeading(title)
+                else Text(title,
                     style = t.title, color = c.text, modifier = Modifier.padding(horizontal = Dimens.unit).semantics { heading() })
                 Spacer(Modifier.height(Dimens.inset))
                 if (!hideDetail) {

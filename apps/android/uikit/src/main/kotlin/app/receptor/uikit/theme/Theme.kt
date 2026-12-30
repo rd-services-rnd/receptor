@@ -78,6 +78,7 @@ object Dimens {
     val drawingMinHeight = 700.dp
     val rowDrawing = DpSize(64.dp, 48.dp)
     val rowDrawingMinWidth = 360.dp
+    val drawnRow = 96.dp
     val divider = 1.dp
     val switchDivider = 32.dp
 }
