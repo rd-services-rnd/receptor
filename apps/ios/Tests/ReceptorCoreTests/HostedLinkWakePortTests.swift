@@ -150,22 +150,6 @@ struct HostedLinkWakePortTests {
         #expect(close?.reason == PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget)
     }
 
-    @Test func aRequestHeaderWithoutItsBodyPreventsAnIdleClose() async {
-        let session = FakeWebSocketSession()
-        let rig = makeRig(session: session)
-        await rig.port.connect(wakeId: nil)
-        await rig.link.waitForState(where: Self.isAsleep)
-        let request = GatewayInput.Request(
-            id: String(repeating: "a", count: 32), method: "PUT", path: "/u/t/x",
-            query: [:], headers: [:], body: .text("")
-        )
-        await rig.gateway.holdUntilBody(.init(head: request, bodyBytes: 3), send: session.send)
-        #expect(await !rig.port.canCloseIdleConnection())
-        await rig.gateway.cancel(id: request.id)
-        #expect(await rig.port.canCloseIdleConnection())
-        await rig.link.stop()
-    }
-
     @Test("Cancelling active requests cancels the gateway's running requests")
     func cancelActiveRequestsCancelsGateway() async {
         let session = FakeWebSocketSession()

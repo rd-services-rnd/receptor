@@ -41,26 +41,6 @@ struct PushWakeDriverTests {
         try #require(await rig.sleeper.durations.lastIndex(of: durationMs))
     }
 
-    @Test func cancelledPartialUploadDoesNotStrandTheIdleSocket() async throws {
-        let rig = makeRig()
-        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
-        await rig.driver.handle(.webSocketConnected)
-        await rig.sleeper.waitForSleeps(3)
-        await rig.port.setReceivingBody(true)
-        rig.clock.set(6_000)
-        await rig.sleeper.wake(try await requireSleepIndex(rig, durationMs: 5_000))
-        await rig.port.checking.wait()
-        await rig.port.setReceivingBody(false)
-        await rig.sleeper.waitForSleeps(4)
-        let retry = try await requireSleepIndex(rig, durationMs: 1_000)
-        #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
-        rig.clock.set(7_000)
-        await rig.sleeper.wake(retry)
-        await rig.port.waitForCalls(2)
-        #expect(await rig.port.calls.last == .close(code: 1000, reason: "idle"))
-        await rig.driver.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false))
-    }
-
     @Test func alertForTheSameWakeExtendsTheDeadlineWithoutReconnecting() async throws {
         let rig = makeRig()
         await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
@@ -74,37 +54,6 @@ struct PushWakeDriverTests {
         #expect(await rig.sleeper.durations.last == 22_000)
         #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
         await rig.driver.handle(.ownerPaused)
-    }
-
-    @Test(arguments: [true, false])
-    func lateIdleCheckLetsEarlierRequestsCancelTheClose(requestWaiting: Bool) async throws {
-        let rig = makeRig()
-        let pong = TestGate()
-        await rig.port.holdIdleCheck(until: pong)
-        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
-        await rig.driver.handle(.webSocketConnected)
-        await rig.driver.handle(.requestStarted(id: "first"))
-        await rig.driver.handle(.requestFinished(id: "first"))
-        await rig.sleeper.waitForSleeps(4)
-        let idle = try await requireSleepIndex(rig, durationMs: 10_000)
-        rig.clock.set(19_000)
-        await rig.sleeper.wake(idle)
-        await rig.port.checking.wait()
-        #expect(await rig.driver.phase == .serving)
-        if requestWaiting {
-            await rig.driver.handle(.requestStarted(id: "waiting"))
-            await rig.driver.handle(.requestFinished(id: "waiting"))
-            await rig.sleeper.waitForSleeps(5)
-            #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
-            #expect(await rig.driver.phase == .serving)
-            let nextIdle = try await requireSleepIndex(rig, durationMs: 4_000)
-            await rig.sleeper.wake(nextIdle)
-        }
-        await pong.open()
-        await rig.port.waitForCalls(2)
-        #expect(await rig.port.calls.last == .close(code: 1000, reason: "idle"))
-        await rig.driver.handle(linkState: .off)
-        #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .served)])
     }
 
     @Test(arguments: [PushWakeOutcome.paused, .retired, .failed, .idle])
@@ -140,7 +89,7 @@ struct PushWakeDriverTests {
         #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
     }
 
-    @Test("A background wake connects, serves a request, closes when idle and reports served")
+    @Test("A background wake connects, serves a request, stays until its time ends and reports served")
     func fullBackgroundWake() async throws {
         let rig = makeRig()
         await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 30_000))
@@ -153,30 +102,24 @@ struct PushWakeDriverTests {
         await rig.driver.handle(linkState: .connecting)
         await rig.driver.handle(linkState: .asleep(host: "h.example.test", isLinked: true))
         #expect(await rig.driver.phase == .serving)
-        await rig.sleeper.waitForSleeps(3)
         let connectTimeout = try await requireSleepIndex(rig, durationMs: 15_000)
         await rig.sleeper.waitForCancel(of: connectTimeout)
-        let firstIdle = try await requireSleepIndex(rig, durationMs: 5_000)
 
         rig.clock.set(2_500)
         await rig.driver.handle(.requestStarted(id: "r1"))
-        await rig.sleeper.waitForCancel(of: firstIdle)
         rig.clock.set(3_000)
         await rig.driver.handle(.requestFinished(id: "r1"))
-        await rig.sleeper.waitForSleeps(4)
-        let postRequestIdle = try await requireSleepIndex(rig, durationMs: 10_000)
+        #expect(await rig.sleeper.durations.count == 2)
 
-        rig.clock.set(13_000)
-        await rig.sleeper.wake(postRequestIdle)
+        rig.clock.set(28_000)
+        await rig.sleeper.wake(try await requireSleepIndex(rig, durationMs: 27_000))
         await rig.port.waitForCalls(2)
         #expect(await rig.driver.phase == .closing)
 
         await rig.driver.handle(linkState: .off)
         #expect(await rig.driver.phase == .sleeping)
-        #expect(await rig.port.calls == [.connect(wakeId: "wake-1"), .close(code: 1000, reason: "idle")])
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1"), .close(code: 1000, reason: "background-budget")])
         #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .served)])
-        let budget = try await requireSleepIndex(rig, durationMs: 27_000)
-        await rig.sleeper.waitForCancel(of: budget)
         #expect(rig.failures.items.isEmpty)
     }
 
@@ -253,14 +196,12 @@ struct PushWakeDriverTests {
     func cancelledTimerNeverFires() async throws {
         let rig = makeRig(sleeper: ManualSleeper(ignoresCancellation: true))
         await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 30_000))
-        await rig.driver.handle(.webSocketConnected)
-        await rig.sleeper.waitForSleeps(3)
-        let idle = try await requireSleepIndex(rig, durationMs: 5_000)
+        await rig.sleeper.waitForSleeps(2)
+        let connectTimeout = try await requireSleepIndex(rig, durationMs: 15_000)
 
-        await rig.driver.handle(.requestStarted(id: "r1"))
-        await rig.driver.handle(.requestFinished(id: "r1"))
-        await rig.sleeper.waitForCancel(of: idle)
-        await rig.sleeper.wake(idle)
+        await rig.driver.handle(.webSocketConnected)
+        await rig.sleeper.waitForCancel(of: connectTimeout)
+        await rig.sleeper.wake(connectTimeout)
         await settleDriverTasks()
 
         #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
@@ -271,27 +212,26 @@ struct PushWakeDriverTests {
     func replacedTimerNeverFires() async throws {
         let rig = makeRig(sleeper: ManualSleeper(ignoresCancellation: true))
         await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 30_000))
-        rig.clock.set(2_000)
         await rig.driver.handle(.webSocketConnected)
-        await rig.sleeper.waitForSleeps(3)
-        let firstIdle = try await requireSleepIndex(rig, durationMs: 5_000)
+        await rig.sleeper.waitForSleeps(2)
+        let firstEnd = try await requireSleepIndex(rig, durationMs: 27_000)
 
         rig.clock.set(4_000)
         await rig.driver.handle(.pushReceived(Self.wakeTwo, budgetMs: 30_000))
-        await rig.sleeper.waitForSleeps(5)
-        let secondIdle = try await requireSleepIndex(rig, durationMs: 5_000)
-        #expect(secondIdle != firstIdle)
-        await rig.sleeper.waitForCancel(of: firstIdle)
+        await rig.sleeper.waitForSleeps(3)
+        let secondEnd = try await requireSleepIndex(rig, durationMs: 27_000)
+        #expect(secondEnd != firstEnd)
+        await rig.sleeper.waitForCancel(of: firstEnd)
 
-        await rig.sleeper.wake(firstIdle)
+        await rig.sleeper.wake(firstEnd)
         await settleDriverTasks()
         #expect(await rig.port.calls == [.connect(wakeId: "wake-1")])
         #expect(await rig.driver.phase == .serving)
 
-        rig.clock.set(9_000)
-        await rig.sleeper.wake(secondIdle)
+        rig.clock.set(31_000)
+        await rig.sleeper.wake(secondEnd)
         await rig.port.waitForCalls(2)
-        #expect(await rig.port.calls == [.connect(wakeId: "wake-1"), .close(code: 1000, reason: "idle")])
+        #expect(await rig.port.calls == [.connect(wakeId: "wake-1"), .close(code: 1000, reason: "background-budget")])
     }
 
     @Test("A report with no listener is logged and dropped")

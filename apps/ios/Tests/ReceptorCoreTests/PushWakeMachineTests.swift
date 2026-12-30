@@ -10,13 +10,11 @@ import Testing
         _ = machine.handle(.requestStarted(id: "r"), atMs: 50)
         let opened = machine.handle(.webSocketConnected, atMs: 51)
         #expect(opened == [.cancelTimer(kind: .connectTimeout)])
-        #expect(machine.handle(.timerFired(.idleTimeout), atMs: 6_000).isEmpty)
-        #expect(machine.handle(.requestFinished(id: "r"), atMs: 6_010) == [
-            .scheduleTimer(kind: .idleTimeout, deadlineMs: 16_010)
-        ])
+        #expect(machine.handle(.requestFinished(id: "r"), atMs: 6_010).isEmpty)
+        #expect(machine.phase == .serving)
     }
 
-    @Test func backgroundPushWakesServesAndClosesCleanlyOnIdle() {
+    @Test func backgroundPushWakesServesAndStaysUntilItsTimeEnds() {
         var machine = PushWakeMachine()
         let signal = PushWakeSignal(wakeId: "w1", kind: .background)
 
@@ -34,13 +32,12 @@ import Testing
         #expect(machine.phase == .serving)
         #expect(connectedActions == [
             .cancelTimer(kind: .connectTimeout),
-            .scheduleTimer(kind: .idleTimeout, deadlineMs: 7_000),
         ])
 
         let startedActions = machine.handle(.requestStarted(id: "req-1"), atMs: 3_000)
         #expect(machine.activeRequestIds == ["req-1"])
         #expect(machine.servedRequestsInSession == 1)
-        #expect(startedActions == [.cancelTimer(kind: .idleTimeout)])
+        #expect(startedActions == [])
 
         let approvalActions = machine.handle(.approvalRequired(requestId: "req-1"), atMs: 3_500)
         #expect(machine.pendingApprovalRequestIds == ["req-1"])
@@ -52,33 +49,31 @@ import Testing
         let finishedActions = machine.handle(.requestFinished(id: "req-1"), atMs: 5_000)
         #expect(machine.activeRequestIds.isEmpty)
         #expect(machine.pendingApprovalRequestIds.isEmpty)
-        #expect(finishedActions == [.scheduleTimer(kind: .idleTimeout, deadlineMs: 15_000)])
+        #expect(finishedActions == [])
 
-        let idleActions = machine.handle(.timerFired(.idleTimeout), atMs: 15_000)
+        let endingActions = machine.handle(.timerFired(.backgroundBudget), atMs: 23_000)
         #expect(machine.phase == .closing)
-        #expect(idleActions == [.closeWebSocket(code: 1000, reason: "idle")])
+        #expect(endingActions == [.closeWebSocket(code: 1000, reason: "background-budget")])
 
         let closedActions = machine.handle(
             .webSocketDisconnected(closeCode: 1000, isUnauthorized: false),
-            atMs: 15_100
+            atMs: 23_100
         )
         #expect(machine.phase == .sleeping)
         #expect(machine.pendingWakeIds.isEmpty)
         #expect(machine.backgroundDeadlineMs == nil)
         #expect(closedActions == [
-            .cancelTimer(kind: .backgroundBudget),
             .finishBackgroundWake(wakeId: "w1", outcome: .served),
         ])
     }
 
-    @Test func backgroundIdleWithoutRequestsFinishesWithIdleOutcome() {
+    @Test func aWakeWithNoRequestsFinishesWithIdleOutcome() {
         var machine = PushWakeMachine()
         _ = machine.handle(.pushReceived(PushWakeSignal(wakeId: "w1", kind: .background), budgetMs: 25_000), atMs: 0)
         _ = machine.handle(.webSocketConnected, atMs: 500)
-        _ = machine.handle(.timerFired(.idleTimeout), atMs: 5_500)
-        let actions = machine.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false), atMs: 5_600)
+        _ = machine.handle(.timerFired(.backgroundBudget), atMs: 22_000)
+        let actions = machine.handle(.webSocketDisconnected(closeCode: 1000, isUnauthorized: false), atMs: 22_100)
         #expect(actions == [
-            .cancelTimer(kind: .backgroundBudget),
             .finishBackgroundWake(wakeId: "w1", outcome: .idle),
         ])
     }
@@ -133,41 +128,39 @@ import Testing
         #expect(machine.backgroundDeadlineMs == 31_000)
         #expect(coalescedServing == [
             .scheduleTimer(kind: .backgroundBudget, deadlineMs: 31_000),
-            .scheduleTimer(kind: .idleTimeout, deadlineMs: 9_000),
         ])
 
-        _ = machine.handle(.timerFired(.idleTimeout), atMs: 9_000)
+        _ = machine.handle(.timerFired(.backgroundBudget), atMs: 31_000)
         #expect(machine.phase == .closing)
 
         let coalescedClosing = machine.handle(
             .pushReceived(PushWakeSignal(wakeId: "w4", kind: .alert), budgetMs: 25_000),
-            atMs: 9_100
+            atMs: 31_100
         )
         #expect(machine.pendingWakeIds == ["w1", "w2", "w3", "w4"])
         #expect(machine.closeTarget == .reconnecting)
-        #expect(coalescedClosing == [.scheduleTimer(kind: .backgroundBudget, deadlineMs: 31_100)])
+        #expect(coalescedClosing == [.scheduleTimer(kind: .backgroundBudget, deadlineMs: 53_100)])
 
         let reconnected = machine.handle(
             .webSocketDisconnected(closeCode: 1000, isUnauthorized: false),
-            atMs: 9_200
+            atMs: 31_200
         )
         #expect(machine.phase == .connecting)
         #expect(reconnected == [
             .connectWebSocket(wakeId: "w4"),
-            .scheduleTimer(kind: .connectTimeout, deadlineMs: 24_200),
+            .scheduleTimer(kind: .connectTimeout, deadlineMs: 46_200),
         ])
 
-        _ = machine.handle(.webSocketConnected, atMs: 10_000)
-        _ = machine.handle(.requestStarted(id: "r1"), atMs: 10_500)
-        _ = machine.handle(.requestFinished(id: "r1"), atMs: 11_000)
-        _ = machine.handle(.timerFired(.idleTimeout), atMs: 21_000)
+        _ = machine.handle(.webSocketConnected, atMs: 32_000)
+        _ = machine.handle(.requestStarted(id: "r1"), atMs: 32_500)
+        _ = machine.handle(.requestFinished(id: "r1"), atMs: 33_000)
+        _ = machine.handle(.timerFired(.backgroundBudget), atMs: 53_100)
         let finalActions = machine.handle(
             .webSocketDisconnected(closeCode: 1000, isUnauthorized: false),
-            atMs: 21_100
+            atMs: 53_200
         )
         #expect(machine.phase == .sleeping)
         #expect(finalActions == [
-            .cancelTimer(kind: .backgroundBudget),
             .finishBackgroundWake(wakeId: "w1", outcome: .served),
             .finishBackgroundWake(wakeId: "w2", outcome: .served),
             .finishBackgroundWake(wakeId: "w3", outcome: .served),

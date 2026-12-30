@@ -35,7 +35,7 @@ struct WakeHistory {
             }
             budgetStart = nil
             push = nil
-        case .ownerPaused, .enrolmentChanged, .timerFired(.idleTimeout):
+        case .ownerPaused, .enrolmentChanged:
             push = nil
         default:
             break

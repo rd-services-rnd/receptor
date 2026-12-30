@@ -22,7 +22,6 @@ extension PushWakeMachine {
            let deadline = backgroundDeadlineMs,
            nowMs < deadline {
             cancelTimerIfActive(.connectTimeout, into: &actions)
-            cancelTimerIfActive(.idleTimeout, into: &actions)
             backgroundConnectAttempts += 1
             startConnect(wakeId: pendingWakeIds.last, nowMs: nowMs, into: &actions)
             if !activeTimers.contains(.backgroundBudget) {
@@ -63,7 +62,6 @@ extension PushWakeMachine {
         closeTarget = nil
         if target == .reconnecting, !isForeground && isEnrolled, let deadline = backgroundDeadlineMs, nowMs < deadline {
             cancelTimerIfActive(.connectTimeout, into: &actions)
-            cancelTimerIfActive(.idleTimeout, into: &actions)
             backgroundConnectAttempts = 0
             startConnect(wakeId: pendingWakeIds.last, nowMs: nowMs, into: &actions)
             if !activeTimers.contains(.backgroundBudget) {
@@ -142,7 +140,6 @@ extension PushWakeMachine {
             return
         }
         cancelTimerIfActive(.connectTimeout, into: &actions)
-        cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelActiveRequestsIfNeeded(into: &actions)
         phase = .closing
         closeTarget = .paused
@@ -195,7 +192,6 @@ extension PushWakeMachine {
                 return
             }
             cancelTimerIfActive(.connectTimeout, into: &actions)
-            cancelTimerIfActive(.idleTimeout, into: &actions)
             cancelActiveRequestsIfNeeded(into: &actions)
             phase = .closing
             closeTarget = .retired
