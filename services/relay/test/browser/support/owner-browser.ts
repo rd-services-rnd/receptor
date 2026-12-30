@@ -7,6 +7,7 @@ export interface BrowserSetup {
   width?: number;
   height?: number;
   isSignedIn?: boolean;
+  userAgent?: string;
 }
 
 export interface OwnerIdentity { subject: string; email: string }
@@ -56,7 +57,7 @@ export class OwnerBrowser {
   static async open(browser: Browser, owner: OwnerIdentity, setup: BrowserSetup = {}): Promise<OwnerBrowser> {
     const context = await browser.newContext({
       viewport: { width: setup.width ?? 1440, height: setup.height ?? 900 }, ignoreHTTPSErrors: true, colorScheme: "light",
-      timezoneId: "Australia/Melbourne", locale: "en-AU",
+      timezoneId: "Australia/Melbourne", locale: "en-AU", ...(setup.userAgent !== undefined && { userAgent: setup.userAgent }),
     });
     context.setDefaultTimeout(15_000);
     await context.route((url) => !isTestHost(url.hostname), (route) => route.abort());
