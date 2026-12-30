@@ -72,7 +72,7 @@ function buildPageElement(otherAttributes: string): FakeElement {
   return element;
 }
 
-export function openPage(html: string, clerk: FakeClerk | null, fetchFake: FakeFetch, globals: Record<string, unknown> = {}): Browser {
+export function openPage(html: string, clerk: FakeClerk | null, fetchFake: FakeFetch, globals: Record<string, unknown> = {}, pageUrl = "https://relay.example/"): Browser {
   const elements = new Map<string, FakeElement>();
   for (const [, before, id, after] of html.matchAll(PAGE_ELEMENT)) elements.set(id, buildPageElement(`${before} ${after}`));
   const fetched: string[] = [];
@@ -80,10 +80,10 @@ export function openPage(html: string, clerk: FakeClerk | null, fetchFake: FakeF
   const replacedWith: string[] = [];
   const cookies: string[] = [];
   let onLoad: Listener = () => { throw new Error("no load listener"); };
-  const location = {
+  const location = Object.assign(new URL(pageUrl), {
     replace: (url: string) => { replacedWith.push(url); },
     reload: () => { replacedWith.push("reload"); },
-  };
+  });
   const sandbox: Record<string, unknown> = {
     ...globals,
     ...(clerk === null ? {} : { Clerk: clerk }),

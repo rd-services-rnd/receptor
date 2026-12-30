@@ -141,6 +141,47 @@ test("a relay session that ends during approval goes through sign-in, then carri
   } finally { await browser.close(); }
 });
 
+test("an approval given while the browser has no network is kept until the page comes back", async () => {
+  const { phones: [phone], agent, browser, page } = await open();
+  try {
+    phone.approval = "wait";
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("heading", { name: "Approve on Pixel" }).waitFor();
+    await page.evaluate(() => {
+      const send = window.fetch;
+      window.fetch = async (...request: Parameters<typeof fetch>) => {
+        const reply = await (await send(...request)).json() as { kind: string };
+        document.documentElement.dataset.lost = reply.kind;
+        throw new TypeError("the network went away");
+      };
+      document.addEventListener("visibilitychange", () => { window.fetch = send; }, { once: true, capture: true });
+    });
+    phone.approval = "approve";
+    await page.locator("html[data-lost=moved]").waitFor();
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForURL(isBackInApp);
+    assert.equal((await agent.call(await agent.redeem(new URL(page.url()).searchParams.get("code")!), "pixel")).status, 200);
+  } finally { await browser.close(); }
+});
+
+test("an old number is gone when a page comes back after its request ran out", async () => {
+  const { phones: [phone], browser, page } = await open();
+  try {
+    phone.approval = "wait";
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByText("42").waitFor();
+    await page.route("**/api/approval/check", (route) => route.abort("internetdisconnected"));
+    await page.waitForEvent("requestfailed");
+    await page.evaluate((ms) => {
+      const now = Date.now;
+      Date.now = () => now() + ms;
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, 4 * MINUTE_MS);
+    assert.equal(await page.getByText("42").isVisible(), false);
+    assert.equal(await page.getByText("Expires in 0 s").isVisible(), true);
+  } finally { await browser.close(); }
+});
+
 test("an app that opens through its own kind of address leaves a page that says Approved, with a way back", async () => {
   const redirect = "cursor://anysphere.cursor-mcp/oauth/callback";
   const { phones: [phone], agent, browser, page } = await open(["Pixel"], {}, redirect);

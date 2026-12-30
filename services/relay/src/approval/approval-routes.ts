@@ -10,7 +10,7 @@ import { setObject } from "../sets/set-object.ts";
 import { findSetSecret } from "../sets/set-seal.ts";
 import { buildJsonReply, NO_STORE } from "../shared/json-reply.ts";
 import { sha256Hex } from "../shared/logic.ts";
-import { type ApprovalOutcome, askNextPhone, cancelAddition, checkPhone, choosePhones, finishSignIn } from "./approval-actions.ts";
+import { type ApprovalOutcome, askNextPhone, cancelAddition, checkPhone, choosePhones, finishSignIn, finishWhenApproved } from "./approval-actions.ts";
 import { ApprovalAction, type ApprovalCheckReply, type ApprovalCheckRequest, ApprovalField } from "./approval-contract.ts";
 import { buildCantConnectPage, buildChoicePage, buildEndedPage, buildReturnPage, buildStepPage, toSecondsLeft } from "./approval-pages.ts";
 import { toReasonText } from "./approval-reason.ts";
@@ -93,7 +93,7 @@ export function serveStartSignIn(request: SignedInRequest, fields: URLSearchPara
 
 async function askFirstPhone(request: ApprovalRequest, { nonce, cookie }: StartedApproval): Promise<Response> {
   const req = new Request(request.req.url, { headers: { Cookie: cookie } });
-  const outcome = await askNextPhone(request, await findOpenApproval({ ...request, req }));
+  const outcome = await finishWhenApproved(request, await askNextPhone(request, await findOpenApproval({ ...request, req })));
   const reply = await serveOutcome(request, outcome, nonce);
   if (outcome.kind === "step" || outcome.kind === "moved") reply.headers.append("Set-Cookie", cookie);
   return reply;
@@ -135,7 +135,7 @@ function serveEnded({ isPage }: SignedInRequest): Response {
 export function serveApprovalAction(request: SignedInRequest, fields: URLSearchParams): Promise<Response> {
   return withPhones(request, async (approvalRequest) => {
     const nonce = fields.get(ApprovalField.Step) ?? "";
-    return serveOutcome(approvalRequest, await act(approvalRequest, nonce, fields), nonce);
+    return serveOutcome(approvalRequest, await finishWhenApproved(approvalRequest, await act(approvalRequest, nonce, fields)), nonce);
   });
 }
 
@@ -184,7 +184,7 @@ export async function serveApprovalCheck(request: SignedInRequest, { step: nonce
   switch (outcome.kind) {
     case "step": return replyStep(approvalRequest, outcome, nonce);
     case "left": return replyMoved(toAgentPath(outcome.agentId), ENDED_COOKIE);
-    case "approved": return replyCheck({ kind: "approved", callback: outcome.callback }, ENDED_COOKIE);
+    case "approved":
     case "moved":
     case "ended": return replyMoved(toStepPath(nonce));
   }
