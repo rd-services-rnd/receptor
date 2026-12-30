@@ -42,8 +42,8 @@ struct ConnectStepsView: View {
                     ConnectFirstSteps(app: app, url: url, link: shownLink)
                 }
             } footer: {
-                if !isAlreadyAdded && problems.noticePermission != .allowed {
-                    Text(ConnectSteps.finishInBrowser)
+                if let returnLine {
+                    Text(returnLine)
                         .font(ReceptorType.second)
                         .foregroundStyle(ReceptorPalette.text2)
                 }
@@ -82,6 +82,10 @@ struct ConnectStepsView: View {
 
     private var shownLink: ConnectLink? {
         isOnComputer ? nil : addLink
+    }
+
+    private var returnLine: String? {
+        isAlreadyAdded ? nil : app.findReturnLine(isOnComputer: isOnComputer, areNoticesOn: problems.noticePermission == .allowed)
     }
 
     private var intro: String? {
