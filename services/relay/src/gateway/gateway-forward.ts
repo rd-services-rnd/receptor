@@ -18,6 +18,7 @@ import { SILENT_GRACE_MS, WAKE_TIMEOUT_MS } from "../phone/push-token.ts";
 export const GATEWAY_REPLY_TIMEOUT_MS = 5 * 60_000;
 export const GATEWAY_KEEP_ALIVE_MS = 15_000;
 export const PHONE_SILENCE_MS = 20_000;
+const PHONE_REFUSED_STATUS = 503;
 const EVENT_STREAM = "text/event-stream";
 const KEEP_ALIVE = new TextEncoder().encode(":\n\n");
 const REPLY_OVERRUN_MAX_BYTES = REPLY_WINDOW_BYTES;
@@ -39,12 +40,13 @@ export interface GatewayTimings {
   deadlineMs?: number;
 }
 
-export type PhoneReply = { kind: "reply"; res: Response; refusal: RelayRefusalKind | null } | { kind: "not-linked" };
-
 export interface RelayedReply {
   res: Response;
   refusal: RelayRefusalKind | null;
+  mayHaveRun: boolean;
 }
+
+export type PhoneReply = { kind: "reply" } & RelayedReply | { kind: "not-linked" };
 
 export async function saveRelayRefusal(env: Env, phoneId: string, reply: PhoneReply): Promise<void> {
   if (reply.kind === "not-linked") return saveEarlierInstallRefusal(env, phoneId);
@@ -72,7 +74,7 @@ export async function forwardToOwnedPhone(
   if (callerSignal?.aborted) return callerLeft(onEnd);
   const id = randomHex(REQUEST_ID_BYTES);
   const frames = buildRequestFrames(id, method, url.pathname + url.search, headers, body);
-  if (frames.some(isOverFrameCap)) return { kind: "reply", res: buildTooLargeReply(), refusal: null };
+  if (frames.some(isOverFrameCap)) return { kind: "reply", res: buildTooLargeReply(), refusal: null, mayHaveRun: false };
   const stub = env.PHONE.get(env.PHONE.idFromName(phoneId));
   const query = new URLSearchParams({ id });
   const requiredOwner = env.OWNER_AUTH === "none" ? env.OWNER_AUTH : account;
@@ -82,11 +84,11 @@ export async function forwardToOwnedPhone(
   const opened = await stub.fetch(`https://phone${GATEWAY_SOCKET_PATH}?${query}`, { headers: { Upgrade: "websocket" } });
   if (!opened.webSocket && callerSignal?.aborted) return callerLeft(onEnd);
   if (opened.status === NOT_LINKED[0]) return { kind: "not-linked" };
-  if (opened.status === 404) return { kind: "reply", res: buildRetryReply(...WHY.unknown), refusal: null };
+  if (opened.status === 404) return { kind: "reply", res: buildRetryReply(...WHY.unknown), refusal: null, mayHaveRun: false };
   if (opened.status === OVER_LIMIT_STATUS) {
-    return { kind: "reply", res: new Response(opened.body, opened), refusal: RelayRefusalKind.OverLimit };
+    return { kind: "reply", res: new Response(opened.body, opened), refusal: RelayRefusalKind.OverLimit, mayHaveRun: false };
   }
-  if (!opened.webSocket) return { kind: "reply", res: buildOfflineReply(), refusal: null };
+  if (!opened.webSocket) return { kind: "reply", res: buildOfflineReply(), refusal: null, mayHaveRun: false };
   const wake = opened.headers?.get(GATEWAY_WAKE_HEADER) === GATEWAY_WAKE_AWAITING
     ? { requestId: id, silentGraceMs: SILENT_GRACE_MS, wakeTimeoutMs: WAKE_TIMEOUT_MS, onEscalate: purpose === GatewayPurpose.FileLink ? null : () => stub.sendWakeAlert(id) }
     : undefined;
@@ -116,7 +118,7 @@ async function reportEnd(onEnd: EndReport, read: boolean | null): Promise<void> 
 
 async function callerLeft(onEnd?: EndReport): Promise<PhoneReply> {
   if (onEnd) await reportEnd(onEnd, null);
-  return { kind: "reply", res: buildOfflineReply(), refusal: null };
+  return { kind: "reply", res: buildOfflineReply(), refusal: null, mayHaveRun: false };
 }
 
 export function relayReplyWithRefusal(
@@ -249,7 +251,7 @@ export function relayReplyWithRefusal(
           return finish(RelayEnd.Failed);
         }
         hasReplied = true;
-        resolve({ res, refusal: null });
+        resolve({ res, refusal: null, mayHaveRun: reply.status >= 500 && reply.status !== PHONE_REFUSED_STATUS });
         isEventStream = !isBodyless && (reply.headers["content-type"] ?? "").startsWith(EVENT_STREAM);
         armKeepAlive();
       } else if (reply.t === "chunk" && body !== null) {
@@ -277,15 +279,18 @@ export function relayReplyWithRefusal(
 
 function toRelayEnd(closeCode: number | undefined): RelayEnd {
   if (closeCode === GatewayClose.PhoneOffline) return RelayEnd.Offline;
+  if (closeCode === GatewayClose.NotSent) return RelayEnd.NotSent;
   if (closeCode === GatewayClose.WakeRefused) return RelayEnd.WakeTimeout;
   return RelayEnd.Closed;
 }
 
 function toUnansweredReply(outcome: RelayEnd, hasStartedSending: boolean): RelayedReply {
-  if (outcome === RelayEnd.Timeout) return { res: buildTimeoutReply(), refusal: RelayRefusalKind.NoAnswer };
-  if (outcome === RelayEnd.WakeTimeout) return { res: buildRetryReply(...WAKE_TIMEOUT), refusal: RelayRefusalKind.WakeTimeout };
-  const res = hasStartedSending ? buildRetryReply(...PHONE_DISCONNECTED) : buildOfflineReply();
-  return { res, refusal: outcome === RelayEnd.Offline ? RelayRefusalKind.Offline : null };
+  const mayHaveRun = hasStartedSending && outcome !== RelayEnd.NotSent;
+  if (outcome === RelayEnd.Timeout) return { res: buildTimeoutReply(), refusal: RelayRefusalKind.NoAnswer, mayHaveRun };
+  if (outcome === RelayEnd.WakeTimeout) return { res: buildRetryReply(...WAKE_TIMEOUT), refusal: RelayRefusalKind.WakeTimeout, mayHaveRun };
+  const res = mayHaveRun ? buildRetryReply(...PHONE_DISCONNECTED) : buildOfflineReply();
+  const isOffline = outcome === RelayEnd.Offline || outcome === RelayEnd.NotSent;
+  return { res, refusal: isOffline ? RelayRefusalKind.Offline : null, mayHaveRun };
 }
 
 function buildOfflineReply(): Response {

@@ -1,5 +1,6 @@
 import { buildToolRequest, type PhoneToolCall } from "../tools/tool-request.ts";
 import { followWithPicture } from "../tools/picture-reply.ts";
+import { replaceUnknownCommand } from "../tools/older-phone-reply.ts";
 import type { Devices } from "./set-devices.ts";
 import { type NamedCall, result, toolError } from "./set-protocol.ts";
 
@@ -17,7 +18,12 @@ export async function serveNamedCall(named: NamedCall, headers: Headers, listDev
   const send = ({ name, arguments: phoneArgs }: PhoneToolCall) => sendToPhone(renameTool(headers, name), buildBody(name, phoneArgs));
   const reply = await send(request.call);
   const { picture } = request;
-  if (picture === null || reply === null) return reply;
+  if (reply === null) return reply;
+  if (tool.run.kind === "command" && tool.run.whenMissing !== undefined) {
+    const { command, whenMissing } = tool.run;
+    return replaceUnknownCommand(reply, command, () => toolError(call, whenMissing));
+  }
+  if (picture === null) return reply;
   return followWithPicture(reply, async (path) =>
     await send({ name: "view", arguments: { path, ...(picture.maxPixels === undefined ? {} : { max_px: picture.maxPixels }) } }) ?? toolError(call, "The phone signed out before it could show the picture."));
 }

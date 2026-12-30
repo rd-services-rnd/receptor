@@ -25,6 +25,7 @@ import receptor.core.abilities.GrantStep
 import receptor.core.abilities.NextGrant
 import receptor.core.abilities.PartGrant
 import receptor.core.abilities.PartKind
+import receptor.core.abilities.PermissionRequestText
 import android.Manifest
 import android.app.AppOpsManager
 import android.content.Context
@@ -313,6 +314,11 @@ object Abilities {
     fun listNeedingAccess(facts: GrantFacts, chosen: Set<AbilityId>): List<Ability> =
         listFor(facts).filter { toStatus(facts, it.id in chosen, it) == AbilityStatus.NEEDS_ACCESS }
 
+    fun listUnusable(facts: GrantFacts, chosen: Set<AbilityId>): Set<AbilityId> =
+        listNeedingAccess(facts, chosen - AbilityId.FILES).map { it.id }.toSet()
+
+    fun findStepBeforeUse(facts: GrantFacts, chosen: Set<AbilityId>): GrantStep? = planGrants(facts, listUnusable(facts, chosen)).firstOrNull()
+
     fun listNeedingAccess(app: BrokerApp): List<Ability> = listNeedingAccess(getGrantFacts(app), listChosen(app))
 
     fun toAgentLine(facts: GrantFacts, chosen: Set<AbilityId>): String =
@@ -323,9 +329,11 @@ object Abilities {
 
     fun onNames(app: BrokerApp): List<String> = listUsable(getGrantFacts(app), listChosen(app)).map { it.name }
 
-    fun toUsableLine(app: BrokerApp, connectionId: String): String {
-        val usable = listUsable(getGrantFacts(app), listChosenForAgent(app, connectionId))
-        return "Abilities available to you: ${usable.joinToString(", ") { it.name }.ifEmpty { "none" }}."
+    fun toUsableLine(app: BrokerApp, connectionId: String): String = toUsableLine(getGrantFacts(app), listChosenForAgent(app, connectionId))
+
+    fun toUsableLine(facts: GrantFacts, chosen: Set<AbilityId>): String {
+        val usable = listUsable(facts, chosen)
+        return "Abilities available to you: ${usable.joinToString(", ") { it.name }.ifEmpty { "none" }}.\n${PermissionRequestText.HOW_TO_ASK}"
     }
 
     fun of(call: Call, features: Features): Ability? {
@@ -372,7 +380,7 @@ object Abilities {
     }
 
     fun check(app: BrokerApp, call: Call): CommandFailure? =
-        check(call, app.features, app.prefs.ownerName, { id -> toChoice(app.prefs, call.caller.connectionId, id) }) { id ->
+        check(call, app.features, { id -> toChoice(app.prefs, call.caller.connectionId, id) }) { id ->
             app.notices.tried(call.caller.connectionId, id)
         }
 
@@ -381,13 +389,12 @@ object Abilities {
         if (choice.isOn) return null
         app.notices.tried(connectionId, AbilityId.FILES)
         val agent = app.auth.connection(connectionId)?.name.orEmpty()
-        return choice.toRefusal(getName(AbilityId.FILES, app.features), agent, app.prefs.ownerName)
+        return choice.toRefusal(AbilityId.FILES, getName(AbilityId.FILES, app.features), agent)
     }
 
     internal fun check(
         call: Call,
         features: Features,
-        owner: String,
         toChoice: (AbilityId) -> AbilityChoice,
         onAbilityOff: (AbilityId) -> Unit,
     ): CommandFailure? {
@@ -395,7 +402,7 @@ object Abilities {
         val ability = of(call, features) ?: return null
         val choice = toChoice(ability.id)
         if (!choice.isOn) onAbilityOff(ability.id)
-        return choice.toRefusal(ability.name, call.caller.clientName, owner)
+        return choice.toRefusal(ability.id, ability.name, call.caller.clientName)
     }
 
     private fun listBrokerPermissions(features: Features, sdkLevel: Int): Set<String> =

@@ -47,6 +47,13 @@ class HelpTest {
         assertEquals(refused, run("../basics"))
     }
 
+    @Test fun `the guide sends an agent to the request command instead of the owner's Settings`() {
+        val basics = files.single { it.topic == "basics" }.text
+        assertTrue("receptor perms request usage --why" in basics)
+        assertTrue("instead of sending the owner to Settings" in basics)
+        assertTrue("don't ask again for an hour" in basics)
+    }
+
     @Test fun filesAreBoundedAndNamed() {
         assertFails { Guide.parse("basics", ByteArray(Guide.MAX_BYTES + 1)) }
         assertFails { Guide.parse("errors", files.first().text.toByteArray()) }

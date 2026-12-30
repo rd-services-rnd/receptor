@@ -9,6 +9,7 @@ import { findReadableSummary } from "./readable-summary.ts";
 const STATES: Record<SetPhase, AgentState> = {
   [SetPhase.SigningIn]: AgentState.SigningIn,
   [SetPhase.SignedIn]: AgentState.SignedIn,
+  [SetPhase.Waiting]: AgentState.SignedIn,
   [SetPhase.SignedOut]: AgentState.SignedOut,
   [SetPhase.Ending]: AgentState.Ending,
 };

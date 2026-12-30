@@ -43,6 +43,7 @@ class StoredKeyTest {
             "TERMS_ACCEPTED" to "terms_accepted",
             "SETUP_DONE" to "setup_done",
             "SETUP_TILE_ADDED" to "setup_tile_added",
+            "PERMISSION_REQUESTS" to "permission_requests",
             "SHARED_FILES" to "shared_files",
             "TAILNET_NAME" to "tailnet_name",
             "UNLOCK_PIN" to "unlock_pin",

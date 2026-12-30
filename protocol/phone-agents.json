@@ -1,0 +1,124 @@
+{
+  "enrol": {
+    "call": { "method": "POST", "path": "/v1/enrol" },
+    "field": "joinsAgents",
+    "page": { "path": "/enrol", "query": { "joinsAgents": "true" } },
+    "waitSeconds": 86400,
+    "exampleRequest": {
+      "kind": "gateway",
+      "grant": "user_example.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "verifier": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+      "joinsAgents": true
+    }
+  },
+  "list": {
+    "call": { "method": "GET", "path": "/v1/phone/agents" },
+    "refusals": ["not_linked", "try_later"],
+    "agentFields": ["id", "appName", "appHost", "state", "lastUsedAtMs", "phones"],
+    "states": ["signed_in", "signed_out"],
+    "phoneFields": ["device", "name", "lastSeenAtMs", "isThisPhone", "isSignedOut", "mayBeReplaced"],
+    "exampleReplies": {
+      "one phone was wiped and this one is new": {
+        "agents": [
+          {
+            "id": "00112233445566778899aabbccddeeff",
+            "appName": "Claude",
+            "appHost": "claude.ai",
+            "state": "signed_in",
+            "lastUsedAtMs": 1798600000000,
+            "phones": [
+              { "device": "iphone", "name": "iPhone", "lastSeenAtMs": 1798500000000, "isThisPhone": false, "isSignedOut": false, "mayBeReplaced": true },
+              { "device": "tablet", "name": "Tablet", "lastSeenAtMs": 1798610000000, "isThisPhone": false, "isSignedOut": false, "mayBeReplaced": false }
+            ]
+          }
+        ]
+      },
+      "this phone is already on it": {
+        "agents": [
+          {
+            "id": "00112233445566778899aabbccddeeff",
+            "appName": "Claude",
+            "appHost": "claude.ai",
+            "state": "signed_in",
+            "lastUsedAtMs": 1798600000000,
+            "phones": [
+              { "device": "iphone", "name": "iPhone", "lastSeenAtMs": 1798610000000, "isThisPhone": true, "isSignedOut": false, "mayBeReplaced": false }
+            ]
+          }
+        ]
+      },
+      "its only phone was replaced and it is waiting for this one": {
+        "agents": [
+          {
+            "id": "00112233445566778899aabbccddeeff",
+            "appName": "Claude",
+            "appHost": "claude.ai",
+            "state": "signed_in",
+            "lastUsedAtMs": 1798600000000,
+            "phones": []
+          }
+        ]
+      },
+      "the app has to connect again": {
+        "agents": [
+          {
+            "id": "ffeeddccbbaa99887766554433221100",
+            "appName": null,
+            "appHost": "chatgpt.com",
+            "state": "signed_out",
+            "lastUsedAtMs": null,
+            "phones": [
+              { "device": "tablet", "name": "Tablet", "lastSeenAtMs": null, "isThisPhone": false, "isSignedOut": true, "mayBeReplaced": false }
+            ]
+          }
+        ]
+      },
+      "nothing is connected": { "agents": [] }
+    }
+  },
+  "start": {
+    "call": { "method": "POST", "path": "/v1/phone/agents/{id}/addition" },
+    "refusals": ["not_linked", "agent_gone", "signed_out", "already_added", "unknown_device", "full", "update_needed", "try_later"],
+    "exampleRequests": {
+      "add this phone": {},
+      "replace another phone": { "replaces": "iphone" }
+    },
+    "ticketSeconds": 300,
+    "replyFields": ["ticket", "authorizeQuery", "expiresAtMs"],
+    "authorizeParams": ["client_id", "redirect_uri", "response_type", "code_challenge_method", "scope", "code_challenge", "state", "resource"],
+    "optionalAuthorizeParams": ["scope"],
+    "exampleReply": {
+      "ticket": "sealed-ticket",
+      "authorizeQuery": "client_id=https%3A%2F%2Fclaude.ai%2Foauth%2Fclient.json&redirect_uri=https%3A%2F%2Fclaude.ai%2Fapi%2Fmcp%2Fauth_callback&response_type=code&code_challenge_method=S256&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&state=0123456789abcdef0123456789abcdef&resource=https%3A%2F%2Fmcp.example.com%2Fmcp",
+      "expiresAtMs": 1798610300000
+    }
+  },
+  "finish": {
+    "call": { "method": "POST", "path": "/v1/phone/agents/{id}/addition/finish" },
+    "refusals": ["not_linked", "agent_gone", "signed_out", "already_added", "unknown_device", "full", "expired", "not_approved", "offline", "try_later"],
+    "refusalsThatKeepTheTicket": ["offline", "try_later"],
+    "exampleRequest": {
+      "ticket": "sealed-ticket",
+      "location": "https://claude.ai/api/mcp/auth_callback?code=phone-code&state=0123456789abcdef0123456789abcdef&iss=https%3A%2F%2Fmcp.example.com"
+    },
+    "replyFields": ["device"],
+    "exampleReply": { "device": "iphone" }
+  },
+  "refusalField": "error",
+  "refusalStatuses": {
+    "not_linked": 403,
+    "agent_gone": 410,
+    "signed_out": 409,
+    "already_added": 409,
+    "unknown_device": 409,
+    "full": 409,
+    "update_needed": 409,
+    "expired": 410,
+    "not_approved": 400,
+    "offline": 503,
+    "try_later": 429
+  },
+  "exampleRefusal": { "error": "signed_out" },
+  "unknownPhoneStatus": 401,
+  "unsupportedStatus": 404
+}

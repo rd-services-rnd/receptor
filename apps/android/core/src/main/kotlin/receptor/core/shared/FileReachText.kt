@@ -1,11 +1,12 @@
 package receptor.core.shared
 
+import receptor.core.approval.OwnerRequestRefusals
 import receptor.core.cli.CommandFailure
 import receptor.core.cli.Reason
 import receptor.core.cli.Reasons
 
 object FileReachText {
-    private const val ASK_HINT = "To ask for a folder or file, run receptor files request \"<what you need>\"."
+    const val ASK_HINT = "To ask for a folder or file, run receptor files request \"<what you need>\"."
     private const val RETRY_HINT = "Run it again in a minute."
 
     fun buildOutOfReach(path: String): CommandFailure =
@@ -20,11 +21,7 @@ object FileReachText {
 
     fun buildSlow(path: String): CommandFailure = Reasons.fail(Reason.UNAVAILABLE, "$path didn't open in time.", RETRY_HINT)
 
-    fun buildDeclined(owner: String): CommandFailure =
-        Reasons.fail(Reason.DECLINED, "$owner didn't share anything.", "Don't ask again for an hour.")
-
-    fun buildBusy(): CommandFailure =
-        Reasons.fail(Reason.BUSY, "Your last request is still waiting on the phone.", "Wait for an answer to it first.")
+    fun buildDeclined(owner: String): CommandFailure = OwnerRequestRefusals.buildDeclined("$owner didn't share anything.")
 
     fun buildTooBig(path: String, sizeBytes: Long): CommandFailure =
         Reasons.fail(Reason.FAILED, "$path is ${sizeBytes / 1024} KB, too big to print.", "Use view with lines, or --out.")

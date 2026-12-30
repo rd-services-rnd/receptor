@@ -1,0 +1,13 @@
+{
+  "system": "android",
+  "about": "A new phone. Android has part of 17 June and part of today, and nothing earlier. That is too little to call anything a habit.",
+  "setup": "usage_on",
+  "usage_days": [
+    {"day": "2026-06-17", "complete": false, "minutes": 134, "unlocks": 43, "quick_checks": 19, "busiest_hours": [{"hour": "22:00", "minutes": 21}, {"hour": "21:00", "minutes": 19}, {"hour": "07:00", "minutes": 13}], "opened_first": [{"app": "Chirpnest", "times": 15}, {"app": "Loopreel", "times": 8}, {"app": "Notewren", "times": 5}]},
+    {"day": "2026-06-18", "complete": false, "minutes": 83, "unlocks": 29, "quick_checks": 16, "busiest_hours": [{"hour": "07:00", "minutes": 14}, {"hour": "12:00", "minutes": 11}, {"hour": "18:00", "minutes": 8}], "opened_first": [{"app": "Chirpnest", "times": 10}, {"app": "Loopreel", "times": 6}, {"app": "Notewren", "times": 3}]}
+  ],
+  "app_minutes": {
+    "2026-06-17": {"Loopreel": 59, "Chirpnest": 39, "Mapfinch": 26, "Notewren": 10},
+    "2026-06-18": {"Loopreel": 37, "Chirpnest": 24, "Mapfinch": 14, "Notewren": 8}
+  }
+}

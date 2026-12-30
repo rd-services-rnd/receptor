@@ -65,6 +65,9 @@ sealed interface Route {
     @Serializable @SerialName("file_request")
     data class FileRequest(val requestId: String) : Route
 
+    @Serializable @SerialName("permission_request")
+    data class PermissionRequest(val requestId: String) : Route
+
     @Serializable @SerialName("people")
     data object People : Route
 

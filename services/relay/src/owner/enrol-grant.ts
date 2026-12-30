@@ -11,6 +11,7 @@ export enum EnrolRefusal {
 }
 const ENROL_APP_ADDRESS = "app.receptor.broker://enrol";
 const ENROL_KIND = "gateway";
+const JOINS_AGENTS_PARAM = "joinsAgents";
 
 const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
@@ -20,6 +21,7 @@ export interface EnrolGrant {
   accountId: string;
   secret: string;
   verifier: string;
+  joinsAgents: boolean;
 }
 
 export interface StoredEnrolGrant {
@@ -33,6 +35,10 @@ export function parseEnrolChallenge(value: string | null): string | null {
   return value !== null && CHALLENGE.test(value) ? value : null;
 }
 
+export function asksInApp(query: URLSearchParams): boolean {
+  return query.get(JOINS_AGENTS_PARAM) === "true";
+}
+
 export function isGatewayEnrolment(body: unknown): boolean {
   return isJsonObject(body) && body.kind === ENROL_KIND;
 }
@@ -43,7 +49,7 @@ export function parseEnrolGrant(body: unknown): EnrolGrant | null {
   if (kind !== ENROL_KIND || typeof grant !== "string" || typeof verifier !== "string" || !VERIFIER.test(verifier)) return null;
   const [accountId, secret, ...rest] = grant.split(".");
   if (rest.length > 0 || secret === undefined || !ACCOUNT_ID.test(accountId) || !GRANT_SECRET.test(secret)) return null;
-  return { accountId, secret, verifier };
+  return { accountId, secret, verifier, joinsAgents: body.joinsAgents === true };
 }
 
 export function parseStoredEnrolGrant(value: unknown): StoredEnrolGrant | null {

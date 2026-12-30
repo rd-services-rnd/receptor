@@ -32,7 +32,7 @@ internal fun FileRequestPage(app: BrokerApp, nav: Nav, requestId: String, tick: 
     val request = remember(tick, resumed, requestId) { app.sharedFiles.owner.listOpenRequests().find { it.id == requestId } }
     val agent = remember(tick, resumed, request?.connectionId) { app.auth.connections().find { it.id == request?.connectionId } }
     if (request == null || agent == null) {
-        Page(stringResource(R.string.abilities_files_title), nav) { EmptyState(stringResource(R.string.files_request_ended)) }
+        Page(stringResource(R.string.abilities_files_title), nav) { EmptyState(stringResource(R.string.common_request_ended)) }
         return
     }
     OpenFileRequest(app, nav, request, agent)

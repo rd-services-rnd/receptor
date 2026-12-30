@@ -145,9 +145,7 @@ test("an approval given while the browser has no network is kept until the page 
   const { phones: [phone], agent, browser, page } = await open();
   try {
     phone.approval = "wait";
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("heading", { name: "Approve on Pixel" }).waitFor();
-    await page.evaluate(() => {
+    await page.addInitScript(() => {
       const send = window.fetch;
       window.fetch = async (...request: Parameters<typeof fetch>) => {
         const reply = await (await send(...request)).json() as { kind: string };
@@ -156,6 +154,8 @@ test("an approval given while the browser has no network is kept until the page 
       };
       document.addEventListener("visibilitychange", () => { window.fetch = send; }, { once: true, capture: true });
     });
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("heading", { name: "Approve on Pixel" }).waitFor();
     phone.approval = "approve";
     await page.locator("html[data-lost=moved]").waitFor();
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));

@@ -71,6 +71,8 @@ test("text from an agent stays one word whatever it holds", () => {
 test("values are written the way the command expects them", () => {
   const cases: [string, object, string[]][] = [
     ["create_contact", { given_name: "Sam", phones: [{ label: "work", number: "0491570006" }, { number: "1" }] }, ["contacts", "add", "--given=Sam", "--phone=work:0491570006", "--phone=1", "--json"]],
+    ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
+    ["get_app_usage_summary", { from: "2026-10-14" }, ["usage", "summary", "--since=2026-10-14", "--json"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
     ["snooze_notification", { notification_id: "n1", minutes: 5 }, ["notif", "snooze", "--json", "--", "n1", "5m"]],
     ["find_texts", { containing: "parcel" }, ["events", "list", "--type=sms.received", "--match=text~parcel", "--json"]],
@@ -148,4 +150,11 @@ test("wrong arguments are refused in words before a phone is asked", () => {
     const request = build(name, args);
     assert.match(request.kind === "refused" ? request.text : "", text, name);
   }
+});
+
+test("access can be asked for by every ability the Android app has", () => {
+  const source = readFileSync(new URL("../../../../apps/android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", import.meta.url), "utf8");
+  const inApp = [...source.matchAll(/^ {4}[A-Z_]+\("(\w+)"\),$/gm)].map(([, key]) => key);
+  const { properties } = findNamedTool("request_phone_access")!.inputSchema as unknown as { properties: { abilities: { items: { enum: string[] } } } };
+  assert.deepEqual([...properties.abilities.items.enum].sort(), inApp.sort());
 });

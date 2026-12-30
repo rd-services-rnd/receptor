@@ -3,7 +3,7 @@
     {
       "name": "list_phones",
       "title": "List connected phones",
-      "description": "Lists the phones the owner has connected, with whether each one can be reached now. Use it first to get the `phone` value every other tool needs.",
+      "description": "Lists the phones the owner has connected, with whether each one can be reached now. Use it first to get the `phone` value every other tool needs. When you call a phone listed as asleep, Receptor tries to wake it. If a phone doesn't answer, ask the owner to open Receptor on it, then try the same phone again. Never use another phone instead unless the owner says so.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -23,7 +23,7 @@
     {
       "name": "get_phone_access",
       "title": "Check what a phone shares",
-      "description": "Shows which kinds of information the owner has shared from this phone, such as Calendar or Contacts. Use it when another tool says access is off.",
+      "description": "Shows which kinds of information the owner has shared from this phone, such as Calendar or Contacts. Use it when another tool says access is off. To ask for something that's off, use request_phone_access.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -46,6 +46,57 @@
       "run": {
         "kind": "command",
         "command": "perms"
+      }
+    },
+    {
+      "name": "request_phone_access",
+      "title": "Ask the owner for access",
+      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "abilities": {
+            "type": "array",
+            "description": "What to ask for. `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`.",
+            "items": {
+              "type": "string",
+              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback"]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "reason": {
+            "type": "string",
+            "description": "What you need it for, in one short line. The owner sees it as your words.",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "phone",
+          "abilities",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask the owner for access",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "perms request",
+        "whenMissing": "This phone can't be asked from here. Ask the owner to turn it on in Receptor.",
+        "arguments": {
+          "abilities": null,
+          "reason": "why"
+        }
       }
     },
     {
@@ -1539,7 +1590,7 @@
     {
       "name": "get_daily_health",
       "title": "Get daily health totals",
-      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep.",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. A day with no value has no record, which isn't zero. For a recent average, ask from 7 days ago to yesterday, leave out any day with no value, and say which days you used. With fewer than three, say there isn't enough yet.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1570,7 +1621,7 @@
           },
           "from": {
             "type": "string",
-            "description": "First day, such as 2026-10-14. Defaults to a week ago."
+            "description": "First day, such as 2026-10-14. Defaults to 6 days ago."
           },
           "to": {
             "type": "string",
@@ -3821,6 +3872,42 @@
         "arguments": {
           "from": "since",
           "limit": "limit"
+        }
+      }
+    },
+    {
+      "name": "get_app_usage_summary",
+      "title": "Get daily app use",
+      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. If the person wants tips, open with the main finding, then give at most three, each one action tied to a number you saw. Add no goal or target, and don't scold. With only a day of data, don't call anything a habit. Android only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "from": {
+            "type": "string",
+            "description": "First day, such as 2026-10-14. Defaults to 6 days ago. Android keeps only the last several days."
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get daily app use",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "usage summary",
+        "whenMissing": "This phone has no daily summary. On Android, use get_app_usage instead. An iPhone doesn't share screen time.",
+        "arguments": {
+          "from": "since"
         }
       }
     },

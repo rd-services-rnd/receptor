@@ -90,5 +90,6 @@ const approval = findMarked(ApprovalMark.Step);
 if (approval) void watchApproval(approval);
 const finish = findMarked<HTMLFormElement>(ApprovalMark.Finish);
 if (finish) finish.requestSubmit(finish.querySelector("button"));
-const back = findMarked<HTMLAnchorElement>(ApprovalMark.Return);
-if (back) location.replace(back.href);
+const back = findMarked(ApprovalMark.Return);
+if (back instanceof HTMLAnchorElement) location.replace(back.href);
+if (back instanceof HTMLFormElement) back.requestSubmit();

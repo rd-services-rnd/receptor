@@ -207,6 +207,14 @@ test("the page names every known refusal and hides an unknown one", async () => 
   }
 });
 
+test("a phone joining an app that another phone already uses is asked once the app has collected its sign-in", async () => {
+  const { approveAll, exchange, asked } = await setWorld();
+  assert.equal((await exchange(await approveAll([ids[0]]))).status, 200);
+  assert.deepEqual(asked.splice(0), [ids[0]]);
+  assert.equal((await exchange(await approveAll([ids[1]]))).status, 200);
+  assert.ok(asked.includes(ids[1]));
+});
+
 test("a phone that drops offline while the owner answers keeps its request", async () => {
   const { state, begin, check, moveOn, frames } = await setWorld([ids[0]]);
   state.isWaiting = true;

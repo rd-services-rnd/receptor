@@ -4,10 +4,16 @@ import java.io.File
 
 object ExpectedText {
     fun requireMatch(test: Any, fileName: String, actual: String) {
-        val expected = test.javaClass.getResource(fileName)?.readText()
+        requireSame(fileName, test.javaClass.getResource(fileName)?.readText(), actual, "is not beside ${test.javaClass.name} in src/test/resources")
+    }
+
+    fun requireMatch(file: File, actual: String) =
+        requireSame(file.name, file.takeIf { it.isFile }?.readText(), actual, "is not in ${file.parent}")
+
+    private fun requireSame(fileName: String, expected: String?, actual: String, missing: String) {
         if (expected == actual) return
         val written = File("build/expected-text/$fileName").apply { parentFile.mkdirs(); writeText(actual) }
-        val problem = if (expected == null) "is not beside ${test.javaClass.name} in src/test/resources" else "differs: ${findFirstDifference(expected, actual)}"
+        val problem = if (expected == null) missing else "differs: ${findFirstDifference(expected, actual)}"
         throw AssertionError("$fileName $problem. The whole new text is in ${written.absolutePath}")
     }
 

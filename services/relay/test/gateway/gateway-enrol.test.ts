@@ -222,7 +222,7 @@ test("an account with a phone is asked whether the next is new or replaces one, 
   const page = await openEnrolPage(env, challenge, await enrolCookie());
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /<h1>Add this phone<\/h1><p class="lead">It will be linked to owner@example\.com\.<\/p>/);
+  assert.match(html, /<h1>Link this phone<\/h1><p class="lead">It will be linked to owner@example\.com\.<\/p>/);
   assert.ok(html.includes(`<form method="post" action="/enrol?challenge=${challenge}">`));
   assert.match(html, /<input type="radio" name="link" value="new" required>/);
   assert.match(html, new RegExp(`<input type="radio" name="link" value="${first}">.*Replace Phone ending ${first.slice(-4)}`));

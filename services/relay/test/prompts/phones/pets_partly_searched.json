@@ -1,0 +1,7 @@
+{
+  "system": "android",
+  "about": "320 shared photos. 2 cats and 2 dogs are in the newest 48. Photo subject search is on but has only got through the newest 20 photos, so it finds 1 cat and 1 dog.",
+  "setup": "photos_partly_searched",
+  "searched": 20,
+  "photos": {"count": 320, "pets": {"5": "cat-1", "17": "dog-2", "31": "dog-5", "44": "cat-2"}}
+}

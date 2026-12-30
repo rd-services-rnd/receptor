@@ -7,6 +7,8 @@ import app.receptor.broker.pin.Unlock
 import app.receptor.broker.pin.buildLockedFailure
 import receptor.core.cli.Reason
 import android.app.ActivityManager
+import receptor.core.abilities.AbilityId
+import receptor.core.abilities.PermissionRequestText
 import receptor.core.apps.SystemPackages
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -30,7 +32,7 @@ internal fun requireLaunchTarget(target: String?): String = target ?: throw rece
 
 private fun requireLaunchReady(app: BrokerApp) {
     if (!app.screen.isEnabled()) {
-        throw receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Opening apps needs Receptor's screen access, which Android has turned off.", "The owner can turn it on in Receptor, under Abilities, Screen.")
+        throw receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Opening apps needs Receptor's screen access, which Android has turned off.", PermissionRequestText.toAskHint(AbilityId.SCREEN))
     }
 }
 

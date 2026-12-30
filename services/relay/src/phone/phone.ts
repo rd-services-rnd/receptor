@@ -13,7 +13,7 @@ import { RelayRefusalStore } from "./relay-refusal-store.ts";
 import { APPROVAL_HEADER, APPROVAL_SOCKET } from "../approval/approval-reason.ts";
 import { SET_SOCKET, SET_VERSION, supportsSets } from "../sets/set-phone.ts";
 import { StorageKey } from "../storage/storage-key.ts";
-import { hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
+import { findStoredAuthTime, findStoredPhoneId, hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
 import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
@@ -26,8 +26,8 @@ import type { IssuedLinkCode } from "../owner/link-codes.ts";
 import { LINK_CODES_NAME } from "../owner/link-code.ts";
 import { NarrowKind, type NarrowSeq, toNextNarrowSeq } from "../owner/narrow-command.ts";
 import { REQUEST_ID_BYTES } from "../gateway/gateway-binary.ts";
-import { isJsonObject, ID_RE, parseBearer, randomHex, sha256Hex } from "../shared/logic.ts";
-import { parseDeviceName, buildPhoneSeen, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
+import { ID_RE, parseBearer, randomHex, sha256Hex } from "../shared/logic.ts";
+import { parseDeviceName, buildPhoneSeen, buildPhoneStatus, type EnrolledPhone, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
 import type { ApnsSender } from "./apns.ts";
 import { PhoneWakeQueue, resolveApnsSender } from "./phone-wake.ts";
 import { type ActivityTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
@@ -108,13 +108,8 @@ export class PhoneDO extends DurableObject<Env> {
   private buildWakeEdges() {
     return {
       storage: this.ctx.storage, apns: this.apns, gateway: this.gateway, nowMs: this.nowMs,
-      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => this.findPhoneId(),
+      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => findStoredPhoneId(this.ctx.storage),
     };
-  }
-
-  private async findPhoneId(): Promise<string | null> {
-    const id = await this.ctx.storage.get<unknown>(StorageKey.Id);
-    return typeof id === "string" && id !== "" ? id : null;
   }
 
   async isEnrolled(secret: string | undefined): Promise<boolean> {
@@ -123,9 +118,15 @@ export class PhoneDO extends DurableObject<Env> {
     return matchesStoredAuth(this.ctx.storage.kv.get(StorageKey.Auth), hash);
   }
 
+  async findEnrolled(secret: string): Promise<EnrolledPhone | null> {
+    if (!await this.isEnrolled(secret)) return null;
+    const platform = parseStoredPhoneSeen(this.ctx.storage.kv.get(StorageKey.Seen))?.platform;
+    return { accountId: await this.findOwner(), addedAtMs: findStoredAuthTime(this.ctx.storage.kv.get(StorageKey.Auth)), ...(platform && { platform }) };
+  }
+
   async createLinkCode(secret: string): Promise<IssuedLinkCode | null> {
     const enrolled = await this.isEnrolled(secret);
-    const me = await this.findPhoneId();
+    const me = await findStoredPhoneId(this.ctx.storage);
     if (!enrolled || me === null) return null;
     return this.env.LINK_CODES.get(this.env.LINK_CODES.idFromName(LINK_CODES_NAME)).createCode(me);
   }
@@ -136,7 +137,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   private async unlinkOwner(owner: string | null): Promise<void> {
-    const me = await this.findPhoneId();
+    const me = await findStoredPhoneId(this.ctx.storage);
     if (owner !== null && me !== null) await this.getOwnerStub(owner).removePhone(me);
   }
 
@@ -289,7 +290,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   private async sendRoute(ws: WebSocket): Promise<void> {
-    const id = await this.findPhoneId();
+    const id = await findStoredPhoneId(this.ctx.storage);
     if (id === null || !isGatewayConfigured(this.env)) return;
     try {
       ws.send(buildRouteFrame(await buildRoutedValue(id, "", this.env.GATEWAY_ROUTE_KEY!)));
@@ -343,6 +344,11 @@ export class PhoneDO extends DurableObject<Env> {
     const forwarded = this.gateway.forwardReply(reply.frame, raw);
     if (forwarded.isFileLinkAnswered) await this.billing.recordFileLinkRequest();
     return this.billing.bill(forwarded.flushes);
+  }
+
+  async tellAppReady(): Promise<void> {
+    await this.askForConnections();
+    await this.wakeQueue.wakeSilently({ ...this.buildWakeEdges(), requestId: randomHex(REQUEST_ID_BYTES) });
   }
 
   async askForConnections(): Promise<void> {
@@ -435,15 +441,10 @@ export class PhoneDO extends DurableObject<Env> {
     if (await this.findOwner() !== accountId) return null;
     const seen = parseStoredPhoneSeen(await this.ctx.storage.get<unknown>(StorageKey.Seen));
     const choice = picker && await this.ctx.storage.get<unknown>(StorageKey.Picker);
-    const alias = isJsonObject(choice) && typeof choice.name === "string" ? parseDeviceName(choice.name) : null;
     const isConnected = this.sockets.hasOpen();
     return {
-      isConnected,
-      ...(seen?.platform && { platform: seen.platform }),
-      lastSeenMs: isConnected ? this.nowMs() : seen?.lastSeenMs ?? null,
-      appVersion: seen?.appVersion ?? null,
-      deviceName: alias ?? seen?.deviceName ?? null,
-      ...(isJsonObject(choice) && choice.hidden === true && { hidden: true }),
+      ...buildPhoneStatus(seen, choice, isConnected, this.nowMs()),
+      ...(!isConnected && this.canWake() && { isAsleep: true }),
       refusals: await this.refusals.getAll(),
       agentsToDrop: this.revokes.count(),
     };

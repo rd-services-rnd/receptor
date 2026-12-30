@@ -4,12 +4,14 @@ export enum UncountedRequest {
   OwnerRead = "owner-read",
   Handshake = "handshake",
   SignIn = "sign-in",
+  PhoneAddition = "phone-addition",
 }
 
 export const UNCOUNTED_PER_MINUTE: Record<UncountedRequest, number> = {
   [UncountedRequest.OwnerRead]: 120,
   [UncountedRequest.Handshake]: 600,
   [UncountedRequest.SignIn]: 600,
+  [UncountedRequest.PhoneAddition]: 60,
 };
 
 export interface MinuteCount {

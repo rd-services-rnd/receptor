@@ -30,8 +30,10 @@ import app.receptor.broker.phone.NotifSnooze
 import app.receptor.broker.phone.SensorRead
 import app.receptor.broker.phone.SmsSend
 import app.receptor.broker.phone.UpdateInstall
+import app.receptor.broker.phone.AndroidUsageRecord
 import app.receptor.broker.phone.UsageEvents
 import app.receptor.broker.phone.UsageStats
+import receptor.core.apps.UsageSummary
 import app.receptor.broker.screen.ScreenFind
 import app.receptor.broker.screen.ScreenKey
 import app.receptor.broker.screen.ScreenSwipe
@@ -84,7 +86,7 @@ class CommandBoundaryInstrumentation : Instrumentation() {
     }
 
     private suspend fun verify(app: BrokerApp) {
-        val unavailable = "receptor screen key: ability-off: Android has turned off Receptor's screen access.\nhint: The owner can turn it on in Receptor, under Abilities, Screen.\n"
+        val unavailable = "receptor screen key: ability-off: Android has turned off Receptor's screen access.\nhint: To ask for it, run receptor perms request screen --why \"<what you need it for>\".\n"
         checkCommand(ScreenTap(app), listOf("--at=bad"), Exit.USAGE, "receptor screen tap: points look like 540,1200\n")
         checkCommand(ScreenSwipe(app), listOf("bad", "bad", "--ms=bad"), Exit.USAGE, "receptor screen swipe: points look like 540,1200\n")
         checkCommand(ScreenType(app), listOf("nMissing"), Exit.USAGE,
@@ -152,9 +154,11 @@ class CommandBoundaryInstrumentation : Instrumentation() {
         checkCommand(AppIntent(app), listOf("--component=p/.Main", "--extra=bad"), Exit.USAGE,
             "receptor app intent: --extra is key=value\n")
         checkCommand(UsageStats(app), listOf("--since=bad"), Exit.DENIED,
-            "receptor usage stats: ability-off: Android has turned off Usage access for Receptor.\nhint: The owner can turn it on in Receptor, under Abilities.\n")
+            "receptor usage stats: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
         checkCommand(UsageEvents(app), listOf("--since=bad"), Exit.DENIED,
-            "receptor usage events: ability-off: Android has turned off Usage access for Receptor.\nhint: The owner can turn it on in Receptor, under Abilities.\n")
+            "receptor usage events: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
+        checkCommand(UsageSummary({ AndroidUsageRecord(app) }, java.time.ZoneId::systemDefault), listOf("--since=bad"), Exit.DENIED,
+            "receptor usage summary: ability-off: Android has turned off Usage access for Receptor.\nhint: To ask for it, run receptor perms request usage --why \"<what you need it for>\".\n")
         checkCommand(LocHistory(app), listOf("--since=bad", "--limit=bad"), Exit.USAGE,
             "receptor loc history: 'bad' isn't a time like 2h, 2026-10-14, 2026-10-14T08:00 or 2026-10-14T08:00+11:00\nRun 'receptor loc history --help'.\n")
         checkCommand(ContentQuery(app), emptyList(), Exit.USAGE,
@@ -172,9 +176,9 @@ class CommandBoundaryInstrumentation : Instrumentation() {
         checkCommand(NotifRead(app), emptyList(), Exit.USAGE,
             "receptor notif read: missing notification id (from 'receptor notif list')\nRun 'receptor notif read --help'.\n")
         checkCommand(NotifSnooze(app), listOf("missing", "bad"), Exit.DENIED,
-            "receptor notif snooze: ability-off: Android has turned off Receptor's notification access.\nhint: The owner can turn it on in Receptor, under Abilities, Notifications.\n")
+            "receptor notif snooze: ability-off: Android has turned off Receptor's notification access.\nhint: To ask for it, run receptor perms request notifications --why \"<what you need it for>\".\n")
         checkCommand(NotifDismiss(app), emptyList(), Exit.DENIED,
-            "receptor notif dismiss: ability-off: Android has turned off Receptor's notification access.\nhint: The owner can turn it on in Receptor, under Abilities, Notifications.\n")
+            "receptor notif dismiss: ability-off: Android has turned off Receptor's notification access.\nhint: To ask for it, run receptor perms request notifications --why \"<what you need it for>\".\n")
         checkCommand(NotifList(app), listOf("--since=bad"), Exit.USAGE,
             "receptor notif list: 'bad' isn't a time like 2h, 2026-10-14, 2026-10-14T08:00 or 2026-10-14T08:00+11:00\nRun 'receptor notif list --help'.\n")
         checkCommand(SmsSend(app), emptyList(), Exit.USAGE,
@@ -188,7 +192,7 @@ class CommandBoundaryInstrumentation : Instrumentation() {
         checkCommand(NotifReply(app), listOf("missing", " "), Exit.USAGE,
             "receptor notif reply: missing reply text\n")
         checkCommand(NotifReply(app), listOf("missing", "text"), Exit.DENIED,
-            "receptor notif reply: ability-off: Android has turned off Receptor's notification access.\nhint: The owner can turn it on in Receptor, under Abilities, Notifications.\n")
+            "receptor notif reply: ability-off: Android has turned off Receptor's notification access.\nhint: To ask for it, run receptor perms request notifications --why \"<what you need it for>\".\n")
         val locationHint = "${app.prefs.ownerName} can allow it in Receptor, under Abilities.".replaceFirstChar { it.uppercase() }
         checkCommand(LocFix(app), listOf("--power=bad", "--timeout=bad"), Exit.DENIED,
             "receptor loc fix: ability-off: Android hasn't given Receptor access to location.\nhint: $locationHint\n")

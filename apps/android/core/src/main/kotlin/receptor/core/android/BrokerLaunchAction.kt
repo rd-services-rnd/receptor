@@ -15,9 +15,12 @@ sealed interface BrokerLaunchAction {
 
     data class ReviewFileRequest(val requestId: String) : BrokerLaunchAction
 
+    data class ReviewPermissionRequest(val requestId: String) : BrokerLaunchAction
+
     companion object {
         const val EXTRA_STEP_DOWN = "step_down"
         const val EXTRA_FILE_REQUEST = "file_request"
+        const val EXTRA_PERMISSION_REQUEST = "permission_request"
 
         fun resolve(
             dataString: String?,
@@ -26,12 +29,14 @@ sealed interface BrokerLaunchAction {
             fileRequestExtra: String?,
             isRecreated: Boolean,
             isFromHistory: Boolean,
+            permissionRequestExtra: String? = null,
         ): BrokerLaunchAction {
             if (isRecreated || isFromHistory) return Unchanged
             if (dataString != null && dataString.length <= RelayProposal.MAX_LINK_CHARS && dataString.startsWith(RelayProposal.PREFIX)) return AddRelay(dataString)
             if (GatewaySignIn.isAppAddress(dataString)) return GatewayAddress(dataString)
             if (!stepDownExtra.isNullOrBlank()) return StepDown(stepDownExtra)
             if (!fileRequestExtra.isNullOrBlank()) return ReviewFileRequest(fileRequestExtra)
+            if (!permissionRequestExtra.isNullOrBlank()) return ReviewPermissionRequest(permissionRequestExtra)
             return when (val open = BrokerOpenInput.parse(openExtra)) {
                 BrokerOpenInput.UNCHANGED -> Unchanged
                 else -> Open(open)

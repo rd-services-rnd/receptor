@@ -12,6 +12,7 @@ public enum GatewayFrameType: String, CaseIterable, Codable, Sendable, Equatable
     case limit = "limit"
     case route = "route"
     case owner = "owner"
+    case connectionReady = "connection_ready"
     case head = "head"
     case chunk = "chunk"
     case end = "end"
@@ -23,7 +24,7 @@ public enum GatewayFrameType: String, CaseIterable, Codable, Sendable, Equatable
 
     public var sender: GatewayFrameSender {
         switch self {
-        case .request, .cancel, .credit, .limit, .route, .owner:
+        case .request, .cancel, .credit, .limit, .route, .owner, .connectionReady:
             .relay
         case .head, .chunk, .end, .connectionEnded:
             .phone
@@ -104,6 +105,7 @@ public enum GatewayConstants {
     public static let requestBodyBytesField = "bodyBytes"
     public static let endFailedField = "failed"
     public static let ownerLinkedField = "linked"
+    public static let routeReadyField = "connectionReady"
     public static let requestBodyMaxBytes = 4_194_304
     public static let replyWindowBytes = 1_048_576
     public static let bytesPerMegabyte = 1_000_000

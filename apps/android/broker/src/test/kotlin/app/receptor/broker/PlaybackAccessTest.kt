@@ -36,7 +36,7 @@ class PlaybackAccessTest {
         val audit = AuditLog(MemoryAuditStore(), Clock { 0 })
         for (choice in listOf(AbilityChoice.PHONE_OFF, AbilityChoice.AGENT_OFF)) {
             val commands = CommandRegistry({}, Gate { call ->
-                Abilities.check(call, Features.BASE, "Owner", {
+                Abilities.check(call, Features.BASE, {
                     assertEquals(AbilityId.PLAYBACK, it)
                     choice
                 }) {}

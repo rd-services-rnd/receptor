@@ -9,7 +9,7 @@ export function isAccountFull(phones: string[], choice: PhoneLinkChoice): boolea
   return !isReplacing && phones.length >= ACCOUNT_PHONES_MAX;
 }
 
-export async function linkAccountPhone(env: Env, accountId: string, phoneId: string, choice: PhoneLinkChoice): Promise<AccountLinkResult> {
+export async function linkAccountPhone(env: Env, accountId: string, phoneId: string, choice: PhoneLinkChoice, joinsAgents = false): Promise<AccountLinkResult> {
   const owner = env.OWNER.get(env.OWNER.idFromName(accountId));
   const replacing = findReplacedPhone(await owner.listPhones(), phoneId, choice.kind === "replace" ? choice.phoneId : null);
   const isReleased = replacing !== null && await env.PHONE.get(env.PHONE.idFromName(replacing)).releaseOwnerToReplacement(accountId, phoneId);
@@ -28,7 +28,7 @@ export async function linkAccountPhone(env: Env, accountId: string, phoneId: str
   if (linked.previous !== null && linked.previous !== accountId) {
     await env.OWNER.get(env.OWNER.idFromName(linked.previous)).removePhone(phoneId);
   }
-  if (added.replaced !== null) await owner.removePhoneFromAgents(added.replaced);
+  if (added.replaced !== null) await (joinsAgents ? owner.removeReplacedPhoneFromAgents(added.replaced) : owner.removePhoneFromAgents(added.replaced));
   return { kind: "linked" };
 }
 

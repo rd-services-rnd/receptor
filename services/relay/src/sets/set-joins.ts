@@ -5,6 +5,7 @@ import { randomHex } from "../shared/logic.ts";
 import type { PhoneEnding } from "./set-endings.ts";
 import { hasLivePhone, type SetEntry } from "./set-entry.ts";
 import { SetLifecycle } from "./set-lifecycle.ts";
+import { canSignInAgain } from "./stored-set.ts";
 import { buildHandle, isAllowed, type Member, type PhoneIssue, toIssued } from "./set-members.ts";
 import type { Question } from "./set-questions.ts";
 import { carryLatestRead } from "./set-reads.ts";
@@ -28,13 +29,17 @@ export interface NamedPhone {
   name: string;
 }
 
+interface PreviousMembers {
+  known: Member | null;
+  replaced: Member | null;
+}
+
 export type RenewalReplay = Pick<RenewalRetry, "sealed"> & { accessHash: string };
 
 export class SetJoins extends SetLifecycle {
   async startJoin(account: string, flow: string, profile: Profile): Promise<boolean> {
     if (!this.findProfile(account)) return false;
-    const { phase } = this.getRecord();
-    if (phase !== SetPhase.SignedIn && phase !== SetPhase.SignedOut) return false;
+    if (!canSignInAgain(this.getRecord().phase)) return false;
     this.endOpenJoin();
     const entry = this.getEntry();
     this.saveSignIns([...entry.signIns, buildJoiningSignIn(profile, Date.now() + JOIN_LIMIT_MS)]);
@@ -111,11 +116,19 @@ export class SetJoins extends SetLifecycle {
       if (member === undefined) return joiningId === null && isComplete(signIn);
       return isAllowed(member, signIn.id) && !(isSignedOut && isComplete(signIn));
     };
-    return entry.signIns.filter(isRecipient).map(({ id, profile }) => ({ id, publicKey: profile.publicKey }));
+    return entry.signIns.filter(isRecipient).map(toRecipient);
+  }
+
+  listAdditionRecipients(phoneId: string): Recipient[] {
+    const entry = this.findEntry();
+    const member = entry?.members.find((each) => each.phoneId === phoneId);
+    const isRecipient = (signIn: SignIn) => isComplete(signIn) || (member !== undefined && isAllowed(member, signIn.id));
+    return entry?.signIns.filter(isRecipient).map(toRecipient) ?? [];
   }
 
   async land(account: string, joiningId: string, nonce: string, phone: NamedPhone, issue: PhoneIssue): Promise<boolean> {
     this.questions.delete(nonce);
+    this.questions.deleteAdditionFor(phone.phoneId);
     const entry = this.findEntry();
     const member = entry?.members.find(({ phoneId }) => phoneId === phone.phoneId);
     const isJoining = entry?.signIns.some(({ id, stage }) => id === joiningId && stage === SignInStage.Approving) ?? false;
@@ -143,11 +156,26 @@ export class SetJoins extends SetLifecycle {
   add(account: string, phone: NamedPhone, issue: PhoneIssue): string | null {
     const entry = this.findEntry();
     if (entry?.account !== account || entry.members.length >= ACCOUNT_PHONES_MAX || entry.members.some(({ phoneId }) => phoneId === phone.phoneId)) return null;
-    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : entry.signIns.filter(isComplete).map(({ id }) => id);
-    const member = toIssued(buildMember(entry, phone), issue, allowedIds);
-    if (!Object.values(member.seals).some((seal) => seal !== null) || (issue.connectionRef !== undefined && !CONNECTION_REF.test(issue.connectionRef))) return null;
+    const member = this.buildAdded(entry, { known: null, replaced: null }, phone, issue);
+    if (member === null) return null;
+    this.questions.deleteAdditionFor(phone.phoneId);
     this.savePhones({ ...entry, members: [...entry.members, member], reads: carryLatestRead(entry.reads, member.phoneId) });
+    if (this.isWaiting()) this.endWait(entry);
     return member.device;
+  }
+
+  protected buildAdded(entry: SetEntry, { known, replaced }: PreviousMembers, phone: NamedPhone, issue: PhoneIssue): Member | null {
+    const isInherited = (signIn: SignIn) => isComplete(signIn) && (known === null || (replaced !== null && isAllowed(replaced, signIn.id)));
+    const allowed = entry.signIns.filter((signIn) => isInherited(signIn) || (known !== null && isAllowed(known, signIn.id)));
+    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : allowed.map(({ id }) => id);
+    const member = toIssued(known === null ? buildMember(entry, phone) : { ...known, name: phone.name, joinedAtMs: Date.now() }, issue, allowedIds);
+    const isUsable = Object.values(member.seals).some((seal) => seal !== null) && (issue.connectionRef === undefined || CONNECTION_REF.test(issue.connectionRef));
+    return isUsable ? member : null;
+  }
+
+  private endWait({ signIns }: SetEntry): void {
+    this.enterPhase(SetPhase.SignedIn);
+    this.saveSignIns(signIns);
   }
 
   async signOutAbandoned(phoneId: string, ref: string | undefined): Promise<void> {
@@ -183,7 +211,7 @@ export class SetJoins extends SetLifecycle {
   async rotate(previous: string, next: string, replay: RenewalReplay | null, generation: string): Promise<boolean | { sealed: string; ageMs: number }> {
     const entry = this.findEntry();
     const signIn = entry?.signIns.find(({ profile }) => profile.generation === generation);
-    if (!entry || signIn === undefined || !hasLivePhone(entry, signIn)) return false;
+    if (!entry || signIn === undefined || !this.isInUse(entry, signIn)) return false;
     if (this.getRecord().phase === SetPhase.SignedOut && isComplete(signIn)) return false;
     if (signIn.grant !== previous) return replay === null ? false : this.answerUsedRenewal(entry, signIn, previous);
     if (isComplete(signIn) && this.getRecord().phase !== SetPhase.SigningIn) {
@@ -207,7 +235,7 @@ export class SetJoins extends SetLifecycle {
 
   private renewSignIn(entry: SetEntry, signIn: SignIn, grant: string, retry: RenewalRetry | null): void {
     const nowMs = Date.now();
-    this.enterPhase(SetPhase.SignedIn);
+    if (!this.isWaiting()) this.enterPhase(SetPhase.SignedIn);
     this.saveSignIns(entry.signIns.map((each) => each === signIn ? toRenewed(signIn, grant, retry, nowMs) : each));
   }
 
@@ -221,6 +249,10 @@ export class SetJoins extends SetLifecycle {
     this.saveRecord(addSignIn(this.getRecord(), nowMs));
     this.endSignIns({ ...entry, signIns }, ended, isReplacing ? NarrowKind.Revoke : NarrowKind.SignOut);
   }
+}
+
+function toRecipient({ id, profile: { publicKey } }: SignIn): Recipient {
+  return { id, publicKey };
 }
 
 function toFinished(member: Member, signInId: string): Member {

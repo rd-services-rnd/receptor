@@ -10,7 +10,7 @@ import { type AgentRequest, buildKeptQuery } from "./authorize-query.ts";
 import { canApprove } from "./choosable-phones.ts";
 
 const SIGN_IN_SECONDS = 900;
-const ADDITION_SECONDS = 300;
+export const ADDITION_SECONDS = 300;
 
 export interface StartedApproval {
   nonce: string;

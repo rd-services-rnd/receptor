@@ -2,6 +2,7 @@ package app.receptor.broker
 
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantRefusals
+import app.receptor.broker.abilities.OwnerPermissionRequests
 import app.receptor.broker.activity.ActivityFeed
 import app.receptor.broker.activity.items.ActivityItemOpener
 import app.receptor.broker.activity.items.ActivityReferences
@@ -57,7 +58,7 @@ import app.receptor.broker.storage.Prefs
 import app.receptor.broker.storage.SqlOAuthStore
 import app.receptor.broker.problems.OwnerProblems
 import app.receptor.broker.shared.SharedFilesAccess
-import app.receptor.broker.notify.clearFileRequest
+import app.receptor.broker.notify.clearOwnerRequests
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
 import receptor.core.wire.Wire
@@ -194,6 +195,7 @@ class BrokerApp : Application() {
     internal val places by lazy { PlacesAccess(this) }
     internal val texts by lazy { TextsAccess(this) }
     internal val sharedFiles by lazy { SharedFilesAccess(this) }
+    internal val permissionRequests by lazy { OwnerPermissionRequests(this) }
     val recentCodes = receptor.core.policy.RecentCodes(clock)
 
     internal val foregroundPrompts = ForegroundPromptQueue(clock)
@@ -296,7 +298,7 @@ class BrokerApp : Application() {
             store = SqlOAuthStore(db, sandboxes) { connectionId, deleted ->
                 deleted?.let(agentPauses::endForDeletedConnection)
                 deleted?.let(accessCheckIns::endForDeletedConnection)
-                BrokerNotifications.clearFileRequest(this, connectionId)
+                BrokerNotifications.clearOwnerRequests(this, connectionId)
                 sharedFiles.onConnectionDeleted()
                 shell.sandbox.deleteFrontHome(connectionId)
                 ActivityItemOpener(this).deleteCopies()

@@ -4,7 +4,7 @@ import { useOwner } from "../app/owner-context.ts";
 import { toListText } from "../controls/plain-list.ts";
 import { Tone } from "../controls/tone.ts";
 import { toAppPlace } from "./agent-names.ts";
-import { listSignedOutPhoneNames, toEndingText } from "./agent-state.ts";
+import { isWaitingForPhone, listSignedOutPhoneNames, toEndingText } from "./agent-state.ts";
 
 function FixBox({ tone, title, children }: { tone: Tone; title: string; children: ComponentChildren }) {
   return <div class="pane-sec"><div class={`fix ${tone}`}><h3>{title}</h3>{children}</div></div>;
@@ -22,6 +22,7 @@ function SignInSteps({ agent }: { agent: Agent }) {
 
 export function AgentFix({ agent }: { agent: Agent }) {
   const { overview } = useOwner();
+  if (isWaitingForPhone(agent)) return <FixBox tone={Tone.Attention} title="Waiting for a phone"><p>Its only phone was replaced. Add a phone before the wait ends, or it disconnects.</p></FixBox>;
   const signedOutOn = listSignedOutPhoneNames(agent, overview);
   switch (agent.state) {
     case AgentState.Ending: return <FixBox tone={Tone.Attention} title="Disconnecting"><p>{toEndingText(agent, overview)}</p></FixBox>;

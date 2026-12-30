@@ -60,6 +60,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 openExtra = intent?.getStringExtra(EXTRA_OPEN),
                 stepDownExtra = intent?.getStringExtra(EXTRA_STEP_DOWN),
                 fileRequestExtra = intent?.getStringExtra(BrokerLaunchAction.EXTRA_FILE_REQUEST),
+                permissionRequestExtra = intent?.getStringExtra(BrokerLaunchAction.EXTRA_PERMISSION_REQUEST),
                 isRecreated = isRecreated,
                 isFromHistory = isFromRecents(intent),
             )
@@ -79,6 +80,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 stepDownId.value = action.connectionId
             }
             is BrokerLaunchAction.ReviewFileRequest -> nav.pushOrReturnTo(Route.FileRequest(action.requestId))
+            is BrokerLaunchAction.ReviewPermissionRequest -> nav.pushOrReturnTo(Route.PermissionRequest(action.requestId))
             is BrokerLaunchAction.Open -> when (action.destination) {
                 BrokerOpenInput.ACTIVITY -> nav.push(Route.Activity())
                 BrokerOpenInput.CONNECTIONS -> nav.push(Route.Connections)

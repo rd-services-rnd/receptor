@@ -5,7 +5,7 @@ import type { Env } from "../env.ts";
 import { buildForwardedHeaders, discardPhoneReply, forwardToOwnedPhone, saveRelayRefusal } from "../gateway/gateway.ts";
 import { GatewayPurpose } from "../gateway/gateway-frame.ts";
 import type { Checkout, SelectedMember } from "./agent-set.ts";
-import { deviceList, isDeviceList, listDevices, unavailableDevice } from "./set-devices.ts";
+import { deviceList, isDeviceList, listDevices, lostAnswer, unavailableDevice } from "./set-devices.ts";
 import { findTokenRef, TokensEnd } from "./set-members.ts";
 import { setObject } from "./set-object.ts";
 import type { SetGrant } from "./set-oauth.ts";
@@ -90,7 +90,7 @@ async function dispatch(env: Env, phoneCall: PhoneCall, isRetry = false): Promis
     const roster = await set.findRosterForSignIn(generation);
     const member = roster?.members.find(m => m.phoneId === phoneId);
     if (!roster?.members.some(m => !m.signedOut)) return null;
-    return unavailableDevice(call, await listDevices(env, roster), member?.signedOut);
+    return unavailableDevice(call, await listDevices(env, roster), member?.device, member?.signedOut);
   };
   const busy = () => toolError(call, "This device is refreshing its connection. Try again.");
   const retry = () => isRetry ? busy() : dispatch(env, phoneCall, true);
@@ -131,14 +131,15 @@ async function dispatch(env: Env, phoneCall: PhoneCall, isRetry = false): Promis
   const end = isRefused ? await set.signOut(phoneId, grant.tokenRef) : null;
   if (reply.kind === "reply") await discardPhoneReply(reply.res);
   if (end === TokensEnd.Replaced) return retry();
-  return end === TokensEnd.Awaiting ? busy() : unavailable();
+  if (end === TokensEnd.Awaiting) return busy();
+  return !isRefused && reply.mayHaveRun ? lostAnswer(call, selected.device) : unavailable();
 }
 
 export async function serveSetMcp(env: Env, grant: SetGrant, accessHash: string, headers: Headers, url: URL, body: string, signal: AbortSignal, surface: ToolSurface) {
   const set = setObject(env, grant.id);
   const generation = await sha256Hex(grant.key);
   const roster = await set.authoriseRosterAndRetireRetry(generation, accessHash);
-  if (!roster?.members.length) return null;
+  if (roster === null) return null;
   const { account, members } = roster;
   if (await env.OWNER.get(env.OWNER.idFromName(account)).isBlocked()) return null;
   const message = parseMessage(body);

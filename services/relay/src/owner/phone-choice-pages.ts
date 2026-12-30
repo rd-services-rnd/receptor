@@ -3,6 +3,7 @@ import { buildAuthPage, escapeHtml } from "./owner-pages.ts";
 import { ACCOUNT_PHONES_MAX } from "./account-phones.ts";
 
 const REPLACE_PHONE_WARNING = "Replacing a phone unlinks the old phone. Its agents must connect again.";
+const REPLACE_FOR_ALL_NOTE = "All connected apps stop using the phone you replace. You can then add this phone to each app in Receptor.";
 export const NO_PHONES_LINKED = "No phones linked";
 export const LINK_PHONE_LABEL = "Link a phone";
 export const LINK_CHOICE_FIELD = "link";
@@ -21,14 +22,33 @@ function buildChoiceFields(phones: PhoneLabel[]): string {
   if (phones.length === 0) return `<input type="hidden" name="${LINK_CHOICE_FIELD}" value="new">`;
   return `<fieldset class="choices-group"><legend class="field-label">How to link this phone</legend><div class="choice-list">
 <label class="choice"><input type="radio" name="${LINK_CHOICE_FIELD}" value="new" required><span class="choice-body"><span class="choice-title">${ADD_PHONE_TEXT}</span></span></label>
-${phones.map((phone) => `<label class="choice"><input type="radio" name="${LINK_CHOICE_FIELD}" value="${escapeHtml(phone.id)}"><span class="choice-body"><span class="choice-title">Replace ${escapeHtml(phone.name)}</span><span class="choice-sub">${escapeHtml(phone.state)}</span></span></label>`).join("\n")}
+${phones.map((phone) => buildReplaceChoice(phone)).join("\n")}
 </div><p class="field-note">${REPLACE_PHONE_WARNING}</p></fieldset>`;
 }
 
+function buildReplaceChoice({ id, name, state }: PhoneLabel, mark = ""): string {
+  return `<label class="choice"><input type="radio" name="${LINK_CHOICE_FIELD}" value="${escapeHtml(id)}"${mark}><span class="choice-body"><span class="choice-title">Replace ${escapeHtml(name)}</span><span class="choice-sub">${escapeHtml(state)}</span></span></label>`;
+}
+
+function buildAccountLead(accountLabel: string | null): string {
+  return accountLabel === null ? "" : `<p class="lead">It will be linked to ${escapeHtml(accountLabel)}.</p>`;
+}
+
+export function buildEnrolPageForAskingApp(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
+  return phones.length < ACCOUNT_PHONES_MAX ? buildEnrolFormPage(action, accountLabel, []) : buildReplaceOnlyPage(action, phones);
+}
+
+function buildReplaceOnlyPage(action: string, phones: PhoneLabel[]): Response {
+  return buildAuthPage(200, "Replace a phone", `<h1>Replace a phone</h1>
+<p class="lead">Your account already has ${ACCOUNT_PHONES_MAX} phones. Choose one to replace.</p>
+<form method="post" action="${escapeHtml(action)}"><fieldset class="choices-group"><legend class="field-label">Phone to replace</legend><div class="choice-list">
+${phones.map((phone) => buildReplaceChoice(phone, " required")).join("\n")}
+</div><p class="field-note">${REPLACE_FOR_ALL_NOTE}</p></fieldset><div class="actions"><button class="btn primary" type="submit">Replace for all connected apps</button></div></form>`);
+}
+
 export function buildEnrolFormPage(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
-  const account = accountLabel === null ? "" : `<p class="lead">It will be linked to ${escapeHtml(accountLabel)}.</p>`;
-  return buildAuthPage(200, "Add this phone", `<h1>Add this phone</h1>${account}
-<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Add this phone</button></div></form>`);
+  return buildAuthPage(200, "Link this phone", `<h1>Link this phone</h1>${buildAccountLead(accountLabel)}
+<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`);
 }
 
 export function buildLinkFormPage(phones: PhoneLabel[]): Response {

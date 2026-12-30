@@ -6,10 +6,11 @@ import { AUTHORIZE_PATH, AUTHORIZE_WAIT_PATH, MCP_PATH } from "../gateway/gatewa
 import { PHONE_ANSWER_MAX_BYTES, readPhoneReplyText } from "../gateway/phone-reply-text.ts";
 import { JSON_TYPE } from "../shared/json-reply.ts";
 import { UncountedRequest } from "../usage/uncounted-requests.ts";
-import type { ApprovalFlow } from "./approval-flow.ts";
+import type { ApprovalFlow, FreshSecrets } from "./approval-flow.ts";
 import { APPROVAL_HEADER, RECEIPT_TIMEOUT_MS } from "./approval-reason.ts";
 import type { PhoneAnswer } from "./phone-answer.ts";
 import { parsePhoneReply } from "./phone-reply.ts";
+import { dropSignInStart } from "./sign-in-start.ts";
 
 export interface ApprovalNotice {
   connectionRef?: string;
@@ -24,13 +25,18 @@ export interface PhoneAsker {
   account: string;
 }
 
+export async function buildPhoneQuery(kept: string, { nonce, verifier }: FreshSecrets, origin: string): Promise<string> {
+  const query = new URLSearchParams(kept);
+  dropSignInStart(query);
+  query.set("code_challenge", await buildPkceChallenge(verifier));
+  query.set("state", nonce);
+  query.set("resource", origin + MCP_PATH);
+  return query.toString();
+}
+
 export async function askPhone(request: PhoneAsker, { query, nonce, verifier, phoneId }: ApprovalFlow, notice: ApprovalNotice): Promise<PhoneAnswer> {
-  const { origin } = request;
-  const target = new URL(AUTHORIZE_PATH, origin);
-  target.search = query;
-  target.searchParams.set("code_challenge", await buildPkceChallenge(verifier));
-  target.searchParams.set("state", nonce);
-  target.searchParams.set("resource", origin + MCP_PATH);
+  const target = new URL(AUTHORIZE_PATH, request.origin);
+  target.search = await buildPhoneQuery(query, { nonce, verifier }, request.origin);
   return forward(request, phoneId, target, { [APPROVAL_HEADER]: JSON.stringify(notice) }, RECEIPT_TIMEOUT_MS);
 }
 

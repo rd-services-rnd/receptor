@@ -63,6 +63,16 @@ class BrokerLaunchActionTest {
     }
 
     @Test
+    fun `reviewing a permission request needs its id and a fresh launch`() {
+        fun resolve(id: String?, isRecreated: Boolean = false, isFromHistory: Boolean = false) =
+            BrokerLaunchAction.resolve(null, null, null, null, isRecreated, isFromHistory, permissionRequestExtra = id)
+        assertEquals(BrokerLaunchAction.ReviewPermissionRequest("r1"), resolve("r1"))
+        assertEquals(BrokerLaunchAction.Unchanged, resolve(" "))
+        assertEquals(BrokerLaunchAction.Unchanged, resolve("r1", isRecreated = true))
+        assertEquals(BrokerLaunchAction.Unchanged, resolve("r1", isFromHistory = true))
+    }
+
+    @Test
     fun `recreated or recents launches ignore both enrol links and open extras`() {
         for ((recreated, fromHistory) in listOf(true to false, false to true, true to true)) {
             assertEquals(
