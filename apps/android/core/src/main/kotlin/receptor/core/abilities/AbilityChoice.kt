@@ -11,11 +11,9 @@ enum class AbilityChoice(val blockingSwitch: AbilitySwitch?) {
 
     val isOn: Boolean get() = this == ON
 
-    fun toRefusal(ability: String, agent: String, owner: String) = when (this) {
-        PHONE_OFF -> Reasons.fail(Reason.ABILITY_OFF, "$ability is off.",
-            "$owner can turn it on in Receptor, under Abilities, $ability. Receptor has shown them that you tried.", blockingSwitch)
-        AGENT_OFF -> Reasons.fail(Reason.ABILITY_OFF, "$ability is off for $agent.",
-            "$owner can turn it on in Receptor, on $agent's page.", blockingSwitch)
+    fun toRefusal(id: AbilityId, ability: String, agent: String) = when (this) {
+        PHONE_OFF -> Reasons.fail(Reason.ABILITY_OFF, "$ability is off.", PermissionRequestText.toAskHint(id), blockingSwitch)
+        AGENT_OFF -> Reasons.fail(Reason.ABILITY_OFF, "$ability is off for $agent.", PermissionRequestText.toAskHint(id), blockingSwitch)
         ON -> null
     }
 

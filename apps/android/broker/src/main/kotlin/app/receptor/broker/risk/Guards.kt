@@ -2,6 +2,8 @@ package app.receptor.broker.risk
 
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.abilities.Abilities
+import receptor.core.abilities.AbilityId
+import receptor.core.abilities.PermissionRequestText
 import receptor.core.cli.Reason
 import android.content.Context
 import android.content.pm.PackageManager
@@ -16,8 +18,8 @@ fun requirePermission(context: Context, permission: String, what: String) {
 fun buildMissingAccessFailure(what: String, owner: String) = receptor.core.cli.Reasons.fail(
     Reason.ABILITY_OFF, "Android hasn't given Receptor access to $what.", "$owner can allow it in Receptor, under Abilities.")
 
-fun requireAccess(granted: Boolean, what: String) {
-    if (!granted) throw receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Android has turned off $what for Receptor.", "The owner can turn it on in Receptor, under Abilities.")
+fun requireAccess(granted: Boolean, what: String, ability: AbilityId) {
+    if (!granted) throw receptor.core.cli.Reasons.fail(Reason.ABILITY_OFF, "Android has turned off $what for Receptor.", PermissionRequestText.toAskHint(ability))
 }
 
 suspend fun markSessionUntrustedAndWarn(app: BrokerApp, call: Call, what: String) {

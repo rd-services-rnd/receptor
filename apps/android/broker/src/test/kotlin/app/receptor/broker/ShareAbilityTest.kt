@@ -26,7 +26,7 @@ class ShareAbilityTest {
     private var transactions = 0
     private var isWriting = false
     private var applied = false
-    private val stored = mutableMapOf<String, Boolean>()
+    private val stored = mutableMapOf<Pair<String, AbilityId>, Boolean>()
     private val choices = mutableMapOf(claude.id to false, gemini.id to true)
     private val entries = mutableListOf<Pair<AuditAction, String>>()
 
@@ -141,29 +141,72 @@ class ShareAbilityTest {
     }
 
     @Test fun anAgentLeftOffRecordsNothingAndStaysOff() {
-        stored[claude.id] = false
+        stored[claude.id to ability] = false
         askToShare(mapOf(claude.id to false, gemini.id to true))
 
         requireNotNull(fingerprint).invoke()
 
         assertEquals(false, choices[claude.id])
-        assertEquals(false, stored[claude.id])
+        assertEquals(false, stored[claude.id to ability])
         assertEquals(listOf(AuditAction.ABILITY_ON to "Location"), entries)
     }
 
     @Test fun switchingAStoredOffAgentOnInTheSheetRecordsIt() {
-        stored[claude.id] = false
+        stored[claude.id to ability] = false
         askToShare(mapOf(claude.id to true, gemini.id to true))
 
         requireNotNull(fingerprint).invoke()
 
         assertEquals(true, choices[claude.id])
-        assertEquals(true, stored[claude.id])
+        assertEquals(true, stored[claude.id to ability])
         assertEquals(
             listOf(AuditAction.ABILITY_ON to "Location", AuditAction.ABILITY_ON to "Claude: Location"),
             entries,
         )
     }
+
+    @Test fun `accepting a request turns on what was asked for, for that agent only, with one fingerprint`() {
+        askToEnable(AbilitySwitches.Selection.ForAgent(linkedSetOf(ability, AbilityId.USAGE), claude.id))
+
+        assertEquals(1, fingerprints)
+        assertEquals(emptySet(), enabledAbilities)
+
+        requireNotNull(fingerprint).invoke()
+
+        assertTrue(applied)
+        assertEquals(1, fingerprints)
+        assertEquals(setOf(ability, AbilityId.USAGE), enabledAbilities)
+        for (id in listOf(ability, AbilityId.USAGE)) {
+            assertTrue(isAgentOn(claude.id, id))
+            assertFalse(isAgentOn(gemini.id, id))
+        }
+    }
+
+    @Test fun `accepting a request for something already on leaves the other agents as they were`() {
+        enabledAbilities += ability
+        stored[claude.id to ability] = false
+        askToEnable(AbilitySwitches.Selection.ForAgent(setOf(ability), claude.id))
+
+        requireNotNull(fingerprint).invoke()
+
+        assertTrue(applied)
+        assertEquals(mapOf((claude.id to ability) to true), stored)
+        assertEquals(listOf(AuditAction.ABILITY_ON to "Claude: Location"), entries)
+    }
+
+    @Test fun `accepting a request changes nothing when that agent has gone`() {
+        askToEnable(AbilitySwitches.Selection.ForAgent(setOf(ability), claude.id))
+        connections = listOf(gemini)
+
+        requireNotNull(fingerprint).invoke()
+
+        assertFalse(applied)
+        assertEquals(emptySet(), enabledAbilities)
+        assertEquals(emptyMap(), stored)
+        assertEquals(emptyList(), entries)
+    }
+
+    private fun isAgentOn(agentId: String, abilityId: AbilityId) = stored[agentId to abilityId] ?: true
 
     private fun askToShare(agentChoices: Map<String, Boolean>) =
         askToEnable(AbilitySwitches.Selection.Share(ability, agentChoices))
@@ -189,14 +232,14 @@ class ShareAbilityTest {
                 write().also { isWriting = false }
             },
             isPhoneOn = { it in enabledAbilities },
-            isAgentOn = { id, _ -> stored[id] ?: true },
+            isAgentOn = ::isAgentOn,
             listConnections = { connections },
             saveAgentSwitch = { id, abilityId, isOn ->
                 assertTrue(isWriting)
-                assertTrue(selection is AbilitySwitches.Selection.Share)
-                assertEquals(ability, abilityId)
+                assertTrue(abilityId in selection.abilities)
+                assertFalse(selection is AbilitySwitches.Selection.PhoneOnly)
                 choices[id] = isOn
-                stored[id] = isOn
+                stored[id to abilityId] = isOn
             },
             onApplied = {
                 assertFalse(isWriting)

@@ -68,12 +68,12 @@ internal class CommandFeaturesTest : ModuleTestBase() {
     @Test fun aScreenCommandIsRefusedWhileTheScreenAbilityIsOff() = runBlocking<Unit> {
         packages.add(SCREEN, screenDeclaration())
         approve(SCREEN)
-        val screen = CommandRegistry({}, { call -> Abilities.check(call, app.features, "Sam", { AbilityChoice.build(false, true) }) {} })
+        val screen = CommandRegistry({}, { call -> Abilities.check(call, app.features, { AbilityChoice.build(false, true) }) {} })
             .apply { add(ScreenKey(app)) }
         val io = PathIo(emptyMap())
 
         assertEquals(Exit.DENIED, screen.dispatch(listOf("screen", "key", "back"), Caller("agent", "Agent", ""), io))
 
-        assertEquals("receptor screen key: ability-off: Screen is off.\nhint: Sam can turn it on in Receptor, under Abilities, Screen. Receptor has shown them that you tried.\n", io.err.toString())
+        assertEquals("receptor screen key: ability-off: Screen is off.\nhint: To ask for it, run receptor perms request screen --why \"<what you need it for>\".\n", io.err.toString())
     }
 }

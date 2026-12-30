@@ -23,7 +23,7 @@
     {
       "name": "get_phone_access",
       "title": "Check what a phone shares",
-      "description": "Shows which kinds of information the owner has shared from this phone, such as Calendar or Contacts. Use it when another tool says access is off.",
+      "description": "Shows which kinds of information the owner has shared from this phone, such as Calendar or Contacts. Use it when another tool says access is off. To ask for something that's off, use request_phone_access.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -46,6 +46,57 @@
       "run": {
         "kind": "command",
         "command": "perms"
+      }
+    },
+    {
+      "name": "request_phone_access",
+      "title": "Ask the owner for access",
+      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "Which phone to use: a `phone` value from list_phones."
+          },
+          "abilities": {
+            "type": "array",
+            "description": "What to ask for. Android and iPhone: `contacts`, `files`, `health`, `location`, `camera` and `agent_notifications` (posting an alert). Android only: `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, plus `notifications` and `screen`. iPhone only: `calendar`, `photos`, `reminders`, `motion` (steps and movement) and `shortcuts`.",
+            "items": {
+              "type": "string",
+              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback", "calendar", "photos", "reminders", "motion", "shortcuts"]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "reason": {
+            "type": "string",
+            "description": "What you need it for, in one short line. The owner sees it as your words.",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "phone",
+          "abilities",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask the owner for access",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "run": {
+        "kind": "command",
+        "command": "perms request",
+        "mayNeedUpdate": true,
+        "arguments": {
+          "abilities": null,
+          "reason": "why"
+        }
       }
     },
     {

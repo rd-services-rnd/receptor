@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import receptor.core.Exit
+import receptor.core.abilities.AbilityId
+import receptor.core.abilities.PermissionRequestText
 import receptor.core.cli.Call
 import receptor.core.cli.Tier
 import receptor.core.policy.Sessions
@@ -80,7 +82,7 @@ internal class ScreenAccess(private val app: BrokerApp) {
 
     suspend fun front(): String? {
         if (!isEnabled()) throw Reasons.fail(Reason.ABILITY_OFF, "Android has turned off Receptor's screen access.",
-            "The owner can turn it on in Receptor, under Abilities, Screen.")
+            PermissionRequestText.toAskHint(AbilityId.SCREEN))
         return app.moduleClient.call(ScreenCall.FRONT_APP, ScreenRequest.Empty).value.packageName.also(::updateFront)
     }
 

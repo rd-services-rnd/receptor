@@ -28,6 +28,19 @@ class AbilityGrantPlanTest {
         assertEquals(listOf(GrantStep.INSTALL_SHELL), Abilities.planGrants(missingShell, files))
     }
 
+    @Test fun `a request asks Android for what is missing first, and for nothing once it is there`() {
+        val asked = setOf(AbilityId.USAGE)
+        assertEquals(GrantKind.USAGE_ACCESS, Abilities.findStepBeforeUse(installedShell, asked)?.kind)
+        assertEquals(asked, Abilities.listUnusable(installedShell, asked))
+        val allowed = GrantFactsFixtures.facts(specialAccessOn = setOf(Abilities.Special.USAGE))
+        assertEquals(null, Abilities.findStepBeforeUse(allowed, asked))
+        assertEquals(emptySet(), Abilities.listUnusable(allowed, asked))
+    }
+
+    @Test fun `a request for photos and files never asks Android, because the owner picks them`() {
+        for (facts in listOf(missingShell, installedShell, silentShell)) assertEquals(null, Abilities.findStepBeforeUse(facts, setOf(AbilityId.FILES)))
+    }
+
     private val everyAbility = AbilityId.entries.toSet()
 
     @Test

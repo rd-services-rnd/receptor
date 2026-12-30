@@ -71,6 +71,7 @@ test("text from an agent stays one word whatever it holds", () => {
 test("values are written the way the command expects them", () => {
   const cases: [string, object, string[]][] = [
     ["create_contact", { given_name: "Sam", phones: [{ label: "work", number: "0491570006" }, { number: "1" }] }, ["contacts", "add", "--given=Sam", "--phone=work:0491570006", "--phone=1", "--json"]],
+    ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
     ["snooze_notification", { notification_id: "n1", minutes: 5 }, ["notif", "snooze", "--json", "--", "n1", "5m"]],
     ["find_texts", { containing: "parcel" }, ["events", "list", "--type=sms.received", "--match=text~parcel", "--json"]],
@@ -148,4 +149,14 @@ test("wrong arguments are refused in words before a phone is asked", () => {
     const request = build(name, args);
     assert.match(request.kind === "refused" ? request.text : "", text, name);
   }
+});
+
+test("access can be asked for by every ability either app has", () => {
+  const listKeys = (path: string, pattern: RegExp) => [...readFileSync(new URL(`../../../../apps/${path}`, import.meta.url), "utf8").matchAll(pattern)].map(([, key]) => key);
+  const inApps = [
+    ...listKeys("android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", /^ {4}[A-Z_]+\("(\w+)"\),$/gm),
+    ...listKeys("ios/Sources/ReceptorCore/Commands/Ios/IosAbility.swift", /^ {4}case \w+ = "(\w+)"$/gm),
+  ];
+  const { properties } = findNamedTool("request_phone_access")!.inputSchema as unknown as { properties: { abilities: { items: { enum: string[] } } } };
+  assert.deepEqual([...properties.abilities.items.enum].sort(), [...new Set(inApps)].sort());
 });

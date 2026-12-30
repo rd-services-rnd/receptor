@@ -190,7 +190,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
     }
     if (first && nav.isInSetup()) {
         SetupPage(title, SetupPart.FIRST_AGENT, onUp = { nav.pop() },
-            buttons = { QuietButton(stringResource(R.string.setup_connect_not_now), nav::leaveConnect) }, content = content)
+            buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
     } else Page(title, nav, content = content)
 }
 

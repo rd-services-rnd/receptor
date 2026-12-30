@@ -39,6 +39,13 @@
       "flags": { "fields": true, "json": false, "help": false }
     },
     {
+      "name": "perms request", "tier": "METADATA", "asks": false, "platforms": ["android"],
+      "onlyBecause": "The iPhone app has no page for answering one.",
+      "outputFields": ["ability", "state", "expires"],
+      "outputFieldValues": { "state": ["on", "waiting", "declined"] },
+      "flags": { "why": true, "fields": true, "json": false, "help": false }
+    },
+    {
       "name": "skill", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
       "argumentsByPlatform": { "android": [{ "name": "topic", "required": false }], "ios": [{ "name": "topic", "required": false }] },
       "flags": { "fields": true, "json": false, "help": false }

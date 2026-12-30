@@ -32,6 +32,7 @@ sealed interface StoredKey {
         OWNER_NAME("owner_name"),
         PAUSED_AT("paused_at"),
         PAUSED_FROM("paused_from"),
+        PERMISSION_REQUESTS("permission_requests"),
         PHOTO_SEARCH_SUBJECT("photo_search_subject"),
         PHOTO_SEARCH_TEXT("photo_search_text"),
         PHOTO_SEARCH_PENDING_DELETE("photo_search_pending_delete"),

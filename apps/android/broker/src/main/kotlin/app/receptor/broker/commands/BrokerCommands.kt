@@ -85,6 +85,7 @@ import receptor.core.items.CalendarEvents
 import receptor.core.items.CalendarList
 import receptor.core.items.ContactsGet
 import receptor.core.items.ContactsSearch
+import receptor.core.abilities.PermsRequest
 import receptor.core.cli.MediaAction
 import receptor.core.cli.MediaCommand
 import receptor.core.cli.ShellAnswered
@@ -100,7 +101,7 @@ object BrokerCommands {
     fun registry(app: BrokerApp, getFeatures: () -> Features = { app.features }, gate: Gate) = CommandRegistry({ BrokerLog.recordFailure(it) }, gate, getFeatures).apply {
         group("status", "What you may do now, what will ask, and whether Receptor is running well")
         group("audit", "Read Activity, Receptor's record of what agents did")
-        group("perms", "Which abilities are on, and Android's access behind them")
+        group("perms", "Which abilities are on, and asking the owner for more")
         group("skill", "Print a short guide to using this phone")
         group("doctor", "Check what stops Receptor working on this phone")
         group("files", "Files and folders the owner picked for you, share links, upload links and hashes")
@@ -133,6 +134,7 @@ object BrokerCommands {
         add(AuditList(app))
         add(AuditVerify(app))
         add(Perms(app))
+        add(PermsRequest(app.permissionRequests, { app.ids.short() }) { app.audit })
         add(Skill(app))
         add(Doctor { DoctorProbe.getFacts(app) })
         add(Batch(app) { app.policy })

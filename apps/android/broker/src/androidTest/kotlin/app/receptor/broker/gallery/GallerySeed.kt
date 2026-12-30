@@ -5,6 +5,8 @@ import app.receptor.broker.storage.Prefs
 import app.receptor.broker.storage.SqlAuditStore
 import app.receptor.broker.storage.SqlOAuthStore
 import receptor.core.abilities.AbilityId
+import receptor.core.abilities.PermissionRequest
+import receptor.core.abilities.PermissionRequestLog
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
 import receptor.core.audit.AuditLog
@@ -14,6 +16,8 @@ import receptor.core.net.SitePattern
 import receptor.core.net.SitePatternResult
 import receptor.core.policy.AgentMode
 import receptor.core.policy.AgentRecord
+import receptor.core.prefs.StoredKey
+import receptor.core.shared.RequestWords
 
 object GallerySeed {
     private const val CONNECTED_AT_MS = 1_705_320_000_000L
@@ -37,8 +41,15 @@ object GallerySeed {
             app.prefs.setAgentAbility(GalleryAgents.SIGNED_IN, it, true)
         }
         GallerySharedFilesSeed.save(app)
+        savePermissionRequest(app)
         recordActivity(app)
         app.changed()
+    }
+
+    private fun savePermissionRequest(app: BrokerApp) {
+        val words = RequestWords.parse("to see which apps you've stopped using")
+        val request = PermissionRequest.build(GalleryPermissionRequests.REQUEST, GalleryAgents.SIGNED_IN, setOf(AbilityId.USAGE, AbilityId.LOCATION), words, app.clock.now())
+        app.db.save(StoredKey.Fixed.PERMISSION_REQUESTS, PermissionRequestLog(listOf(request)).toStored())
     }
 
     private fun recordActivity(app: BrokerApp) {

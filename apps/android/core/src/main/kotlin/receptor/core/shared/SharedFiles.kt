@@ -2,6 +2,8 @@ package receptor.core.shared
 
 import kotlinx.serialization.Serializable
 import receptor.core.ReceptorJson
+import receptor.core.approval.listOpen
+import receptor.core.approval.withRequest
 
 sealed interface FileRequestDecision {
     data object Ask : FileRequestDecision
@@ -26,7 +28,7 @@ data class SharedFiles(
 
     fun listItemsFor(connectionId: String): List<SharedItem> = items.filter { it.isSharedWith(connectionId) }
 
-    fun listOpenRequests(nowMs: Long): List<FileRequest> = requests.filter { it.isOpen(nowMs) }
+    fun listOpenRequests(nowMs: Long): List<FileRequest> = requests.listOpen(nowMs)
 
     fun decideRequest(words: RequestWords, connectionId: String, nowMs: Long): FileRequestDecision {
         val own = requests.filter { it.connectionId == connectionId }
@@ -41,7 +43,7 @@ data class SharedFiles(
     }
 
     fun withRequest(request: FileRequest, nowMs: Long): SharedFiles =
-        copy(requests = requests.filter { nowMs < it.expiresAtMs || it.isQuieting(nowMs) } + request)
+        copy(requests = requests.withRequest(request, nowMs))
 
     fun withDecline(requestId: String, atMs: Long): SharedFiles = withAnswer(requestId, FileRequestAnswer.Declined, atMs)
 

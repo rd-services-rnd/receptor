@@ -13,6 +13,8 @@
     <string name="common_learn_more">Learn more</string>
     <string name="common_review">Review</string>
     <string name="common_turn_on">Turn on</string>
+    <string name="common_not_now">Not now</string>
+    <string name="common_request_ended">This request has ended.</string>
     <string name="common_fix">Fix</string>
     <string name="common_dismiss">Dismiss</string>
     <string name="common_download">Download</string>
@@ -290,7 +292,6 @@
     <string name="setup_share_health">Health Connect data</string>
     <string name="setup_share_usage">Time spent in apps</string>
     <string name="setup_share_sensors">Activity and nearby devices</string>
-    <string name="setup_connect_not_now">Not now</string>
     <string name="setup_connected_example">What notifications do I have?</string>
     <string name="setup_abilities_on">%1$d on</string>
     <string name="setup_turn_on_abilities_one">Turn on %1$d ability</string>
@@ -397,6 +398,11 @@
     <string name="abilities_no_agents">No agents</string>
     <string name="abilities_agents">Agents</string>
     <string name="abilities_off_on_this_phone">Off on this phone</string>
+    <string name="abilities_request_title">Let %1$s use %2$s?</string>
+    <string name="abilities_request_other_agents">Nothing changes for your other agents.</string>
+    <string name="notify_permission_request_text">Wants to use %1$s</string>
+    <string name="home_permission_request">%1$s asks to use %2$s</string>
+    <string name="feed_declined_permission_request">Didn\'t turn on %1$s for %2$s</string>
     <string name="abilities_agent_turn_on_ask">Turn on %1$s for %2$s?</string>
     <string name="abilities_status_on">On</string>
     <string name="abilities_status_partly_on">Partly on</string>
@@ -1488,7 +1494,6 @@
     <string name="files_choose_folder">Choose folder</string>
     <string name="files_pick_one_file">Pick one file</string>
     <string name="files_dont_share">Don\'t share</string>
-    <string name="files_request_ended">This request has ended.</string>
     <string name="notify_file_request_text">Wants to read a folder or file you choose</string>
     <string name="home_file_request">%1$s asks for a folder or file</string>
     <string name="feed_declined_file_request">Didn\'t share a folder or file with %1$s</string>

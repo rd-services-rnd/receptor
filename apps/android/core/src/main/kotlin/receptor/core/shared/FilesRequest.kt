@@ -2,6 +2,7 @@ package receptor.core.shared
 
 import kotlinx.serialization.json.JsonPrimitive
 import receptor.core.Exit
+import receptor.core.approval.OwnerRequestRefusals
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditLog
 import receptor.core.cli.Call
@@ -11,8 +12,6 @@ import receptor.core.cli.Description
 import receptor.core.cli.Tier
 import receptor.core.cli.UsageException
 import receptor.core.items.buildItem
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 
 interface FileRequests {
     fun findAbilityRefusal(call: Call): CommandFailure?
@@ -52,14 +51,13 @@ class FilesRequest(
                 call.emit(buildItem(STATE to JsonPrimitive("shared"), "path" to JsonPrimitive(decision.item.agentPath)))
             }
             FileRequestDecision.Declined -> throw FileReachText.buildDeclined(requests.ownerName)
-            FileRequestDecision.Busy -> throw FileReachText.buildBusy()
+            FileRequestDecision.Busy -> throw OwnerRequestRefusals.buildBusy()
         }
         return Exit.OK
     }
 
     private suspend fun emitWaiting(call: Call, request: FileRequest) {
-        val expires = Instant.ofEpochMilli(request.expiresAtMs).truncatedTo(ChronoUnit.SECONDS).toString()
-        call.emit(buildItem(STATE to JsonPrimitive("waiting"), "expires" to JsonPrimitive(expires)))
+        call.emit(buildItem(STATE to JsonPrimitive("waiting"), "expires" to JsonPrimitive(request.expiresText)))
     }
 
     private companion object {

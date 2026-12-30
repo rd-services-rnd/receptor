@@ -14,17 +14,17 @@ class AbilityChoiceTest {
     }
 
     @Test fun `refusals say which switch blocks access`() {
-        val phone = AbilityChoice.PHONE_OFF.toRefusal("Location", "Agent B", "Sam")!!
+        val phone = AbilityChoice.PHONE_OFF.toRefusal(AbilityId.LOCATION, "Location", "Agent B")!!
         assertEquals(Reason.ABILITY_OFF, phone.refusal)
         assertEquals("Location is off.", phone.message)
         assertEquals(AbilitySwitch.PHONE, phone.blockingAbilitySwitch)
-        assertEquals("Sam can turn it on in Receptor, under Abilities, Location. Receptor has shown them that you tried.", phone.hint)
-        val agent = AbilityChoice.AGENT_OFF.toRefusal("Location", "Agent B", "Sam")!!
+        assertEquals("To ask for it, run receptor perms request location --why \"<what you need it for>\".", phone.hint)
+        val agent = AbilityChoice.AGENT_OFF.toRefusal(AbilityId.LOCATION, "Location", "Agent B")!!
         assertEquals(Reason.ABILITY_OFF, agent.refusal)
         assertEquals("Location is off for Agent B.", agent.message)
         assertEquals(AbilitySwitch.AGENT, agent.blockingAbilitySwitch)
-        assertEquals("Sam can turn it on in Receptor, on Agent B's page.", agent.hint)
-        assertNull(AbilityChoice.ON.toRefusal("Location", "Agent B", "Sam"))
+        assertEquals("To ask for it, run receptor perms request location --why \"<what you need it for>\".", agent.hint)
+        assertNull(AbilityChoice.ON.toRefusal(AbilityId.LOCATION, "Location", "Agent B"))
     }
 
     @Test fun `a blocking switch is found by the key the audit detail stores`() {

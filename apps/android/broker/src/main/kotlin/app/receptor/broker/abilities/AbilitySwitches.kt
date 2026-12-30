@@ -23,10 +23,24 @@ class AbilitySwitches(
     internal sealed interface Selection {
         val abilities: Set<AbilityId>
 
-        data class PhoneOnly(override val abilities: Set<AbilityId>) : Selection
+        fun findAgentChoice(agentId: String, isNewOnPhone: Boolean): Boolean?
+
+        data class PhoneOnly(override val abilities: Set<AbilityId>) : Selection {
+            override fun findAgentChoice(agentId: String, isNewOnPhone: Boolean): Boolean? = null
+        }
 
         data class Share(val ability: AbilityId, val agentChoices: Map<String, Boolean>) : Selection {
             override val abilities = setOf(ability)
+
+            override fun findAgentChoice(agentId: String, isNewOnPhone: Boolean): Boolean? = if (isNewOnPhone) agentChoices[agentId] == true else null
+        }
+
+        data class ForAgent(override val abilities: Set<AbilityId>, val connectionId: String) : Selection {
+            override fun findAgentChoice(agentId: String, isNewOnPhone: Boolean): Boolean? = when {
+                agentId == connectionId -> true
+                isNewOnPhone -> false
+                else -> null
+            }
         }
     }
 
@@ -43,17 +57,17 @@ class AbilitySwitches(
         if (selection.abilities.isEmpty() || selection is Selection.Share && isPhoneOn(selection.ability)) return
         owner.askFingerprint {
             val applied = transaction {
+                val agents = listConnections()
+                if (selection is Selection.ForAgent && agents.none { it.id == selection.connectionId }) return@transaction false
                 val switchedOn = selection.abilities.filterNot(isPhoneOn)
                 switchedOn.forEach { saveAndRecord(PhoneSwitchChange.SetAbility(it, true)) }
-                if (switchedOn.isNotEmpty() && selection is Selection.Share) {
-                    listConnections().forEach { agent ->
-                        val wasOn = isAgentOn(agent.id, selection.ability)
-                        val isOn = selection.agentChoices[agent.id] == true
-                        saveAgentSwitch(agent.id, selection.ability, isOn)
-                        if (isOn != wasOn) recordAgentChange(agent.name, AgentAbilityChange(selection.ability, isOn), getFeatures(), record)
-                    }
+                for (ability in selection.abilities) for (agent in agents) {
+                    val isOn = selection.findAgentChoice(agent.id, isNewOnPhone = ability in switchedOn) ?: continue
+                    val wasOn = isAgentOn(agent.id, ability)
+                    saveAgentSwitch(agent.id, ability, isOn)
+                    if (isOn != wasOn) recordAgentChange(agent.name, AgentAbilityChange(ability, isOn), getFeatures(), record)
                 }
-                switchedOn.isNotEmpty()
+                switchedOn.isNotEmpty() || selection is Selection.ForAgent
             }
             if (applied || selection is Selection.PhoneOnly) onApplied()
         }

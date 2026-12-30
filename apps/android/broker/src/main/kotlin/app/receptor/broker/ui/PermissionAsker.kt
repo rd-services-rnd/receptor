@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import receptor.core.abilities.AbilityId
+import receptor.core.auth.Connection
 import receptor.core.net.SitePattern
 import receptor.core.policy.AgentAbilityChange
 import receptor.core.policy.AgentChange
@@ -32,6 +33,7 @@ import receptor.core.policy.PhoneSwitchChange
 import receptor.core.policy.RiskyShareChoice
 import receptor.core.sandbox.SandboxLimit
 import receptor.core.sandbox.SandboxPlan
+import receptor.core.toAndList
 
 class PermissionAsker internal constructor(private val app: BrokerApp, private val context: Context, private val fp: Fingerprint) {
     internal var pendingProgramsStop by mutableStateOf<ProgramsStopAsk?>(null)
@@ -128,6 +130,12 @@ class PermissionAsker internal constructor(private val app: BrokerApp, private v
         val title = context.getString(shared.title)
         val prompt = context.getString(R.string.abilities_share_title, title)
         OwnerPermissions.askPhoneSwitch(app, AbilitySwitches.Selection.Share(ability, agentChoices), buildOwner(prompt), onApplied)
+    }
+
+    internal fun askToShareWithAgent(abilities: Set<AbilityId>, agent: Connection, onApplied: () -> Unit) {
+        val titles = abilities.mapNotNull { Abilities.find(it, app.features) }.map { context.getString(it.title) }
+        val prompt = context.getString(R.string.abilities_agent_turn_on_ask, titles.toAndList(), agent.name)
+        OwnerPermissions.askPhoneSwitch(app, AbilitySwitches.Selection.ForAgent(abilities, agent.id), buildOwner(prompt), onApplied)
     }
 
     fun askAllowSite(pattern: SitePattern, onApplied: () -> Unit = {}) {
