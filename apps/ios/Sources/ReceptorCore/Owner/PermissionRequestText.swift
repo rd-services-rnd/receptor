@@ -9,8 +9,15 @@ public enum PermissionRequestText {
         return ability == .health ? "\(recentSteps) \(ask)" : ask
     }
 
-    public static func buildDeclined(ownerName: String) -> CommandFailure {
-        OwnerRequestRefusals.buildDeclined("\(ownerName) didn't turn that on.")
+    public static func buildDeclined(ownerName: String, notAsked: [IosAbility]) -> CommandFailure {
+        guard !notAsked.isEmpty else {
+            return OwnerRequestRefusals.buildDeclined("\(ownerName) didn't turn that on.")
+        }
+        let owner = ownerName.prefix(1).uppercased() + ownerName.dropFirst()
+        return OwnerRequestRefusals.buildPaused(
+            notAsked: "\(owner) wasn't asked about \(notAsked.map(\.key).joined(separator: ", ")).",
+            ownWay: "\(owner) can turn it on in Receptor, under Abilities or on this agent's page."
+        )
     }
 
     public static func buildNotOnThisPhone(_ ability: IosAbility) -> CommandFailure {

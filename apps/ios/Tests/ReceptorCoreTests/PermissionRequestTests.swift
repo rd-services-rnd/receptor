@@ -42,16 +42,29 @@ import Testing
     func whollyDeclined() throws {
         let declined = try Self.buildAsked().answering(requestId: "r1", declined: [.calendar, .photos], atMs: 10)
         #expect(declined.listOpen(nowMs: 11).isEmpty)
-        #expect(declined.decide(try Self.build(.location), nowMs: 11) == .declined)
-        #expect(declined.decide(try Self.build(.location, by: "c2"), nowMs: 11) != .declined)
+        #expect(declined.decide(try Self.build(.calendar), nowMs: 11) == .declined(notAsked: []))
+        #expect(declined.decide(try Self.build(.photos, .location), nowMs: 11) == .declined(notAsked: [.location]))
+        #expect(declined.decide(try Self.build(.location, by: "c2"), nowMs: 11) == .ask(try Self.build(.location, by: "c2")))
         #expect(declined.decide(try Self.build(.calendar), nowMs: 10 + Self.hourMs) == .ask(try Self.build(.calendar)))
     }
 
     @Test("Turning part of it down refuses only that part for an hour")
     func partlyDeclined() throws {
         let partly = try Self.buildAsked().answering(requestId: "r1", declined: [.photos], atMs: 10)
-        #expect(partly.decide(try Self.build(.photos), nowMs: 11) == .declined)
+        #expect(partly.decide(try Self.build(.photos), nowMs: 11) == .declined(notAsked: []))
         #expect(partly.decide(try Self.build(.location, .photos), nowMs: 11) == .ask(try Self.build(.location)))
+    }
+
+    @Test("An ability the owner was never asked about isn't called turned down")
+    func notAsked() {
+        let turnedDown = PermissionRequestText.buildDeclined(ownerName: "the owner", notAsked: [])
+        #expect(turnedDown.message == "the owner didn't turn that on.")
+        #expect(turnedDown.hint == "Carry on without it, and don't ask again for an hour.")
+        let paused = PermissionRequestText.buildDeclined(ownerName: "the owner", notAsked: [.location])
+        #expect(paused.refusal == turnedDown.refusal)
+        #expect(paused.message == "Your last request was turned down, so requests are paused for up to an hour. The owner wasn't asked about location.")
+        #expect(paused.hint == "Carry on without it, and don't ask again for an hour. "
+            + "The owner can turn it on in Receptor, under Abilities or on this agent's page.")
     }
 
     @Test("A request ends once its agent can use everything in it")

@@ -70,7 +70,7 @@ public enum PermissionRequestDecision: Sendable, Equatable {
     case ask(PermissionRequest)
     case waiting(PermissionRequest)
     case busy
-    case declined
+    case declined(notAsked: [IosAbility])
 }
 
 public struct PermissionRequestLog: VersionedFileContent {
@@ -95,7 +95,7 @@ public struct PermissionRequestLog: VersionedFileContent {
         let quieting = own.filter { $0.isQuieting(nowMs: nowMs) }
         let left = wanted.abilities.filter { ability in !quieting.contains { $0.declined.contains(ability) } }
         guard !left.isEmpty, !quieting.contains(where: \.isWhollyDeclined) else {
-            return .declined
+            return .declined(notAsked: left)
         }
         return .ask(wanted.asking(for: left))
     }
