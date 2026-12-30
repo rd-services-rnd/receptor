@@ -41,7 +41,8 @@ const tools = [
 ];
 
 const NO_PHONE = "No phone is connected yet. Ask the owner to open Receptor on their new phone and add it, then try again.";
-const NAMED_START = "Call list_phones first. Every other tool needs its `phone` value.";
+const NAMED_START = "Call list_phones first. Every other tool needs its `phone` value. " +
+  "In your answer, use dates and app names, not ids, package names or photo file names. Offer at most one next step.";
 
 function buildSameDeviceRule(noun: string): string {
   return `When you call a ${noun} listed as asleep, Receptor tries to wake it. If a ${noun} doesn't answer, ask the owner to open Receptor on it, then try the same ${noun} again. Never use another ${noun} instead unless the owner says so.`;

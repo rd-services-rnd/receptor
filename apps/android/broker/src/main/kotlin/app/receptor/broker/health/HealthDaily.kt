@@ -19,6 +19,7 @@ import receptor.core.cli.Command
 import receptor.core.cli.Opt
 import receptor.core.cli.Tier
 import receptor.core.cli.health.HealthDailyInput
+import receptor.core.cli.health.HealthDayNotes
 import receptor.core.cli.health.HealthDays
 import java.time.LocalDate
 import java.time.Period
@@ -48,23 +49,25 @@ class HealthDaily(private val app: BrokerApp) : Command() {
         val client = healthClient(app)
         HealthAccess.open(app, client).requireRead(name, HealthRecordTypes.all.getValue(name))
         val zone = ZoneId.systemDefault()
-        val range = input.toRange(LocalDate.now(zone), zone, System::currentTimeMillis, ZoneId::systemDefault)
+        val today = LocalDate.now(zone)
+        val range = input.toRange(today, zone, System::currentTimeMillis, ZoneId::systemDefault)
         val rows = DailyHealth(client, zone).listRows(measure, range.first, range.last)
-        call.emitList(rows, empty = "(no $name between ${range.first} and ${range.last})")
+        call.emitList(rows.map { it.json }, empty = "(no $name between ${range.first} and ${range.last})")
+        HealthDayNotes.list(rows.associate { it.date to it.hasData }, today).forEach { call.err(it) }
         return Exit.OK
     }
 }
 
 internal class DailyHealth(private val client: HealthConnectClient, private val zone: ZoneId) {
-    private class Row(val hasData: Boolean, val json: JsonObject)
+    class Row(val date: LocalDate, val hasData: Boolean, val json: JsonObject)
 
-    suspend fun listRows(measure: DailyHealthMeasure, first: LocalDate, last: LocalDate): List<JsonObject> {
+    suspend fun listRows(measure: DailyHealthMeasure, first: LocalDate, last: LocalDate): List<Row> {
         val rows = when (measure) {
             is DailyHealthMeasure.Totals -> listTotals(measure, first, last)
             is DailyHealthMeasure.Average<*> -> listAverages(measure, first, last)
             is DailyHealthMeasure.Workouts -> listWorkouts(measure, first, last)
         }
-        return if (rows.any { it.hasData }) rows.map { it.json } else emptyList()
+        return if (rows.any { it.hasData }) rows else emptyList()
     }
 
     private suspend fun listTotals(measure: DailyHealthMeasure.Totals, first: LocalDate, last: LocalDate): List<Row> {
@@ -102,7 +105,7 @@ internal class DailyHealth(private val client: HealthConnectClient, private val 
         client.listRecords(type, TimeRangeFilter.between(first.atStartOfDay(), last.plusDays(1).atStartOfDay()), Int.MAX_VALUE)
 
     private fun buildRow(date: LocalDate, measure: DailyHealthMeasure, sources: List<String>, hasData: Boolean, putValues: JsonObjectBuilder.() -> Unit) =
-        Row(hasData, buildJsonObject {
+        Row(date, hasData, buildJsonObject {
             put("date", date.toString())
             putValues()
             put("unit", measure.unit)

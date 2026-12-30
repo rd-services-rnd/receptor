@@ -22,7 +22,7 @@ class PhotoSubjectsTest {
         assertEquals("Photo subject and text search aren't available on this phone.", failure.message)
         assertNull(failure.hint)
         val detail = " on this phone, so these are filtered by date only. " +
-            "Checking what's in them means opening each one, which takes longer and uses more tokens."
+            "To see what's in recent ones, look through numbered sheets with --sheet."
         assertEquals("Note: subject and text search aren't available$detail", state.dateOnlyNote())
         for (switch in PhotoSearchSwitch.entries) {
             val subject = switch == PhotoSearchSwitch.SUBJECT
@@ -31,7 +31,7 @@ class PhotoSubjectsTest {
             val problem = "Note: ${switch.key} search isn't available"
             assertEquals("$problem$detail", mixed.dateOnlyNote())
             val off = mixed.copy(settings = PhotoSearchSettings())
-            assertEquals("$problem and $other search is off$detail The owner can turn $other search on in Receptor.", off.dateOnlyNote())
+            assertEquals("$problem and $other search is off$detail To search all of them, the owner can turn $other search on in Receptor.", off.dateOnlyNote())
             assertEquals(Reason.UNAVAILABLE, off.findRefusal(true, true, "Owner")?.refusal)
         }
     }

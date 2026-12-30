@@ -1590,7 +1590,7 @@
     {
       "name": "get_daily_health",
       "title": "Get daily health totals",
-      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep.",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. A day with no value has no record, which isn't zero. For a recent average, ask from 7 days ago to yesterday, leave out any day with no value, and say which days you used. With fewer than three, say there isn't enough yet.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1621,7 +1621,7 @@
           },
           "from": {
             "type": "string",
-            "description": "First day, such as 2026-10-14. Defaults to a week ago."
+            "description": "First day, such as 2026-10-14. Defaults to 6 days ago."
           },
           "to": {
             "type": "string",
@@ -3878,7 +3878,7 @@
     {
       "name": "get_app_usage_summary",
       "title": "Get daily app use",
-      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. Android only.",
+      "description": "Gives one short row per day: minutes in apps, unlocks, quick checks (unlocks where the screen went off or locked within a minute), the busiest hours and the apps opened first after an unlock. Use it with get_app_usage for questions about screen time or habits. Compare only days marked complete. If the person wants tips, open with the main finding, then give at most three, each one action tied to a number you saw. Add no goal or target, and don't scold. With only a day of data, don't call anything a habit. Android only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3888,7 +3888,7 @@
           },
           "from": {
             "type": "string",
-            "description": "First day, such as 2026-10-14. Defaults to a week ago. Android keeps only the last several days."
+            "description": "First day, such as 2026-10-14. Defaults to 6 days ago. Android keeps only the last several days."
           }
         },
         "required": [
