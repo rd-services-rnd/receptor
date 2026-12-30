@@ -56,7 +56,7 @@ class ConnectClientTest {
 
     @Test fun claudesLinkFillsInTheAddressOfThisPhone() {
         val link = (ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough).link
-        assertEquals("Open Claude on this phone", link.label)
+        assertEquals("Open claude.ai", link.label)
         assertEquals(
             "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor" +
                 "&connectorUrl=https%3A%2F%2Fmcp.receptor.sh%2Fmcp",
@@ -80,13 +80,13 @@ class ConnectClientTest {
             listOf("Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it."),
             steps.afterAddress,
         )
-        assertEquals("Open ChatGPT on the web", steps.link.label)
+        assertEquals("Open chatgpt.com", steps.link.label)
         assertEquals("https://chatgpt.com/", steps.link.toUrl("https://mcp.receptor.sh/mcp"))
     }
 
     @Test fun chatGptSaysWhoCanAddReceptorAndWhereToAskAndNoOtherAppDoes() {
         val chatGpt = ConnectClient.CHATGPT
-        assertEquals("Plus, Pro, Business, Enterprise or Edu. Set up on the web.", chatGpt.planNote)
+        assertEquals("Plus, Pro, Business, Enterprise or Edu", chatGpt.planNote)
         assertEquals("If Receptor is missing, use ChatGPT on the web.", chatGpt.askLink?.note)
         val others = ConnectClient.entries - chatGpt
         assertTrue(others.all { it.planNote == null && it.askLink?.note == null })

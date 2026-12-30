@@ -23,24 +23,22 @@ import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.Para
 
-private class ReturnWords(@StringRes val title: Int, @StringRes val line: Int, val scene: Scene)
+private class ReturnWords(@StringRes val title: Int, val scene: Scene)
 
 private fun SignInPlace.toWords(): ReturnWords = when (this) {
-    SignInPlace.THIS_PHONE -> ReturnWords(R.string.connect_finish_title, R.string.connect_finish_browser_line, Scenes.toBrowser)
-    SignInPlace.COMPUTER -> ReturnWords(R.string.connect_finish_computer, R.string.connect_finish_computer_line, Scenes.handOver)
-    SignInPlace.UNKNOWN -> ReturnWords(R.string.connect_finish_elsewhere, R.string.connect_finish_line, Scenes.handOver)
+    SignInPlace.THIS_PHONE -> ReturnWords(R.string.connect_finish_title, Scenes.toBrowser)
+    SignInPlace.COMPUTER -> ReturnWords(R.string.connect_finish_computer, Scenes.handOver)
+    SignInPlace.UNKNOWN -> ReturnWords(R.string.connect_finish_elsewhere, Scenes.handOver)
 }
 
 @Composable
 internal fun FinishConnecting(agent: String, place: SignInPlace, onUp: () -> Unit) {
     val context = LocalContext.current
     val words = place.toWords()
-    DecisionPage(stringResource(words.title), onUp, actions = {
+    DecisionPage(stringResource(words.title, agent), onUp, actions = {
         if (place == SignInPlace.THIS_PHONE) FilledButton(stringResource(R.string.connect_finish_open), { openBrowser(context) }, Modifier.fillMaxWidth())
     }) {
-        Card(picture = { SceneDrawing(words.scene, Modifier.fillMaxWidth().height(Dimens.drawing)) }) {
-            Para(stringResource(words.line, agent))
-        }
+        Card(picture = { SceneDrawing(words.scene, Modifier.fillMaxWidth().height(Dimens.drawing)) }, content = null)
     }
 }
 

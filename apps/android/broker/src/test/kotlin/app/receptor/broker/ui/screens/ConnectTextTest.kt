@@ -9,7 +9,6 @@ import receptor.core.connect.ConnectClient
 import receptor.core.connect.SignInWait
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
 import app.receptor.broker.ui.screens.connect.findWaitingHint
@@ -51,9 +50,9 @@ class ConnectTextTest {
         val generic = StringsXml.getText(R.string.connect_waiting_generic)
         assertEquals(
             listOf(
-                "Waiting for Claude to sign in",
-                "Waiting for ChatGPT to sign in",
-                "Waiting for Claude Code to sign in",
+                "Waiting for Claude",
+                "Waiting for ChatGPT",
+                "Waiting for Claude Code",
                 "Waiting for sign-in",
             ),
             ConnectClient.entries.map { toWaitingLine(template, generic, it) },
@@ -65,23 +64,18 @@ class ConnectTextTest {
             findWaitingHint(client, asksToKeepOpen = client != ConnectClient.OTHER, hasLeft)?.let { StringsXml.getText(it).format(client.agentName) }
         }
         assertEquals(
-            listOf("Keep Receptor open on this phone.", "Keep Receptor open on this phone.", "Keep Receptor open on this phone.", null),
+            listOf("Keep Receptor open.", "Keep Receptor open.", "Keep Receptor open.", null),
             hints(hasLeft = false),
         )
         assertEquals(
-            listOf("Still waiting? Open Claude again.", "Still waiting? Open ChatGPT again.", "Keep Receptor open on this phone.", null),
+            listOf(null, null, "Keep Receptor open.", null),
             hints(hasLeft = true),
         )
     }
 
-    @Test fun aPageThatCanOpenTheAppAgainDoesNotAlsoSaySo() {
-        assertNull(findWaitingHint(ConnectClient.CHATGPT, asksToKeepOpen = true, hasLeft = true, hasOpenButton = true))
-        assertEquals("Open ChatGPT again", StringsXml.getText(R.string.connect_open_again).format("ChatGPT"))
-    }
-
     @Test fun theComputerStepsLeadBackToThisPhone() {
-        assertEquals("I'm using a computer", StringsXml.getText(R.string.connect_use_computer))
-        assertEquals("Use this phone instead", StringsXml.getText(R.string.connect_use_phone))
+        assertEquals("Use a computer", StringsXml.getText(R.string.connect_use_computer))
+        assertEquals("Use this phone", StringsXml.getText(R.string.connect_use_phone))
     }
 
     @Test fun aWaitThatCannotEndSaysWhy() {
@@ -118,11 +112,11 @@ class ConnectTextTest {
     @Test fun theTerminalPageSaysWhichAppsCannotUseIt() {
         assertEquals("Terminal app on this phone", StringsXml.getText(R.string.connect_terminal_title))
         assertEquals("For an app such as Termux.", StringsXml.getText(R.string.connect_terminal_line))
-        assertEquals("The Claude and ChatGPT apps can't use this address.", StringsXml.getText(R.string.connect_terminal_not_for_line))
+        assertEquals("This won't work in the Claude or ChatGPT apps.", StringsXml.getText(R.string.connect_terminal_not_for_line))
         assertEquals("Already added? Sign in again from your app.", StringsXml.getText(R.string.connect_sign_in_again))
     }
 
-    @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindLearnMore() {
+    @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindPrivacy() {
         assertEquals(
             "Your AI app uses this address to reach your phone. Requests pass through Receptor’s servers.",
             StringsXml.getText(R.string.connect_gateway_passes_through),

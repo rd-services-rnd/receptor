@@ -49,7 +49,7 @@ internal fun SignInMode(
     val isShort = asksOnlyToConnect(offer, shared)
     val readsOnly = isShort && !isChangingAccess && shared.isNotEmpty() && draft.mode == AgentMode.READ_ONLY
     if (shared.isEmpty()) {
-        Para(stringResource(R.string.approval_can_suggest, who))
+        Para(stringResource(R.string.common_nothing_shared))
     } else {
         val hasAll = shared.none { it in draft.excluded }
         if (!isShort) {
@@ -66,7 +66,7 @@ internal fun SignInMode(
             item {
                 ListRow(
                     draft.mode.label,
-                    below = { Text(if (readsOnly) stringResource(R.string.approval_read_only) else features.toSubtitle(draft.mode), style = ReceptorTheme.type.body) },
+                    below = if (shared.isEmpty()) null else { { Text(if (readsOnly) stringResource(R.string.approval_read_only) else features.toSubtitle(draft.mode), style = ReceptorTheme.type.body) } },
                     trailing = Trailing.Disclosure(isExpanded = false), onClick = { isChangingAccess = true },
                 )
             }
@@ -96,7 +96,7 @@ private fun toSharingText(who: String, draft: SignInDraft, shared: Set<AbilityId
 }
 
 @Composable
-internal fun SharedAbilityRows(features: Features, shared: Set<AbilityId>, offer: SignInOffer?, toTrailing: (AbilityId) -> Trailing?) {
+private fun SharedAbilityRows(features: Features, shared: Set<AbilityId>, offer: SignInOffer?, toTrailing: (AbilityId) -> Trailing) {
     Group {
         listSharedAbilities(features, shared).forEach { ability ->
             item {

@@ -34,13 +34,11 @@ import app.receptor.uikit.page.BarAction
 import app.receptor.uikit.page.Card
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.PageMarks
-import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SpreadPage
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.ReceptorTheme
 import kotlinx.coroutines.launch
-import receptor.core.cli.health.HealthDayNotes
 import receptor.core.connect.FirstQuestion
 
 @Composable
@@ -60,7 +58,6 @@ internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk
             }
         },
     ) {
-        Para(stringResource(R.string.setup_question_lead))
         if (shown == null) return@SpreadPage
         val scope = rememberCoroutineScope()
         var tallestPx by remember(questions, LocalDensity.current, LocalConfiguration.current) { mutableIntStateOf(0) }
@@ -92,15 +89,5 @@ private fun QuestionCard(question: FirstQuestion, position: String, modifier: Mo
         picture = Scenes.findFor(question)?.let { scene -> { SceneDrawing(scene, Modifier.fillMaxWidth().height(getDrawingHeight(Dimens.drawingHero))) } },
     ) {
         Text(question.title, style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
-        Gap(Dimens.labelGap)
-        Text(question.toNeeds(), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
     }
-}
-
-@Composable
-private fun FirstQuestion.toNeeds(): String = when (this) {
-    FirstQuestion.RECENT_PETS -> stringResource(R.string.setup_question_needs_photos)
-    FirstQuestion.RECENT_STEPS -> stringResource(R.string.setup_question_needs_days, HealthDayNotes.ENOUGH_DAYS)
-    FirstQuestion.SCREEN_TIME -> stringResource(R.string.setup_question_needs_usage)
-    FirstQuestion.HELP_ME_CHOOSE -> ""
 }

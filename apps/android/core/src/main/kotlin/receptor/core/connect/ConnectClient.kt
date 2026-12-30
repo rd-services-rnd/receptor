@@ -25,7 +25,7 @@ enum class ConnectClient(
             ),
             finish = "Check this address in Claude, then choose Connect. Come back with the number.",
             link = AppLink(
-                "Open Claude on this phone",
+                "Open claude.ai",
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
                 parameter = "connectorUrl",
             ),
@@ -54,7 +54,7 @@ enum class ConnectClient(
                 "Choose Create as a plugin, then install it.",
             ),
             finish = "Come back here when you see a number.",
-            link = AppLink("Open ChatGPT on the web", "https://chatgpt.com/"),
+            link = AppLink("Open chatgpt.com", "https://chatgpt.com/"),
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
@@ -64,7 +64,7 @@ enum class ConnectClient(
             parameter = "q",
             note = "If Receptor is missing, use ChatGPT on the web.",
         ),
-        planNote = "Plus, Pro, Business, Enterprise or Edu. Set up on the web.",
+        planNote = "Plus, Pro, Business, Enterprise or Edu",
         appHost = "chatgpt.com",
     ),
     CLAUDE_CODE(

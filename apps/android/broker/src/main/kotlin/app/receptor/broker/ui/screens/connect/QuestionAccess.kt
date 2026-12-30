@@ -87,7 +87,7 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
     val up: () -> Unit = { nav.pop() }
     when (stage) {
         QuestionStep.GIVE_ACCESS -> when (question.ability) {
-            AbilityId.FILES -> ChoosePhotos(app, agent.agentName, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
+            AbilityId.FILES -> ChoosePhotos(app, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
             AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, agent.agentName, up, ::ask)
             else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, agent.agentName, up, ::ask)
         }
@@ -105,31 +105,30 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
 }
 
 @Composable
-private fun ChoosePhotos(app: BrokerApp, agent: String, onUp: () -> Unit, onConnectWithout: () -> Unit) {
+private fun ChoosePhotos(app: BrokerApp, onUp: () -> Unit, onConnectWithout: () -> Unit) {
     val folder = rememberItemPicker(app, cameraFolder) { app.sharedFiles.owner.addItem(it) }
     val photos = rememberPhotoPicker(app) { app.sharedFiles.owner.addPhotos(it) }
     DecisionPage(stringResource(R.string.setup_photos_title), onUp, actions = {
         QuietButton(stringResource(R.string.setup_photos_without), onConnectWithout, edge = QuietEdge.START)
     }) {
-        Para(stringResource(R.string.setup_photos_later, agent))
         PickFailure(folder.outcome)
         PickFailure(photos.outcome)
         Gap(Dimens.inset)
         Group {
             item { PhotoChoice(R.string.setup_photos_folder, R.string.setup_photos_folder_line, Scenes.folder, R.drawable.ic_folder, folder.pickFolder) }
-            item { PhotoChoice(R.string.setup_photos_single, R.string.setup_photos_single_line, Scenes.picked, Glyphs.photo, photos.pick) }
+            item { PhotoChoice(R.string.setup_photos_single, null, Scenes.picked, Glyphs.photo, photos.pick) }
         }
     }
 }
 
 @Composable
-private fun PhotoChoice(@StringRes title: Int, @StringRes scope: Int, scene: Scene, icon: Int, onClick: () -> Unit) {
+private fun PhotoChoice(@StringRes title: Int, @StringRes scope: Int?, scene: Scene, icon: Int, onClick: () -> Unit) {
     val hasDrawing = hasRoomForRowDrawings()
     ListRow(
         stringResource(title),
         if (hasDrawing) Modifier.heightIn(min = Dimens.drawnRow) else Modifier,
         leading = { if (hasDrawing) SceneDrawing(scene, Modifier.size(Dimens.rowDrawing)) else Icon(icon) },
-        below = { Text(stringResource(scope), style = ReceptorTheme.type.body) },
+        below = scope?.let { { Text(stringResource(it), style = ReceptorTheme.type.body) } },
         onClick = onClick,
     )
 }
@@ -161,7 +160,10 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (!isHealthRefused) {
             Group {
                 item {
-                    ListRow(stringResource(access.scope), icon = access.icon, below = { Text(stringResource(access.disclosure, agent), style = ReceptorTheme.type.body) })
+                    ListRow(
+                        stringResource(access.scope ?: access.disclosure), icon = access.icon,
+                        below = access.scope?.let { { Text(stringResource(access.disclosure), style = ReceptorTheme.type.body) } },
+                    )
                 }
             }
             Gap(Dimens.inset)

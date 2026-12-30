@@ -74,12 +74,12 @@ class GrantDisclosureTest {
 
     @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
         assertEquals(
-            listOf("Let Receptor read your steps?", "Step counts only", "Read only. You choose later whether to share them with %1\$s.", "We never sell health data or use it for ads."),
-            (AskedAccess.STEPS.run { listOf(title, scope, disclosure) } + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
+            listOf("Let Receptor read your steps?", "Step counts only", "Read only.", "We never sell health data or use it for ads."),
+            (AskedAccess.STEPS.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
         )
         assertEquals(
-            listOf("Let Receptor see your screen time?", "App usage", "Unlock times, apps you open and time spent in each."),
-            (AskedAccess.SCREEN_TIME.run { listOf(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
+            listOf("Let Receptor see your screen time?", "Unlock times, apps you open and time spent in each."),
+            (AskedAccess.SCREEN_TIME.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
         )
         assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
         assertEquals(R.string.abilities_request_separately, AskedAccess.SCREEN_TIME.separately)

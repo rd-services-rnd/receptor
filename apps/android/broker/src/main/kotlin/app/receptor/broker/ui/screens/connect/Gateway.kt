@@ -138,7 +138,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
     val ownServerHost = app.relayChoice.findOwnServerHost()
     val first = step == ConnectStep.Choose
     val destination = ConnectFlow.readyDestination(step, isReady && confirming == null && app.shell.findPublicAddress() != null)
-    val title = stringResource(when {
+    val title = if (confirming != null) stringResource(R.string.connect_gateway_confirm, confirming.account.value) else stringResource(when {
         ownServerHost != null -> R.string.relay_title
         first -> R.string.connect_get_address
         else -> R.string.common_receptor_address
@@ -152,7 +152,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
     }
     val content: @Composable ColumnScope.() -> Unit = {
         if (!first) Gap(Dimens.stackGap)
-        WhoRunsTheAddress(ownServerHost)
+        WhoRunsTheAddress(ownServerHost, stringResource(if (confirming != null) R.string.connect_requests_pass_through else R.string.connect_gateway_passes_through))
         Gap(Dimens.inset)
         if (chosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
         if (confirming != null) {

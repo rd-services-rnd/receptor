@@ -11,7 +11,7 @@ import receptor.core.connect.FirstQuestion
 internal enum class AskedAccess(
     val kind: GrantKind,
     @StringRes val title: Int,
-    @StringRes val scope: Int,
+    @StringRes val scope: Int?,
     val icon: Int,
     @StringRes val disclosure: Int,
     val alsoTold: List<Int>,
@@ -29,7 +29,7 @@ internal enum class AskedAccess(
         R.string.setup_health_off, R.string.setup_health_off_how, R.string.setup_health_open, R.string.setup_health_without,
     ),
     SCREEN_TIME(
-        GrantKind.USAGE_ACCESS, R.string.setup_usage_title, R.string.abilities_usage_title, R.drawable.ic_bar_chart,
+        GrantKind.USAGE_ACCESS, R.string.setup_usage_title, scope = null, R.drawable.ic_bar_chart,
         R.string.setup_usage_disclosure, emptyList(), R.string.abilities_request_separately, R.string.setup_usage_how, R.string.setup_usage_agree,
         R.string.setup_usage_off, R.string.setup_usage_how, R.string.setup_access_settings, R.string.setup_usage_without,
     ),

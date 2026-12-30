@@ -15,7 +15,7 @@ import app.receptor.broker.ui.*
 internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?, passesThrough: String = stringResource(R.string.connect_gateway_passes_through)) {
     if (ownServerHost == null) {
         Para(passesThrough)
-        LearnMore(stringResource(R.string.connect_gateway_learn_more))
+        LearnMore(stringResource(R.string.connect_gateway_learn_more), label = R.string.connect_privacy)
     } else {
         Para(ownServerHost)
         Gap(Dimens.stackGap)

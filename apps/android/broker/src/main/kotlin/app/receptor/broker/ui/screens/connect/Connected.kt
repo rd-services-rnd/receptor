@@ -17,8 +17,6 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.agents.OwnerPermissions
-import app.receptor.broker.approval.SharedAbilityRows
-import app.receptor.broker.approval.SignInOffer
 import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
 import app.receptor.broker.ui.screens.toSharedAbilityNames
@@ -38,7 +36,6 @@ import receptor.core.abilities.AbilityId
 import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.FirstQuestion
 import receptor.core.connect.SignInCollection
 import receptor.core.connect.SignInPlace
 import receptor.core.connection.findLastUsedAt
@@ -80,11 +77,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     }
     val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     DecisionPage(
-        when (question) {
-            null -> outcome
-            FirstQuestion.HELP_ME_CHOOSE -> stringResource(R.string.setup_ask_ideas, client.agentName)
-            else -> stringResource(R.string.setup_ask_title)
-        },
+        outcome,
         onUp = null,
         actions = {
             if (question == null) FilledButton(stringResource(R.string.connect_done), finish, Modifier.fillMaxWidth())
@@ -95,11 +88,8 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         },
     ) {
         if (question != null) {
-            Para(outcome)
-            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name), top = Dimens.labelGap)
-            Gap(Dimens.inset)
-            if (shared.isEmpty()) Para(stringResource(R.string.setup_ask_nothing_shared))
-            else SharedAbilityRows(app.features, shared, remember(tick, question) { SignInOffer.findShared(app, question, conn.id) }) { null }
+            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name))
+            if (shared.isEmpty()) Para(stringResource(R.string.common_nothing_shared))
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
             Gap(Dimens.itemGap)
             if (phone is PhoneToAsk.Named) Para(phone.label, quiet = true)
@@ -135,7 +125,7 @@ private fun AskButton(app: BrokerApp, client: ConnectClient, prompt: String, pho
     }
     client.askLink?.let { Para(listOfNotNull(stringResource(R.string.setup_ask_copied), it.note).joinToString(" "), quiet = true) }
     val handOff = rememberHandOff { askInApp(context, client, prompt) }
-    if (client.askLink != null) AskHandOffLine(handOff, client.agentName)
+    if (client.askLink != null) AskHandOffLine(handOff)
     val ask = if (client.askLink == null) { { askInApp(context, client, prompt) } } else handOff::start
     FilledButton(toAskLabel(client, context::getString), ask, Modifier.fillMaxWidth())
 }

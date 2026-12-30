@@ -107,7 +107,7 @@ private fun AddAgent(
     }
     val walkthrough = client.steps as? ClientSteps.Walkthrough
     if (walkthrough != null && !isReconnect && !isOnComputer) {
-        return AddOnThisPhone(title, nav, walkthrough, address, client.takeIf { hasLeft }, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft, hasOpenButton = true) }) {
+        return AddOnThisPhone(title, nav, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft) }) {
             QuietButton(stringResource(R.string.connect_use_computer), { onMove(true) }, edge = QuietEdge.START)
             QuietButton(stringResource(R.string.connect_already_added), onSwap, edge = QuietEdge.START)
             QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
@@ -115,12 +115,11 @@ private fun AddAgent(
         }
     }
     val content: @Composable ColumnScope.() -> Unit = {
-        val hasOpenButton = !isReconnect && client.appLink != null && !client.opensOnPhone
-        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null), hasLeft = hasLeft, hasOpenButton = hasOpenButton)
+        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null), hasLeft = hasLeft)
         if (isOnComputer) OfferWhileWaiting()
         Gap(Dimens.itemGap)
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address, step.isOnComputer)
-        else ClientInstructions(client.steps, address, isOnComputer, client.takeIf { hasLeft })
+        else ClientInstructions(client.steps, address, isOnComputer)
         Gap(Dimens.section)
         if (!isReconnect && client.opensOnPhone) {
             QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { onMove(!isOnComputer) }, edge = QuietEdge.START)
@@ -135,11 +134,11 @@ private fun AddAgent(
 
 @Composable
 private fun AddOnThisPhone(
-    title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String, opened: ConnectClient?,
+    title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String,
     waiting: @Composable () -> Unit, others: @Composable () -> Unit,
 ) {
     DecisionPage(title, onUp = { nav.pop() }, actions = {
-        OpenApp(steps.link, address, opened)
+        OpenApp(steps.link, address)
         QuietLinks(others)
     }) {
         waiting()
@@ -185,11 +184,11 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 }
 
 @Composable
-internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean, opened: ConnectClient? = null) {
+internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
             if (!isOnComputer || !steps.opensOnPhone) {
-                OpenApp(steps.link, address, opened)
+                OpenApp(steps.link, address)
                 Gap(Dimens.itemGap)
             }
             WalkthroughSteps(steps, address)
@@ -222,11 +221,10 @@ private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address
 }
 
 @Composable
-private fun ColumnScope.OpenApp(link: AppLink, address: String, opened: ConnectClient? = null) {
+private fun ColumnScope.OpenApp(link: AppLink, address: String) {
     val context = LocalContext.current
     val handOff = rememberHandOff { openInBrowser(context, link.toUrl(address)) }
-    SignInHandOffLine(handOff)
-    FilledButton(opened?.let { stringResource(R.string.connect_open_again, it.agentName) } ?: link.label, handOff::start, Modifier.fillMaxWidth())
+    FilledButton(link.label, handOff::start, Modifier.fillMaxWidth())
     link.note?.let {
         Gap(Dimens.labelGap)
         Para(it, quiet = true)

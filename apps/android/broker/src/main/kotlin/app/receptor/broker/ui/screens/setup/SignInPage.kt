@@ -3,7 +3,6 @@ package app.receptor.broker.ui.screens.setup
 import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,9 +27,7 @@ import receptor.core.gateway.GatewaySignIn
 @Composable
 internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (() -> Unit)?) {
     val context = LocalContext.current
-    val resumed = rememberResumeCount()
-    val wasCancelled = remember(resumed) { app.prefs.gatewaySignIn is GatewaySignIn.Started }
-    val notice = app.shell.gatewaySignInNotice ?: R.string.setup_still_signed_out.takeIf { wasCancelled }
+    val notice = rememberResumeCount().let { app.shell.gatewaySignInNotice }
     val ownServerHost = app.relayChoice.findOwnServerHost()
     ShortPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, actions = {
         ConsentAgreement()
@@ -51,7 +48,7 @@ internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (
             Gap(Dimens.itemGap)
         }
         val sent = stringResource(if (ownServerHost == null) R.string.setup_sign_in_servers else R.string.setup_sign_in_own_server, client.agentName)
-        val scope = if (notice == null) stringResource(R.string.setup_sign_in_shares, client.agentName) + " " + sent else sent
+        val scope = stringResource(R.string.setup_sign_in_shares, client.agentName) + " " + sent
         if (ownServerHost != null) {
             Para(scope)
             Gap(Dimens.stackGap)

@@ -55,9 +55,8 @@ internal fun toTryItLine(template: String, connection: Connection, chosen: Conne
 internal fun toWaitingLine(template: String, generic: String, client: ConnectClient): String =
     if (client == ConnectClient.OTHER) generic else template.format(client.agentName)
 
-internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean, hasOpenButton: Boolean = false): Int? = when {
-    hasLeft && hasOpenButton -> null
-    client.appLink != null && hasLeft -> R.string.connect_still_waiting
+internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean): Int? = when {
+    client.appLink != null && hasLeft -> null
     asksToKeepOpen -> R.string.connect_keep_open
     else -> null
 }
@@ -133,7 +132,6 @@ internal fun Waiting(
     asksToKeepOpen: Boolean = client != ConnectClient.OTHER,
     startsNow: Boolean = !client.opensOnPhone,
     hasLeft: Boolean = rememberHasLeft(),
-    hasOpenButton: Boolean = false,
 ) {
     val context = LocalContext.current
     val resumed = rememberResumeCount()
@@ -173,7 +171,7 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            if (startsNow || hasLeft) WaitingLines(client, hasLeft, findWaitingHint(client, asksToKeepOpen, hasLeft, hasOpenButton))
+            if (startsNow || hasLeft) WaitingLines(client, hasLeft, findWaitingHint(client, asksToKeepOpen, hasLeft))
         }
     }
 }
@@ -181,7 +179,7 @@ internal fun Waiting(
 @Composable
 private fun WaitingLines(client: ConnectClient, hasLeft: Boolean, @StringRes hint: Int?) {
     if (hasLeft || !client.opensOnPhone) Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
-    hint?.let { Para(stringResource(it, client.agentName), quiet = true) }
+    hint?.let { Para(stringResource(it), quiet = true) }
 }
 
 @Composable
