@@ -40,11 +40,7 @@ struct SignInSheet: View {
                 identifier: ScreenIds.signInUnfinished
             )
         case .approved:
-            VStack(spacing: Dimens.itemGap) {
-                ProgressView()
-                Text(model.approvedSignIn?.app?.waiting ?? ConnectApp.other.waiting)
-                Button("Close", action: onClose)
-            }
+            SignInFinishingView(onClose: onClose)
         case .mismatch:
             endedView(
                 title: SignInEndedText.mismatchTitle,

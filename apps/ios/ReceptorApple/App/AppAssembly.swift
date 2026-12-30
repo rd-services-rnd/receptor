@@ -170,7 +170,10 @@ final class AppAssembly {
             host: UseRecordingHost(
                 host: HealthSweepingHost(host: host, sweep: healthSweep),
                 isPaused: { ownerStore.find().isPaused(connectionId: $0) },
-                recordUse: { authority.recordCallUse(connectionId: $0) }
+                recordUse: { connectionId in
+                    authority.recordCallUse(connectionId: connectionId)
+                    Task { @MainActor in model.checkSignInCompletion() }
+                }
             ),
             serverName: Self.serverName,
             serverVersion: AppVersion.find(),

@@ -37,6 +37,7 @@ final class OwnerModel {
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?
+    @ObservationIgnored var readyConnections: Set<ConnectionRef> = []
     var refusedByIos: Set<IosAbility> = []
     var biometry: Biometry? { biometric.findBiometry() }
 

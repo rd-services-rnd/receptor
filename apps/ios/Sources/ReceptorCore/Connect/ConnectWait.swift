@@ -19,10 +19,16 @@ public struct ConnectWait: Equatable, Sendable {
 
     public let app: ConnectApp
     private let earlierSignInId: String?
+    private let earlierApprovalId: String?
 
-    public init(app: ConnectApp, earlierSignInId: String?) {
+    public init(app: ConnectApp, earlierSignInId: String?, earlierApprovalId: String?) {
         self.app = app
         self.earlierSignInId = earlierSignInId
+        self.earlierApprovalId = earlierApprovalId
+    }
+
+    public func hasApproved(_ approvalId: String?) -> Bool {
+        approvalId != nil && approvalId != earlierApprovalId
     }
 
     public func decide(finished: FinishedSignIn?) -> Progress {

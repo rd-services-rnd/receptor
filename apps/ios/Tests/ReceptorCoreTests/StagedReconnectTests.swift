@@ -142,7 +142,7 @@ struct StagedReconnectTests {
         let staged = try await approve(client: client)
         let approvedAtMs = state.currentNow()
         func decide(isSignedIn: Bool) -> SignInCompletion {
-            SignInCompletion.decide(isSignedIn: isSignedIn, approvedAtMs: approvedAtMs, nowMs: state.currentNow())
+            SignInCompletion.decide(isSignedIn ? .collected : nil, approvedAtMs: approvedAtMs, nowMs: state.currentNow())
         }
 
         state.advance(by: AuthServer.codeTtlMs)

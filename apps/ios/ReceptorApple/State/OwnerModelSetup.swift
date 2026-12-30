@@ -22,7 +22,7 @@ extension OwnerModel {
 
     var firstQuestion: SignInResult? {
         guard state.isSetUp, !state.pause.isPaused, !hasAnsweredAnAgent, let setup = setupStore?.find(), setup.isStarted,
-              let agent = agents.first(where: { $0.signIn == .active }) else {
+              let agent = agents.first(where: { $0.signIn == .active && $0.id != finishingAgent?.id }) else {
             return nil
         }
         return SignInResult(agent: agent, question: setup.question)

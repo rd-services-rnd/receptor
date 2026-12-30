@@ -5,6 +5,13 @@ extension Connection {
         guard path == .receptorAddress else { return nil }
         return try? ConnectionRef.parse(String(OAuthCrypto.sha256Hex(grant).prefix(32)))
     }
+
+    public func findHandover(ready: Set<ConnectionRef>, isActive: Bool) -> SignInHandover? {
+        guard let signedInAt else { return nil }
+        guard isActive else { return .ended }
+        guard let hostedRef, !ready.contains(hostedRef), lastUsedAt <= signedInAt else { return .collected }
+        return .heldByRelay
+    }
 }
 
 extension AuthServer {

@@ -9,20 +9,52 @@ struct ConnectStepsView: View {
     let app: ConnectApp
     let url: String
     let reconnectingId: String?
+    let isFinishing: Bool
+    let onClose: () -> Void
     let onAppear: () -> Void
     @State private var isAlreadyAdded: Bool
     @State private var isOnComputer = false
     @State private var hasLeft = false
 
-    init(app: ConnectApp, url: String, reconnectingId: String?, onAppear: @escaping () -> Void) {
+    init(
+        app: ConnectApp,
+        url: String,
+        reconnectingId: String?,
+        isFinishing: Bool,
+        onClose: @escaping () -> Void,
+        onAppear: @escaping () -> Void
+    ) {
         self.app = app
         self.url = url
         self.reconnectingId = reconnectingId
+        self.isFinishing = isFinishing
+        self.onClose = onClose
         self.onAppear = onAppear
         _isAlreadyAdded = State(initialValue: reconnectingId != nil)
     }
 
     var body: some View {
+        ZStack {
+            if isFinishing {
+                SignInFinishingView(onClose: onClose)
+            } else {
+                steps
+            }
+        }
+        .onAppear {
+            model.setPairingApp(app, reconnecting: reconnectingId)
+            onAppear()
+        }
+        .onDisappear { model.setPairingApp(nil) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { hasLeft = true }
+        }
+        .onChange(of: model.pendingSignIn == nil) { _, hasEnded in
+            if hasEnded { hasLeft = false }
+        }
+    }
+
+    private var steps: some View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
@@ -57,17 +89,6 @@ struct ConnectStepsView: View {
         }
         .receptorList(startsWith: .bareRow)
         .listActionsAtStandardText(isShown: addLink != nil) { actions }
-        .onAppear {
-            model.setPairingApp(app, reconnecting: reconnectingId)
-            onAppear()
-        }
-        .onDisappear { model.setPairingApp(nil) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { hasLeft = true }
-        }
-        .onChange(of: model.pendingSignIn == nil) { _, hasEnded in
-            if hasEnded { hasLeft = false }
-        }
     }
 
     private var addLink: ConnectLink? {
@@ -108,7 +129,7 @@ struct ConnectStepsView: View {
             }
         }
         if hosted.canPair {
-            if hasLeft || model.isFinishing(for: app) {
+            if hasLeft {
                 waitingRow
             }
         } else if hosted.isPaused {

@@ -8,12 +8,12 @@ import Testing
         pairedApp: ConnectApp? = nil,
         earlierSignInId: String? = nil
     ) -> ConnectWait.Progress {
-        ConnectWait(app: app, earlierSignInId: earlierSignInId)
+        ConnectWait(app: app, earlierSignInId: earlierSignInId, earlierApprovalId: nil)
             .decide(finished: FinishedSignIn(id: "s1", clientName: clientName, pairedApp: pairedApp))
     }
 
     @Test func thePageWaitsUntilASignInFinishes() {
-        #expect(ConnectWait(app: .claude, earlierSignInId: nil).decide(finished: nil) == .waiting)
+        #expect(ConnectWait(app: .claude, earlierSignInId: nil, earlierApprovalId: nil).decide(finished: nil) == .waiting)
     }
 
     @Test func thePageShowsTheSignInItWasPairedWith() {
@@ -30,6 +30,13 @@ import Testing
     @Test func thePageKeepsWaitingWhenAnotherAppConnects() {
         #expect(decide(waitingFor: .chatGpt, connected: "Claude") == .waiting)
         #expect(decide(waitingFor: .claude, connected: "Claude Code") == .waiting)
+    }
+
+    @Test func onlyAnApprovalMadeDuringTheWaitCounts() {
+        let wait = ConnectWait(app: .claude, earlierSignInId: nil, earlierApprovalId: "a1")
+        #expect(!wait.hasApproved(nil))
+        #expect(!wait.hasApproved("a1"))
+        #expect(wait.hasApproved("a2"))
     }
 
     @Test func aSignInFromBeforeTheWaitDoesntEndIt() {

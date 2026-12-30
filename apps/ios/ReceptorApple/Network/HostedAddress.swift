@@ -84,7 +84,8 @@ final class HostedAddress {
             recordFailure: AppLog.failureRecorder,
             socketHeaders: readSocketHeaders(),
             reconnect: .onDemand,
-            onStateChange: { state, change in stateSink.yield((state, change)) }
+            onStateChange: { state, change in stateSink.yield((state, change)) },
+            onConnectionReady: context.markConnectionReady
         )
         let driver = PushWakeDriver(
             machine: PushWakeMachine(isForeground: isForeground),

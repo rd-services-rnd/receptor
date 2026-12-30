@@ -92,6 +92,7 @@ extension OwnerModel {
             let agent = authority.findHostedConnection(ref)
             let signedOut = authority.signOut(ref)
             if let agent { onSignedOut?(agent.id) }
+            endSignInWaitIfUnfinished()
             guard let connection = signedOut else {
                 refresh()
                 return .applied

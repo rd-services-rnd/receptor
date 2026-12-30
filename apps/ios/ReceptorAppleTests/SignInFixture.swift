@@ -66,4 +66,15 @@ final class SignInFixture {
             resource: "https://phone.example/mcp"
         )
     }
+
+    func redeemThroughRelay(pending: PendingAuthorization) async throws -> ConnectionRef {
+        #expect(try await redeem(pending: pending, verifier: Self.verifier).status == 200)
+        model.checkSignInCompletion()
+        let id = try #require(model.approvedSignIn?.connectionId)
+        return try #require(model.oauthStore.findConnection(id: id)?.hostedRef)
+    }
+
+    func finish(pending: PendingAuthorization) async throws {
+        model.markConnectionReady(try await redeemThroughRelay(pending: pending))
+    }
 }

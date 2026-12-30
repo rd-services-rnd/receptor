@@ -234,8 +234,7 @@ struct SetupFlowTests {
         let signIn = SignInFixture(model: fixture.model)
         let pending = try await signIn.askToSignIn(client: signIn.registerClient())
         #expect(await approve(fixture, pending, turningOn: sharing ? question.ability : nil) == .proven)
-        #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
-        fixture.model.refresh()
+        try await signIn.finish(pending: pending)
         return try #require(fixture.model.approvedSignIn?.connectionId)
     }
 

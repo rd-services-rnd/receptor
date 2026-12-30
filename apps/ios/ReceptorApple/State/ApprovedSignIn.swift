@@ -8,8 +8,8 @@ struct ApprovedSignIn: Equatable {
     let approvedAtMs: Int64
     var question: SetupQuestion?
 
-    func isComplete(_ connection: Connection?) -> Bool {
-        connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil
+    func isFor(_ connection: Connection) -> Bool {
+        connection.id == connectionId && connection.grant == grant
     }
 }
 
@@ -32,9 +32,28 @@ extension OwnerModel {
             }
         }
         checkSignInCompletion()
-        if findCompletion(of: approval) == .unfinished {
-            unfinishedSignIn = approval.pendingId
-        }
+        endSignInWaitIfUnfinished()
+    }
+
+    func endSignInWaitIfUnfinished() {
+        guard let approval = approvedSignIn, redeemedSignIn != approval.pendingId,
+              findCompletion(of: approval) == .unfinished else { return }
+        unfinishedSignIn = approval.pendingId
+    }
+
+    func markConnectionReady(_ ref: ConnectionRef) {
+        guard authority?.findHostedConnection(ref) != nil else { return }
+        readyConnections.insert(ref)
+        checkSignInCompletion()
+    }
+
+    var finishingAgent: AgentSummary? {
+        openApproval.flatMap { findAgent($0.connectionId) }
+    }
+
+    private var openApproval: ApprovedSignIn? {
+        guard let approval = approvedSignIn, ![redeemedSignIn, unfinishedSignIn].contains(approval.pendingId) else { return nil }
+        return approval
     }
 
     var finishedSignIn: FinishedSignIn? {
@@ -49,13 +68,16 @@ extension OwnerModel {
     }
 
     func isFinishing(for app: ConnectApp) -> Bool {
-        guard let approval = approvedSignIn else { return false }
-        return approval.app == app && ![redeemedSignIn, unfinishedSignIn].contains(approval.pendingId)
+        openApproval?.app == app
     }
 
     private func findCompletion(of approval: ApprovedSignIn) -> SignInCompletion {
-        SignInCompletion.decide(
-            isSignedIn: approval.isComplete(oauthStore.findConnection(id: approval.connectionId)),
+        let connection = oauthStore.findConnection(id: approval.connectionId).flatMap { approval.isFor($0) ? $0 : nil }
+        return SignInCompletion.decide(
+            connection?.findHandover(
+                ready: readyConnections,
+                isActive: authority?.isSignedIn(connectionId: approval.connectionId) ?? false
+            ),
             approvedAtMs: approval.approvedAtMs,
             nowMs: clock.nowMs()
         )

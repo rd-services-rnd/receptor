@@ -55,7 +55,14 @@ struct ConnectView: View {
             case .signIn: AddressView(isConnecting: true, selected: wait?.app)
             case .allowSharing: SharingConsentView(isConnecting: true)
             case .steps(let app, let url):
-                ConnectStepsView(app: app, url: url, reconnectingId: reconnectingId, onAppear: endWaitIfFinished)
+                ConnectStepsView(
+                    app: app,
+                    url: url,
+                    reconnectingId: reconnectingId,
+                    isFinishing: isFinishing,
+                    onClose: leave,
+                    onAppear: endWaitIfFinished
+                )
             }
         }
     }
@@ -69,8 +76,17 @@ struct ConnectView: View {
         )
     }
 
+    private var isFinishing: Bool {
+        guard let wait, wait.hasApproved(model.approvedSignIn?.pendingId) else { return false }
+        return model.isFinishing(for: wait.app)
+    }
+
     private func startWaiting(for app: ConnectApp) {
-        wait = ConnectWait(app: app, earlierSignInId: model.redeemedSignIn)
+        wait = ConnectWait(
+            app: app,
+            earlierSignInId: model.redeemedSignIn,
+            earlierApprovalId: model.approvedSignIn?.pendingId
+        )
         model.chooseSetupApp(app)
     }
 
