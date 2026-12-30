@@ -4,9 +4,8 @@ public enum FullAccessAsk {
     }
 
     public static func build(agentName: String, isReadOnly: Bool, deviceNoun: String) -> String {
-        let ask = "Your \(deviceNoun) will ask for Full Access for Receptor."
-        return isReadOnly
-            ? "\(ask) \(agentName) stays on Read only and can’t change your events."
-            : "\(ask) \(agentName) gets only the access you allow in Receptor."
+        isReadOnly
+            ? "Your \(deviceNoun) will ask for Full Access, because reading needs it. \(agentName) can’t change anything."
+            : "Your \(deviceNoun) will ask for Full Access, because reading needs it. \(agentName) gets only what you allow here."
     }
 }

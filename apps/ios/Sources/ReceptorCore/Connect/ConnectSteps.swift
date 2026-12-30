@@ -3,7 +3,7 @@ public struct ConnectSteps: Equatable, Sendable {
     public let afterValue: [String]
 
     static let none = ConnectSteps(beforeValue: [], afterValue: [])
-    static let matchNumber = "When a number appears, return to Receptor and match it."
+    static let matchNumber = "When a number appears, go back to Receptor yourself and tap the same number."
 
     public init(beforeValue: [String], afterValue: [String]) {
         self.beforeValue = beforeValue

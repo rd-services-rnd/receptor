@@ -7,7 +7,6 @@ struct AskedAbilitySections: View {
     let isRefused: Bool
     @Binding var abilities: Set<IosAbility>
     @Binding var mode: ModeOption
-    @State private var isChoosingMode = false
 
     var body: some View {
         Section {
@@ -19,7 +18,7 @@ struct AskedAbilitySections: View {
                         symbolName: question.ability.symbolName,
                         title: question.ability.label,
                         detail: abilities.contains(question.ability)
-                            ? question.buildSharing(agentName: agentName, isReadOnly: mode == .readOnly)
+                            ? question.buildSharing(agentName: agentName)
                             : "Off for \(agentName)"
                     )
                 }
@@ -30,20 +29,28 @@ struct AskedAbilitySections: View {
                 FullAccessNote(abilities: abilities, agentName: agentName, isReadOnly: mode == .readOnly)
             }
         }
+        ChangeAccessSection(line: "Nothing else is shared. You can turn this off in Receptor at any time.", mode: $mode)
+    }
+}
+
+struct ChangeAccessSection: View {
+    let line: String
+    @Binding var mode: ModeOption
+    @State private var isChoosingMode = false
+
+    var body: some View {
         Section {
             if isChoosingMode {
                 ModeChoiceRows(selected: mode) { mode = $0 }
             } else {
-                IconRow(symbolName: mode.symbolName, title: mode.summary)
                 ChevronButton(action: { withAnimation { isChoosingMode = true } }) {
-                    Text("Change access")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
+                    IconRow(symbolName: mode.symbolName, title: mode.label)
                 }
+                .accessibilityHint("Changes what it can do")
                 .accessibilityIdentifier(ScreenIds.signInChangeAccess)
             }
         } footer: {
-            Text("Everything else stays off.")
+            Text(line)
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
         }

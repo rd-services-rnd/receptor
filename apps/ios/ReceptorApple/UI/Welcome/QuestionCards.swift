@@ -22,16 +22,24 @@ struct QuestionCards: View {
             .scrollPosition(id: $shownId, anchor: .center)
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
-            dots
+            pictures
         }
     }
 
-    private var dots: some View {
-        HStack(spacing: Dimens.labelGap) {
+    private var pictures: some View {
+        HStack(spacing: Dimens.itemGap) {
             ForEach(questions) { question in
-                Circle()
-                    .fill(question.id == shownId ? ReceptorPalette.text : ReceptorPalette.chevron)
-                    .frame(width: Dimens.pageDot, height: Dimens.pageDot)
+                Button { show(question) } label: {
+                    QuestionDrawing(scene: question.scene)
+                        .frame(width: Dimens.questionPicture)
+                        .clipShape(RoundedRectangle(cornerRadius: Dimens.codeRadius))
+                        .padding(Dimens.unit)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Dimens.codeRadius + Dimens.unit)
+                                .strokeBorder(question.id == shownId ? ReceptorPalette.text : .clear, lineWidth: Dimens.pictureEdge)
+                        }
+                }
+                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity)
@@ -45,13 +53,17 @@ struct QuestionCards: View {
             @unknown default: break
             }
         }
-        .accessibilityIdentifier(ScreenIds.welcomeDots)
+        .accessibilityIdentifier(ScreenIds.welcomePictures)
     }
 
     private func show(places: Int) {
         guard let next = SetupQuestion.find(places: places, from: shownId, in: questions) else {
             return
         }
-        withAnimation { shownId = next.id }
+        show(next)
+    }
+
+    private func show(_ question: SetupQuestion) {
+        withAnimation { shownId = question.id }
     }
 }

@@ -7,11 +7,6 @@ enum DeviceWord {
     }
 
     @MainActor
-    static var label: String {
-        isPad ? "iPad" : "Phone"
-    }
-
-    @MainActor
     static var isPad: Bool {
         UIDevice.current.userInterfaceIdiom == .pad
     }

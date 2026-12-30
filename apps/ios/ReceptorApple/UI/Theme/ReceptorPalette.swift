@@ -19,7 +19,7 @@ enum ReceptorPalette {
     static let danger = pair(light: 0xB3261E, dark: 0xFFB4AB)
     static let dangerBg = pair(light: 0xFCE4E1, dark: 0x5C1A14)
 
-    private static func pair(light: UInt32, dark: UInt32, system: UIColor? = nil) -> Color {
+    static func pair(light: UInt32, dark: UInt32, system: UIColor? = nil) -> Color {
         if let system {
             return Color(uiColor: system)
         }

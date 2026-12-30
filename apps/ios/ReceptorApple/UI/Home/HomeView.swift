@@ -66,7 +66,11 @@ struct HomeView: View {
             NotLinkedCard { open(.address) }
         }
         if !model.state.isSetUp {
-            SetupBanner(onContinue: actions.showWelcome)
+            SetupBanner(
+                progress: model.setupProgress,
+                onContinue: actions.continueSetup,
+                onPickQuestion: actions.showWelcome
+            )
         }
         if let ask = model.pendingAsk {
             RequestBanner(ask: ask, onReview: actions.showRequest)

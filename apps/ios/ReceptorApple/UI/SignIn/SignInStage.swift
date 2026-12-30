@@ -15,12 +15,8 @@ struct SignInResult: Hashable {
     let abilities: [IosAbility]
     let question: SetupQuestion?
 
-    var heading: String {
-        abilities.isEmpty ? "Let \(name) help you choose" : "Your first question"
-    }
-
     var askLabel: String {
-        abilities.isEmpty ? heading : asked?.askLabel ?? "Ask your first question"
+        abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
     }
 
     var askLine: String {
@@ -29,12 +25,6 @@ struct SignInResult: Hashable {
 
     private var asked: SetupQuestion? {
         SetupPrompt.findAnswerable(question, shared: abilities)
-    }
-
-    @MainActor var summary: String {
-        abilities.isEmpty
-            ? "It can’t see anything on this \(DeviceWord.noun) yet."
-            : "\(mode.label). It can use \(NameList.build(abilities.map(\.label)))."
     }
 
     var prompt: String {

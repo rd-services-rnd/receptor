@@ -15,8 +15,7 @@ struct ConnectView: View {
 
     var body: some View {
         content
-        .navigationTitle(Self.title)
-        .toolbarTitleDisplayMode(.inline)
+        .titledByHeading(Self.title)
         .navigationBarBackButtonHidden(canChangeApp)
         .toolbar {
             if canChangeApp {
@@ -102,13 +101,8 @@ struct ConnectView: View {
     private var chooser: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    ScreenHeading(title: "Which AI app do you use?")
-                    Text("We’ll show you how to add Receptor to it.")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text2)
-                }
-                .bareRow()
+                ScreenHeading(title: "Which AI app do you use?")
+                    .bareRow()
             }
             Section {
                 ForEach(ConnectApp.allCases) { app in

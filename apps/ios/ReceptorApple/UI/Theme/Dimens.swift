@@ -20,8 +20,8 @@ enum Dimens {
     static let groupRadius: CGFloat = 20
     static let codeRadius: CGFloat = 12
     static let fade: CGFloat = 24
-    static let questionCard: CGFloat = 240
-    static let pageDot: CGFloat = 8
+    static let questionPicture: CGFloat = 84
+    static let pictureEdge: CGFloat = 2
     static let hairline: CGFloat = 1
     static let bandWidth: CGFloat = 4
     static let bandHeight: CGFloat = 20

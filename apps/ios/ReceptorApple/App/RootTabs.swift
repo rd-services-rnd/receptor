@@ -157,7 +157,8 @@ struct RootTabs: View {
             showPermissionRequest: { permissionRequests.shownRequestId = $0 },
             showAbilities: { tab = .abilities },
             showActivity: { tab = .activity },
-            showWelcome: { isWelcomeDeferred = false }
+            showWelcome: { isWelcomeDeferred = false },
+            continueSetup: { address.returnToConnect(model.setupProgress.app) }
         )
     }
 

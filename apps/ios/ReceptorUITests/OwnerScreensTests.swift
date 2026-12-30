@@ -14,7 +14,7 @@ final class OwnerScreensTests: XCTestCase {
         tour.tap(ScreenIds.connectApp("claude"))
         tour.requireShown(ScreenIds.addressSignIn)
         tour.requireText("Sign in to connect Claude")
-        tour.requireText("What they read goes to the AI service you connect.")
+        tour.requireShown(ScreenIds.addressSharing)
         tour.snap("connect-sign-in")
         tour.tap(ScreenIds.connectBack)
         tour.requireShown(ScreenIds.connectApp("claude"))
@@ -31,7 +31,7 @@ final class OwnerScreensTests: XCTestCase {
             tour.snap("welcome-\(swipes + 1)")
             tour.tap(ScreenIds.welcomeStart)
             tour.leaveConnect()
-            tour.tap(ScreenIds.homeSetup)
+            tour.tap(ScreenIds.homePickQuestion)
         }
     }
 
@@ -53,8 +53,22 @@ final class OwnerScreensTests: XCTestCase {
         tour.openWelcome()
         tour.tap(ScreenIds.welcomeSignIn)
         tour.requireShown(ScreenIds.addressSignIn)
-        tour.requireText("What they read goes to the AI service you connect.")
+        tour.requireShown(ScreenIds.addressSharing)
         tour.snap("welcome-sign-in")
+    }
+
+    @MainActor
+    func testHomeKeepsTheQuestionAndContinuesAtSigningIn() {
+        let tour = ScreenTour.launch(self)
+        tour.openWelcome()
+        tour.tap(ScreenIds.welcomeStart)
+        tour.tap(ScreenIds.connectApp("claude"))
+        tour.leaveConnect()
+        tour.requireText("“What’s on my calendar this month?”")
+        tour.tap(ScreenIds.homeSetup)
+        tour.requireText("Sign in to connect Claude")
+        tour.snap("home-continue")
+        tour.leaveConnect()
     }
 
     @MainActor

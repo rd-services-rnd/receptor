@@ -27,20 +27,16 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Connect your app again" : "Connect \(label) again"
     }
 
-    public var alreadyAdded: String {
-        self == .other ? "Receptor is already in my app" : "Receptor is already in \(label)"
-    }
-
     public var waiting: String {
         self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
     }
 
     public var planNote: String? {
-        self == .chatGpt ? "Needs a ChatGPT Business, Enterprise or Edu plan." : nil
+        self == .chatGpt ? "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT’s website." : nil
     }
 
     public var intro: String? {
-        self == .chatGpt ? "You add Receptor on ChatGPT’s website. On a Business plan, only an admin or owner can do it." : nil
+        self == .chatGpt ? "On a Business plan, only an admin or owner can add Receptor." : nil
     }
 
     public func buildSteps() -> ConnectSteps {
@@ -51,7 +47,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                     "Open claude.ai/customize/connectors.",
                     "Choose Add, then Add custom connector, and paste this address:"
                 ],
-                afterValue: ["Choose Continue, then Add.", "Choose Connect.", ConnectSteps.matchNumber]
+                afterValue: ["Choose Continue, then Confirm and add.", "On the next page, choose Connect.", ConnectSteps.matchNumber]
             )
         case .chatGpt:
             ConnectSteps(
@@ -100,7 +96,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                 app: label,
                 page: "https://chatgpt.com/?q=",
                 prompt: prompt,
-                placeNote: "Ask in ChatGPT, on its website if the app doesn’t offer Receptor."
+                placeNote: "If ChatGPT’s app doesn’t offer Receptor, use its website."
             )
         case .claudeCode, .other: nil
         }

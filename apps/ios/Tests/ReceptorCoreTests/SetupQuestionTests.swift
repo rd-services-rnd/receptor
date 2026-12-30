@@ -11,6 +11,7 @@ import Testing
         #expect(SetupQuestion.all.map(\.startLabel) == ["Start with my calendar", "Start with photos", "Start with steps"])
         #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
+        #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])
         #expect(SetupQuestion.all.map(\.prompt) == [
             "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
             "Use Receptor to find recent photos of cats or dogs in my gallery.",
@@ -19,12 +20,11 @@ import Testing
     }
 
     @Test func eachQuestionSaysWhatItsAbilityLetsTheAppDo() {
-        #expect(SetupQuestion.all.map { $0.buildSharing(agentName: "Claude", isReadOnly: true) } == [
-            "Claude can read your calendars. It can’t change them.",
-            "Claude can look at the photos you allow. It can’t change them.",
-            "Claude can read your steps and motion data. It can’t change them.",
+        #expect(SetupQuestion.all.map { $0.buildSharing(agentName: "Claude") } == [
+            "Claude can read your calendars.",
+            "Claude can look at the photos you allow.",
+            "Claude can read your steps and motion data.",
         ])
-        #expect(SetupQuestion.all.first?.buildSharing(agentName: "Claude", isReadOnly: false) == "Claude can read your calendars.")
     }
 
     @Test func everyQuestionHasItsOwnStoredId() {
@@ -74,9 +74,9 @@ import Testing
             FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly, deviceNoun: "iPhone")
         }
         #expect(build(isReadOnly: true)
-            == "Your iPhone will ask for Full Access for Receptor. Claude stays on Read only and can’t change your events.")
+            == "Your iPhone will ask for Full Access, because reading needs it. Claude can’t change anything.")
         #expect(build(isReadOnly: false)
-            == "Your iPhone will ask for Full Access for Receptor. Claude gets only the access you allow in Receptor.")
+            == "Your iPhone will ask for Full Access, because reading needs it. Claude gets only what you allow here.")
     }
 }
 
