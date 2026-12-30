@@ -21,6 +21,7 @@ const CONTROL_BODY_MAX_BYTES = 8 * 1024;
 const BODY_MAX_BYTES: Partial<Record<ControlRoute, number>> = {
   "enrol": CONTROL_BODY_MAX_BYTES,
   "phone-push-token-put": CONTROL_BODY_MAX_BYTES,
+  "phone-activity-token-put": CONTROL_BODY_MAX_BYTES,
   "phone-addition": CONTROL_BODY_MAX_BYTES,
   "phone-addition-finish": 64 * 1024,
 };
@@ -85,12 +86,14 @@ async function control(req: Request, url: URL, env: Env, input: ControlInput): P
       const deleted = await phone(env, input.bearer.id).deletePhone(input.bearer.secret);
       return phoneChangeReply(deleted);
     }
+    case "phone-activity-token-put":
     case "phone-push-token-put": {
       const saved = await phone(env, input.bearer.id).savePushToken(input.bearer.secret, input.token);
       return phoneChangeReply(saved);
     }
+    case "phone-activity-token-delete":
     case "phone-push-token-delete": {
-      const cleared = await phone(env, input.bearer.id).clearPushToken(input.bearer.secret);
+      const cleared = await phone(env, input.bearer.id).clearPushToken(input.bearer.secret, input.kind === "phone-activity-token-delete");
       return phoneChangeReply(cleared);
     }
   }
