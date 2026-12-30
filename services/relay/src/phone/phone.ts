@@ -30,7 +30,7 @@ import { isJsonObject, ID_RE, parseBearer, randomHex, sha256Hex } from "../share
 import { parseDeviceName, buildPhoneSeen, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
 import type { ApnsSender } from "./apns.ts";
 import { PhoneWakeQueue, resolveApnsSender } from "./phone-wake.ts";
-import { parsePushTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
+import type { PushTokenRegistration } from "./push-token.ts";
 
 interface Auth {
   secretHash: string;
@@ -45,7 +45,6 @@ export class PhoneDO extends DurableObject<Env> {
   private readonly gateway: GatewaySockets;
   private readonly wakeQueue: PhoneWakeQueue;
   private readonly answerCheck: PhoneAnswerCheck;
-  private readonly apns: ApnsSender | null;
   private readonly billing: PhoneBilling;
   private readonly log: ConnectionLog;
   private readonly refusals: RelayRefusalStore;
@@ -65,9 +64,11 @@ export class PhoneDO extends DurableObject<Env> {
       findOwner: () => this.findOwner(), getOwnerStub: (accountId) => this.getOwnerStub(accountId), sendToPhone: (line) => this.sockets.send(line), cutOverLimit: (requestId) => this.gateway.cutOverLimit(requestId), nowMs,
       recordUnsentCall: (...call) => this.log.recordUnsentCall(...call),
     });
-    this.wakeQueue = new PhoneWakeQueue(ctx);
+    this.wakeQueue = new PhoneWakeQueue(ctx, {
+      storage: ctx.storage, apns: resolveApnsSender(env, nowMs, apnsSender), gateway: this.gateway, nowMs,
+      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => this.findPhoneId(),
+    });
     this.answerCheck = new PhoneAnswerCheck((frame) => this.sockets.send(frame, this.sockets.listOpen()));
-    this.apns = resolveApnsSender(env, nowMs, apnsSender);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -92,7 +93,7 @@ export class PhoneDO extends DurableObject<Env> {
     if (!await this.isEnrolled(secret)) return false;
     if (this.ctx.storage.kv.get(StorageKey.Retired)) return false;
     this.ctx.storage.kv.put(StorageKey.PushToken, token);
-    await this.wakeQueue.allowNextSilentPush(this.ctx.storage);
+    await this.wakeQueue.allowNextSilentPush();
     return true;
   }
 
@@ -103,14 +104,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   sendWakeAlert(requestId: string): Promise<void> {
-    return this.wakeQueue.sendAlert({ ...this.buildWakeEdges(), requestId });
-  }
-
-  private buildWakeEdges() {
-    return {
-      storage: this.ctx.storage, apns: this.apns, gateway: this.gateway, nowMs: this.nowMs,
-      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => this.findPhoneId(),
-    };
+    return this.wakeQueue.sendAlert(requestId);
   }
 
   private async findPhoneId(): Promise<string | null> {
@@ -282,7 +276,7 @@ export class PhoneDO extends DurableObject<Env> {
     await this.sendOwnerLink([pair[1]]);
     await this.revokes.resume(pair[1]);
     if (this.gateway.hasAwaitingWake()) {
-      await this.wakeQueue.allowNextSilentPush(this.ctx.storage);
+      await this.wakeQueue.allowNextSilentPush();
       this.gateway.notifyPhoneAwake();
     }
     await this.askForConnections();
@@ -324,7 +318,7 @@ export class PhoneDO extends DurableObject<Env> {
     const admission = await decideRequestAdmission(this.getOwnerStub(owner), parsePurpose(url.searchParams.get(GATEWAY_PURPOSE_PARAM)), this.nowMs());
     if (await this.findOwner() !== owner) return new Response(NOT_LINKED[1], { status: NOT_LINKED[0] });
     if (admission.kind === "admitted" && url.searchParams.has(GATEWAY_POLL_PARAM)) return this.gateway.accept(id, admission.purpose);
-    if (admission.kind === "admitted") return this.wakeQueue.openGatewaySocket({ ...this.buildWakeEdges(), id, purpose: admission.purpose });
+    if (admission.kind === "admitted") return this.wakeQueue.openGatewaySocket(id, admission.purpose);
     if (admission.kind === "over-limit") await this.billing.recordOverLimit(id, admission.purpose, admission.decision);
     return admission.reply;
   }
@@ -344,6 +338,11 @@ export class PhoneDO extends DurableObject<Env> {
     const forwarded = this.gateway.forwardReply(reply.frame, raw);
     if (forwarded.isFileLinkAnswered) await this.billing.recordFileLinkRequest();
     return this.billing.bill(forwarded.flushes);
+  }
+
+  async tellSignInCollected(): Promise<void> {
+    await this.askForConnections();
+    await this.wakeQueue.wakeSilently(randomHex(REQUEST_ID_BYTES));
   }
 
   async askForConnections(): Promise<void> {
@@ -419,17 +418,13 @@ export class PhoneDO extends DurableObject<Env> {
     if (await this.findOwner() !== accountId) return false;
     if (this.sockets.hasOpen()) return this.sockets.supportsNamedApprovals();
     const seen = parseStoredPhoneSeen(this.ctx.storage.kv.get(StorageKey.Seen));
-    return options?.allowWake === true && seen?.platform === "ios" && !!seen.deviceSets && !!seen.namedApprovals && this.canWake();
+    return options?.allowWake === true && seen?.platform === "ios" && !!seen.deviceSets && !!seen.namedApprovals && this.wakeQueue.canWake();
   }
 
   async supportsDeviceSets(accountId: string, options?: { allowWake: boolean }): Promise<boolean> {
     if (await this.findOwner() !== accountId) return false;
     if (this.sockets.hasOpen()) return this.sockets.listOpenWithSets().length > 0;
-    return options?.allowWake === true && this.canWake();
-  }
-
-  private canWake(): boolean {
-    return this.apns !== null && parsePushTokenRegistration(this.ctx.storage.kv.get(StorageKey.PushToken)) !== null;
+    return options?.allowWake === true && this.wakeQueue.canWake();
   }
 
   async findPhoneStatus(accountId: string, picker = false): Promise<PhoneStatus | null> {

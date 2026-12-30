@@ -28,14 +28,11 @@ interface WakeEdges {
   findPhoneId: () => Promise<string | null>;
 }
 
-export interface WakeDispatchInput {
-  storage: DurableObjectStorage;
+interface WakeDispatchInput {
   apns: ApnsSender;
-  gateway: GatewaySockets;
   phoneId: string;
-  requestId: string;
+  wakeId: string;
   kind: WakeKind;
-  nowMs: () => number;
   stillWaiting: () => boolean;
 }
 
@@ -60,7 +57,7 @@ function toAnsweredWakePush(result: ApnsSendResult, atMs: number): WakePushRecor
 export class PhoneWakeQueue {
   private chain: Promise<void> = Promise.resolve();
 
-  constructor(private readonly ctx: { waitUntil?: (promise: Promise<unknown>) => void }) {}
+  constructor(private readonly ctx: { waitUntil?: (promise: Promise<unknown>) => void }, private readonly edges: WakeEdges) {}
 
   private runSerialized<T>(fn: () => Promise<T>): Promise<T> {
     const next = this.chain.then(fn, fn);
@@ -68,11 +65,16 @@ export class PhoneWakeQueue {
     return next;
   }
 
-  async allowNextSilentPush(storage: DurableObjectStorage): Promise<void> {
-    await this.runSerialized(() => this.updateWakeState(storage, clearSilentDebounce));
+  canWake(): boolean {
+    return this.edges.apns !== null && parsePushTokenRegistration(this.edges.storage.kv.get(StorageKey.PushToken)) !== null;
   }
 
-  private async updateWakeState(storage: DurableObjectStorage, update: (state: PushWakeState) => PushWakeState): Promise<void> {
+  async allowNextSilentPush(): Promise<void> {
+    await this.runSerialized(() => this.updateWakeState(clearSilentDebounce));
+  }
+
+  private async updateWakeState(update: (state: PushWakeState) => PushWakeState): Promise<void> {
+    const { storage } = this.edges;
     const stored = await storage.get<unknown>(StorageKey.PushWake);
     if (stored !== undefined) await storage.put(StorageKey.PushWake, update(parseStoredPushWake(stored)));
   }
@@ -82,70 +84,75 @@ export class PhoneWakeQueue {
     if (typeof this.ctx.waitUntil === "function") this.ctx.waitUntil(task);
   }
 
-  async sendAlert(params: WakeEdges & { requestId: string }): Promise<void> {
-    if (params.hasPhoneSockets() || params.apns === null || !params.gateway.isAwaitingWake(params.requestId)) return;
-    const phoneId = await params.findPhoneId();
+  async sendAlert(requestId: string): Promise<void> {
+    const { apns, gateway, hasPhoneSockets, findPhoneId } = this.edges;
+    if (hasPhoneSockets() || apns === null || !gateway.isAwaitingWake(requestId)) return;
+    const phoneId = await findPhoneId();
     if (phoneId === null) return;
-    await this.dispatch({
-      storage: params.storage, apns: params.apns, gateway: params.gateway, phoneId, requestId: params.requestId,
-      kind: WakeKind.Alert, nowMs: params.nowMs,
-      stillWaiting: () => !params.hasPhoneSockets() && params.gateway.isAwaitingWake(params.requestId),
-    });
+    await this.dispatch({ apns, phoneId, wakeId: requestId, kind: WakeKind.Alert, stillWaiting: () => this.isRequestWaiting(requestId) });
   }
 
-  async openGatewaySocket(params: WakeEdges & { id: string; purpose: GatewayPurpose }): Promise<Response> {
-    if (params.hasPhoneSockets() || params.apns === null) return params.gateway.accept(params.id, params.purpose);
-    const token = parsePushTokenRegistration(await params.storage.get<unknown>(StorageKey.PushToken));
-    const phoneId = token === null ? null : await params.findPhoneId();
-    if (params.hasPhoneSockets() || token === null || phoneId === null) {
-      return params.gateway.accept(params.id, params.purpose);
-    }
-    const res = params.gateway.acceptAwaitingWake(params.id, params.purpose);
-    this.dispatchInBackground({
-      storage: params.storage, apns: params.apns, gateway: params.gateway, phoneId, requestId: params.id,
-      kind: WakeKind.Background, nowMs: params.nowMs,
-      stillWaiting: () => !params.hasPhoneSockets() && params.gateway.isAwaitingWake(params.id),
-    });
+  async wakeSilently(wakeId: string): Promise<void> {
+    const { apns, hasPhoneSockets, findPhoneId } = this.edges;
+    if (hasPhoneSockets() || apns === null) return;
+    const phoneId = await findPhoneId();
+    if (phoneId === null) return;
+    this.dispatchInBackground({ apns, phoneId, wakeId, kind: WakeKind.Background, stillWaiting: () => !hasPhoneSockets() });
+  }
+
+  async openGatewaySocket(id: string, purpose: GatewayPurpose): Promise<Response> {
+    const { storage, apns, gateway, hasPhoneSockets, findPhoneId } = this.edges;
+    if (hasPhoneSockets() || apns === null) return gateway.accept(id, purpose);
+    const token = parsePushTokenRegistration(await storage.get<unknown>(StorageKey.PushToken));
+    const phoneId = token === null ? null : await findPhoneId();
+    if (hasPhoneSockets() || token === null || phoneId === null) return gateway.accept(id, purpose);
+    const res = gateway.acceptAwaitingWake(id, purpose);
+    this.dispatchInBackground({ apns, phoneId, wakeId: id, kind: WakeKind.Background, stillWaiting: () => this.isRequestWaiting(id) });
     return res;
   }
 
+  private isRequestWaiting(requestId: string): boolean {
+    return !this.edges.hasPhoneSockets() && this.edges.gateway.isAwaitingWake(requestId);
+  }
+
   private async dispatch(input: WakeDispatchInput): Promise<void> {
+    const { storage, gateway, nowMs } = this.edges;
     const claim = await this.runSerialized(async () => {
       if (!input.stillWaiting()) return null;
-      const token = parsePushTokenRegistration(await input.storage.get<unknown>(StorageKey.PushToken));
+      const token = parsePushTokenRegistration(await storage.get<unknown>(StorageKey.PushToken));
       if (token === null) return null;
-      const wakeState = parseStoredPushWake(await input.storage.get<unknown>(StorageKey.PushWake));
-      const now = input.nowMs();
+      const wakeState = parseStoredPushWake(await storage.get<unknown>(StorageKey.PushWake));
+      const now = nowMs();
       if (!input.stillWaiting()) return null;
       const decision = decideWakePush(wakeState, input.kind, now);
-      input.gateway.recordWakePush(input.requestId, input.kind, buildWakePushRecord(OUTCOME_BY_DECISION[decision], now));
-      if (decision === WakePushDecision.Limited && input.kind === WakeKind.Background) input.gateway.refuseAwaitingWake(input.requestId);
+      gateway.recordWakePush(input.wakeId, input.kind, buildWakePushRecord(OUTCOME_BY_DECISION[decision], now));
+      if (decision === WakePushDecision.Limited && input.kind === WakeKind.Background) gateway.refuseAwaitingWake(input.wakeId);
       if (decision !== WakePushDecision.Send) return null;
-      await input.storage.put(StorageKey.PushWake, recordWakePushSent(wakeState, input.kind, now));
+      await storage.put(StorageKey.PushWake, recordWakePushSent(wakeState, input.kind, now));
       return { ...token, sentAtMs: now };
     });
     if (claim === null) return;
     const result = await input.apns.send({
       deviceToken: claim.apnsToken,
       apnsEnv: claim.apnsEnv,
-      wakeId: input.requestId,
+      wakeId: input.wakeId,
       wakeKind: input.kind,
       phoneId: input.phoneId,
       sentAtMs: claim.sentAtMs,
     });
-    input.gateway.recordWakePush(input.requestId, input.kind, toAnsweredWakePush(result, claim.sentAtMs));
+    gateway.recordWakePush(input.wakeId, input.kind, toAnsweredWakePush(result, claim.sentAtMs));
     if (result.kind === "throttled") {
-      await this.runSerialized(() => this.updateWakeState(input.storage, (state) => recordApnsThrottled(state, input.nowMs())));
-      if (input.kind === WakeKind.Background) input.gateway.refuseAllAwaitingWake();
+      await this.runSerialized(() => this.updateWakeState((state) => recordApnsThrottled(state, nowMs())));
+      if (input.kind === WakeKind.Background) gateway.refuseAllAwaitingWake();
       return;
     }
     if (result.kind !== "invalid-token") return;
     const isClaimRetired = await this.runSerialized(async () => {
-      const current = parsePushTokenRegistration(await input.storage.get<unknown>(StorageKey.PushToken));
+      const current = parsePushTokenRegistration(await storage.get<unknown>(StorageKey.PushToken));
       if (current !== null && (current.apnsToken !== claim.apnsToken || current.apnsEnv !== claim.apnsEnv)) return false;
-      await input.storage.delete([StorageKey.PushToken, StorageKey.PushWake]);
+      await storage.delete([StorageKey.PushToken, StorageKey.PushWake]);
       return true;
     });
-    if (isClaimRetired) input.gateway.closeAllAwaitingWake(GatewayClose.PhoneOffline, "offline");
+    if (isClaimRetired) gateway.closeAllAwaitingWake(GatewayClose.PhoneOffline, "offline");
   }
 }
