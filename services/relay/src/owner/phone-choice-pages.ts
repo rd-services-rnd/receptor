@@ -35,12 +35,7 @@ function buildAccountLead(accountLabel: string | null): string {
 }
 
 export function buildEnrolPageForAskingApp(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
-  return phones.length < ACCOUNT_PHONES_MAX ? buildLinkOnlyPage(action, accountLabel) : buildReplaceOnlyPage(action, phones);
-}
-
-function buildLinkOnlyPage(action: string, accountLabel: string | null): Response {
-  return buildAuthPage(200, "Link this phone", `<h1>Link this phone</h1>${buildAccountLead(accountLabel)}
-<form method="post" action="${escapeHtml(action)}">${buildChoiceFields([])}<div class="actions"><button class="btn primary" type="submit">Link this phone to your account</button></div></form>`);
+  return phones.length < ACCOUNT_PHONES_MAX ? buildEnrolFormPage(action, accountLabel, []) : buildReplaceOnlyPage(action, phones);
 }
 
 function buildReplaceOnlyPage(action: string, phones: PhoneLabel[]): Response {
@@ -52,8 +47,8 @@ ${phones.map((phone) => buildReplaceChoice(phone, " required")).join("\n")}
 }
 
 export function buildEnrolFormPage(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
-  return buildAuthPage(200, "Add this phone", `<h1>Add this phone</h1>${buildAccountLead(accountLabel)}
-<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Add this phone</button></div></form>`);
+  return buildAuthPage(200, "Link this phone", `<h1>Link this phone</h1>${buildAccountLead(accountLabel)}
+<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`);
 }
 
 export function buildLinkFormPage(phones: PhoneLabel[]): Response {

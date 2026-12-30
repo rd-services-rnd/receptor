@@ -37,7 +37,7 @@ test("an app that asks add or replace itself gets a page that only links the pho
   const { challenge, verifier } = buildVerifier();
   const html = await readPage(env, challenge + JOINS);
   assert.match(html, /<h1>Link this phone<\/h1><p class="lead">It will be linked to owner@example\.com\.<\/p>/);
-  assert.match(html, /<input type="hidden" name="link" value="new">.*Link this phone to your account<\/button>/);
+  assert.match(html, /<input type="hidden" name="link" value="new">.*Link<\/button>/);
   assert.doesNotMatch(html, /Replace|type="radio"/);
   assert.ok(html.includes(`action="/enrol?challenge=${challenge}&amp;joinsAgents=true"`));
   const grant = await readGrant(await press(env, challenge + JOINS, "new"));
@@ -76,7 +76,7 @@ for (const query of ["", "&joinsAgents=false", "&joinsAgents=", "&joinsAgents=1"
     const { env } = buildEnrolWorld();
     const first = await enrolPhone(env);
     const html = await readPage(env, buildVerifier().challenge + query);
-    assert.match(html, /<h1>Add this phone<\/h1>/);
+    assert.match(html, /<h1>Link this phone<\/h1>/);
     assert.match(html, /<input type="radio" name="link" value="new" required>/);
     assert.ok(html.includes(`<input type="radio" name="link" value="${first}">`));
   });
