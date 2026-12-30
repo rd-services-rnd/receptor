@@ -35,7 +35,7 @@
     <string name="connect_finish_open">Open browser</string>
     <string name="connect_finish_elsewhere">Go back to where you started</string>
     <string name="connect_not_collected">%1$s didn\'t finish connecting</string>
-    <string name="connect_not_collected_line">%1$s didn\'t pick up your approval in time. Nothing was shared.</string>
+    <string name="connect_not_collected_line">%1$s didn\'t pick up your approval in time.</string>
     <string name="connect_try_computer">Use a computer instead</string>
     <string name="connect_open_on_computer">On your computer, open %1$s.</string>
     <string name="connect_approved">You approved %1$s</string>

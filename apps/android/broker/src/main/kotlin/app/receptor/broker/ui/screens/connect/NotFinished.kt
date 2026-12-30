@@ -29,7 +29,10 @@ internal fun NotCollected(agent: String, isOnThisPhone: Boolean, tryAgain: (Bool
     DecisionPage(stringResource(R.string.connect_not_collected, agent), onUp, actions = {
         FilledButton(stringResource(KitR.string.common_try_again), { tryAgain(!isOnThisPhone) }, Modifier.fillMaxWidth())
         if (isOnThisPhone) QuietButton(stringResource(R.string.connect_try_computer), { tryAgain(true) }, edge = QuietEdge.START)
-    }) { Para(stringResource(R.string.connect_not_collected_line, agent)) }
+    }) {
+        Para(stringResource(R.string.connect_not_collected_line, agent))
+        Para(stringResource(R.string.connect_nothing_shared))
+    }
 
 private val browser: Intent get() =
     Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
