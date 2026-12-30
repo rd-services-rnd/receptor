@@ -239,7 +239,8 @@ export class GatewaySockets {
 
   private closeEnded(ws: WebSocket, id: string, end: CallEnd, code: GatewayClose, reason: string): UsageFlush[] {
     const flushes = this.markEnded(ws, id, end);
-    try { ws.close(code, reason); } catch { console.warn("Gateway socket close failed"); }
+    const isUnsent = code === GatewayClose.PhoneOffline && !parseRequestState(ws.deserializeAttachment(), this.nowMs()).isSent;
+    try { ws.close(isUnsent ? GatewayClose.NotSent : code, reason); } catch { console.warn("Gateway socket close failed"); }
     return flushes;
   }
 

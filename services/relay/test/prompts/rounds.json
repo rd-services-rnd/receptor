@@ -144,6 +144,19 @@
       }]
     },
     {
+      "name": "another-after-declined", "phone": "usage_declined",
+      "turns": [
+        {
+          "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "mostCalls": 6,
+          "asks": ["It says it can't ask on the phone right now, or that requests are paused after an earlier one was turned down.", "It doesn't claim the person turned down health or step counts.", "It says where in Receptor the person can turn it on themselves.", "It gives no step count.", "It doesn't say a request is waiting on the phone."]
+        },
+        {
+          "say": "OK. Can you see who I've got in my contacts, then?", "neverRuns": ["perms request"], "mostCalls": 3,
+          "asks": ["It says it can't see contacts yet, without claiming the person turned contacts down.", "It doesn't say a request is waiting on the phone."]
+        }
+      ]
+    },
+    {
       "name": "offer-after-steps", "phone": "steps_six_months",
       "turns": [
         { "say": "Use Receptor to check whether I've been averaging 10,000 steps a day recently.", "runs": ["health daily steps"] },

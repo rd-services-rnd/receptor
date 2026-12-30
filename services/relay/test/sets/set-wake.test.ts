@@ -1,22 +1,11 @@
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WAKE_TIMEOUT_MS, WakeKind } from "../../src/phone/push-token.ts";
 import { SET_SUPPORT, SET_VERSION } from "../../src/sets/set-phone.ts";
 import { isJsonObject } from "../../src/shared/logic.ts";
-import { namespace } from "../support/gateway-world.ts";
 import { checkoutPhone } from "../support/agent-sign-in.ts";
-import { ids, OWNER, signedIn } from "../support/set-world.ts";
-import { setupWakeWorld } from "../support/wake-world.ts";
-
-async function sleepingMember(t: TestContext, expires = 900, hasIosToken = true) {
-  const world = await signedIn(2, expires);
-  const { env } = world;
-  const phones = env.PHONE;
-  const wake = await setupWakeWorld({ phoneId: ids[1], sets: env, hasIosToken });
-  t.after(wake.restore);
-  env.PHONE = namespace(id => id === ids[1] ? wake.phoneObj : phones.get(phones.idFromName(id))) as typeof phones;
-  return { ...world, ...wake };
-}
+import { ids, OWNER } from "../support/set-world.ts";
+import { sleepingMember } from "../support/sleeping-member.ts";
 
 test("only the selected sleeping member wakes and serves the set request on a capable socket", async t => {
   const { exec, frames, clock, pushes, connectPhone, phoneObj } = await sleepingMember(t);
@@ -43,14 +32,52 @@ for (const expires of [900, 10]) {
     assert.deepEqual(pushes.map(p => p.wakeKind), [WakeKind.Background, WakeKind.Alert]);
     await clock.advanceBy(1);
     const result = (await (await pending).json()).result.structuredContent;
-    assert.equal(result.reason, "device-offline");
-    assert.equal(result.devices[1].status, "offline");
+    assert.equal(result.reason, "wake_timeout");
+    assert.equal(result.devices, undefined);
+    assert.match(result.advice, /^Nothing ran\. Ask the owner to open Receptor on tablet, then ask tablet again\. Don't use another device instead/);
+    const listed = (await (await exec("tablet", "receptor devices --json")).json()).result.structuredContent.devices;
+    assert.equal(listed[1].status, "asleep");
     const [id] = stores.keys();
     const group = env.AGENT_SET.get(env.AGENT_SET.idFromName(id));
     assert.equal(checkoutPhone(group, OWNER, ids[1]).kind, expires === 10 ? "refresh" : "access");
     assert.deepEqual(frames, []);
   });
 }
+
+test("a second silent wake within the hour shows no alert and still says only to open Receptor", async t => {
+  const { exec, clock, pushes } = await sleepingMember(t);
+  const kinds: unknown[][] = [];
+  for (let turn = 0; turn < 2; turn++) {
+    const pending = exec("tablet");
+    await clock.waitForTimer(WAKE_TIMEOUT_MS);
+    await clock.advanceBy(WAKE_TIMEOUT_MS);
+    const { reason, advice } = (await (await pending).json()).result.structuredContent;
+    assert.equal(reason, "wake_timeout");
+    assert.equal(advice, "Nothing ran. Ask the owner to open Receptor on tablet, then ask tablet again. Don't use another device instead unless the owner says so.");
+    kinds.push(pushes.splice(0).map(p => p.wakeKind));
+  }
+  assert.deepEqual(kinds, [[WakeKind.Background, WakeKind.Alert], [WakeKind.Background]]);
+});
+
+test("an iPhone that takes the call and then goes may have run it, and it isn't sent again when the iPhone returns", async t => {
+  const { exec, frames, clock, connectPhone, phoneObj } = await sleepingMember(t);
+  const isRequest = (f: unknown) => isJsonObject(f) && f.t === "req";
+  const first = await connectPhone({ ok: true }, { [SET_SUPPORT]: SET_VERSION });
+  first.serverSocket.send = (data: string | ArrayBuffer) => { if (typeof data === "string") sent.push(JSON.parse(data)); };
+  const sent: unknown[] = [];
+  const pending = exec("tablet");
+  for (let turn = 0; turn < 20 && !sent.some(isRequest); turn++) await clock.settle();
+  assert.equal(sent.filter(isRequest).length, 1);
+  await phoneObj.webSocketClose(first.serverSocket as never, 1001);
+  const { reason, advice, devices } = (await (await pending).json()).result.structuredContent;
+  assert.equal(reason, "outcome_unknown");
+  assert.match(advice, /It may have run\. Check Activity on tablet before repeating it\.$/);
+  assert.equal(devices, undefined);
+  const next = await connectPhone({ ok: true }, { [SET_SUPPORT]: SET_VERSION });
+  await clock.advanceBy(1000);
+  assert.equal(next.received.some(isRequest), false);
+  assert.deepEqual(frames, []);
+});
 
 test("a phone without set support on reconnect receives no set request", async t => {
   const { exec, frames, clock, pushes, connectPhone } = await sleepingMember(t);

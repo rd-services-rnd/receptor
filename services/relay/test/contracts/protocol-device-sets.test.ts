@@ -19,13 +19,14 @@ test("the relay adds one required free-text handle to each phone tool", () => {
   }
 });
 
-test("only the relay lists devices and its unavailable errors share exit 69", () => {
+test("only the relay lists devices, and each reason a phone didn't answer has the pinned exit code", async () => {
+  const { UNANSWERED_EXITS } = await import("../../src/sets/set-devices.ts");
   const commands = contract("commands").commands.filter(({ runsIn }) => runsIn === "relay");
   assert.deepEqual(commands, [{ name: "devices", tier: "METADATA", asks: false, platforms: ["relay"], runsIn: "relay", flags: { json: false } }]);
   const exits = contract("exit-codes");
   const { failures } = contract("device-sets");
-  assert.deepEqual(Object.keys(failures), ["device-offline", "device-signed-out", "wake_timeout", "over_limit"]);
-  for (const reason of Object.keys(failures)) assert.equal(exits[failures[reason]], 69);
+  assert.deepEqual(Object.keys(failures), ["device-offline", "device-signed-out", "wake_timeout", "outcome_unknown", "over_limit"]);
+  for (const [reason, exit] of Object.entries({ ...UNANSWERED_EXITS, over_limit: 69 })) assert.equal(exits[failures[reason]], exit, reason);
 });
 
 test("approval delivery uses the pinned request, time limits and refusal names", async () => {

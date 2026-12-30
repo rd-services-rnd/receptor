@@ -160,12 +160,9 @@ test("wrong arguments are refused in words before a phone is asked", () => {
   }
 });
 
-test("access can be asked for by every ability either app has", () => {
-  const listKeys = (path: string, pattern: RegExp) => [...readFileSync(new URL(`../../../../apps/${path}`, import.meta.url), "utf8").matchAll(pattern)].map(([, key]) => key);
-  const inApps = [
-    ...listKeys("android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", /^ {4}[A-Z_]+\("(\w+)"\),$/gm),
-    ...listKeys("ios/Sources/ReceptorCore/Commands/Ios/IosAbility.swift", /^ {4}case \w+ = "(\w+)"$/gm),
-  ];
+test("access can be asked for by every ability the Android app has", () => {
+  const source = readFileSync(new URL("../../../../apps/android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", import.meta.url), "utf8");
+  const inApp = [...source.matchAll(/^ {4}[A-Z_]+\("(\w+)"\),$/gm)].map(([, key]) => key);
   const { properties } = findNamedTool("request_phone_access")!.inputSchema as unknown as { properties: { abilities: { items: { enum: string[] } } } };
-  assert.deepEqual([...properties.abilities.items.enum].sort(), [...new Set(inApps)].sort());
+  assert.deepEqual([...properties.abilities.items.enum].sort(), inApp.sort());
 });

@@ -23,7 +23,7 @@ The phone always opens the connection, so nothing on the internet can reach it e
 
 An iPhone registers its notification token with `PUT /v1/phone/push-token` and can register a separate Live Activity start token with `PUT /v1/phone/activity-token`. Both use the phone bearer. Use `DELETE` on the same path to remove either token. Removing the phone clears both.
 
-With a start token, waiting calls share one Live Activity start. If the phone stays asleep the relay sends an alert after eight seconds. If Apple refuses the token, the relay drops it and tries a silent push. Other start failures bring the alert forward. After 20 starts in an hour, or for 15 minutes after Apple throttles starts, the relay uses the same path as phones without a start token: a silent push followed by an alert after six seconds. Alerts are limited to one an hour. File links only use silent pushes.
+With a start token, waiting calls share one Live Activity start. If the phone stays asleep the relay sends an alert after eight seconds. If Apple refuses the token, the relay drops it and tries a silent push. Other start failures bring the alert forward. After 20 starts in an hour, or for 15 minutes after Apple throttles starts, the relay uses the same path as phones without a start token: a silent push followed by an alert after six seconds. Alerts are limited to one an hour. File links only use silent pushes. When an AI app collects its sign-in and the iPhone isn't connected, the relay sends one silent push so the phone can connect and hear `connection_ready`.
 
 The relay sets the Live Activity’s `stale-date` to the call deadline. In testing on iOS 27, the card kept its initial text for 120 seconds even though the call timed out after 20 seconds.
 

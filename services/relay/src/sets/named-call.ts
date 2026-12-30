@@ -1,7 +1,6 @@
 import { buildToolRequest, type PhoneToolCall } from "../tools/tool-request.ts";
 import { followWithPicture } from "../tools/picture-reply.ts";
 import { replaceUnknownCommand } from "../tools/older-phone-reply.ts";
-import { toReasonText } from "../approval/approval-reason.ts";
 import type { Devices } from "./set-devices.ts";
 import { type NamedCall, result, toolError } from "./set-protocol.ts";
 
@@ -20,8 +19,9 @@ export async function serveNamedCall(named: NamedCall, headers: Headers, listDev
   const reply = await send(request.call);
   const { picture } = request;
   if (reply === null) return reply;
-  if (tool.run.kind === "command" && tool.run.mayNeedUpdate) {
-    return replaceUnknownCommand(reply, tool.run.command, () => toolError(call, toReasonText("update_needed", device ?? "")));
+  if (tool.run.kind === "command" && tool.run.whenMissing !== undefined) {
+    const { command, whenMissing } = tool.run;
+    return replaceUnknownCommand(reply, command, () => toolError(call, whenMissing));
   }
   if (picture === null) return reply;
   return followWithPicture(reply, async (path) =>

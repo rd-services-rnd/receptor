@@ -10,6 +10,7 @@ import type { ApprovalFlow, FreshSecrets } from "./approval-flow.ts";
 import { APPROVAL_HEADER, RECEIPT_TIMEOUT_MS } from "./approval-reason.ts";
 import type { PhoneAnswer } from "./phone-answer.ts";
 import { parsePhoneReply } from "./phone-reply.ts";
+import { dropSignInStart } from "./sign-in-start.ts";
 
 export interface ApprovalNotice {
   connectionRef?: string;
@@ -26,6 +27,7 @@ export interface PhoneAsker {
 
 export async function buildPhoneQuery(kept: string, { nonce, verifier }: FreshSecrets, origin: string): Promise<string> {
   const query = new URLSearchParams(kept);
+  dropSignInStart(query);
   query.set("code_challenge", await buildPkceChallenge(verifier));
   query.set("state", nonce);
   query.set("resource", origin + MCP_PATH);

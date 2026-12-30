@@ -7,7 +7,7 @@ The [command list on the website](https://docs.receptor.sh) is also made from `c
 | File | What it pins | Android tests that check it | Relay test that checks it |
 | --- | --- | --- | --- |
 | `relay-mcp-tools.json` | The two tools for sets of several devices. Each requires an explicit handle, and its description is pinned too. | none | `protocol-device-sets.test.ts`, `set-routing.test.ts` |
-| `device-sets.json` | Device listing, failures, cross-device reads, file transfers and the phone's approval reply in JSON. | `DeviceSetTest`, `ProtocolApprovalReplyTest` (core) | `protocol-device-sets.test.ts` |
+| `device-sets.json` | Device listing (an iPhone that a push can wake is `asleep`, not `offline`), failures and the field with their advice, cross-device reads, file transfers and the phone's approval reply in JSON. | `DeviceSetTest`, `ProtocolApprovalReplyTest` (core) | `protocol-device-sets.test.ts` |
 | `mcp-skills.json` | MCP skills extension, methods, media type and guide topic URIs. | `McpServerTest` (core), `ModuleGuidesTest` (broker) | none |
 | `mcp-tools.json` | The phone's MCP tool list, exactly `exec` and `view`: titles, input schemas and annotations. Descriptions and the prose inside a schema are not pinned. | `ProtocolToolNamesTest` (core), `ProtocolToolSchemasTest` (server) | none |
 | `exit-codes.json` | Each exit code the broker returns (`Exit`), by name and number. The `receptor` command's own codes, such as 137 for a killed job, are not pinned yet. | `ProtocolExitCodesTest` (core) | none |
@@ -45,6 +45,8 @@ On Android, `loc fix` and `loc last` use precise location while in use. Without 
 `phone-agents.json` is for a phone that is linked to an account where Claude or ChatGPT is already connected.
 
 Before that, an app that can do the three steps below sends `joinsAgents: true` when it enrols. If the phone it replaces was the only one an AI app used, that connection then waits for `waitSeconds` with no phones and can reach nothing. Without the field the connection ends at once, as it does for every older app. An older relay ignores the field.
+
+Such an app also opens the sign-in page with the pinned `page.query`, because it asks "add or replace" itself, for one AI app at a time. The page then only links the phone. If the account has no room, the page asks which phone to replace and says that this affects every connected app. Without it the page shows every choice, as it does for older apps. An older relay ignores it.
 
 1. **List.** Match an app by `appHost`, never by `appName`, because an app chooses its own name. `signed_in` with no phones means the app is waiting for a phone. `signed_out` means the app has to connect again. `mayBeReplaced` is only a hint for the order of a list: the phone is the same kind as this one, isn't connected and hasn't been seen since this one was set up. A phone that is asleep looks the same, so the owner always chooses.
 2. **Start**, only when the owner taps Add or Replace. `replaces` is the `device` of the phone to replace. The phone opens `authorizeQuery` as its own request, in the same place and with the same checks as one that arrives at `/authorize`, except that there is no number to match. The phone decides that because it made the request itself. Nothing in a reply, a frame or a header can say so. Before opening the request, check that the host of `redirect_uri` is the `appHost` the owner tapped, and stop if it isn't. The rule about the number covers that one request only. A start needs the phone connected, and answers `try_later` when it isn't.

@@ -13,11 +13,11 @@ export type ControlRoute =
   | "phone"
   | "phone-delete"
   | "phone-link-code"
+  | "phone-activity-token-put"
+  | "phone-activity-token-delete"
   | "phone-agents"
   | "phone-addition"
   | "phone-addition-finish"
-  | "phone-activity-token-put"
-  | "phone-activity-token-delete"
   | "phone-push-token-put"
   | "phone-push-token-delete"
   | "updates-feed"
@@ -33,11 +33,11 @@ export type ControlInput =
   | { kind: "phone"; id: string }
   | { kind: "phone-delete"; bearer: PhoneBearer }
   | { kind: "phone-link-code"; bearer: PhoneBearer }
+  | { kind: "phone-activity-token-put"; bearer: PhoneBearer; token: ActivityTokenRegistration }
+  | { kind: "phone-activity-token-delete"; bearer: PhoneBearer }
   | { kind: "phone-agents"; bearer: PhoneBearer }
   | { kind: "phone-addition"; bearer: PhoneBearer; agentId: string; device: string | null }
   | { kind: "phone-addition-finish"; bearer: PhoneBearer; agentId: string; answer: AdditionAnswer }
-  | { kind: "phone-activity-token-put"; bearer: PhoneBearer; token: ActivityTokenRegistration }
-  | { kind: "phone-activity-token-delete"; bearer: PhoneBearer }
   | { kind: "phone-push-token-put"; bearer: PhoneBearer; token: PushTokenRegistration }
   | { kind: "phone-push-token-delete"; bearer: PhoneBearer }
   | { kind: "updates-feed"; bearer: PhoneBearer }
@@ -52,11 +52,11 @@ export function parseControlRoute(path: string, method: string): ControlRoute {
   if (path === "/v1/enrol" && method === "POST") return "enrol";
   if (path === "/v1/phone" && method === "DELETE") return "phone-delete";
   if (path === "/v1/phone/link-code" && method === "POST") return "phone-link-code";
+  if (path === ACTIVITY_TOKEN_PATH && method === "PUT") return "phone-activity-token-put";
+  if (path === ACTIVITY_TOKEN_PATH && method === "DELETE") return "phone-activity-token-delete";
   if (path === PHONE_AGENTS_PATH && method === "GET") return "phone-agents";
   if (method === "POST" && findAdditionAgent(path) !== null) return "phone-addition";
   if (method === "POST" && findFinishedAdditionAgent(path) !== null) return "phone-addition-finish";
-  if (path === ACTIVITY_TOKEN_PATH && method === "PUT") return "phone-activity-token-put";
-  if (path === ACTIVITY_TOKEN_PATH && method === "DELETE") return "phone-activity-token-delete";
   if (path === PUSH_TOKEN_PATH && method === "PUT") return "phone-push-token-put";
   if (path === PUSH_TOKEN_PATH && method === "DELETE") return "phone-push-token-delete";
   if (path === "/v1/phone") return "phone";
@@ -96,8 +96,8 @@ export function parseControlInput(route: ControlRoute, path: string, authorizati
     case "phone": return { kind: route, id: bearer.id };
     case "phone-delete":
     case "phone-link-code":
-    case "phone-agents":
     case "phone-activity-token-delete":
+    case "phone-agents":
     case "phone-push-token-delete":
     case "updates-feed": return { kind: route, bearer };
     case "phone-activity-token-put": {

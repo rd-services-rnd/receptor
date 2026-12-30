@@ -10,19 +10,23 @@ data class SharedItem(val id: String, val name: String, val isFolder: Boolean, v
 
     fun isSharedWith(connectionId: String): Boolean = connectionId in connectionIds
 
-    fun buildAuditDetail(scope: String): String = scope + AUDIT_SEPARATOR + name.replace(AUDIT_SEPARATOR, " ")
+    fun buildAuditDetail(scope: String): String = scope + AUDIT_SEPARATOR + name.replace(AUDIT_SEPARATOR, " ") + if (isFolder) FOLDER_MARK else ""
 
     companion object {
         const val ROOT = "shared"
         const val PHONE_SCOPE = "This phone"
         private const val AUDIT_SEPARATOR = ": "
+        private const val FOLDER_MARK = "/"
 
-        fun parseAuditDetail(detail: String): SharedItemChange =
-            SharedItemChange(scope = detail.substringBeforeLast(AUDIT_SEPARATOR, ""), itemName = detail.substringAfterLast(AUDIT_SEPARATOR))
+        fun parseAuditDetail(detail: String): SharedItemChange = SharedItemChange(
+            scope = detail.substringBeforeLast(AUDIT_SEPARATOR, ""),
+            itemName = detail.substringAfterLast(AUDIT_SEPARATOR).removeSuffix(FOLDER_MARK),
+            isFolder = detail.endsWith(FOLDER_MARK),
+        )
     }
 }
 
-data class SharedItemChange(val scope: String, val itemName: String)
+data class SharedItemChange(val scope: String, val itemName: String, val isFolder: Boolean)
 
 @Serializable
 data class SharedPhoto(val id: String, val uri: String, val width: Int, val height: Int, val takenAtMs: Long? = null)
