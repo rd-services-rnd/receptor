@@ -7,7 +7,11 @@ import receptor.core.findTrueOrFalse
 import receptor.core.findWholeNumber
 
 data class ConnectedAgent(val id: String, val appHost: String, val isSignedIn: Boolean, val phones: List<ConnectedPhone>) {
-    val others: List<ConnectedPhone> get() = phones.filterNot { it.isThisPhone }.sortedByDescending { it.mayBeReplaced }
+    val others: List<ConnectedPhone> get() {
+        val others = phones.filterNot { it.isThisPhone }.sortedByDescending { it.mayBeReplaced }
+        val repeated = others.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
+        return others.map { if (it.name in repeated) it.copy(name = "${it.name} (${it.device})") else it }
+    }
 
     val hasThisPhone: Boolean get() = phones.any { it.isThisPhone && !it.isSignedOut }
 

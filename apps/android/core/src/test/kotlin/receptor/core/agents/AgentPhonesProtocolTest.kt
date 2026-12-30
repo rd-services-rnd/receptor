@@ -29,6 +29,10 @@ class AgentPhonesProtocolTest {
         assertEquals(finish.getPath(), AgentPhonesCalls.toFinishPath("{id}"))
     }
 
+    @Test fun `the word that says this app can join a connected app is the agreed one`() {
+        assertEquals(file.getValue("enrol").jsonObject.getValue("field").jsonPrimitive.content, AgentPhonesCalls.JOINS_AGENTS)
+    }
+
     @Test fun `every refusal in the agreed file is known, and no other`() {
         assertEquals(file.getValue("refusalStatuses").jsonObject.keys, AgentPhonesRefusal.entries.map { it.wire }.toSet())
         assertEquals(finish.getValue("refusalsThatKeepTheTicket").toTexts().toSet(), AgentPhonesRefusal.entries.filter { it.keepsTicket }.map { it.wire }.toSet())

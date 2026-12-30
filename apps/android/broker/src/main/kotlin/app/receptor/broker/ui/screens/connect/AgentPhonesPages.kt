@@ -126,11 +126,7 @@ internal fun WhichPhone(agent: ConnectedAgent, actions: AgentPhonesActions, onCa
         QuietButton(stringResource(R.string.agent_phones_review), actions.onOpenAgents, edge = QuietEdge.START)
     }) {
         Progress(actions)
-        val repeated = agent.others.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
-        Choices(actions, agent.others.map { phone ->
-            val name = if (phone.name in repeated) "${phone.name} (${phone.device})" else phone.name
-            PhoneChoice(name, toLastSeen(context, phone)) { actions.onAdd(agent, phone) }
-        })
+        Choices(actions, agent.others.map { phone -> PhoneChoice(phone.name, toLastSeen(context, phone)) { actions.onAdd(agent, phone) } })
     }
 }
 

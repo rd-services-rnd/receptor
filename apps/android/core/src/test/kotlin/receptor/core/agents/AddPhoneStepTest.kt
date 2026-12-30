@@ -54,6 +54,11 @@ class AddPhoneStepTest {
         assertEquals(AddPhoneStep.SeveralPhones(claude(pixel, iphone), replacesFirst = false), decide(claude(pixel, iphone)))
     }
 
+    @Test fun `phones that share a name are told apart wherever they are named`() {
+        assertEquals(listOf("Pixel (pixel)", "Pixel (pixel-3)", "iPhone"), claude(here, pixel, pixel.copy(device = "pixel-3"), iphone).others.map { it.name })
+        assertEquals(listOf("Pixel"), claude(here, pixel).others.map { it.name })
+    }
+
     @Test fun `only a broken connection asks to connect again`() {
         assertEquals(AddPhoneStep.Reconnect, decide(claude(pixel, isSignedIn = false)))
         assertEquals(AddPhoneStep.AnotherPhone(claude(pixel), pixel), decide(claude(pixel), claude(iphone, isSignedIn = false, id = "b")))
