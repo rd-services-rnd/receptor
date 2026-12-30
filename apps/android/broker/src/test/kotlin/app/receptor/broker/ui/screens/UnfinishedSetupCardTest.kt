@@ -14,7 +14,7 @@ class UnfinishedSetupCardTest {
     private val taps = mutableListOf<String>()
 
     private fun build(unfinished: UnfinishedSetup, hasQuestion: Boolean = true) = buildUnfinishedSetupCard(
-        unfinished, hasQuestion, connect = { taps += "connect" }, ask = { taps += "ask" }, dismiss = { taps += "dismiss" },
+        unfinished, hasQuestion, connect = { taps += "connect" }, tryAgain = { taps += "try again" }, ask = { taps += "ask" }, dismiss = { taps += "dismiss" },
     ) { id, args -> StringsXml.getText(id).format(*args.toTypedArray()) }
 
     private fun ask(question: FirstQuestion, name: String) = build(UnfinishedSetup.Ask(question, Connection("a", "", name, "", "", 1, 1)))
@@ -26,6 +26,17 @@ class UnfinishedSetupCardTest {
         assertEquals(listOf("Continue"), card.actions.map { it.text })
         card.actions.single().onClick()
         assertEquals(listOf("connect"), taps)
+    }
+
+    @Test fun `an app that never finished is tried again, and one that still can is only pointed at`() {
+        val connection = Connection("a", "", "Claude", "", "", 1, 1)
+        val finish = build(UnfinishedSetup.Finish(connection))
+        assertEquals("Go back to Claude to finish connecting", finish.title)
+        assertEquals(emptyList(), finish.actions)
+        val again = build(UnfinishedSetup.TryAgain(connection))
+        assertEquals("Claude didn't finish connecting", again.title)
+        again.actions.single().onClick()
+        assertEquals(listOf("try again"), taps)
     }
 
     @Test fun `without a chosen app or question the card still leads to connecting`() {

@@ -37,6 +37,6 @@ internal object ScreenTimeScene {
         curve(at(127f, 58f), at(128f, 42f), at(126f, 28f), 6f, colours.moss)
         curve(at(126f, 58f), at(118f, 50f), at(115f, 38f), 6f, colours.moss)
         curve(at(128f, 58f), at(137f, 50f), at(139f, 37f), 6f, colours.moss)
-        shape(colours.slate, at(116f, 57f), at(138f, 57f), at(135f, 74f), at(119f, 74f))
+        shape(colours.slate, listOf(at(116f, 57f), at(138f, 57f), at(135f, 74f), at(119f, 74f)))
     }
 }

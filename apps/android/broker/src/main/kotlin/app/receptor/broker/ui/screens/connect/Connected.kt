@@ -3,8 +3,11 @@ package app.receptor.broker.ui.screens.connect
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,9 +33,12 @@ import app.receptor.uikit.theme.Dimens
 import receptor.core.abilities.AbilityId
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectSignIns
+import receptor.core.connect.SignInCollection
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
+import receptor.core.setup.UnfinishedSetup
+
+private const val COLLECTION_RECHECK_MS = 2_000L
 
 internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (String) -> Boolean) {
     nav.leaveConnect()
@@ -43,21 +49,27 @@ internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (St
 }
 
 @Composable
-internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, isOnThisPhone: Boolean = false) {
-    val isCollected = remember(conn, tick) { ConnectSignIns.hasAgentCollected(conn, app.shell.status().readyConnections) }
-    if (!isCollected) return FinishInBrowser(conn.name, isOnThisPhone) { nav.pop() }
+internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, isOnThisPhone: Boolean = false, tryAgain: (Boolean) -> Unit = {}) {
+    var clock by remember { mutableIntStateOf(0) }
+    RepeatWhileResumed(COLLECTION_RECHECK_MS) { clock++ }
+    val collection = remember(conn, tick, clock) { SignInCollection.decide(conn, app.shell.status().readyConnections, app.clock.now()) }
+    when (collection) {
+        SignInCollection.WAITING -> return FinishConnecting(conn.name, isOnThisPhone) { nav.pop() }
+        SignInCollection.MISSED -> return NotCollected(conn.name, isOnThisPhone, tryAgain) { nav.pop() }
+        SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> Unit
+    }
     val record = remember(conn.id, tick) { OwnerPermissions.findAgent(app, conn.id) }
     val shared = remember(conn.id, tick) { Abilities.listChosenForAgent(app, conn.id) }
     val canReadNotifications = remember(conn.id, tick) {
         Abilities.listUsable(Abilities.getGrantFacts(app), shared).any { it.id == AbilityId.NOTIFICATIONS }
     }
     val isFirstUse = rememberSaveable(conn.id) { conn.findLastUsedAt() == null }
-    val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && app.auth.connections().size == 1 } }
+    val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
     val finish = {
         if (question == null || conn.findLastUsedAt() != null) app.prefs.forgetFirstQuestion()
         finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
     }
-    val outcome = stringResource(R.string.connect_is_connected, conn.name)
+    val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     SetupPage(
         if (question == null) outcome else stringResource(R.string.setup_ask_title),
         buttons = {
@@ -72,11 +84,13 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             Gap(Dimens.labelGap)
             QuoteBlock(question.prompt)
             SectionLabel(outcome)
+            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line))
             if (shared.isEmpty()) Para(stringResource(R.string.setup_ask_nothing_shared))
             else SharedAbilityRows(app.features, shared, remember(tick, question) { SignInOffer.findShared(app, question, conn.id) }) { null }
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
             return@SetupPage
         }
+        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line), top = Dimens.labelGap)
         Gap(Dimens.inset)
         Group {
             record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }

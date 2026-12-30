@@ -17,12 +17,12 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.broker.approval.openRequest
 import app.receptor.broker.ui.*
 
-import android.app.KeyguardManager
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -104,17 +104,15 @@ internal fun rememberListenState(app: BrokerApp, ms: Long = 2000): ShellListenSt
 }
 
 @Composable
-internal fun rememberSignedInConnection(app: BrokerApp, step: ConnectStep, tick: Long): Connection? {
+internal fun rememberSignedInConnection(app: BrokerApp, step: ConnectStep, tick: Long, attempt: Int = 0): Connection? {
     val webAddress = remember(tick) { app.prefs.findDirectOrigin()?.base }
-    val grantStamps = rememberSaveable(step, webAddress) { HashMap(ConnectSignIns.buildGrantStamps(app.auth.connections())) }
+    val grantStamps = rememberSaveable(step, webAddress, attempt) { HashMap(ConnectSignIns.buildGrantStamps(app.auth.connections())) }
     return remember(tick, grantStamps) {
         ConnectSignIns.findSignedInSince(grantStamps, app.auth.connections(), step) {
             app.auth.isSignedIn(it.id) && OwnerPermissions.findAgent(app, it.id) != null
         }
     }
 }
-
-private const val KEYGUARD_POLL_MS = 250L
 
 @Composable
 internal fun Waiting(
@@ -127,41 +125,19 @@ internal fun Waiting(
     startsNow: Boolean = !client.opensOnPhone,
 ) {
     val context = LocalContext.current
-    val owner = LocalLifecycleOwner.current
     val resumed = rememberResumeCount()
     val openedAtMs = rememberSaveable { app.clock.now() }
-    val isPreviewBeneath = LocalIsPreviewBeneath.current
     val pendingSignIn = remember(tick, resumed) {
         SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
     }
     var hasLeft by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (context.activity()?.isChangingConfigurations != true) hasLeft = true }
-    var openedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val pendingId = pendingSignIn?.id
-    if (!isPreviewBeneath && pendingId != null) {
-        LaunchedEffect(pendingId, owner) {
-            owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                if (pendingId in openedIds) return@repeatOnLifecycle
-                val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return@repeatOnLifecycle
-                while (keyguard.isKeyguardLocked) {
-                    delay(KEYGUARD_POLL_MS)
-                }
-                if (SignInWait.shouldAutoOpen(pendingId, isPreviewBeneath = false, isResumed = true, isKeyguardLocked = false, openedIds = openedIds.toSet())) {
-                    openedIds = openedIds + pendingId
-                    openRequest(context, pendingId)
-                }
-            }
-        }
-    }
     if (pendingSignIn != null) {
         Banner(
             title = stringResource(R.string.home_request_waiting, pendingSignIn.who),
             text = pendingSignIn.act,
             actions = listOf(
-                BannerAction(stringResource(R.string.common_review)) {
-                    if (pendingSignIn.id !in openedIds) openedIds = openedIds + pendingSignIn.id
-                    openRequest(context, pendingSignIn.id)
-                },
+                BannerAction(stringResource(R.string.common_review)) { openRequest(context, pendingSignIn.id) },
             ),
         )
         return
@@ -201,13 +177,18 @@ private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft
 
 @Composable
 fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
-    val signedIn = rememberSignedInConnection(app, step, tick)
+    var attempt by rememberSaveable(step) { mutableIntStateOf(0) }
+    val signedIn = rememberSignedInConnection(app, step, tick, attempt)
+    val tryAgain = { again: ConnectStep.AddClient ->
+        attempt++
+        nav.replace(Route.Connect(again))
+    }
     HoldPairingWindow(app, step, isConnected = signedIn != null)
-    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) { ConnectPage(app, nav, step, signedIn, tick) }
+    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) { ConnectPage(app, nav, step, signedIn, tick, tryAgain) }
 }
 
 @Composable
-private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long) {
+private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long, tryAgain: (ConnectStep.AddClient) -> Unit) {
     when (step) {
         ConnectStep.Choose -> Gateway(app, nav, tick, step)
         ConnectStep.OtherWays -> OtherWays(app, nav)
@@ -215,7 +196,7 @@ private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: C
         ConnectStep.GatewayClient -> ChooseClient(app, nav)
         ConnectStep.WebAddress -> QuestionAccess(app, nav, step, tick) { WebAddress(app, nav, signedIn, tick) }
         is ConnectStep.SetUpAddress, ConnectStep.ManageAddress -> Gateway(app, nav, tick, step)
-        is ConnectStep.AddClient -> QuestionAccess(app, nav, step, tick) { AddClient(app, nav, signedIn, tick, step) }
+        is ConnectStep.AddClient -> QuestionAccess(app, nav, step, tick) { AddClient(app, nav, signedIn, tick, step, tryAgain) }
         ConnectStep.Tailscale -> QuestionAccess(app, nav, step, tick) { TailscaleSteps(app, nav, signedIn, tick) }
     }
 }

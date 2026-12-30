@@ -18,7 +18,7 @@ internal object PhotoScenes {
         box(34f, 25f, 27f, 20f, colours.pine, radius = 3f)
         for (x in listOf(5f, 36f)) for (y in listOf(5f, 27f)) {
             box(x, y, 23f, 16f, colours.sky, radius = 1.5f)
-            shape(colours.moss, at(x + 2f, y + 16f), at(x + 11f, y + 6f), at(x + 21f, y + 16f))
+            shape(colours.moss, listOf(at(x + 2f, y + 16f), at(x + 11f, y + 6f), at(x + 21f, y + 16f)))
         }
         drawTick(26f, 19f)
         drawTick(57f, 41f)
@@ -27,7 +27,7 @@ internal object PhotoScenes {
     private fun ScenePen.drawPhoto(x: Float, y: Float) {
         box(x, y, 14f, 22f, colours.paper, radius = 1.5f)
         box(x + 1.5f, y + 1.5f, 11f, 12f, colours.sky)
-        shape(colours.moss, at(x + 1.5f, y + 13.5f), at(x + 7f, y + 6f), at(x + 12.5f, y + 13.5f))
+        shape(colours.moss, listOf(at(x + 1.5f, y + 13.5f), at(x + 7f, y + 6f), at(x + 12.5f, y + 13.5f)))
     }
 
     private fun ScenePen.drawTick(x: Float, y: Float) {

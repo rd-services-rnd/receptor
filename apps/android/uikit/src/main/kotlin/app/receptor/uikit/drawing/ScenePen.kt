@@ -22,7 +22,7 @@ class ScenePen internal constructor(private val scope: DrawScope, private val vi
     fun oval(x: Float, y: Float, width: Float, height: Float, colour: Color) =
         scope.drawOval(colour, Offset(x, y), Size(width, height))
 
-    fun shape(colour: Color, vararg points: Offset) = scope.drawPath(
+    fun shape(colour: Color, points: List<Offset>) = scope.drawPath(
         Path().apply {
             points.forEachIndexed { index, point -> if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y) }
             close()

@@ -18,14 +18,14 @@ internal object PetsScene {
 
     private fun ScenePen.drawCat() {
         oval(32f, 47f, 32f, 26f, colours.slate)
-        shape(colours.slate, at(35f, 36f), at(35f, 18f), at(48f, 27f))
-        shape(colours.slate, at(61f, 36f), at(61f, 18f), at(48f, 27f))
+        shape(colours.slate, listOf(at(35f, 36f), at(35f, 18f), at(48f, 27f)))
+        shape(colours.slate, listOf(at(61f, 36f), at(61f, 18f), at(48f, 27f)))
         oval(34f, 24f, 28f, 26f, colours.slate)
         oval(40f, 34f, 5f, 6f, colours.paper)
         oval(51f, 34f, 5f, 6f, colours.paper)
         oval(41.5f, 35f, 2.4f, 4f, colours.ink)
         oval(52.5f, 35f, 2.4f, 4f, colours.ink)
-        shape(colours.clay, at(46f, 42f), at(50f, 42f), at(48f, 44.5f))
+        shape(colours.clay, listOf(at(46f, 42f), at(50f, 42f), at(48f, 44.5f)))
         curve(at(39f, 44f), at(35f, 43f), at(31f, 44f), 0.8f, colours.paper)
         curve(at(57f, 44f), at(61f, 43f), at(65f, 44f), 0.8f, colours.paper)
     }

@@ -9,7 +9,7 @@ import receptor.core.gateway.GatewayRoute
 
 class RuntimeHeartbeat private constructor(
     val ended: Set<receptor.core.remote.ConnectionRef>,
-    val ready: Set<receptor.core.remote.ConnectionRef>,
+    val ready: Set<receptor.core.remote.ConnectionRef>?,
     val instance: String?,
     val isRunning: Boolean,
     val error: String?,
@@ -67,7 +67,7 @@ class RuntimeHeartbeat private constructor(
             fun text(key: String) = (report[key] as? JsonPrimitive)?.content
             return RuntimeHeartbeat(
                 ended = ConnectionReport.ENDED.parse(report),
-                ready = ConnectionReport.READY.parse(report),
+                ready = ConnectionReport.READY.find(report),
                 instance = text(INSTANCE_KEY)?.takeIf(instanceFormat::matches),
                 isRunning = text(RUNNING_KEY) == "true",
                 error = text(ERROR_KEY),

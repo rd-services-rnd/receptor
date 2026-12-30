@@ -40,16 +40,27 @@ internal data class NeedsYou(
     val tone: BannerTone = BannerTone.Ask,
     val actions: List<BannerAction>,
     val fix: Fix? = null,
+    val need: Need = when {
+        fix is Fix.Review -> Need.LIVE_REQUEST
+        tone == BannerTone.Danger -> Need.BROKEN
+        tone == BannerTone.Info -> Need.INFO
+        else -> Need.ASK
+    },
 )
 
-internal const val CARDS_SHOWN_FIRST = 1
+internal enum class Need { LIVE_REQUEST, REQUEST, BROKEN, SET_UP, RISK, ASK, INFO }
 
-internal fun listByUrgency(cards: List<NeedsYou>): List<NeedsYou> = cards.sortedBy { card ->
-    when {
-        card.fix is Fix.Review -> 0
-        card.tone == BannerTone.Danger -> 1
-        card.tone == BannerTone.Ask -> 2
-        else -> 3
+internal fun listByUrgency(cards: List<NeedsYou>): List<NeedsYou> = cards.sortedBy { it.need }
+
+internal data class HomeNeeds(val shown: List<NeedsYou>, val risk: RiskCardContent?, val hidden: Int) {
+    companion object {
+        fun build(cards: List<NeedsYou>, risk: RiskCardContent?, showsAll: Boolean): HomeNeeds {
+            val sorted = listByUrgency(cards)
+            if (showsAll) return HomeNeeds(sorted, risk, hidden = 0)
+            val first = sorted.firstOrNull()?.takeIf { risk == null || it.need < Need.RISK }
+            val total = sorted.size + listOfNotNull(risk).size
+            return HomeNeeds(listOfNotNull(first), risk.takeIf { first == null }, hidden = (total - 1).coerceAtLeast(0))
+        }
     }
 }
 
@@ -70,18 +81,20 @@ internal fun needsYou(
         NeedsYou(
             context.getString(R.string.home_file_request, name(request.connectionId)), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.FileRequest(request.id)) }),
+            need = Need.REQUEST,
         )
     }
     app.permissionRequests.listOpen().mapTo(out) { request ->
         NeedsYou(
             toRequestTitle(name(request.connectionId), request.abilities.mapNotNull { Abilities.find(it, app.features) }, context::getStringWithArgs), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
+            need = Need.REQUEST,
         )
     }
     val unfinished = findUnfinishedSetupCard(app, nav, context, conns, s.readyConnections, context::getStringWithArgs)
     if (unfinished != null) out += unfinished
     else if (!app.prefs.setupDone) {
-        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
+        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }), need = Need.SET_UP)
     }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null

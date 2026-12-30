@@ -33,6 +33,13 @@
     <string name="connect_finish_title">Go back to your browser</string>
     <string name="connect_finish_line">%1$s finishes connecting there.</string>
     <string name="connect_finish_open">Open browser</string>
+    <string name="connect_finish_elsewhere">Go back to where you started</string>
+    <string name="connect_not_collected">%1$s didn\'t finish connecting</string>
+    <string name="connect_not_collected_line">You approved it here, but it didn\'t complete the connection. Nothing was shared.</string>
+    <string name="connect_try_computer">Use a computer instead</string>
+    <string name="connect_open_on_computer">On your computer, open %1$s.</string>
+    <string name="connect_approved">You approved %1$s</string>
+    <string name="connect_approved_line">If it hasn\'t finished connecting, go back to it first.</string>
     <string name="relay_title">Your own Receptor server</string>
     <string name="relay_for">For a setup link or code from your server</string>
     <string name="relay_scan">Scan the code from your server.</string>
@@ -167,6 +174,7 @@
     <string name="home_setup_finish">Finish setting up</string>
     <string name="home_finish_connecting">Finish connecting %1$s</string>
     <string name="home_finish_connecting_generic">Finish connecting your AI app</string>
+    <string name="home_finish_in_app">Go back to %1$s to finish connecting</string>
     <string name="home_question_saved">Your question is saved.</string>
     <string name="home_question_ready">Your %1$s question is ready</string>
     <string name="home_continue">Continue</string>

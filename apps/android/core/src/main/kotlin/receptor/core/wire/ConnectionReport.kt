@@ -15,8 +15,10 @@ enum class ConnectionReport(type: GatewayFrameType) {
 
     fun build(refs: Set<ConnectionRef>) = JsonArray(refs.map { JsonPrimitive(it.value) })
 
-    fun parse(message: JsonObject): Set<ConnectionRef> {
-        val values = message[key] ?: return emptySet()
+    fun parse(message: JsonObject): Set<ConnectionRef> = find(message).orEmpty()
+
+    fun find(message: JsonObject): Set<ConnectionRef>? {
+        val values = message[key] ?: return null
         require(values is JsonArray)
         return values.mapTo(mutableSetOf()) {
             require(it is JsonPrimitive && it.isString)

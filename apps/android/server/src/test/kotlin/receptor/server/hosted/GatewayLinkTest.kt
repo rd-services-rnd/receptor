@@ -1,6 +1,7 @@
 package receptor.server.hosted
 
 import receptor.core.auth.hostedRef
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -22,6 +23,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+private const val REPORT_WAIT_MS = 5_000L
+
 class GatewayLinkTest : GatewayLinkFixture() {
     @Test fun `disconnecting sends the ended grant on the enrolled socket`() = gateway {
         val token = signIn()
@@ -35,6 +38,17 @@ class GatewayLinkTest : GatewayLinkFixture() {
         assertEquals("connection_ended", frame.getValue("t").jsonPrimitive.content)
         assertEquals(connection.hostedRef(), frame.getValue("ref").jsonPrimitive.content)
         assertTrue(auth.acknowledgeAndListEnded(pending).isEmpty())
+    }
+
+    @Test fun `collected sign-ins are listed only once the relay says it reports them`() = gateway {
+        assertNull(link.readyConnections.value)
+        val prefix = "0123456789ab.${"c".repeat(32)}."
+        toPhone.send("""{"t":"route","prefix":"$prefix","connectionReady":true}""")
+        assertEquals(emptySet(), withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { it != null } })
+        toPhone.send("""{"t":"connection_ready","ref":"${"a".repeat(32)}"}""")
+        assertEquals(listOf("a".repeat(32)), withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { !it.isNullOrEmpty() } }?.map { it.value })
+        toPhone.send("""{"t":"route","prefix":"$prefix"}""")
+        assertNull(withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { it == null } })
     }
 
     @Test fun `signing out a hosted grant keeps its connection and refuses further calls`() = gateway {

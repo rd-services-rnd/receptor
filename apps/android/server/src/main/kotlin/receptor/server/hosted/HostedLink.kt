@@ -91,8 +91,8 @@ class HostedLink(
     private val _route = MutableStateFlow<GatewayRoute?>(null)
     val route: StateFlow<GatewayRoute?> = _route
 
-    private val _readyConnections = MutableStateFlow<Set<receptor.core.remote.ConnectionRef>>(emptySet())
-    val readyConnections: StateFlow<Set<receptor.core.remote.ConnectionRef>> = _readyConnections
+    private val _readyConnections = MutableStateFlow<Set<receptor.core.remote.ConnectionRef>?>(null)
+    val readyConnections: StateFlow<Set<receptor.core.remote.ConnectionRef>?> = _readyConnections
 
     val host: String? get() = if (ready) findEnrolment()?.host else null
 
@@ -318,14 +318,17 @@ class HostedLink(
         val send: suspend (GatewayFrame) -> Unit = { ws.send(it.toWebSocketFrame()) }
         when (input) {
             GatewayInput.Ignored, GatewayInput.Invalid -> Unit
-            is GatewayInput.ConnectionReady -> _readyConnections.update { it + input.ref }
+            is GatewayInput.ConnectionReady -> _readyConnections.update { it.orEmpty() + input.ref }
             is GatewayInput.Request -> gateway.start(input, phone, send)
             is GatewayInput.AwaitsBody -> gateway.holdUntilBody(input, send)
             is GatewayInput.Body -> gateway.startWithBody(input, phone, send)
             is GatewayInput.Cancel -> gateway.cancel(input.id)
             is GatewayInput.Credit -> gateway.grantCredit(input.id, input.bytes)
             is GatewayInput.UsageLimit -> gateway.startUsageLimitReport(input.limit)
-            is GatewayInput.Route -> _route.value = input.route
+            is GatewayInput.Route -> {
+                _readyConnections.update { if (input.reportsReady) it.orEmpty() else null }
+                _route.value = input.route
+            }
             is GatewayInput.Owner -> {
                 isLinked = input.isLinked
                 account = if (input.isLinked) input.account ?: account else null

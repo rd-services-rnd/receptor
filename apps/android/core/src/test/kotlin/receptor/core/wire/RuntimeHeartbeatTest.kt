@@ -35,6 +35,15 @@ class RuntimeHeartbeatTest {
         assertNull(RuntimeHeartbeat.parse(ReceptorJson.parseToJsonElement("""{"instance":""}""").jsonObject).instance)
     }
 
+    @Test fun `collected sign-ins are read, and a relay that never reports them is told apart from none yet`() {
+        val ref = "a".repeat(32)
+        fun read(json: String) = RuntimeHeartbeat.parse(ReceptorJson.parseToJsonElement(json).jsonObject)
+        assertEquals(setOf(ref), read("""{"connection_ready":["$ref"]}""").ready?.map { it.value }?.toSet())
+        assertEquals(emptySet(), read("""{"connection_ready":[]}""").ready)
+        assertNull(read("{}").ready)
+        assertEquals(emptyList(), read("""{"connection_ready":["$ref"]}""").diagnostics.filter { it.isVisible })
+    }
+
     @Test fun `an instance that is not a short id is dropped`() {
         for (bad in listOf("\"Shell said so\"", "\"${"a".repeat(33)}\"", "\"ab-cd\"", "{}")) {
             assertNull(RuntimeHeartbeat.parse(ReceptorJson.parseToJsonElement("""{"instance":$bad}""").jsonObject).instance, bad)

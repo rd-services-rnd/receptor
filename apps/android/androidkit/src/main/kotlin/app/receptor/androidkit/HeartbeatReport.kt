@@ -31,7 +31,7 @@ data class HeartbeatInput(
     val hostedBase: String?,
     val hostedRoutePrefix: String?,
     val hostedAccount: String?,
-    val readyConnections: Set<ConnectionRef>,
+    val readyConnections: Set<ConnectionRef>?,
     val hostedState: String?,
     val hostedError: String?,
     val giveUp: HostedGiveUpReport?,
@@ -52,7 +52,7 @@ object HeartbeatReport {
                 input.hostedBase?.let { put(RuntimeHeartbeat.HOSTED_URL_KEY, "$it/mcp") }
                 input.hostedRoutePrefix?.let { put(RuntimeHeartbeat.HOSTED_ROUTE_KEY, it) }
                 input.hostedAccount?.let { put(RuntimeHeartbeat.HOSTED_ACCOUNT_KEY, it) }
-                if (input.readyConnections.isNotEmpty()) put(ConnectionReport.READY.key, ConnectionReport.READY.build(input.readyConnections))
+                input.readyConnections?.let { put(ConnectionReport.READY.key, ConnectionReport.READY.build(it)) }
                 input.hostedState?.let { put(RuntimeHeartbeat.HOSTED_STATE_KEY, it) }
                 input.hostedError?.let { put(RuntimeHeartbeat.HOSTED_ERROR_KEY, it) }
             }

@@ -169,14 +169,15 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
                 }
             }
 
-            val visible = if (expanded) cards else cards.take(CARDS_SHOWN_FIRST)
+            val broken = linkHeader?.let { header ->
+                val actions = if (header.canLinkAgain) listOf(BannerAction(stringResource(R.string.home_link_again)) { nav.pushAddress() }) else emptyList()
+                NeedsYou(header.title, header.line, header.tone, actions, need = Need.BROKEN)
+            }
+            val needs = HomeNeeds.build(listOfNotNull(broken) + cards, rememberRiskContent(app, tick), expanded)
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.stackGap)) {
-                linkHeader?.let { header ->
-                    val actions = if (header.canLinkAgain) listOf(BannerAction(stringResource(R.string.home_link_again)) { nav.pushAddress() }) else emptyList()
-                    Banner(header.title, text = header.line, tone = header.tone, actions = actions)
-                }
-                visible.forEach { card -> Banner(card.title, text = card.text, tone = card.tone, actions = card.actions) }
-                val hidden = cards.size - visible.size
+                needs.shown.forEach { card -> Banner(card.title, text = card.text, tone = card.tone, actions = card.actions) }
+                needs.risk?.let { RiskCard(it, nav, asker) }
+                val hidden = needs.hidden
                 if (hidden > 0) {
                     Group {
                         item {
@@ -187,7 +188,6 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
                         }
                     }
                 }
-                RiskCard(app, nav, tick, asker)
             }
 
             SectionLabel(stringResource(R.string.abilities_agents), action = stringResource(R.string.common_see_all), onAction = { nav.push(Route.Connections) })

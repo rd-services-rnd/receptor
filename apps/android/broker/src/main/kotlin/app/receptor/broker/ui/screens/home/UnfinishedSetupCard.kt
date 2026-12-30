@@ -11,6 +11,7 @@ import app.receptor.broker.ui.Route
 import app.receptor.broker.ui.screens.connect.askInApp
 import app.receptor.broker.ui.screens.connect.toAskLabel
 import app.receptor.broker.ui.screens.setup.isSignInNeeded
+import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
@@ -22,6 +23,7 @@ internal fun buildUnfinishedSetupCard(
     unfinished: UnfinishedSetup,
     hasQuestion: Boolean,
     connect: () -> Unit,
+    tryAgain: () -> Unit,
     ask: () -> Unit,
     dismiss: () -> Unit,
     getText: (Int, List<Any>) -> String,
@@ -30,6 +32,19 @@ internal fun buildUnfinishedSetupCard(
         unfinished.client?.let { getText(R.string.home_finish_connecting, listOf(it.agentName)) } ?: getText(R.string.home_finish_connecting_generic, emptyList()),
         getText(R.string.home_question_saved, emptyList()).takeIf { hasQuestion },
         actions = listOf(BannerAction(getText(R.string.home_continue, emptyList()), connect)),
+        need = Need.SET_UP,
+    )
+    is UnfinishedSetup.Finish -> NeedsYou(
+        getText(R.string.home_finish_in_app, listOf(unfinished.connection.name)),
+        getText(R.string.home_question_saved, emptyList()),
+        actions = emptyList(),
+        need = Need.SET_UP,
+    )
+    is UnfinishedSetup.TryAgain -> NeedsYou(
+        getText(R.string.connect_not_collected, listOf(unfinished.connection.name)),
+        getText(R.string.home_question_saved, emptyList()),
+        actions = listOf(BannerAction(getText(KitR.string.common_try_again, emptyList()), tryAgain)),
+        need = Need.SET_UP,
     )
     is UnfinishedSetup.Ask -> NeedsYou(
         getText(R.string.home_question_ready, listOf(unfinished.question.topic)),
@@ -37,16 +52,18 @@ internal fun buildUnfinishedSetupCard(
             BannerAction(toAskLabel(unfinished.client) { getText(it, emptyList()) }, ask),
             BannerAction(getText(R.string.common_dismiss, emptyList()), dismiss),
         ),
+        need = Need.SET_UP,
     )
 }
 
-internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, connections: List<Connection>, ready: Set<ConnectionRef>, getText: (Int, List<Any>) -> String): NeedsYou? {
+internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, connections: List<Connection>, ready: Set<ConnectionRef>?, getText: (Int, List<Any>) -> String): NeedsYou? {
     val question = app.prefs.firstQuestion
-    val unfinished = UnfinishedSetup.find(question, app.prefs.connectingClient, connections, ready) ?: return null
+    val unfinished = UnfinishedSetup.find(question, app.prefs.connectingClient, connections, ready, app.clock.now()) ?: return null
     return buildUnfinishedSetupCard(
         unfinished,
         hasQuestion = question != null,
         connect = { nav.push(findConnectRoute(app)) },
+        tryAgain = { if (unfinished is UnfinishedSetup.TryAgain) nav.push(Route.Connect(ConnectFlow.toNextStep(unfinished.client, app.shell.findPublicAddress() != null, isReconnect = true))) },
         ask = { if (unfinished is UnfinishedSetup.Ask) askInApp(context, unfinished.client, unfinished.question.prompt) },
         dismiss = {
             app.prefs.forgetFirstQuestion()

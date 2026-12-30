@@ -55,13 +55,15 @@ import receptor.core.connect.ReconnectSteps
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
 
 @Composable
-internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient) {
+internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, tryAgain: (ConnectStep.AddClient) -> Unit) {
     val client = step.client
     val address = remember(tick) { app.shell.findPublicAddress() }
     val listenState = rememberListenState(app)
-    var isOnComputer by rememberSaveable(client) { mutableStateOf(!client.opensOnPhone) }
+    var isOnComputer by rememberSaveable(client) { mutableStateOf(step.isOnComputer || !client.opensOnPhone) }
     if (signedIn != null) {
-        Connected(app, nav, signedIn, client, tick, isOnThisPhone = !isOnComputer)
+        Connected(app, nav, signedIn, client, tick, isOnThisPhone = !isOnComputer) { onComputer ->
+            tryAgain(ConnectStep.AddClient(client, isReconnect = true, isOnComputer = onComputer))
+        }
         return
     }
     var isReconnect by rememberSaveable(client, step.isReconnect) { mutableStateOf(step.isReconnect) }
@@ -77,7 +79,7 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     Page(title, nav) {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
         Gap(Dimens.itemGap)
-        if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url)
+        if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url, step.isOnComputer)
         else ClientInstructions(client.steps, address.url, isOnComputer)
         Gap(Dimens.section)
         if (!isReconnect && client.opensOnPhone) {
@@ -90,15 +92,16 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
 }
 
 @Composable
-internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String) {
-    steps.link?.let {
+internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String, isOnComputer: Boolean = false) {
+    if (!isOnComputer) steps.link?.let {
         OpenApp(it, address)
         Gap(Dimens.section)
     }
-    if (steps.steps.size == 1) {
-        Para(steps.steps.single())
+    val lines = listOfNotNull(steps.link?.takeIf { isOnComputer }?.let { stringResource(R.string.connect_open_on_computer, it.page.substringAfter("://")) }) + steps.steps
+    if (lines.size == 1) {
+        Para(lines.single())
     } else {
-        steps.steps.forEachIndexed { i, text ->
+        lines.forEachIndexed { i, text ->
             if (i > 0) Gap(Dimens.itemGap)
             Numbered(i + 1, text)
         }

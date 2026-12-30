@@ -88,6 +88,7 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
         }
         return
     }
+    OpenWaitingSignIn(app, tick)
     val previewNav = remember(nav) { nav.asPreview() }
     val transition = updateTransition(nav.pages.last(), label = "screen")
     val removedIds = nav.removedEntryIds
