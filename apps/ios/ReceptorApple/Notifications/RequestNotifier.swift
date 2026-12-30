@@ -37,10 +37,10 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func removeRequestNotices() {
+    func removeNotices(threadId: String) {
         center.getDeliveredNotifications { delivered in
             let ids = delivered
-                .filter { $0.request.content.threadIdentifier == RequestNotice.threadId }
+                .filter { $0.request.content.threadIdentifier == threadId }
                 .map(\.request.identifier)
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
         }

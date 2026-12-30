@@ -98,7 +98,7 @@ final class AppAssembly {
         }
         let requestNotices = RequestNoticeWatch(
             post: { await requestNotifier.post($0) },
-            removeAll: { requestNotifier.removeRequestNotices() },
+            removeAll: { requestNotifier.removeNotices(threadId: RequestNotice.threadId) },
             isInFront: isInFront,
             findShownAskId: { model.shownAskId }
         )
@@ -257,7 +257,8 @@ final class AppAssembly {
             references: fileSharing.references,
             downloads: fileSharing.downloads,
             sharedFiles: sharedFiles,
-            permissionRequests: permissions.model
+            permissionRequests: permissions.model,
+            removeNotice: { requestNotifier.removeNotice(id: $0) }
         )
         cleanup.watchConnections(of: model)
         let healthTrends = HealthTrends(

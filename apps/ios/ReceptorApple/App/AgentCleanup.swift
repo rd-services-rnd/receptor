@@ -9,6 +9,7 @@ struct AgentCleanup {
     let downloads: RunningDownloads
     let sharedFiles: SharedFilesModel
     let permissionRequests: PermissionRequestsModel
+    let removeNotice: @MainActor (String) -> Void
 
     func watchConnections(of model: OwnerModel) {
         model.forgetSession = { sessions.forget(connectionId: $0) }
@@ -23,6 +24,7 @@ struct AgentCleanup {
             permissionRequests.forget(connectionId: removed.id)
             healthOwners.removeConnection(removed.id)
             references.forget(connectionId: removed.id)
+            removeNotice(removed.id)
         }
     }
 

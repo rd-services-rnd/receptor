@@ -142,6 +142,7 @@ struct AgentCleanupTests {
         try fixture.giveEverything(to: [agent.id])
 
         await fixture.model.disconnect(try #require(fixture.model.findAgent(agent.id)))
+        #expect(fixture.removedNoticeIds == [agent.id])
 
         try fixture.expectNothingLeft(of: agent)
         #expect(fixture.listEndedLinks() == ["system: \(agent.name)"])
@@ -284,6 +285,7 @@ struct AgentCleanupTests {
         let model: OwnerModel
         let signIn: SignInFixture
         private(set) var endedRefs: [ConnectionRef] = []
+        private(set) var removedNoticeIds: [String] = []
 
         var shared: SharedFiles { files.shared }
 
@@ -330,7 +332,8 @@ struct AgentCleanupTests {
                 references: references,
                 downloads: RunningDownloads(),
                 sharedFiles: SharedFilesModel(shared: files.shared, owner: model, ids: SystemIds.build(), removeNotice: { _ in }),
-                permissionRequests: PermissionRequestFixture.buildModel(owner: model, folder: folder)
+                permissionRequests: PermissionRequestFixture.buildModel(owner: model, folder: folder),
+                removeNotice: { [weak self] in self?.removedNoticeIds.append($0) }
             )
             cleanup.watchConnections(of: model)
             model.onStateChange = { cleanup.handleStateChange($0) }

@@ -5,6 +5,7 @@ import UIKit
 struct SignInConnectedView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestNotifier) private var notifier
     let result: SignInResult
     var onDone: (() -> Void)?
     @Environment(AddPhoneModel.self) private var addPhone
@@ -45,6 +46,7 @@ struct SignInConnectedView: View {
         }
         .receptorList(startsWith: .card)
         .moreBelow()
+        .onAppear { notifier?.removeNotices(threadId: ConnectedNotice.threadId) }
         .task {
             place = await addPhone.findPlace(in: result.app)
         }
