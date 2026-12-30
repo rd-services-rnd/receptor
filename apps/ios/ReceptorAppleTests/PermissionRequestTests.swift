@@ -98,7 +98,8 @@ struct PermissionRequestTests {
 
         let outcome = try await fixture.ask("photos")
 
-        #expect(outcome == .refused(PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName)))
+        #expect(outcome == .refused(PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName, notAsked: [.photos])))
+        #expect(try await fixture.ask("calendar") == .refused(PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName, notAsked: [])))
         #expect(fixture.access.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.access.totalAsks == 0)
         #expect(fixture.listAudit().first == "owner perms.request C1 declined")
