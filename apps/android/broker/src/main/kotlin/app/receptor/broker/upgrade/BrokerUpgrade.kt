@@ -12,6 +12,7 @@ interface UpgradeStep {
 
 enum class BrokerUpgrade(override val fromVersion: Int, private val step: (SQLiteDatabase) -> Unit) : UpgradeStep {
     ADD_ACTIVITY_ITEMS(fromVersion = 23, ::addActivityItems),
+    SAVE_COLLECTED_AT(fromVersion = 24, ::saveCollectedAt),
     ;
 
     override fun runOn(db: SQLiteDatabase) = step(db)

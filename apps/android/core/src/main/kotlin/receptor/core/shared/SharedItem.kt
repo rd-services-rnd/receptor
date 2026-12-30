@@ -5,10 +5,22 @@ import kotlinx.serialization.Serializable
 data class PickedItem(val name: String, val isFolder: Boolean, val uri: String)
 
 @Serializable
-data class SharedItem(val id: String, val name: String, val isFolder: Boolean, val uri: String, val connectionIds: List<String>) {
+data class SharedItem(
+    val id: String,
+    val name: String,
+    val isFolder: Boolean,
+    val uri: String,
+    val connectionIds: List<String>,
+    val uncollectedIds: List<String> = emptyList(),
+) {
     val agentPath get() = "$ROOT/$name"
 
     fun isSharedWith(connectionId: String): Boolean = connectionId in connectionIds
+
+    fun withAgent(connectionId: String): SharedItem = withoutAgent(connectionId).let { it.copy(connectionIds = it.connectionIds + connectionId) }
+
+    fun withoutAgent(connectionId: String): SharedItem =
+        copy(connectionIds = connectionIds - connectionId, uncollectedIds = uncollectedIds - connectionId)
 
     fun buildAuditDetail(scope: String): String = scope + AUDIT_SEPARATOR + name.replace(AUDIT_SEPARATOR, " ") + if (isFolder) FOLDER_MARK else ""
 

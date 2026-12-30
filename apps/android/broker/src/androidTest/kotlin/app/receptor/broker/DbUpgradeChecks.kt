@@ -22,7 +22,9 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.cancelAndJoin
+import receptor.core.ReceptorJson
 import receptor.core.audit.AuditLog
+import receptor.core.auth.Connection
 import receptor.core.prefs.StoredKey
 import receptor.core.prefs.StoredNoticeList
 import receptor.core.storage.SchemaFixture
@@ -30,7 +32,9 @@ import receptor.core.storage.SchemaFixture
 object DbUpgradeChecks {
     private const val KV_TABLE = "kv"
     private const val FIXTURE_CONNECTION = "c-fixture"
-    private val REWRITTEN_KEYS = mapOf(BrokerUpgrade.ADD_ACTIVITY_ITEMS to emptyList<String>())
+    private const val CONNECTIONS_TABLE = "connections"
+    private const val FIXTURE_LAST_USED_AT = 1733700003000
+    private val REWRITTEN_KEYS = mapOf(BrokerUpgrade.ADD_ACTIVITY_ITEMS to emptyList<String>(), BrokerUpgrade.SAVE_COLLECTED_AT to emptyList())
 
     fun verify(instrumentation: Instrumentation) {
         for (version in BrokerSchema.OLDEST_UPGRADABLE_VERSION..BrokerSchema.VERSION) {
@@ -106,8 +110,15 @@ object DbUpgradeChecks {
 
     private fun verifyKept(db: SQLiteDatabase, table: String, before: List<Map<String, String?>>, steps: List<BrokerUpgrade>) {
         val after = FixtureDatabase.listRows(db, table)
+        if (table == CONNECTIONS_TABLE && BrokerUpgrade.SAVE_COLLECTED_AT in steps) return verifyCollectedAtSaved(before, after)
         val rewritten = if (table == KV_TABLE) steps.flatMap(REWRITTEN_KEYS::getValue).toSet() else emptySet()
         check(after.filterNot { it["k"] in rewritten } == before.filterNot { it["k"] in rewritten }) { "Rows in $table changed on upgrade" }
+    }
+
+    private fun verifyCollectedAtSaved(before: List<Map<String, String?>>, after: List<Map<String, String?>>) {
+        fun listConnections(rows: List<Map<String, String?>>) = rows.map { ReceptorJson.decodeFromString(Connection.serializer(), it.getValue("json")!!) }
+        check(listConnections(after) == listConnections(before).map { it.copy(collectedAt = FIXTURE_LAST_USED_AT) }) { "Collected time not saved on upgrade" }
+        check(after.map { it - "json" } == before.map { it - "json" }) { "Connection rows changed on upgrade" }
     }
 
     private fun verifyReadByCurrentCode(db: Db) {
