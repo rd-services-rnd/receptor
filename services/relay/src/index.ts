@@ -1,4 +1,5 @@
 import relayProtocol from "../../../protocol/relay.json";
+import { canServePhoneAgents, servePhoneAgents } from "./api/phone-agents.ts";
 import { findMatchingPublicKey } from "./owner/narrow-command.ts";
 import { canEnrolOwner } from "./owner/owner-auth.ts";
 import type { Env } from "./env.ts";
@@ -66,6 +67,7 @@ async function control(req: Request, url: URL, env: Env, input: ControlInput): P
       const issued = await phone(env, input.bearer.id).createLinkCode(input.bearer.secret);
       return issued ? buildJsonReply({ code: issued.code, expiresInSeconds: LINK_CODE_TTL_MS / 1000 }) : unknownPhone();
     }
+    case "phone-agents": return canServePhoneAgents(env) ? await servePhoneAgents(env, input.bearer) ?? unknownPhone() : new Response("Not found", { status: 404 });
     case "updates-feed": return await isEnrolled(env, input.bearer) ? serveUpdateFeed(env.UPDATES!) : unknownPhone();
     case "updates-apk": return await isEnrolled(env, input.bearer) ? serveUpdateApk(env.UPDATES!, buildApkObjectName(input.build)) : unknownPhone();
     case "updates-runtime": return await isEnrolled(env, input.bearer) ? serveUpdateApk(env.UPDATES!, buildRuntimeApkObjectName(input.build)) : unknownPhone();

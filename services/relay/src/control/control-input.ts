@@ -2,6 +2,7 @@ import { parseBearer, type PhoneBearer } from "../shared/logic.ts";
 import { type EnrolGrant, EnrolRefusal, isGatewayEnrolment, parseEnrolGrant } from "../owner/enrol-grant.ts";
 import { isSandboxSlot, parseUpdateBuild, type SandboxSlot, UPDATE_APK_PATH_PREFIX, UPDATE_FEED_PATH, UPDATE_RUNTIME_PATH_PREFIX, UPDATE_SANDBOX_PATH_PREFIX } from "./update-feed.ts";
 
+import { PHONE_AGENTS_PATH } from "../api/phone-agents-replies.ts";
 import { parsePushTokenRegistration, PUSH_TOKEN_PATH, type PushTokenRegistration } from "../phone/push-token.ts";
 
 export type ControlRoute =
@@ -11,6 +12,7 @@ export type ControlRoute =
   | "phone"
   | "phone-delete"
   | "phone-link-code"
+  | "phone-agents"
   | "phone-push-token-put"
   | "phone-push-token-delete"
   | "updates-feed"
@@ -26,6 +28,7 @@ export type ControlInput =
   | { kind: "phone"; id: string }
   | { kind: "phone-delete"; bearer: PhoneBearer }
   | { kind: "phone-link-code"; bearer: PhoneBearer }
+  | { kind: "phone-agents"; bearer: PhoneBearer }
   | { kind: "phone-push-token-put"; bearer: PhoneBearer; token: PushTokenRegistration }
   | { kind: "phone-push-token-delete"; bearer: PhoneBearer }
   | { kind: "updates-feed"; bearer: PhoneBearer }
@@ -40,6 +43,7 @@ export function parseControlRoute(path: string, method: string): ControlRoute {
   if (path === "/v1/enrol" && method === "POST") return "enrol";
   if (path === "/v1/phone" && method === "DELETE") return "phone-delete";
   if (path === "/v1/phone/link-code" && method === "POST") return "phone-link-code";
+  if (path === PHONE_AGENTS_PATH && method === "GET") return "phone-agents";
   if (path === PUSH_TOKEN_PATH && method === "PUT") return "phone-push-token-put";
   if (path === PUSH_TOKEN_PATH && method === "DELETE") return "phone-push-token-delete";
   if (path === "/v1/phone") return "phone";
@@ -78,6 +82,7 @@ export function parseControlInput(route: ControlRoute, path: string, authorizati
     case "phone": return { kind: route, id: bearer.id };
     case "phone-delete":
     case "phone-link-code":
+    case "phone-agents":
     case "phone-push-token-delete":
     case "updates-feed": return { kind: route, bearer };
     case "phone-push-token-put": {
