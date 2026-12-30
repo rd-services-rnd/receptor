@@ -31,8 +31,8 @@ final class UsePopUpModel {
         self.isOn = store.find().isOn
     }
 
-    func claim(_ use: AgentUse, isCardShown: Bool) -> Bool {
-        let canShow = isCardShown && isUnlocked() && !isAsking()
+    func claim(_ use: AgentUse, hasPlace: Bool) -> Bool {
+        let canShow = hasPlace && isUnlocked() && !isAsking()
         return store.change { $0.adding(use, canShow: canShow, atMs: clock.nowMs()) } ?? false
     }
 }

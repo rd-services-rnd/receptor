@@ -26,6 +26,7 @@ final class AppAssembly {
     let wake: PushWake
     let wakeCards: WakeCards
     let usePopUps: UsePopUpModel
+    let useNotices: UseNotices
     let address: AddressModel
     let addPhone: AddPhoneModel
     let problems: OwnerProblems
@@ -252,6 +253,10 @@ final class AppAssembly {
         wakeCards.watchForeground()
         self.wakeCards = wakeCards
         usePopUps = UsePopUpModel(folder: folder, clock: clock, isAsking: { model.pendingAsk != nil })
+        useNotices = UseNotices(
+            post: { await requestNotifier.post($0) },
+            remove: { requestNotifier.removeNotice(id: UseNotice.id) }
+        )
         let cleanup = AgentCleanup(
             sessions: sessions,
             healthOwners: healthOwners,

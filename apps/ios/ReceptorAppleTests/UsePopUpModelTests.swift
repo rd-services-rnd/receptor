@@ -29,15 +29,15 @@ struct UsePopUpModelTests {
         #expect(!model.isOn)
         let restarted = build(temporary)
         #expect(!restarted.isOn)
-        #expect(!restarted.claim(use, isCardShown: true))
+        #expect(!restarted.claim(use, hasPlace: true))
     }
 
     @Test func aRestartInTheSameConversationDoesNotPopUpAgain() throws {
         let temporary = try TemporaryFolder()
         defer { temporary.delete() }
-        #expect(build(temporary).claim(use, isCardShown: true))
-        #expect(!build(temporary, nowMs: 1_500_000).claim(use, isCardShown: true))
-        #expect(build(temporary, nowMs: 2_100_000).claim(use, isCardShown: true))
+        #expect(build(temporary).claim(use, hasPlace: true))
+        #expect(!build(temporary, nowMs: 1_500_000).claim(use, hasPlace: true))
+        #expect(build(temporary, nowMs: 2_100_000).claim(use, hasPlace: true))
     }
 
     @Test func aLockedPhoneStaysDarkAndTheNextUseAfterUnlockingPopsUp() throws {
@@ -45,10 +45,10 @@ struct UsePopUpModelTests {
         defer { temporary.delete() }
         let model = build(temporary)
         phone.isUnlocked = false
-        #expect(!model.claim(use, isCardShown: true))
+        #expect(!model.claim(use, hasPlace: true))
         phone.isUnlocked = true
-        #expect(model.claim(use, isCardShown: true))
-        #expect(!model.claim(use, isCardShown: true))
+        #expect(model.claim(use, hasPlace: true))
+        #expect(!model.claim(use, hasPlace: true))
     }
 
     @Test func nothingPopsUpWhileTheOwnerIsAskedToApprove() throws {
@@ -56,16 +56,16 @@ struct UsePopUpModelTests {
         defer { temporary.delete() }
         let model = build(temporary)
         phone.isAsking = true
-        #expect(!model.claim(use, isCardShown: true))
+        #expect(!model.claim(use, hasPlace: true))
         phone.isAsking = false
-        #expect(model.claim(use, isCardShown: true))
+        #expect(model.claim(use, hasPlace: true))
     }
 
-    @Test func withNoCardThereIsNothingToPopUp() throws {
+    @Test func withNoCardAndNoNoticeThereIsNothingToPopUp() throws {
         let temporary = try TemporaryFolder()
         defer { temporary.delete() }
         let model = build(temporary)
-        #expect(!model.claim(use, isCardShown: false))
-        #expect(model.claim(use, isCardShown: true))
+        #expect(!model.claim(use, hasPlace: false))
+        #expect(model.claim(use, hasPlace: true))
     }
 }
