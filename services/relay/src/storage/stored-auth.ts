@@ -1,3 +1,4 @@
+import { StorageKey } from "./storage-key.ts";
 import { isJsonObject, isSameHex } from "../shared/logic.ts";
 
 export function hasStoredAuth(raw: unknown): raw is { secretHash: string } {
@@ -6,4 +7,9 @@ export function hasStoredAuth(raw: unknown): raw is { secretHash: string } {
 
 export function matchesStoredAuth(raw: unknown, hash: string): boolean {
   return hasStoredAuth(raw) && isSameHex(hash, raw.secretHash);
+}
+
+export async function findStoredPhoneId(storage: DurableObjectStorage): Promise<string | null> {
+  const id = await storage.get<unknown>(StorageKey.Id);
+  return typeof id === "string" && id !== "" ? id : null;
 }
