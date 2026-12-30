@@ -143,12 +143,19 @@ export class SetJoins extends SetLifecycle {
   add(account: string, phone: NamedPhone, issue: PhoneIssue): string | null {
     const entry = this.findEntry();
     if (entry?.account !== account || entry.members.length >= ACCOUNT_PHONES_MAX || entry.members.some(({ phoneId }) => phoneId === phone.phoneId)) return null;
-    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : entry.signIns.filter(isComplete).map(({ id }) => id);
-    const member = toIssued(buildMember(entry, phone), issue, allowedIds);
-    if (!Object.values(member.seals).some((seal) => seal !== null) || (issue.connectionRef !== undefined && !CONNECTION_REF.test(issue.connectionRef))) return null;
+    const member = this.buildAdded(entry, null, phone, issue);
+    if (member === null) return null;
     this.savePhones({ ...entry, members: [...entry.members, member], reads: carryLatestRead(entry.reads, member.phoneId) });
     if (this.isWaiting()) this.endWait(entry);
     return member.device;
+  }
+
+  protected buildAdded(entry: SetEntry, known: Member | null, phone: NamedPhone, issue: PhoneIssue): Member | null {
+    const allowed = entry.signIns.filter((signIn) => known === null ? isComplete(signIn) : isAllowed(known, signIn.id));
+    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : allowed.map(({ id }) => id);
+    const member = toIssued(known === null ? buildMember(entry, phone) : { ...known, name: phone.name, joinedAtMs: Date.now() }, issue, allowedIds);
+    const isUsable = Object.values(member.seals).some((seal) => seal !== null) && (issue.connectionRef === undefined || CONNECTION_REF.test(issue.connectionRef));
+    return isUsable ? member : null;
   }
 
   private endWait({ signIns }: SetEntry): void {

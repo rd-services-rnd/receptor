@@ -26,7 +26,15 @@ On the dashboard, open **Agents** and choose the agent to manage its phones. Onl
 
 If a new phone replaces the only phone an agent used, and its app says `joinsAgents` when it enrols, the set waits up to 24 hours for a phone (`SetPhase.Waiting`). It keeps the agent's sign-in, which the agent can renew, but holds no phone and reaches none: every call answers "No phone is connected yet". Renewing doesn't extend the wait. Adding a phone, or signing in again from the agent, ends the wait. The owner disconnecting it, a sign-in used twice or the 24 hours passing ends the set. An app without `joinsAgents` ends the set at once.
 
-A linked phone can read the same list with its own bearer at `GET /v1/phone/agents`: each connected or signed-out agent of its account and that agent's phones, never a phone ID, a token or a grant. It changes nothing and wakes no phone. `mayBeReplaced` only suggests an order: a phone of the same kind that isn't connected and was last seen before this one was added. A sleeping phone can look the same, so the owner always chooses. The [contract](../protocol/phone-agents.json) pins the fields. Adding or replacing a phone this way isn't built yet.
+A linked phone can read the same list with its own bearer at `GET /v1/phone/agents`: each connected or signed-out agent of its account and that agent's phones, never a phone ID, a token or a grant. It changes nothing and wakes no phone. `mayBeReplaced` only suggests an order: a phone of the same kind that isn't connected and was last seen before this one was added. A sleeping phone can look the same, so the owner always chooses. The [contract](../protocol/phone-agents.json) pins the fields.
+
+The phone can then add itself, or take another phone's place, without a browser. Only its own bearer starts this, after the owner taps. No agent command, dashboard page or gateway call can.
+
+1. `POST /v1/phone/agents/{id}/addition` saves a question for 5 minutes and returns a ticket and the authorize request for the phone to open itself. Nothing is sent to any phone. A new start ends the phone's earlier ticket.
+2. The owner approves on the phone, which checks the request as it checks any other. There is no number to match, because nothing arrived from outside. Only the phone knows that, so no frame, header or reply can say it.
+3. `POST …/addition/finish` sends the ticket and the phone's answer. The relay collects the grant over the phone's own socket, as it does after a browser approval, seals it to each complete sign-in and saves the phone.
+
+The ticket is sealed with the relay's set key and names the phone, account, set and the membership to replace, not its handle, so a renamed phone is still the same one. The set checks everything twice: before it asks the phone for the grant and in the step that saves it. In that step the new phone joins and the replaced one leaves together, from that set only. A failure at any point leaves the replaced phone in place. If the grant was already issued, the relay tells the new phone to end it. A phone's access, permissions and other agents are never copied.
 
 ## Routing
 

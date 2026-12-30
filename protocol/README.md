@@ -50,6 +50,6 @@ Before that, an app that can do the three steps below sends `joinsAgents: true` 
 2. **Start**, only when the owner taps Add or Replace. `replaces` is the `device` of the phone to replace. The phone opens `authorizeQuery` as its own request, in the same place and with the same checks as one that arrives at `/authorize`, except that there is no number to match. The phone decides that because it made the request itself. Nothing in a reply, a frame or a header can say so.
 3. **Finish**, after the owner approves with a fingerprint or face. `location` is the address the phone would have sent a browser to, with its `code`, `state` and `iss`. `iss` is the origin of `resource`. The relay adds the phone and removes the replaced one in one step, from that connection only. If anything fails, the replaced phone stays.
 
-A ticket works once, for the phone, account, connection and choice it was made for. If an answer is lost, read the list again: it says whether the phone was added.
+A ticket works once, for the phone, account, connection and choice it was made for. Starting again ends the phone's earlier ticket. Finish needs the phone's own socket, because the relay collects the access over it. If an answer is lost or has no `refusalField`, read the list again: it says whether the phone was added.
 
 A relay that doesn't have these calls answers with `unsupportedStatus` and no `refusalField`. Send the owner to the dashboard's Agents page instead. Read `refusalField` before the status.

@@ -11,6 +11,7 @@ export interface Question {
   sealed: string | null;
   nextCheckAtMs: number;
   claimedUntilMs: number;
+  isAddition?: true;
 }
 
 export class SetQuestions {
@@ -22,6 +23,10 @@ export class SetQuestions {
     if (!Array.isArray(value) || !value.every(isQuestion)) throw new Error("Unreadable phone questions");
     const nowMs = Date.now();
     return value.filter(({ endsAtMs }) => nowMs < endsAtMs);
+  }
+
+  isOpen(nonce: string): boolean {
+    return this.list().some((question) => question.nonce === nonce);
   }
 
   isAsked(phoneId: string): boolean {
@@ -41,6 +46,11 @@ export class SetQuestions {
   save({ nonce, phoneId, endsAtMs, sealed }: Pick<Question, "nonce" | "phoneId" | "endsAtMs" | "sealed">): void {
     const question = { nonce, phoneId, endsAtMs, sealed, nextCheckAtMs: Date.now() + CHECK_EVERY_MS, claimedUntilMs: 0 };
     this.put([...this.list().filter((each) => each.nonce !== nonce), question]);
+  }
+
+  saveAddition({ nonce, phoneId, endsAtMs }: Pick<Question, "nonce" | "phoneId" | "endsAtMs">): void {
+    const others = this.list().filter((each) => !each.isAddition || each.phoneId !== phoneId);
+    this.put([...others, { nonce, phoneId, endsAtMs, sealed: null, nextCheckAtMs: endsAtMs, claimedUntilMs: 0, isAddition: true }]);
   }
 
   postpone(nonce: string): void {

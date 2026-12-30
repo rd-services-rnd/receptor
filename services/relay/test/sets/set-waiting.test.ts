@@ -1,21 +1,17 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 import { ApiPath } from "../../src/api/owner-api.ts";
 import { linkAccountPhone } from "../../src/owner/owner-phone.ts";
+import { letEveryPhoneJoin, moveClock, NEW, OLD, OTHER } from "../support/phone-addition-world.ts";
 import { listPhoneAgents, phoneAgentsWorld } from "../support/phone-agents-world.ts";
 import { ids, OWNER } from "../support/set-world.ts";
 
-const [OLD, OTHER, NEW] = ids;
 const DAY_MS = 86_400_000;
 
 async function waitingWorld(phones = [OLD, OTHER], approved = 1) {
   const world = await phoneAgentsWorld(phones, approved);
   const { env, exchange, tokens } = world;
-  const { PHONE } = env;
-  env.PHONE = {
-    ...PHONE,
-    get: (id: string) => Object.assign(PHONE.get(id), { supportsDeviceSets: () => true, releaseOwnerToReplacement: () => true, linkOwner: () => ({ kind: "linked", previous: null }) }),
-  };
+  letEveryPhoneJoin(world);
   const [agentId] = world.stores.keys();
   const set = env.AGENT_SET.get(agentId);
   const refresh = async (refresh_token = tokens.refresh_token) => {
@@ -31,13 +27,6 @@ async function waitingWorld(phones = [OLD, OTHER], approved = 1) {
   const replace = (joinsAgents = true) => linkAccountPhone(env, OWNER, NEW, { kind: "replace", phoneId: OLD }, joinsAgents);
   const list = async () => (await (await listPhoneAgents(world, NEW)).json()).agents;
   return { ...world, agentId, set, refresh, call, replace, list };
-}
-
-function moveClock(t: TestContext) {
-  const start = Date.now();
-  let elapsedMs = 0;
-  t.mock.method(Date, "now", () => start + elapsedMs);
-  return (byMs: number) => { elapsedMs += byMs; };
 }
 
 test("a connection whose only phone was replaced waits, and reaches nothing", async () => {

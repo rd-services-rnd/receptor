@@ -30,7 +30,7 @@ export interface SetSummary extends SetRecord {
 }
 
 export class SetLifecycle extends StoredSet {
-  private deleteFlowUnlessJoining({ signIns }: SetEntry): void {
+  protected deleteFlowUnlessJoining({ signIns }: SetEntry): void {
     if (signIns.every(isComplete)) this.deleteFlow();
   }
 
