@@ -48,6 +48,7 @@ export class ScriptedPhone {
   listing: unknown = null;
   private socket: PhoneSocket | null = null;
   private readonly waiting = new Map<string, { url: URL; keptRef: string | null; isApproved: boolean }>();
+  private readonly usedOwnCodes = new Set<string>();
   private readonly keptRefs = new Map<string, string>();
   private readonly changedRefs = new Map<string, string>();
   private sequence = 0;
@@ -87,6 +88,23 @@ export class ScriptedPhone {
 
   listNarrowKinds(): string[] {
     return this.requests.filter(({ path }) => path === "/narrow").map(({ body }) => (JSON.parse(body) as { kind: string }).kind);
+  }
+
+  async startAddition(agentId: string, replaces?: string): Promise<{ ticket: string; location: string }> {
+    const { ticket, authorizeQuery } = await this.postAddition(agentId, "", replaces === undefined ? {} : { replaces }) as { ticket: string; authorizeQuery: string };
+    const asked = new URLSearchParams(authorizeQuery);
+    const answer = new URLSearchParams({ code: `own-${this.sequence++}`, state: asked.get("state")!, iss: new URL(asked.get("resource")!).origin });
+    return { ticket, location: `${asked.get("redirect_uri")}?${answer}` };
+  }
+
+  finishAddition(agentId: string, answer: { ticket: string; location: string }): Promise<unknown> {
+    return this.postAddition(agentId, "/finish", answer);
+  }
+
+  private async postAddition(agentId: string, step: string, body: object): Promise<unknown> {
+    const res = await this.worker.dispatchFetch(`${this.control}/v1/phone/agents/${agentId}/addition${step}`, { method: "POST", headers: { Authorization: this.authorization }, body: JSON.stringify(body) });
+    const text = await res.text();
+    return text.startsWith("{") ? JSON.parse(text) : res.status;
   }
 
   private receive(socket: PhoneSocket, data: unknown): void {
@@ -185,10 +203,13 @@ export class ScriptedPhone {
 
   private answerTokenRequest(form: URLSearchParams) {
     const { tokens } = this.setup;
-    const replay = tokens?.findReply(form);
+    const code = form.get("code") ?? "";
+    const isUsed = this.usedOwnCodes.has(code);
+    if (code.startsWith("own-")) this.usedOwnCodes.add(code);
+    const replay = isUsed ? "refused" : tokens?.findReply(form);
     if (replay === "refused") return { status: 400, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "invalid_grant" }) };
     const reply = replay ?? this.createConnection(form);
-    if (replay === undefined) tokens?.save(form, reply, this.keptRefs.get(form.get("code") ?? ""));
+    if (replay === undefined) tokens?.save(form, reply, this.keptRefs.get(code));
     return { headers: { "content-type": "application/json" }, body: JSON.stringify(reply) };
   }
 

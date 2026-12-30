@@ -1,11 +1,11 @@
 import relayProtocol from "../../../protocol/relay.json";
-import { canServePhoneAgents, servePhoneAgents } from "./api/phone-agents.ts";
+import { canServePhoneAgents, servePhoneAdditionFinish, servePhoneAdditionStart, servePhoneAgents } from "./api/phone-agents.ts";
 import { findMatchingPublicKey } from "./owner/narrow-command.ts";
 import { canEnrolOwner } from "./owner/owner-auth.ts";
 import type { Env } from "./env.ts";
 import { buildJsonReply, NO_STORE } from "./shared/json-reply.ts";
 import { buildPkceChallenge, isControlHost, type PhoneBearer, randomHex, sha256Hex } from "./shared/logic.ts";
-import { parseControlInput, parseControlRoute, type ControlInput } from "./control/control-input.ts";
+import { type ControlInput, type ControlRoute, parseControlInput, parseControlRoute } from "./control/control-input.ts";
 import { parseRelayVersion } from "./control/version.ts";
 import { readJsonUpTo } from "./gateway/forward-input.ts";
 import { serveGateway } from "./gateway/gateway-handler.ts";
@@ -18,6 +18,13 @@ import { buildApkObjectName, buildRuntimeApkObjectName, buildSandboxApkObjectNam
 
 const PHONE_SECRET_BYTES = 32;
 const CONTROL_BODY_MAX_BYTES = 8 * 1024;
+const BODY_MAX_BYTES: Partial<Record<ControlRoute, number>> = {
+  "enrol": CONTROL_BODY_MAX_BYTES,
+  "phone-push-token-put": CONTROL_BODY_MAX_BYTES,
+  "phone-activity-token-put": CONTROL_BODY_MAX_BYTES,
+  "phone-addition": CONTROL_BODY_MAX_BYTES,
+  "phone-addition-finish": 64 * 1024,
+};
 
 export { AgentSetDO } from "./sets/agent-set.ts";
 export { ApnsTokenDO } from "./phone/shared-apns-token.ts";
@@ -45,7 +52,8 @@ export default {
       if (!isControlHost(url.hostname, env.ZONE, env.CONTROL_LABEL)) return new Response("Not found", { status: 404 });
     }
     if (!env.UPDATES && route.startsWith("updates-")) return new Response("Not found", { status: 404 });
-    const body = route === "enrol" || route === "phone-push-token-put" || route === "phone-activity-token-put" ? await readJsonUpTo(req, CONTROL_BODY_MAX_BYTES) : null;
+    const maxBytes = BODY_MAX_BYTES[route];
+    const body = maxBytes === undefined ? null : await readJsonUpTo(req, maxBytes);
     const input = parseControlInput(route, url.pathname, req.headers.get("Authorization"), body, { isGatewayConfigured: isGatewayConfigured(env) });
     return control(req, url, env, input);
   },
@@ -67,7 +75,9 @@ async function control(req: Request, url: URL, env: Env, input: ControlInput): P
       const issued = await phone(env, input.bearer.id).createLinkCode(input.bearer.secret);
       return issued ? buildJsonReply({ code: issued.code, expiresInSeconds: LINK_CODE_TTL_MS / 1000 }) : unknownPhone();
     }
-    case "phone-agents": return canServePhoneAgents(env) ? await servePhoneAgents(env, input.bearer) ?? unknownPhone() : new Response("Not found", { status: 404 });
+    case "phone-agents":
+    case "phone-addition":
+    case "phone-addition-finish": return canServePhoneAgents(env) ? await servePhoneAgentsCall(env, input) ?? unknownPhone() : new Response("Not found", { status: 404 });
     case "updates-feed": return await isEnrolled(env, input.bearer) ? serveUpdateFeed(env.UPDATES!) : unknownPhone();
     case "updates-apk": return await isEnrolled(env, input.bearer) ? serveUpdateApk(env.UPDATES!, buildApkObjectName(input.build)) : unknownPhone();
     case "updates-runtime": return await isEnrolled(env, input.bearer) ? serveUpdateApk(env.UPDATES!, buildRuntimeApkObjectName(input.build)) : unknownPhone();
@@ -86,6 +96,14 @@ async function control(req: Request, url: URL, env: Env, input: ControlInput): P
       const cleared = await phone(env, input.bearer.id).clearPushToken(input.bearer.secret, input.kind === "phone-activity-token-delete");
       return phoneChangeReply(cleared);
     }
+  }
+}
+
+function servePhoneAgentsCall(env: Env, input: Extract<ControlInput, { kind: "phone-agents" | "phone-addition" | "phone-addition-finish" }>): Promise<Response | null> {
+  switch (input.kind) {
+    case "phone-agents": return servePhoneAgents(env, input.bearer);
+    case "phone-addition": return servePhoneAdditionStart(env, input.bearer, input.agentId, input.device);
+    case "phone-addition-finish": return servePhoneAdditionFinish(env, input.bearer, input.agentId, input.answer);
   }
 }
 

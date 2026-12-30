@@ -30,7 +30,7 @@ export interface SetSummary extends SetRecord {
 }
 
 export class SetLifecycle extends StoredSet {
-  private deleteFlowUnlessJoining({ signIns }: SetEntry): void {
+  protected deleteFlowUnlessJoining({ signIns }: SetEntry): void {
     if (signIns.every(isComplete)) this.deleteFlow();
   }
 
@@ -57,14 +57,19 @@ export class SetLifecycle extends StoredSet {
     if (this.isWaiting()) return this.beginEnding(entry, NarrowKind.SignOut);
     this.deleteFlow();
     this.endings.add(buildEndings(entry.members.filter((member) => !isSignedOut(member)), NarrowKind.SignOut));
-    this.enterPhase(SetPhase.SignedOut);
+    this.enterSignedOut();
     const { entry: kept } = settle({ ...entry, signIns: listKeptWithoutAccess(entry) });
     this.saveEntry({ ...kept, members: kept.members.map(toSignedOut) });
   }
 
   protected enterSignedOutWhenNobodyIsSignedIn(): void {
     const entry = this.findEntry();
-    if (entry && this.getRecord().phase === SetPhase.SignedIn && !isAnyoneSignedIn(entry)) this.enterPhase(SetPhase.SignedOut);
+    if (entry && this.getRecord().phase === SetPhase.SignedIn && !isAnyoneSignedIn(entry)) this.enterSignedOut();
+  }
+
+  private enterSignedOut(): void {
+    this.questions.deleteAdditions();
+    this.enterPhase(SetPhase.SignedOut);
   }
 
   private beginEnding(entry: SetEntry, kind: EndingKind): void {
@@ -194,6 +199,7 @@ export class SetLifecycle extends StoredSet {
   async alarm(): Promise<void> {
     const entry = this.findEntry();
     if (!entry) return;
+    this.questions.deleteOver();
     this.endWhatIsOver(entry, Date.now());
     await this.deliverEndings();
   }
