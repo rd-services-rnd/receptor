@@ -51,7 +51,7 @@
     {
       "name": "request_phone_access",
       "title": "Ask the owner for access",
-      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour. Android only.",
+      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour. On an iPhone, use it only when the phone's reply says how to ask.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -61,10 +61,10 @@
           },
           "abilities": {
             "type": "array",
-            "description": "What to ask for. `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`.",
+            "description": "What to ask for. `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`. An iPhone also has `calendar`, `reminders`, `photos`, `motion` and `shortcuts`: ask for the one its reply names.",
             "items": {
               "type": "string",
-              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback"]
+              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback", "calendar", "reminders", "photos", "motion", "shortcuts"]
             },
             "minItems": 1,
             "maxItems": 3
