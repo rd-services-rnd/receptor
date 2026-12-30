@@ -26,6 +26,8 @@ On the dashboard, open **Agents** and choose the agent to manage its phones. Onl
 
 If a new phone replaces the only phone an agent used, and its app says `joinsAgents` when it enrols, the set waits up to 24 hours for a phone (`SetPhase.Waiting`). It keeps the agent's sign-in, which the agent can renew, but holds no phone and reaches none: every call answers "No phone is connected yet". Renewing doesn't extend the wait. Adding a phone, or signing in again from the agent, ends the wait. The owner disconnecting it, a sign-in used twice or the 24 hours passing ends the set. An app without `joinsAgents` ends the set at once.
 
+An app that asks "add or replace" itself opens `/enrol` with `joinsAgents=true`, so the owner isn't asked twice. The page then only links the phone. When the account is full it offers only Replace, and says the replaced phone leaves every connected app. A page opened without it is unchanged. The parameter only chooses what the page shows: the choice the owner sends decides what happens.
+
 A linked phone can read the same list with its own bearer at `GET /v1/phone/agents`: each connected or signed-out agent of its account and that agent's phones, never a phone ID, a token or a grant. It changes nothing and wakes no phone. `mayBeReplaced` only suggests an order: a phone of the same kind that isn't connected and was last seen before this one was added. A sleeping phone can look the same, so the owner always chooses. The [contract](../protocol/phone-agents.json) pins the fields.
 
 ### A phone that adds itself

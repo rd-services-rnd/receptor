@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AgentState } from "../../src/api/owner-api.ts";
-import { parseEnrolGrant } from "../../src/owner/enrol-grant.ts";
+import { asksInApp, parseEnrolGrant } from "../../src/owner/enrol-grant.ts";
 import { PHONE_AGENTS_REFUSAL_STATUS } from "../../src/api/phone-agents-replies.ts";
 import { parseControlRoute } from "../../src/control/control-input.ts";
 import { buildSetRecord, SetPhase, toPhase } from "../../src/sets/set-record.ts";
@@ -44,11 +44,14 @@ test("adding a phone starts and finishes at the pinned calls, with exactly the p
 });
 
 test("a phone that can add itself says so when it enrols, with the pinned field", () => {
-  const { call, field, exampleRequest, waitSeconds } = contract.enrol;
+  const { call, field, page, exampleRequest, waitSeconds } = contract.enrol;
   assert.equal(parseControlRoute(call.path, call.method), "enrol");
   assert.equal(exampleRequest[field], true);
   assert.equal(parseEnrolGrant(exampleRequest)?.joinsAgents, true);
   assert.equal(toPhase(buildSetRecord("client", 0), SetPhase.Waiting, 0).phaseEndsAtMs, waitSeconds * 1000);
   const { [field]: _, ...older } = exampleRequest;
   assert.equal(parseEnrolGrant(older)?.joinsAgents, false);
+  assert.equal(page.path, "/enrol");
+  assert.equal(asksInApp(new URLSearchParams(page.query)), true);
+  assert.equal(asksInApp(new URLSearchParams()), false);
 });

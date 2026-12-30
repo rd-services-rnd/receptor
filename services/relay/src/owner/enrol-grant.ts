@@ -11,6 +11,7 @@ export enum EnrolRefusal {
 }
 const ENROL_APP_ADDRESS = "app.receptor.broker://enrol";
 const ENROL_KIND = "gateway";
+const JOINS_AGENTS_PARAM = "joinsAgents";
 
 const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
@@ -32,6 +33,10 @@ export interface StoredEnrolGrant {
 
 export function parseEnrolChallenge(value: string | null): string | null {
   return value !== null && CHALLENGE.test(value) ? value : null;
+}
+
+export function asksInApp(query: URLSearchParams): boolean {
+  return query.get(JOINS_AGENTS_PARAM) === "true";
 }
 
 export function isGatewayEnrolment(body: unknown): boolean {
