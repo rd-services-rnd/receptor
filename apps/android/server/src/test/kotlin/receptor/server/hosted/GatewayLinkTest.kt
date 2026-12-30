@@ -51,6 +51,16 @@ class GatewayLinkTest : GatewayLinkFixture() {
         assertNull(withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { it == null } })
     }
 
+    @Test fun `a second sign-in by the same agent is listed again after the first was passed on`() = gateway {
+        val ready = """{"t":"connection_ready","ref":"${"a".repeat(32)}"}"""
+        toPhone.send(ready)
+        val first = withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { !it.isNullOrEmpty() } }.orEmpty()
+        link.forgetReported(first)
+        assertEquals(emptySet(), link.readyConnections.value)
+        toPhone.send(ready)
+        assertEquals(first, withTimeout(REPORT_WAIT_MS) { link.readyConnections.first { !it.isNullOrEmpty() } })
+    }
+
     @Test fun `signing out a hosted grant keeps its connection and refuses further calls`() = gateway {
         val access = signIn()
         val connection = auth.connections().single()

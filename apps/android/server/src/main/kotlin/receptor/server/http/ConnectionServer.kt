@@ -176,6 +176,7 @@ class ConnectionServer(
                 val reply = r as? JsonObject
                 HostedLink.acknowledgeGiveUp(hostedStore, (reply?.get(HostedGiveUpReport.SEEN_AT) as? JsonPrimitive)?.content?.toLongOrNull())
                 if (reply?.get(RuntimeHeartbeat.OPEN_KEY)?.toString() == "false") onClosed()
+                hosted?.forgetReported(ConnectionReport.READY.parse(base))
                 if (reply != null) endings.send(reply, sent) { hosted?.sendConnectionEnded(it) == true }
             }
             .onFailure { status.value = status.value.copy(error = RuntimeFailure(RuntimeFault.BROKER_UNREACHABLE, it.message ?: it.javaClass.simpleName)) }

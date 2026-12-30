@@ -94,6 +94,8 @@ class HostedLink(
     private val _readyConnections = MutableStateFlow<Set<receptor.core.remote.ConnectionRef>?>(null)
     val readyConnections: StateFlow<Set<receptor.core.remote.ConnectionRef>?> = _readyConnections
 
+    fun forgetReported(ready: Set<receptor.core.remote.ConnectionRef>) = _readyConnections.update { it?.minus(ready) }
+
     val host: String? get() = if (ready) findEnrolment()?.host else null
 
     internal fun findEnrolment(): HostedEnrolment? = store.load()?.takeIf { it.control == control }
