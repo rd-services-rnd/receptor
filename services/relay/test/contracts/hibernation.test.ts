@@ -4,10 +4,10 @@ import { fixture, PhoneDO } from "../support/durable-objects.ts";
 import { listRelaySources } from "../support/relay-sources.ts";
 
 const sources = listRelaySources().filter(([name]) => name.endsWith(".ts")).map(([name, text]) => ({ name, text }));
-const durableObjects = sources.filter((s) => /extends (DurableObject|StoredSet|SetLifecycle|SetJoins)\b/.test(s.text));
+const durableObjects = sources.filter((s) => /extends (DurableObject|StoredSet|SetLifecycle|SetJoins|SetAdditions)\b/.test(s.text));
 
 test("the relay has Durable Objects to check", () => {
-  assert.deepEqual(durableObjects.map((s) => s.name).sort(), ["owner/link-codes.ts", "owner/owner.ts", "phone/phone.ts", "phone/shared-apns-token.ts", "sets/agent-set.ts", "sets/set-joins.ts", "sets/set-lifecycle.ts", "sets/stored-set.ts"]);
+  assert.deepEqual(durableObjects.map((s) => s.name).sort(), ["owner/link-codes.ts", "owner/owner.ts", "phone/phone.ts", "phone/shared-apns-token.ts", "sets/agent-set.ts", "sets/set-additions.ts", "sets/set-joins.ts", "sets/set-lifecycle.ts", "sets/stored-set.ts"]);
 });
 
 test("no source keeps an object awake with a repeating timer", () => {

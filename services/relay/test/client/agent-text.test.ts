@@ -94,3 +94,9 @@ test("on a phone's page an agent signed out there is removed, whatever the accou
 test("a mode reads as the phone names it, and an unknown one is shown as it came", () => {
   assert.deepEqual(["ask_me_first", "full_access", "toString", "later_mode", null, ""].map(toModeText), ["Ask me first", "Full access", "toString", "later_mode", null, null]);
 });
+
+test("a connection whose only phone was replaced says it is waiting, and never that its sign-in ends soon", () => {
+  const waiting = buildAgent({ state: AgentState.SignedIn, phones: [], signInEndsAtMs: NOW_MS + DAY });
+  assert.deepEqual(toAgentStateText(waiting, overview, NOW_MS), { tone: "ask", word: "Waiting for a phone" });
+  assert.equal(isEndingSoon(waiting, NOW_MS), false);
+});

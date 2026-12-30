@@ -1,7 +1,18 @@
 {
+  "enrol": {
+    "call": { "method": "POST", "path": "/v1/enrol" },
+    "field": "joinsAgents",
+    "waitSeconds": 86400,
+    "exampleRequest": {
+      "kind": "gateway",
+      "grant": "user_example.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "verifier": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+      "joinsAgents": true
+    }
+  },
   "list": {
     "call": { "method": "GET", "path": "/v1/phone/agents" },
-    "refusals": ["not_linked"],
+    "refusals": ["not_linked", "try_later"],
     "agentFields": ["id", "appName", "appHost", "state", "lastUsedAtMs", "phones"],
     "states": ["signed_in", "signed_out"],
     "phoneFields": ["device", "name", "lastSeenAtMs", "isThisPhone", "isSignedOut", "mayBeReplaced"],

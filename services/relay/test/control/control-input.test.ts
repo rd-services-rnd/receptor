@@ -8,6 +8,7 @@ function input(path: string, method: string, authorization: string | null, body:
 
 const BAD_ENROLMENT = { kind: "refused", status: 400, body: { error: "bad_enrolment" } };
 const NOT_FOUND = { kind: "refused", status: 404, body: "Not found" };
+const BAD_ADDITION = { kind: "refused", status: 400, body: { error: "bad_addition" } };
 const SIGN_IN_AGAIN = { kind: "refused", status: 403, body: { error: "sign_in_again" } };
 const grant = `user_owner1.${"c".repeat(64)}`;
 const verifier = "v".repeat(43);
@@ -66,7 +67,11 @@ test("an enrolment kind other than gateway is refused with the same 400, even wi
 
 test("a gateway phone enrols only with a sign-in grant and verifier, and only when the gateway is configured", () => {
   assert.deepEqual(input("/v1/enrol", "POST", null, { kind: "gateway", grant, verifier }, true),
-    { kind: "enrol-gateway", grant: { accountId: "user_owner1", secret: "c".repeat(64), verifier } });
+    { kind: "enrol-gateway", grant: { accountId: "user_owner1", secret: "c".repeat(64), verifier, joinsAgents: false } });
+  for (const joinsAgents of [true, false, "true", 1, null]) {
+    const parsed = input("/v1/enrol", "POST", null, { kind: "gateway", grant, verifier, joinsAgents }, true);
+    assert.equal(parsed.kind === "enrol-gateway" && parsed.grant.joinsAgents, joinsAgents === true);
+  }
 });
 
 test("an unreadable sign-in grant or verifier is refused before anything is looked up", () => {
@@ -93,6 +98,20 @@ test("delete needs the phone's bearer and carries it parsed, and rotate is not a
     assert.deepEqual(input("/v1/phone", "DELETE", authorization, null), { kind: "refused", status: 401, body: "Unknown phone" });
   }
   for (const method of ["POST", "GET"]) assert.deepEqual(input("/v1/phone/rotate", method, bearer, null), NOT_FOUND);
+});
+
+test("an addition needs the phone's bearer, one connection and a readable body", () => {
+  const parsed = { id: "0123456789ab", secret: "a".repeat(64) };
+  const path = "/v1/phone/agents/abc/addition";
+  const answer = { ticket: "t", location: "l" };
+  assert.deepEqual(input(path, "POST", bearer, {}), { kind: "phone-addition", bearer: parsed, agentId: "abc", device: null });
+  assert.deepEqual(input(path, "POST", bearer, { replaces: "iphone" }), { kind: "phone-addition", bearer: parsed, agentId: "abc", device: "iphone" });
+  assert.deepEqual(input(path + "/finish", "POST", bearer, answer), { kind: "phone-addition-finish", bearer: parsed, agentId: "abc", answer });
+  for (const body of [null, [], "text", { replaces: 7 }]) assert.deepEqual(input(path, "POST", bearer, body), BAD_ADDITION);
+  for (const body of [null, {}, { ticket: "t" }, { ...answer, location: 7 }]) assert.deepEqual(input(path + "/finish", "POST", bearer, body), BAD_ADDITION);
+  assert.deepEqual(input(path, "POST", null, {}), { kind: "refused", status: 401, body: "Unknown phone" });
+  for (const other of ["/v1/phone/agents//addition", "/v1/phone/agents/a/b/addition", path + "/", path + "/finish/"]) assert.deepEqual(input(other, "POST", bearer, {}), NOT_FOUND);
+  for (const method of ["GET", "PUT", "DELETE"]) assert.deepEqual(input(path, method, bearer, {}), NOT_FOUND);
 });
 
 test("the parser recognises a valid link-code bearer even without a gateway", () => {

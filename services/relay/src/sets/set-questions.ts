@@ -11,6 +11,7 @@ export interface Question {
   sealed: string | null;
   nextCheckAtMs: number;
   claimedUntilMs: number;
+  isAddition?: true;
 }
 
 export class SetQuestions {
@@ -24,6 +25,10 @@ export class SetQuestions {
     return value.filter(({ endsAtMs }) => nowMs < endsAtMs);
   }
 
+  isOpen(nonce: string): boolean {
+    return this.list().some((question) => question.nonce === nonce);
+  }
+
   isAsked(phoneId: string): boolean {
     return this.list().some((question) => question.phoneId === phoneId);
   }
@@ -34,13 +39,18 @@ export class SetQuestions {
   }
 
   findNextCheckMs(): number | null {
-    const times = this.list().filter(({ sealed }) => sealed !== null).map(({ nextCheckAtMs }) => nextCheckAtMs);
+    const times = this.list().filter(({ sealed, isAddition }) => sealed !== null || isAddition).map(({ nextCheckAtMs }) => nextCheckAtMs);
     return times.length === 0 ? null : Math.min(...times);
   }
 
   save({ nonce, phoneId, endsAtMs, sealed }: Pick<Question, "nonce" | "phoneId" | "endsAtMs" | "sealed">): void {
     const question = { nonce, phoneId, endsAtMs, sealed, nextCheckAtMs: Date.now() + CHECK_EVERY_MS, claimedUntilMs: 0 };
     this.put([...this.list().filter((each) => each.nonce !== nonce), question]);
+  }
+
+  saveAddition({ nonce, phoneId, endsAtMs }: Pick<Question, "nonce" | "phoneId" | "endsAtMs">): void {
+    const others = this.list().filter((each) => !each.isAddition || each.phoneId !== phoneId);
+    this.put([...others, { nonce, phoneId, endsAtMs, sealed: null, nextCheckAtMs: endsAtMs, claimedUntilMs: 0, isAddition: true }]);
   }
 
   postpone(nonce: string): void {
@@ -65,6 +75,19 @@ export class SetQuestions {
 
   deleteForPhone(phoneId: string): void {
     this.put(this.list().filter((each) => each.phoneId !== phoneId));
+  }
+
+  deleteAdditionFor(phoneId: string): void {
+    const nowMs = Date.now();
+    this.put(this.list().filter((each) => !each.isAddition || each.phoneId !== phoneId || nowMs < each.claimedUntilMs));
+  }
+
+  deleteAdditions(): void {
+    this.put(this.list().filter(({ isAddition }) => !isAddition));
+  }
+
+  deleteOver(): void {
+    this.put(this.list());
   }
 
   private put(questions: Question[]): void {
