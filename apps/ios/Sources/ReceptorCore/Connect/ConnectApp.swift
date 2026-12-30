@@ -36,7 +36,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     public var planNote: String? {
-        self == .chatGpt ? "Needs a ChatGPT Business, Enterprise or Edu plan." : nil
+        self == .chatGpt ? "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. Add it on the web." : nil
     }
 
     public var intro: String? {

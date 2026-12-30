@@ -107,7 +107,7 @@ import Testing
     }
 
     @Test func chatGptSaysWhichPlanAndWhoCanAddReceptorBeforeTheSteps() {
-        #expect(ConnectApp.chatGpt.planNote == "Needs a ChatGPT Business, Enterprise or Edu plan.")
+        #expect(ConnectApp.chatGpt.planNote == "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. Add it on the web.")
         #expect(ConnectApp.chatGpt.intro == "On a Business plan, only an admin or owner can add Receptor.")
         let others = ConnectApp.allCases.filter { $0 != .chatGpt }
         #expect(others.allSatisfy { $0.planNote == nil && $0.intro == nil })
