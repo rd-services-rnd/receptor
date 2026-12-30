@@ -82,8 +82,11 @@ private fun AddAgent(
 ) {
     val client = step.client
     val listenState = rememberListenState(app)
-    val title = if (client == ConnectClient.OTHER) stringResource(R.string.connect_add_address)
-        else stringResource(R.string.connect_add_to, client.displayName)
+    val title = when {
+        client == ConnectClient.OTHER -> stringResource(R.string.connect_add_address)
+        isReconnect && client.appHost != null -> stringResource(R.string.agent_reconnect_title, client.agentName)
+        else -> stringResource(R.string.connect_add_to, client.displayName)
+    }
     val walkthrough = client.steps as? ClientSteps.Walkthrough
     if (walkthrough != null && !isReconnect && !isOnComputer) {
         return AddOnThisPhone(title, nav, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false) }) {

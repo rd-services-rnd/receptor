@@ -387,6 +387,7 @@
     <string name="agent_phones_not_identified">We couldn\'t identify this phone.</string>
     <string name="agent_phones_adding">Adding this phone…</string>
     <string name="agent_phones_problem_again">Your phones have changed. Choose again.</string>
+    <string name="agent_phones_problem_expired">That took too long. Choose again.</string>
     <string name="agent_phones_problem_full">%1$s can\'t use any more phones. Replace one, or remove one in Agents.</string>
     <string name="agent_phones_problem_update">Update Receptor, then try again.</string>
     <string name="agent_phones_problem_reach">That didn\'t finish. Nothing has changed, so you can try again.</string>

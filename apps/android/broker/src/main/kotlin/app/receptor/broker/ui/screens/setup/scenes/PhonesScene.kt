@@ -9,24 +9,20 @@ import app.receptor.uikit.drawing.at
 internal object PhonesScene {
     fun ScenePen.drawTwo() {
         wash(colours.leaf)
-        drawPhone(26f, colours.sand)
-        drawCat()
-        drawPhone(90f, colours.sky)
-        drawDog()
+        drawPhone(26f, colours.sand) { drawCat() }
+        drawPhone(90f, colours.sky) { drawDog() }
     }
 
     fun ScenePen.drawSame() {
         wash(colours.leaf)
-        moved(-34f) {
-            drawPhone(90f, colours.sky)
-            drawDog()
-        }
+        moved(-34f) { drawPhone(90f, colours.sky) { drawDog() } }
         drawClock()
     }
 
-    private fun ScenePen.drawPhone(x: Float, wallpaper: Color) {
+    private fun ScenePen.drawPhone(x: Float, wallpaper: Color, drawPet: ScenePen.() -> Unit) {
         box(x, 5f, 44f, 76f, colours.ink, radius = 7f)
         box(x + 2.5f, 7.5f, 39f, 71f, wallpaper, radius = 5f)
+        within(x + 2.5f, 7.5f, 39f, 71f, radius = 5f) { moved(0f, 12f) { resized(0.88f, at(x + 22f, 60f), drawPet) } }
         oval(x + 20.5f, 10f, 3f, 3f, colours.ink)
     }
 

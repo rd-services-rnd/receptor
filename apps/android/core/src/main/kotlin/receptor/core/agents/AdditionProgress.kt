@@ -7,6 +7,7 @@ sealed interface AdditionProgress {
 
     enum class Problem {
         CHOOSE_AGAIN,
+        EXPIRED,
         FULL,
         UPDATE_NEEDED,
         NOT_REACHED;
@@ -14,6 +15,7 @@ sealed interface AdditionProgress {
         companion object {
             fun find(reply: AgentPhonesReply<*>): Problem = when (reply) {
                 is AgentPhonesReply.Refused -> when (reply.reason) {
+                    AgentPhonesRefusal.EXPIRED -> EXPIRED
                     AgentPhonesRefusal.FULL -> FULL
                     AgentPhonesRefusal.UPDATE_NEEDED -> UPDATE_NEEDED
                     AgentPhonesRefusal.OFFLINE, AgentPhonesRefusal.TRY_LATER -> NOT_REACHED

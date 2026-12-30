@@ -129,7 +129,7 @@ class PhoneAddingTest : GatewayLinkFixture() {
     @Test fun `a failed finish hands back the approval that nobody can use`() = relay { adding ->
         finishAnswers += Answer(410, """{"error":"expired"}""")
         val failed = assertIs<Outcome.Failed>(add(adding))
-        assertEquals(Problem.CHOOSE_AGAIN, failed.problem)
+        assertEquals(Problem.EXPIRED, failed.problem)
         assertFalse(SignInCollection.hasEverCollected(assertNotNull(failed.unfinished)))
     }
 

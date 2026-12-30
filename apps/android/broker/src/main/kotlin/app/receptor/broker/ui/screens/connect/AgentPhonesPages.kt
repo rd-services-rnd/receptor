@@ -142,9 +142,10 @@ private fun ChoicePage(
     Progress(actions)
     val height = getDrawingHeight()
     val picture: (@Composable () -> Unit)? = if (height > Dimens.drawingSmall) { { SceneDrawing(scene, Modifier.fillMaxWidth().height(height)) } } else null
-    if (aboutPhone != null) Card(picture = picture, content = aboutPhone)
-    else if (picture != null) Card(picture = picture) {}
-    if (aboutPhone != null || picture != null) Gap(Dimens.inset)
+    if (aboutPhone != null || picture != null) {
+        Card(picture = picture, content = aboutPhone)
+        Gap(Dimens.inset)
+    }
     Choices(actions, listOf(first, second))
 }
 
@@ -166,6 +167,7 @@ private fun Progress(actions: AgentPhonesActions) {
 @StringRes
 private fun toProblemText(problem: Problem): Int = when (problem) {
     Problem.CHOOSE_AGAIN -> R.string.agent_phones_problem_again
+    Problem.EXPIRED -> R.string.agent_phones_problem_expired
     Problem.FULL -> R.string.agent_phones_problem_full
     Problem.UPDATE_NEEDED -> R.string.agent_phones_problem_update
     Problem.NOT_REACHED -> R.string.agent_phones_problem_reach

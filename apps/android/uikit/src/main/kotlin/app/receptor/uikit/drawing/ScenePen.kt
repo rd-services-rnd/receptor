@@ -3,12 +3,14 @@ package app.receptor.uikit.drawing
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import app.receptor.uikit.theme.SceneColours
 
@@ -51,6 +53,13 @@ class ScenePen internal constructor(private val scope: DrawScope, private val vi
     )
 
     fun moved(x: Float, y: Float = 0f, draw: ScenePen.() -> Unit) = scope.withTransform({ translate(x, y) }) { ScenePen(this, visible, colours).draw() }
+
+    fun resized(scale: Float, around: Offset, draw: ScenePen.() -> Unit) = scope.withTransform({ scale(scale, scale, around) }) { ScenePen(this, visible, colours).draw() }
+
+    fun within(x: Float, y: Float, width: Float, height: Float, radius: Float, draw: ScenePen.() -> Unit) {
+        val edge = Path().apply { addRoundRect(RoundRect(Rect(Offset(x, y), Size(width, height)), CornerRadius(radius))) }
+        scope.clipPath(edge) { ScenePen(this, visible, colours).draw() }
+    }
 
     fun footprint(x: Float, y: Float, turnedDegrees: Float, scale: Float, isLeft: Boolean, colour: Color) = scope.withTransform({
         translate(x, y)
