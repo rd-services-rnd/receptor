@@ -4,6 +4,7 @@ import Testing
 
 @MainActor
 struct SetupFlowTests {
+    private static let helpMeChoose = "Help me set up Receptor on my iPhone."
     private static let photos = SetupQuestion.find(id: "recent-cats-dogs")
 
     @Test(arguments: SetupQuestion.all)
@@ -115,7 +116,7 @@ struct SetupFlowTests {
         let agentId = try await connectAndRedeem(fixture, question: question, sharing: true)
         fixture.model.setupStore = fixture.buildSetupStore()
 
-        #expect(fixture.model.firstQuestion?.prompt == question.prompt)
+        #expect(fixture.model.firstQuestion?.prompt == question.buildPrompt(device: "iPhone"))
         #expect(fixture.model.firstQuestion?.askLabel == question.askLabel)
         #expect(fixture.model.firstQuestion?.askLine == "“\(question.text)”")
         record(fixture, "receptor skill", actor: agentId)
@@ -133,7 +134,7 @@ struct SetupFlowTests {
         defer { fixture.temporary.delete() }
         _ = try await connectAndRedeem(fixture, question: question, sharing: false)
 
-        #expect(fixture.model.firstQuestion?.prompt == SetupPrompt.helpMeChoose)
+        #expect(fixture.model.firstQuestion?.prompt.hasPrefix(Self.helpMeChoose) == true)
         #expect(fixture.model.firstQuestion?.askLabel == "Let Claude help you choose")
     }
 
@@ -218,10 +219,10 @@ struct SetupFlowTests {
         func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
             SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: question).prompt
         }
-        #expect(build([.photos], question: Self.photos) == Self.photos?.prompt)
-        #expect(build([.contacts], question: Self.photos) == IosAbility.contacts.examplePrompt)
-        #expect(build([], question: Self.photos) == SetupPrompt.helpMeChoose)
-        #expect(build([], question: nil) == SetupPrompt.helpMeChoose)
+        #expect(build([.photos], question: Self.photos) == Self.photos?.buildPrompt(device: "iPhone"))
+        #expect(build([.contacts], question: Self.photos) == "Use Receptor on my iPhone. \(IosAbility.contacts.examplePrompt)")
+        #expect(build([], question: Self.photos).hasPrefix(Self.helpMeChoose))
+        #expect(build([], question: nil).hasPrefix(Self.helpMeChoose))
     }
 
     private func connect(_ fixture: AskOnSwitchFixture, question: SetupQuestion?) async throws -> OwnerProof {

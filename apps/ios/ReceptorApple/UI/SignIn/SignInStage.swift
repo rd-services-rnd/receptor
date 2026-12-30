@@ -19,6 +19,7 @@ struct SignInResult: Hashable {
         abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
     }
 
+    @MainActor
     var askLine: String {
         "“\(asked?.text ?? prompt)”"
     }
@@ -27,8 +28,9 @@ struct SignInResult: Hashable {
         SetupPrompt.findAnswerable(question, shared: abilities)
     }
 
+    @MainActor
     var prompt: String {
-        SetupPrompt.build(question: question, shared: abilities, example: \.examplePrompt)
+        SetupPrompt.build(question: question, shared: abilities, device: DeviceWord.model, example: \.examplePrompt)
     }
 }
 
