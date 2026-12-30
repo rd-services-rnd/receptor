@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import receptor.core.FailureRecorder
 import receptor.core.ReceptorJson
+import receptor.core.remote.ConnectionRef
 import java.net.URLDecoder
 
 sealed interface GatewayInput {
@@ -47,6 +48,8 @@ sealed interface GatewayInput {
     data class Route(val route: GatewayRoute) : GatewayInput
 
     data class Owner(val isLinked: Boolean, val account: GatewayAccount? = null) : GatewayInput
+
+    data class ConnectionReady(val ref: ConnectionRef) : GatewayInput
 
     companion object {
         const val MAX_FRAME_BYTES = 8 * 1024 * 1024
@@ -89,6 +92,7 @@ sealed interface GatewayInput {
             GatewayFrameType.LIMIT -> GatewayUsageLimit.parse(fields)?.let(::UsageLimit) ?: Invalid
             GatewayFrameType.ROUTE -> fields.findText("prefix")?.let(GatewayRoute::parse)?.let(::Route) ?: Invalid
             GatewayFrameType.OWNER -> parseOwner(fields)
+            GatewayFrameType.CONNECTION_READY -> ConnectionRef.find(fields.findText("ref"))?.let(::ConnectionReady) ?: Invalid
             GatewayFrameType.HEAD, GatewayFrameType.CHUNK, GatewayFrameType.END, GatewayFrameType.CONNECTION_ENDED, null -> Ignored
         }
 
