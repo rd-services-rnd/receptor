@@ -7,14 +7,22 @@ import Testing
 struct QuestionDrawingTests {
     @Test func everyQuestionHasItsOwnDrawingInLightAndDark() throws {
         let drawings = try SetupQuestion.all.flatMap { question in
-            try [ColorScheme.light, .dark].map { try render(question.scene, in: $0) }
+            try [ColorScheme.light, .dark].map { try render(QuestionDrawing(scene: question.scene), in: $0) }
         }
 
         #expect(Set(drawings).count == SetupQuestion.all.count * 2)
     }
 
-    private func render(_ scene: SetupQuestion.Scene, in colours: ColorScheme) throws -> Data {
-        let drawing = QuestionDrawing(scene: scene)
+    @Test func oneConnectedPhoneAndSeveralHaveTheirOwnDrawings() throws {
+        let drawings = try [1, 2].flatMap { count in
+            try [ColorScheme.light, .dark].map { try render(PhonesDrawing(count: count), in: $0) }
+        }
+
+        #expect(Set(drawings).count == 4)
+    }
+
+    private func render(_ drawing: some View, in colours: ColorScheme) throws -> Data {
+        let drawing = drawing
             .frame(width: ScenePen.sizePt.width, height: ScenePen.sizePt.height)
             .environment(\.colorScheme, colours)
         return try #require(ImageRenderer(content: drawing).uiImage?.pngData())

@@ -130,18 +130,23 @@ import Testing
         for app in ConnectApp.allCases {
             #expect(app.buildSteps().afterValue.last == Self.matchNumber)
         }
-        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad").steps.last?.hasSuffix("to link this iPad again.") == true)
+        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad").note?.contains("add this iPad in Agents") == true)
+    }
+
+    @Test func onlyAnAppReceptorCanFindByItsAddressHasAgentsToOpen() {
+        let links = ConnectApp.allCases.map { $0.buildAgentsLink(gatewayBase: "https://gw.example.org")?.url.absoluteString }
+        #expect(links == ["https://gw.example.org/agents", "https://gw.example.org/agents", nil, nil])
+        #expect(ConnectApp.allCases.map(\.host) == ["claude.ai", "chatgpt.com", nil, nil])
     }
 
     @Test func everyAppSaysHowToSignInAgainWithTheServerItAlreadyHas() {
         #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
-            steps: [
-                "Choose your Receptor connector.",
-                "If Receptor is already connected there, disconnect it, then choose Connect to link this phone again.",
-            ]
+            steps: ["Choose your Receptor connector, then Connect.", "When a number appears, come back here."],
+            note: "If Claude still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
         #expect(ConnectApp.chatGpt.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
-            steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."]
+            steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."],
+            note: "If ChatGPT still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
         #expect(ConnectApp.claudeCode.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
             steps: ["In Claude Code, run /mcp and choose phone to sign in again."]

@@ -2,6 +2,7 @@ import ReceptorCore
 import SwiftUI
 
 struct ConnectReconnectSteps: View {
+    @Environment(AddPhoneModel.self) private var addPhone
     let app: ConnectApp
     let url: String
 
@@ -16,6 +17,9 @@ struct ConnectReconnectSteps: View {
             Text(note)
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
+        }
+        if let agents = addPhone.buildAgentsLink(for: app) {
+            AiAppLinkButton(link: agents, identifier: ScreenIds.addPhoneOpenAgents)
         }
         DisclosureGroup("Need the address?") {
             ConnectValue(value: url, copyTitle: AddressText.copyAddress, copyKind: link == nil ? .ink : .outline)

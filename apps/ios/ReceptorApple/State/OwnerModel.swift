@@ -32,6 +32,7 @@ final class OwnerModel {
     var shownAskId: String?
     var pairingApp: ConnectApp?
     var pendingApp: ConnectApp?
+    var phoneAsk: AddPhoneAsk?
     @ObservationIgnored var reconnectingId: String?
     @ObservationIgnored var pendingTarget: SignInTarget = .newAgent
     var redeemedSignIn: String?

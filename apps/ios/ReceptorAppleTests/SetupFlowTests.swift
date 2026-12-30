@@ -116,7 +116,7 @@ struct SetupFlowTests {
         let agentId = try await connectAndRedeem(fixture, question: question, sharing: true)
         fixture.model.setupStore = fixture.buildSetupStore()
 
-        #expect(fixture.model.firstQuestion?.prompt == question.buildPrompt(device: "iPhone"))
+        #expect(fixture.model.firstQuestion?.prompt == question.buildPrompt(on: .model("iPhone")))
         #expect(fixture.model.firstQuestion?.askLabel == question.askLabel)
         #expect(fixture.model.firstQuestion?.askLine == "“\(question.text)”")
         record(fixture, "receptor skill", actor: agentId)
@@ -219,7 +219,7 @@ struct SetupFlowTests {
         func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
             SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: question).prompt
         }
-        #expect(build([.photos], question: Self.photos) == Self.photos?.buildPrompt(device: "iPhone"))
+        #expect(build([.photos], question: Self.photos) == Self.photos?.buildPrompt(on: .model("iPhone")))
         #expect(build([.contacts], question: Self.photos) == "Use Receptor on my iPhone. \(IosAbility.contacts.examplePrompt)")
         #expect(build([], question: Self.photos).hasPrefix(Self.helpMeChoose))
         #expect(build([], question: nil).hasPrefix(Self.helpMeChoose))

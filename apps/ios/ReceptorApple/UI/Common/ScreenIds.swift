@@ -46,6 +46,28 @@ enum ScreenIds {
     static let connectHistory = "connect.history"
     static let connectComputer = "connect.computer"
 
+    static let addPhone = "screen.addPhone"
+    static let addPhoneAdd = "addPhone.add"
+    static let addPhoneReplace = "addPhone.replace"
+    static let addPhoneNotice = "addPhone.notice"
+    static let addPhoneProgress = "addPhone.progress"
+    static let addPhoneCheck = "screen.addPhone.check"
+    static let addPhoneTryAgain = "addPhone.tryAgain"
+    static let addPhoneOpenAgents = "addPhone.openAgents"
+    static let replacePhone = "screen.replacePhone"
+    static let replacePhoneCancel = "replacePhone.cancel"
+
+    static let addPhone = "screen.addPhone"
+    static let addPhoneAdd = "addPhone.add"
+    static let addPhoneReplace = "addPhone.replace"
+    static let addPhoneNotice = "addPhone.notice"
+    static let addPhoneProgress = "addPhone.progress"
+    static let addPhoneCheck = "screen.addPhone.check"
+    static let addPhoneTryAgain = "addPhone.tryAgain"
+    static let addPhoneOpenAgents = "addPhone.openAgents"
+    static let replacePhone = "screen.replacePhone"
+    static let replacePhoneCancel = "replacePhone.cancel"
+
     static let signInMatch = "screen.signIn.match"
     static let signInAccess = "screen.signIn.access"
     static let signInConnected = "screen.signIn.connected"
@@ -133,6 +155,14 @@ enum ScreenIds {
     static let requestChange = "request.change"
     static let requestWarning = "request.warning"
     static let requestReason = "request.reason"
+
+    static func replacePhoneRow(_ device: String) -> String {
+        "replacePhone.\(device)"
+    }
+
+    static func replacePhoneRow(_ device: String) -> String {
+        "replacePhone.\(device)"
+    }
 
     static func requestStep(_ number: Int) -> String {
         "request.step.\(number)"

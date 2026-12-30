@@ -12,7 +12,7 @@ import Testing
         #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
         #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])
-        #expect(SetupQuestion.all.map { $0.buildPrompt(device: "iPhone") } == [
+        #expect(SetupQuestion.all.map { $0.buildPrompt(on: .model("iPhone")) } == [
             "Use Receptor to check the calendar on my iPhone. What’s on this month? If the month is nearly over, include next month.",
             "Use Receptor to find recent photos of cats or dogs on my iPhone.",
             "Use Receptor to check my step counts on my iPhone. Have I been averaging 10,000 steps a day recently?",
@@ -51,15 +51,15 @@ import Testing
     @Test(arguments: SetupQuestion.all)
     func theChosenQuestionIsAskedOnlyWhenItsAbilityWasShared(question: SetupQuestion) {
         func build(_ shared: [IosAbility]) -> String {
-            SetupPrompt.build(question: question, shared: shared, device: "iPad") { "Try \($0.key)" }
+            SetupPrompt.build(question: question, shared: shared, on: .model("iPad")) { "Try \($0.key)" }
         }
-        #expect(build([.contacts, question.ability]) == question.buildPrompt(device: "iPad"))
+        #expect(build([.contacts, question.ability]) == question.buildPrompt(on: .model("iPad")))
         #expect(build([.contacts]) == "Use Receptor on my iPad. Try contacts")
         #expect(build([]).hasPrefix("Help me set up Receptor on my iPad."))
     }
 
     @Test func withNoQuestionAndNothingSharedTheAppHelpsChoose() {
-        #expect(SetupPrompt.build(question: nil, shared: [], device: "iPhone") { $0.key }
+        #expect(SetupPrompt.build(question: nil, shared: [], on: .model("iPhone")) { $0.key }
             == "Help me set up Receptor on my iPhone. Ask what I’d like help with, then suggest up to three things I could turn on.")
     }
 }

@@ -2,17 +2,17 @@ public enum SetupPrompt {
     public static func build(
         question: SetupQuestion?,
         shared: [IosAbility],
-        device: String,
+        on place: QuestionPlace,
         example: (IosAbility) -> String
     ) -> String {
         if let asked = findAnswerable(question, shared: shared) {
-            return asked.buildPrompt(device: device)
+            return asked.buildPrompt(on: place)
         }
         if let ability = shared.first {
-            return "Use Receptor on my \(device). \(example(ability))"
+            return "Use Receptor on \(place.phrase). \(example(ability))"
         }
         return """
-            Help me set up Receptor on my \(device). Ask what I’d like help with, then suggest up to three things I could turn on.
+            Help me set up Receptor on \(place.phrase). Ask what I’d like help with, then suggest up to three things I could turn on.
             """
     }
 

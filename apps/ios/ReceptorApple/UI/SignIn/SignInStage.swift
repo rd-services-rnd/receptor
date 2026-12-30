@@ -30,7 +30,12 @@ struct SignInResult: Hashable {
 
     @MainActor
     var prompt: String {
-        SetupPrompt.build(question: question, shared: abilities, device: DeviceWord.model, example: \.examplePrompt)
+        buildPrompt(on: nil)
+    }
+
+    @MainActor
+    func buildPrompt(on place: QuestionPlace?) -> String {
+        SetupPrompt.build(question: question, shared: abilities, on: place ?? .model(DeviceWord.model), example: \.examplePrompt)
     }
 }
 

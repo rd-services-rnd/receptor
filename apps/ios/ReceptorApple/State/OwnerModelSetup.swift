@@ -16,6 +16,11 @@ extension OwnerModel {
         saveSetup(setupProgress.choosing(app))
     }
 
+    func buildFirstQuestion(for app: ConnectApp) -> SignInResult? {
+        agents.last { $0.signIn == .active && ConnectApp.find(clientName: $0.clientName) == app }
+            .flatMap { SignInResult(agent: $0, question: setupStore?.find().question) }
+    }
+
     var hasAnsweredAnAgent: Bool {
         activity.contains { ActivityEntries.isAnswer($0) && findAgent($0.actor) != nil }
     }

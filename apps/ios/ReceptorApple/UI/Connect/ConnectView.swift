@@ -6,6 +6,7 @@ struct ConnectView: View {
     @Environment(SharingConsent.self) private var consent
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
+    @Environment(AddPhoneModel.self) private var addPhone
     @Environment(\.dismiss) private var dismiss
     var reconnectingId: String?
     var startsWithSignIn = false
@@ -20,7 +21,7 @@ struct ConnectView: View {
         .toolbar {
             if canChangeApp {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Back", systemImage: "chevron.backward") { wait = nil }
+                    Button("Back", systemImage: "chevron.backward", action: goBack)
                         .accessibilityIdentifier(ScreenIds.connectBack)
                 }
             }
@@ -54,8 +55,12 @@ struct ConnectView: View {
             case .chooseApp: chooser
             case .signIn: AddressView(isConnecting: true, selected: wait?.app)
             case .allowSharing: SharingConsentView(isConnecting: true)
+            case .steps(let app, let url) where app.host != nil && reconnectingId == nil:
+                AddPhoneGate(app: app, onHere: { completed = $0 }) { isAlreadyAdded in
+                    buildSteps(app, url: url, isAlreadyAdded: isAlreadyAdded)
+                }
             case .steps(let app, let url):
-                ConnectStepsView(app: app, url: url, reconnectingId: reconnectingId, onAppear: endWaitIfFinished)
+                buildSteps(app, url: url)
             }
         }
     }
@@ -74,7 +79,22 @@ struct ConnectView: View {
         model.chooseSetupApp(app)
     }
 
+    private func buildSteps(_ app: ConnectApp, url: String, isAlreadyAdded: Bool = false) -> some View {
+        ConnectStepsView(
+            app: app, url: url, reconnectingId: reconnectingId, isAlreadyAdded: isAlreadyAdded, onAppear: endWaitIfFinished
+        )
+    }
+
+    private func goBack() {
+        if addPhone.isPicking {
+            addPhone.isPicking = false
+        } else {
+            wait = nil
+        }
+    }
+
     private func endWaitIfFinished() {
+        guard !addPhone.isAdding else { return }
         switch wait?.decide(finished: model.finishedSignIn) {
         case .waiting, nil: break
         case .showConnected: showConnected()

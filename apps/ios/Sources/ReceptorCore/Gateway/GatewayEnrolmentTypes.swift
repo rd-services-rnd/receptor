@@ -1,4 +1,5 @@
 import Foundation
+import ReceptorProtocol
 
 public struct HostedEnrolment: Equatable, Hashable, Sendable, Codable {
     public let control: String
@@ -32,6 +33,7 @@ public enum HostedEnrolPass: Equatable, Sendable {
                 Self.kindKey: .string(Self.gatewayKind),
                 Self.grantKey: .string(granted.grant.value),
                 Self.verifierKey: .string(granted.verifier),
+                PhoneAgentsConstants.joinsAgentsField: .bool(true),
             ]
         }
     }

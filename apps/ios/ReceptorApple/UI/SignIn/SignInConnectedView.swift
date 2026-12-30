@@ -7,7 +7,9 @@ struct SignInConnectedView: View {
     @Environment(\.dismiss) private var dismiss
     let result: SignInResult
     var onDone: (() -> Void)?
+    @Environment(AddPhoneModel.self) private var addPhone
     @State private var photoAccess: IosAccess?
+    @State private var place: QuestionPlace?
 
     var body: some View {
         List {
@@ -15,9 +17,13 @@ struct SignInConnectedView: View {
                 ConnectedNote(name: result.name)
             }
             Section {
-                Text("“\(result.prompt)”")
+                Text("“\(prompt)”")
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
+            } header: {
+                if let place {
+                    SectionTitle(title: place.label)
+                }
             } footer: {
                 VStack(alignment: .leading, spacing: Dimens.labelGap) {
                     if photoAccess == .limited {
@@ -33,11 +39,14 @@ struct SignInConnectedView: View {
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
             }
-            NoticesHint()
+            NoticesHint(moment: .asking(result.name))
             ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .card)
         .listActionsAtStandardText { actions }
+        .task {
+            place = await addPhone.findPlace(in: result.app)
+        }
         .task {
             if result.abilities.contains(.photos) {
                 photoAccess = await model.accessAsker.findAccess(.photos)
@@ -46,10 +55,14 @@ struct SignInConnectedView: View {
         .screenId(ScreenIds.signInConnected)
     }
 
+    private var prompt: String {
+        result.buildPrompt(on: place)
+    }
+
     @ViewBuilder
     private var actions: some View {
-        if let link = result.app.buildAskLink(prompt: result.prompt) {
-            AiAppLinkButton(link: link, identifier: ScreenIds.signInAsk, copying: result.prompt)
+        if let link = result.app.buildAskLink(prompt: prompt) {
+            AiAppLinkButton(link: link, identifier: ScreenIds.signInAsk, copying: prompt)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
             if let note = link.note {
                 Text(note)
@@ -57,7 +70,7 @@ struct SignInConnectedView: View {
                     .foregroundStyle(ReceptorPalette.text2)
             }
         } else {
-            CopyButton(value: result.prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
+            CopyButton(value: prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
         }
         Button("Done") { onDone?() ?? dismiss() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))

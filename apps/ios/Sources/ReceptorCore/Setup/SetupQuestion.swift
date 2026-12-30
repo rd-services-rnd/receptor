@@ -12,7 +12,7 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
     public let askLabel: String
     public let scene: Scene
     let reads: String
-    private let promptAroundDevice: [String]
+    private let promptAroundPlace: [String]
 
     public static let all = [
         SetupQuestion(
@@ -20,8 +20,8 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
             startLabel: "Start with my calendar", askLabel: "Ask your calendar question",
             scene: .calendar,
             reads: "read your calendars",
-            promptAroundDevice: [
-                "Use Receptor to check the calendar on my ", ". What’s on this month? If the month is nearly over, include next month.",
+            promptAroundPlace: [
+                "Use Receptor to check the calendar on ", ". What’s on this month? If the month is nearly over, include next month.",
             ]
         ),
         SetupQuestion(
@@ -29,19 +29,19 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
             startLabel: "Start with photos", askLabel: "Ask your photo question",
             scene: .pets,
             reads: "look at the photos you allow",
-            promptAroundDevice: ["Use Receptor to find recent photos of cats or dogs on my ", "."]
+            promptAroundPlace: ["Use Receptor to find recent photos of cats or dogs on ", "."]
         ),
         SetupQuestion(
             id: "recent-steps", ability: .motion, text: "Have I been hitting 10k steps on average recently?",
             startLabel: "Start with steps", askLabel: "Ask your steps question",
             scene: .steps,
             reads: "read your steps and motion data",
-            promptAroundDevice: ["Use Receptor to check my step counts on my ", ". Have I been averaging 10,000 steps a day recently?"]
+            promptAroundPlace: ["Use Receptor to check my step counts on ", ". Have I been averaging 10,000 steps a day recently?"]
         ),
     ]
 
-    public func buildPrompt(device: String) -> String {
-        promptAroundDevice.joined(separator: device)
+    public func buildPrompt(on place: QuestionPlace) -> String {
+        promptAroundPlace.joined(separator: place.phrase)
     }
 
     public func buildSharing(agentName: String) -> String {

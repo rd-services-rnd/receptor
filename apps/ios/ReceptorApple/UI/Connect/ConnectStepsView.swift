@@ -14,12 +14,12 @@ struct ConnectStepsView: View {
     @State private var isOnComputer = false
     @State private var hasLeft = false
 
-    init(app: ConnectApp, url: String, reconnectingId: String?, onAppear: @escaping () -> Void) {
+    init(app: ConnectApp, url: String, reconnectingId: String?, isAlreadyAdded: Bool = false, onAppear: @escaping () -> Void) {
         self.app = app
         self.url = url
         self.reconnectingId = reconnectingId
         self.onAppear = onAppear
-        _isAlreadyAdded = State(initialValue: reconnectingId != nil)
+        _isAlreadyAdded = State(initialValue: isAlreadyAdded || reconnectingId != nil)
     }
 
     var body: some View {
@@ -43,7 +43,7 @@ struct ConnectStepsView: View {
                 }
             }
             waiting
-            NoticesHint(isMatchingNext: true)
+            NoticesHint(moment: .matching)
             Section {
                 ChevronButton(action: { isAlreadyAdded.toggle() }) {
                     Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")

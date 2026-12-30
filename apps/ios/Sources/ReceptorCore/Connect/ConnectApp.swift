@@ -15,6 +15,14 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    public var host: String? {
+        switch self {
+        case .claude: "claude.ai"
+        case .chatGpt: "chatgpt.com"
+        case .claudeCode, .other: nil
+        }
+    }
+
     public var heading: String {
         self == .other ? "Add Receptor to your app" : "Add Receptor to \(label)"
     }
@@ -67,17 +75,28 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     public func buildReconnectSteps(deviceNoun: String) -> ReconnectSteps {
         switch self {
         case .claude:
-            ReconnectSteps(steps: [
-                "Choose your Receptor connector.",
-                "If Receptor is already connected there, disconnect it, then choose Connect to link this \(deviceNoun) again."
-            ])
+            ReconnectSteps(
+                steps: ["Choose your Receptor connector, then Connect.", "When a number appears, come back here."],
+                note: Self.buildAgentsNote(app: label, deviceNoun: deviceNoun)
+            )
         case .chatGpt:
-            ReconnectSteps(steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."])
+            ReconnectSteps(
+                steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."],
+                note: Self.buildAgentsNote(app: label, deviceNoun: deviceNoun)
+            )
         case .claudeCode:
             ReconnectSteps(steps: [ClaudeCodeCommand.reconnectStep])
         case .other:
             ReconnectSteps(steps: ["Open the Receptor server in your app and sign in again."])
         }
+    }
+
+    private static func buildAgentsNote(app: String, deviceNoun: String) -> String {
+        "If \(app) still works with another phone, add this \(deviceNoun) in Agents instead. Nothing needs disconnecting."
+    }
+
+    public func buildAgentsLink(gatewayBase: String) -> ConnectLink? {
+        host.flatMap { _ in ConnectLink(title: "Open Agents", address: "\(gatewayBase)/agents") }
     }
 
     public func buildAddLink(address: String) -> ConnectLink? {

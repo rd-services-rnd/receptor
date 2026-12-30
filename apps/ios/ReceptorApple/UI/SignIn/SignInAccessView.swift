@@ -6,6 +6,7 @@ struct SignInAccessView: View {
     @Environment(SharedFilesModel.self) private var sharedFiles
     let pending: PendingAuthorization
     let question: SetupQuestion?
+    var ask: AddPhoneAsk?
     let onApproved: (SignInResult) -> Void
     let onDecline: () -> Void
     @State var abilities: Set<IosAbility>
@@ -16,6 +17,14 @@ struct SignInAccessView: View {
 
     var body: some View {
         List {
+            if let line = ask?.line {
+                Section {
+                    Text(line)
+                        .font(ReceptorType.body)
+                        .foregroundStyle(ReceptorPalette.text)
+                        .bareRow()
+                }
+            }
             if let question {
                 AskedAbilitySections(
                     question: question,
@@ -48,7 +57,7 @@ struct SignInAccessView: View {
             ListActionsAtLargeText { actions }
         }
         .receptorList()
-        .navigationTitle(pending.facts.title)
+        .navigationTitle(ask?.title ?? pending.facts.title)
         .listActionsAtStandardText { actions }
         .screenId(ScreenIds.signInAccess)
     }
@@ -90,17 +99,21 @@ struct SignInAccessView: View {
         ProofErrorAboveAction(message: message, identifier: ScreenIds.signInProofError)
         Button(action: connect) {
             if isRefused, let question {
-                Text("Connect without \(question.ability.label)")
+                Text("\(verb) without \(question.ability.label)")
             } else {
-                ProofLabel(verb: "Connect", biometry: model.biometry)
+                ProofLabel(verb: verb, biometry: model.biometry)
             }
         }
         .buttonStyle(CapsuleButtonStyle(kind: .ink))
         .disabled(isAsking)
         .accessibilityIdentifier(ScreenIds.signInConnect)
-        Button("Don’t connect", action: onDecline)
+        Button(ask == nil ? "Don’t connect" : "Cancel", action: onDecline)
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDecline)
+    }
+
+    private var verb: String {
+        ask?.verb ?? "Connect"
     }
 
     private var offered: [IosAbility] {

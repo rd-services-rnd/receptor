@@ -36,6 +36,7 @@ struct LaunchView: View {
             .environment(assembly.activityItems)
             .environment(assembly.healthTrends)
             .environment(assembly.address)
+            .environment(assembly.addPhone)
             .environment(assembly.problems)
             .environment(\.aiAppExit, AiAppExit {
                 await assembly.requestNotifier.askPermissionIfUndecided()

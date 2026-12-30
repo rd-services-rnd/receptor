@@ -24,6 +24,7 @@ final class AppAssembly {
     let requestNotifier: RequestNotifier
     let wake: PushWake
     let address: AddressModel
+    let addPhone: AddPhoneModel
     let problems: OwnerProblems
     let openAccess: OpenAccessRound
 
@@ -267,6 +268,10 @@ final class AppAssembly {
             signInStore: KeychainSignInStore(),
             ids: ids,
             clock: clock
+        )
+        addPhone = AddPhoneModel(
+            owner: model, router: router, base: endpoint.gatewayBase,
+            findAgents: { await wake.findCurrentAddress()?.link }
         )
         if model.setupProgress.isStarted {
             address.returnToConnect(model.setupProgress.app)

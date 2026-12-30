@@ -47,6 +47,10 @@ final class SignInFixture {
             "code_challenge": OAuthCrypto.sha256Base64Url(Self.verifier),
             "code_challenge_method": "S256",
         ], clientMetadata: nil, issuer: "https://phone.example", resource: "https://phone.example/mcp", source: .gateway)
+        return try await waitForSignIn()
+    }
+
+    func waitForSignIn() async throws -> PendingAuthorization {
         let pending = try #require(await pendings.first { @Sendable _ in true })
         model.showSignIn(pending)
         return pending

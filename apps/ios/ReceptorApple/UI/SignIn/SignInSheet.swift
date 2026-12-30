@@ -6,7 +6,13 @@ struct SignInSheet: View {
     @Environment(OwnerProblems.self) private var problems
     let pending: PendingAuthorization
     let onClose: () -> Void
-    @State private var stage: SignInStage = .match
+    @State private var stage: SignInStage
+
+    init(pending: PendingAuthorization, onClose: @escaping () -> Void) {
+        self.pending = pending
+        self.onClose = onClose
+        _stage = State(initialValue: pending.isStartedHere ? .access : .match)
+    }
 
     var body: some View {
         NavigationStack {
@@ -27,6 +33,7 @@ struct SignInSheet: View {
             SignInAccessView(
                 pending: pending,
                 question: model.setupProgress.question,
+                ask: pending.isStartedHere ? model.phoneAsk : nil,
                 onApproved: approved,
                 onDecline: decline,
                 abilities: Set([model.setupProgress.question?.ability].compactMap(\.self))
@@ -67,7 +74,9 @@ struct SignInSheet: View {
     }
 
     private func approved(_ result: SignInResult) {
-        if let app = model.approvedSignIn?.app, model.pairingApp == app {
+        if pending.isStartedHere {
+            onClose()
+        } else if let app = model.approvedSignIn?.app, model.pairingApp == app {
             onClose()
         } else {
             stage = .approved(result)

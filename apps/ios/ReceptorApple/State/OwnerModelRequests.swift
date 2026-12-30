@@ -13,7 +13,7 @@ extension OwnerModel {
 
     func showSignIn(_ pending: PendingAuthorization) {
         expireSignInIfNeeded()
-        pendingApp = pairingApp.flatMap { $0.matches(pending) ? $0 : nil }
+        pendingApp = pending.isStartedHere ? phoneAsk?.app : pairingApp.flatMap { $0.matches(pending) ? $0 : nil }
         let reconnecting = pendingApp == nil ? nil : reconnectingId.flatMap { oauthStore.findConnection(id: $0) }
         pendingTarget = .forApproval(reconnecting: reconnecting, clientName: pending.clientName)
         if reconnectingId != nil, pendingTarget == .newAgent { pendingApp = nil }
@@ -111,7 +111,8 @@ extension OwnerModel {
             grant: connection.grant,
             app: pendingApp,
             approvedAtMs: clock.nowMs(),
-            question: question
+            question: question,
+            isStartedHere: pending.isStartedHere
         )
         checkSignInCompletion()
         return .proven

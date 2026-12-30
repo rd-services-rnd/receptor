@@ -11,7 +11,7 @@ enum PetsScene {
         pen.box(84, 63, 56, 15, radius: 3, SceneColour.paper)
     }
 
-    private static func drawCat(with pen: ScenePen) {
+    static func drawCat(with pen: ScenePen) {
         pen.oval(32, 47, 32, 26, SceneColour.slate)
         pen.shape([at(35, 36), at(35, 18), at(48, 27)], SceneColour.slate)
         pen.shape([at(61, 36), at(61, 18), at(48, 27)], SceneColour.slate)
@@ -25,7 +25,7 @@ enum PetsScene {
         pen.curve(at(57, 44), at(61, 43), at(65, 44), width: 0.8, SceneColour.paper)
     }
 
-    private static func drawDog(with pen: ScenePen) {
+    static func drawDog(with pen: ScenePen) {
         pen.oval(96, 51, 32, 26, SceneColour.clay)
         pen.oval(98, 27, 28, 28, SceneColour.clay)
         pen.oval(92, 28, 10, 21, SceneColour.bark)

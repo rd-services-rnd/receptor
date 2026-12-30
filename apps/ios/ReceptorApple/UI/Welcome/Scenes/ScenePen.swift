@@ -10,6 +10,16 @@ struct ScenePen {
         self.context = scaled
     }
 
+    private init(scaled context: GraphicsContext) {
+        self.context = context
+    }
+
+    func moved(x: CGFloat, y: CGFloat) -> ScenePen {
+        var shifted = context
+        shifted.translateBy(x: x, y: y)
+        return ScenePen(scaled: shifted)
+    }
+
     func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, radius: CGFloat = 0, _ colour: Color) {
         let rect = CGRect(x: x, y: y, width: width, height: height)
         context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(colour))
