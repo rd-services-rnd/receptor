@@ -100,8 +100,24 @@ export class PhoneWakeQueue {
     if (params.hasPhoneSockets() || params.apns === null || !params.gateway.isAwaitingWake(params.requestId)) return;
     const phoneId = await params.findPhoneId();
     if (phoneId === null) return;
-    const pushes = params.gateway.findWaitingPushes(params.requestId);
-    if (!pushes || pushes.alert) return;
+    const request = params.gateway.findWaitingRequest(params.requestId);
+    if (!request || params.hasPhoneSockets()) return;
+    const pushes = request.wakePushes;
+    if (pushes.alert) return;
+    const input: WakeDispatchInput = {
+      storage: params.storage, apns: params.apns, gateway: params.gateway, phoneId, requestId: params.requestId,
+      kind: WakeKind.Alert, nowMs: params.nowMs,
+      stillWaiting: () => !params.hasPhoneSockets() && params.gateway.isAwaitingWake(params.requestId),
+    };
+    const now = params.nowMs();
+    if (pushes.liveactivity?.outcome === WakePushOutcome.AlreadySent && now >= request.activityDeadlineMs) {
+      const deadlineMs = request.startedAtMs + WAKE_TIMEOUT_MS;
+      if (now >= deadlineMs || params.gateway.findWaitingActivity(now)) return;
+      const start = this.findStart(params.storage, now);
+      if (start) this.launchActivity(input, start, now, params.hasPhoneSockets, deadlineMs);
+      else this.dispatchInBackground({ ...input, kind: WakeKind.Background });
+      return;
+    }
     if (pushes.liveactivity) {
       const alertAtMs = pushes.background ? pushes.background.atMs + SILENT_GRACE_MS : pushes.liveactivity.atMs + ACTIVITY_GRACE_MS;
       const remaining = alertAtMs - params.nowMs();
@@ -110,11 +126,15 @@ export class PhoneWakeQueue {
         return this.sendAlert(params);
       }
     }
-    await this.dispatch({
-      storage: params.storage, apns: params.apns, gateway: params.gateway, phoneId, requestId: params.requestId,
-      kind: WakeKind.Alert, nowMs: params.nowMs,
-      stillWaiting: () => !params.hasPhoneSockets() && params.gateway.isAwaitingWake(params.requestId),
-    });
+    await this.dispatch(input);
+  }
+
+  private findStart(storage: DurableObjectStorage, now: number) {
+    const token = parseActivityTokenRegistration(storage.kv.get(StorageKey.ActivityToken));
+    if (!token) return null;
+    const limit = parseActivityLimit(storage.kv.get(StorageKey.ActivityLimit), now);
+    if (limit.blockedUntilMs > now || limit.starts.length >= ACTIVITY_STARTS_PER_HOUR) return null;
+    return { token, limit };
   }
 
   async openGatewaySocket(params: WakeEdges & { id: string; purpose: GatewayPurpose }): Promise<Response> {
@@ -122,12 +142,10 @@ export class PhoneWakeQueue {
     const phoneId = await params.findPhoneId();
     const { gateway, storage, id, purpose, nowMs, apns } = params;
     if (params.hasPhoneSockets() || phoneId === null) return gateway.accept(id, purpose);
-    const start = purpose === GatewayPurpose.FileLink ? null : parseActivityTokenRegistration(storage.kv.get(StorageKey.ActivityToken));
     const now = nowMs();
-    const limit = start && parseActivityLimit(storage.kv.get(StorageKey.ActivityLimit), now);
-    const shared = purpose === GatewayPurpose.FileLink ? null : gateway.findWaitingActivity(now - WAKE_TIMEOUT_MS);
-    const canStart = start && limit && limit.blockedUntilMs <= now && limit.starts.length < ACTIVITY_STARTS_PER_HOUR;
-    if (!shared && !canStart && !parsePushTokenRegistration(storage.kv.get(StorageKey.PushToken))) {
+    const shared = purpose === GatewayPurpose.FileLink ? null : gateway.findWaitingActivity(now);
+    const start = shared || purpose === GatewayPurpose.FileLink ? null : this.findStart(storage, now);
+    if (!shared && !start && !parsePushTokenRegistration(storage.kv.get(StorageKey.PushToken))) {
       return gateway.accept(id, purpose);
     }
     const res = gateway.acceptAwaitingWake(id, purpose);
@@ -136,21 +154,27 @@ export class PhoneWakeQueue {
       stillWaiting: () => !params.hasPhoneSockets() && gateway.isAwaitingWake(id),
     };
     if (shared) {
-      gateway.recordWakePush(id, WakeKind.LiveActivity, buildWakePushRecord(WakePushOutcome.AlreadySent, shared.sentAtMs));
-    } else if (canStart) {
-      storage.kv.put(StorageKey.ActivityLimit, { ...limit, starts: [...limit.starts, now] });
-      gateway.recordWakePush(id, WakeKind.LiveActivity, buildWakePushRecord(WakePushOutcome.Sent, now));
-      const sending = this.startActivity(input, start, now, params.hasPhoneSockets).catch(() => { console.warn("Wake activity dispatch failed"); });
-      this.ctx.waitUntil?.(sending);
+      gateway.recordWakePush(id, WakeKind.LiveActivity, buildWakePushRecord(WakePushOutcome.AlreadySent, shared.sentAtMs), shared.deadlineMs);
+    } else if (start) {
+      this.launchActivity(input, start, now, params.hasPhoneSockets, now + WAKE_TIMEOUT_MS);
     } else this.dispatchInBackground(input);
     return res;
   }
 
-  private async startActivity(input: WakeDispatchInput, token: ActivityTokenRegistration, sentAtMs: number, hasPhoneSockets: () => boolean): Promise<void> {
+  private launchActivity(input: WakeDispatchInput, { token, limit }: { token: ActivityTokenRegistration; limit: ReturnType<typeof parseActivityLimit> },
+    now: number, hasPhoneSockets: () => boolean, deadlineMs: number): void {
+    input.storage.kv.put(StorageKey.ActivityLimit, { ...limit, starts: [...limit.starts, now] });
+    input.gateway.recordWakePush(input.requestId, WakeKind.LiveActivity, buildWakePushRecord(WakePushOutcome.Sent, now), deadlineMs);
+    const sending = this.startActivity(input, token, now, hasPhoneSockets, deadlineMs).catch(() => { console.warn("Wake activity dispatch failed"); });
+    this.ctx.waitUntil?.(sending);
+  }
+
+  private async startActivity(input: WakeDispatchInput, token: ActivityTokenRegistration, sentAtMs: number,
+    hasPhoneSockets: () => boolean, deadlineMs: number): Promise<void> {
     const { apns, gateway, storage, nowMs, phoneId } = input;
     const result = await apns.send({
       deviceToken: token.activityToken, apnsEnv: token.apnsEnv, wakeId: input.requestId,
-      wakeKind: WakeKind.LiveActivity, phoneId, sentAtMs,
+      wakeKind: WakeKind.LiveActivity, phoneId, sentAtMs, deadlineMs,
     }).catch((): ApnsSendResult => {
       console.warn("Wake activity send failed");
       return { kind: "failed", status: null, reason: null };
@@ -168,7 +192,7 @@ export class PhoneWakeQueue {
         storage.kv.delete(StorageKey.ActivityToken);
       }
     }
-    const waiting = gateway.findWaitingActivity(nowMs() - WAKE_TIMEOUT_MS);
+    const waiting = gateway.findWaitingActivity(nowMs());
     if (!waiting || waiting.sentAtMs !== sentAtMs) return;
     const requestId = gateway.isAwaitingWake(input.requestId) ? input.requestId : waiting.id;
     if (hasPhoneSockets() || gateway.findWaitingPushes(requestId)?.alert) return;

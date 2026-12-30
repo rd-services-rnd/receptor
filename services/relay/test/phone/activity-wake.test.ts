@@ -219,3 +219,39 @@ test("removing the phone from the account drops its activity token", async t => 
   await world.phoneObj.releaseOwner("user_owner1");
   assert.equal(world.phoneRows.rows.has(StorageKey.ActivityToken), false);
 });
+
+test("connection during the activity grace period cancels escalation", async t => {
+  const world = await setupWakeWorld();
+  t.after(world.restore);
+  world.phoneRows.rows.set(StorageKey.ActivityToken, registration);
+  const call = world.mcpRequest();
+  await world.clock.advanceBy(7999);
+  await world.connectPhone();
+  await world.clock.advanceBy(12001);
+  assert.equal((await call).status, 200);
+  assert.deepEqual(kinds(world), ["liveactivity"]);
+});
+
+test("late callers share a fresh start after the first deadline and retain their own deadline", async t => {
+  const world = await setupWakeWorld();
+  t.after(world.restore);
+  const now = world.clock.nowMs;
+  world.phoneRows.rows.set(StorageKey.ActivityToken, registration);
+  const first = world.mcpRequest();
+  await world.clock.advanceBy(15000);
+  let answers = 0;
+  const later = [world.mcpRequest(), world.mcpRequest()].map(call => call.then(response => {
+    answers++;
+    return response.status;
+  }));
+  await world.clock.advanceBy(5000);
+  assert.equal((await first).status, 503);
+  assert.deepEqual(kinds(world), ["liveactivity", "alert"]);
+  await world.clock.advanceBy(1000);
+  assert.deepEqual(kinds(world), ["liveactivity", "alert", "liveactivity"]);
+  assert.equal(world.pushes[2].deadlineMs, now + 35000);
+  await world.clock.advanceBy(13999);
+  assert.equal(answers, 0);
+  await world.clock.advanceBy(1);
+  assert.deepEqual(await Promise.all(later), [503, 503]);
+});
