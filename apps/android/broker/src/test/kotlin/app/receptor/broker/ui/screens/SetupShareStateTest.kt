@@ -39,6 +39,7 @@ class SetupShareStateTest {
         }
         assertEquals("provider", steps.single { it.appInfoPackage != null }.appInfoPackage)
         assertEquals(broker, findAccessApp(GrantKind.NOTIFICATION_ACCESS, broker) { error("Unexpected lookup") })
+        assertEquals(broker, findAccessApp(GrantKind.USAGE_ACCESS, broker) { error("Unexpected lookup") })
         assertNull(findAccessApp(GrantKind.ACCESSIBILITY, broker) { null })
     }
 

@@ -21,7 +21,7 @@ internal data class AccessApp(val packageName: String, val label: String)
 
 internal fun findAccessApp(kind: GrantKind, broker: AccessApp, screen: () -> AccessApp?): AccessApp? = when (kind) {
     GrantKind.ACCESSIBILITY -> screen()
-    GrantKind.NOTIFICATION_ACCESS -> broker
+    GrantKind.NOTIFICATION_ACCESS, GrantKind.USAGE_ACCESS -> broker
     else -> error("Expected a restricted access step")
 }
 
