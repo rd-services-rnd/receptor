@@ -50,7 +50,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
         private fun buildHealth(question: FirstQuestion, health: GrantFacts.HealthFacts): SignInOffer? {
             val needed = question.healthType?.let(HealthRecordTypes.all::getValue)
             val canAnswer = needed == null || HealthAccess.of(health.chosen, health.held).canRead(needed)
-            return if (canAnswer) SignInOffer(AbilityId.HEALTH, details = listHealthNouns(health)) else null
+            return if (canAnswer) SignInOffer(AbilityId.HEALTH, details = listOf(listHealthNouns(health).joinToString(", ")).filter(String::isNotEmpty)) else null
         }
 
         private fun listHealthNouns(health: GrantFacts.HealthFacts): List<String> =

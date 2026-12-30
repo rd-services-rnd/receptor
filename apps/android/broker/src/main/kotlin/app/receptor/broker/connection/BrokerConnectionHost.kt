@@ -258,6 +258,7 @@ class BrokerConnectionHost(private val app: BrokerApp) {
                 hostedBase = hostedBase,
                 hostedRoutePrefix = hosted?.route?.value?.prefix,
                 hostedAccount = hosted?.account?.value,
+                readyConnections = hosted?.readyConnections?.value.orEmpty(),
                 hostedState = hosted?.state?.value?.toHeartbeatState(),
                 hostedError = (hosted?.state?.value as? HostedLink.State.Failed)?.message,
                 giveUp = hostedStore.loadGiveUp(),

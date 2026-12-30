@@ -24,7 +24,7 @@ class SetupTextTest {
         assertEquals("You're still signed out. Your question is saved.", StringsXml.getText(R.string.setup_still_signed_out))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
         assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
-        assertEquals("Everything else stays off.", StringsXml.getText(R.string.approval_rest_off))
+        assertEquals("Nothing else is shared. You can turn this off in Receptor at any time.", StringsXml.getText(R.string.approval_rest_off))
         assertEquals("We'll copy the question. If the chat opens blank, paste it and send it.", StringsXml.getText(R.string.setup_ask_copied))
     }
 

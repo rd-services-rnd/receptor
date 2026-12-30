@@ -6,11 +6,14 @@ import receptor.core.auth.MatchNumber
 import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInConnection
 import receptor.core.auth.SignInPath
+import receptor.core.auth.hostedRef
+import receptor.core.remote.ConnectionRef
 import receptor.core.testIds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ConnectSignInsTest {
     private val everyAgent: (Connection) -> Boolean = { true }
@@ -117,4 +120,19 @@ class ConnectSignInsTest {
         assertEquals(setOf("a"), stamps.keys)
         assertFalse(stamps.values.any { "rg_secret" in it })
     }
+
+    @Test fun `an agent on the Receptor address has its sign-in once the relay says so or it first asks for something`() {
+        val approved = connection("a").copy(path = SignInPath.ReceptorAddress, signedInAt = 5, createdAt = 5, lastUsedAt = 5)
+        val earlier = connection("b", grant = "rg_old").copy(path = SignInPath.ReceptorAddress)
+
+        assertFalse(ConnectSignIns.hasAgentCollected(approved, emptySet()))
+        assertFalse(ConnectSignIns.hasAgentCollected(approved, setOf(refOf(earlier))))
+        assertTrue(ConnectSignIns.hasAgentCollected(approved, setOf(refOf(approved))))
+        assertTrue(ConnectSignIns.hasAgentCollected(approved.copy(lastUsedAt = 9), emptySet()))
+    }
+
+    @Test fun `an agent that reaches the phone directly has its sign-in at once`() =
+        assertTrue(ConnectSignIns.hasAgentCollected(connection("a"), emptySet()))
+
+    private fun refOf(connection: Connection): ConnectionRef = checkNotNull(ConnectionRef.find(connection.hostedRef()))
 }

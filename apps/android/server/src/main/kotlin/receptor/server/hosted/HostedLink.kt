@@ -91,6 +91,9 @@ class HostedLink(
     private val _route = MutableStateFlow<GatewayRoute?>(null)
     val route: StateFlow<GatewayRoute?> = _route
 
+    private val _readyConnections = MutableStateFlow<Set<receptor.core.remote.ConnectionRef>>(emptySet())
+    val readyConnections: StateFlow<Set<receptor.core.remote.ConnectionRef>> = _readyConnections
+
     val host: String? get() = if (ready) findEnrolment()?.host else null
 
     internal fun findEnrolment(): HostedEnrolment? = store.load()?.takeIf { it.control == control }
@@ -314,7 +317,8 @@ class HostedLink(
     private fun handleInput(ws: WebSocketSession, input: GatewayInput, phone: EnrolledPhone) {
         val send: suspend (GatewayFrame) -> Unit = { ws.send(it.toWebSocketFrame()) }
         when (input) {
-            GatewayInput.Ignored, GatewayInput.Invalid, is GatewayInput.ConnectionReady -> Unit
+            GatewayInput.Ignored, GatewayInput.Invalid -> Unit
+            is GatewayInput.ConnectionReady -> _readyConnections.update { it + input.ref }
             is GatewayInput.Request -> gateway.start(input, phone, send)
             is GatewayInput.AwaitsBody -> gateway.holdUntilBody(input, send)
             is GatewayInput.Body -> gateway.startWithBody(input, phone, send)

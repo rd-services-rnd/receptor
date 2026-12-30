@@ -1,0 +1,24 @@
+package app.receptor.broker.ui.screens.setup.scenes
+
+import androidx.compose.ui.geometry.Size
+import app.receptor.uikit.drawing.Scene
+import receptor.core.connect.FirstQuestion
+
+internal object Scenes {
+    private val questionSize = Size(160f, 84f)
+    private val rowSize = Size(64f, 48f)
+
+    val folder = Scene(rowSize) { PhotoScenes.run { drawFolder() } }
+    val picked = Scene(rowSize) { PhotoScenes.run { drawPicked() } }
+
+    private val pets = Scene(questionSize) { PetsScene.run { draw() } }
+    private val steps = Scene(questionSize) { StepsScene.run { draw() } }
+    private val screenTime = Scene(questionSize) { ScreenTimeScene.run { draw() } }
+
+    fun findFor(question: FirstQuestion): Scene? = when (question) {
+        FirstQuestion.RECENT_PETS -> pets
+        FirstQuestion.RECENT_STEPS -> steps
+        FirstQuestion.SCREEN_TIME -> screenTime
+        FirstQuestion.HELP_ME_CHOOSE -> null
+    }
+}

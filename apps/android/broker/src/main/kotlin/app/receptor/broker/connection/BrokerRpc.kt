@@ -9,7 +9,7 @@ import app.receptor.broker.remote.DashboardHealth
 import app.receptor.broker.phone.SharedContents
 import app.receptor.broker.remote.Links
 import app.receptor.broker.sandbox.EgressRpc
-import receptor.core.wire.EndedConnections
+import receptor.core.wire.ConnectionReport
 import kotlinx.serialization.json.JsonObject
 import receptor.core.files.AppFolders
 import receptor.core.sandbox.SandboxSlot
@@ -96,7 +96,7 @@ class BrokerRpc internal constructor(
             return kotlinx.serialization.json.buildJsonObject {
                 put(RuntimeHeartbeat.OPEN_KEY, JsonPrimitive(!app.access.isPaused()))
                 val ended = app.auth.acknowledgeAndListEnded(report.ended)
-                if (ended.isNotEmpty()) put(EndedConnections.key, EndedConnections.build(ended))
+                if (ended.isNotEmpty()) put(ConnectionReport.ENDED.key, ConnectionReport.ENDED.build(ended))
                 put(FrontHomesReply.CONNECTIONS, FrontHomesReply.build(app.auth.connections().map { it.id }))
                 app.access.closedReason(app.prefs.ownerName)?.let { put("reason", JsonPrimitive(it)) }
                 app.prefs.hostedGiveUpSeenAtMs?.let { put(receptor.core.wire.HostedGiveUpReport.SEEN_AT, JsonPrimitive(it.toString())) }

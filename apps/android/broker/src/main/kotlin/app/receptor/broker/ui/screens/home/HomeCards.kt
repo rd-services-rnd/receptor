@@ -78,7 +78,7 @@ internal fun needsYou(
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
         )
     }
-    val unfinished = findUnfinishedSetupCard(app, nav, context, conns, context::getStringWithArgs)
+    val unfinished = findUnfinishedSetupCard(app, nav, context, conns, s.readyConnections, context::getStringWithArgs)
     if (unfinished != null) out += unfinished
     else if (!app.prefs.setupDone) {
         out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))

@@ -16,6 +16,7 @@ import receptor.core.connection.PortNumber
 import receptor.core.gateway.GatewayLinkCode
 import receptor.core.gateway.GatewayEnrolLink
 import receptor.core.gateway.GatewaySignIn
+import receptor.core.remote.ConnectionRef
 import receptor.core.wire.RuntimeHeartbeat
 import android.content.ComponentName
 import android.content.Intent
@@ -35,6 +36,7 @@ class ShellControl(private val app: BrokerApp) {
         val tailnetIp: String?,
         val tailnetName: String?,
         val takenPorts: Set<ListenPort>,
+        val readyConnections: Set<ConnectionRef>,
         val hostedState: String,
         val hostedUrl: String?,
         val hostedError: String?,
@@ -57,6 +59,7 @@ class ShellControl(private val app: BrokerApp) {
             tailnetIp = hb?.tailnetIp,
             tailnetName = hb?.tailnetName,
             takenPorts = hb?.takenPorts.orEmpty(),
+            readyConnections = hb?.ready.orEmpty(),
             hostedState = if (awaitingReload) RuntimeHeartbeat.HOSTED_OFF else (hb?.hostedState ?: RuntimeHeartbeat.HOSTED_OFF),
             hostedUrl = if (awaitingReload) null else hb?.hostedUrl,
             hostedError = if (awaitingReload) null else hb?.hostedError,

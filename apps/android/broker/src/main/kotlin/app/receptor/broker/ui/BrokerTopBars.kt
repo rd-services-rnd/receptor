@@ -16,7 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.page.BarAction
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.R
 import app.receptor.uikit.R as KitR
@@ -24,14 +27,7 @@ import app.receptor.uikit.R as KitR
 @Composable
 fun HomeTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier, scrolled: Boolean = false) {
     BarFrame(scrolled, modifier, start = Dimens.margin) {
-        Mark(24.dp)
-        Spacer(Modifier.width(8.dp))
-        Text(
-            stringResource(R.string.common_receptor),
-            style = ReceptorTheme.type.title,
-            color = ReceptorTheme.colors.text,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        BrandName(ReceptorTheme.type.title, Modifier.weight(1f).semantics { heading() })
         IconButton(Glyphs.settings, stringResource(R.string.common_settings), onSettings)
     }
 }
@@ -61,4 +57,23 @@ fun RequestTopBar(
             )
         }
     }
+}
+
+@Composable
+internal fun SetupTopBar(onUp: (() -> Unit)?, action: BarAction, isScrolled: Boolean) {
+    BarFrame(isScrolled, Modifier, start = if (onUp == null) Dimens.margin else Dimens.unit) {
+        if (onUp == null) BrandName(ReceptorTheme.type.title, Modifier.weight(1f))
+        else {
+            IconButton(Glyphs.back, stringResource(KitR.string.common_back), onUp)
+            Spacer(Modifier.weight(1f))
+        }
+        QuietButton(action.label, action.onClick)
+    }
+}
+
+@Composable
+private fun BrandName(style: TextStyle, modifier: Modifier) {
+    Mark(24.dp)
+    Spacer(Modifier.width(8.dp))
+    Text(stringResource(R.string.common_receptor), style = style, color = ReceptorTheme.colors.text, modifier = modifier)
 }

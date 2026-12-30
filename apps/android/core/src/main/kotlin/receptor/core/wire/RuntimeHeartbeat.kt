@@ -9,6 +9,7 @@ import receptor.core.gateway.GatewayRoute
 
 class RuntimeHeartbeat private constructor(
     val ended: Set<receptor.core.remote.ConnectionRef>,
+    val ready: Set<receptor.core.remote.ConnectionRef>,
     val instance: String?,
     val isRunning: Boolean,
     val error: String?,
@@ -51,7 +52,7 @@ class RuntimeHeartbeat private constructor(
         const val TAILNET_IP_KEY = "tailnet_ip"
         const val TAILNET_NAME_KEY = "tailnet_name"
         const val TAKEN_PORTS_KEY = "taken_ports"
-        private val hiddenKeys = setOf(EndedConnections.key, INSTANCE_KEY, HOSTED_ROUTE_KEY, HOSTED_ACCOUNT_KEY)
+        private val hiddenKeys = setOf(ConnectionReport.ENDED.key, ConnectionReport.READY.key, INSTANCE_KEY, HOSTED_ROUTE_KEY, HOSTED_ACCOUNT_KEY)
         private val hostingKeys = setOf(
             RUNNING_KEY, ERROR_KEY, SERVER_KEY,
             HOSTED_URL_KEY, HOSTED_ROUTE_KEY, HOSTED_ACCOUNT_KEY, HOSTED_STATE_KEY, HOSTED_ERROR_KEY,
@@ -65,7 +66,8 @@ class RuntimeHeartbeat private constructor(
         fun parse(report: JsonObject): RuntimeHeartbeat {
             fun text(key: String) = (report[key] as? JsonPrimitive)?.content
             return RuntimeHeartbeat(
-                ended = EndedConnections.parse(report),
+                ended = ConnectionReport.ENDED.parse(report),
+                ready = ConnectionReport.READY.parse(report),
                 instance = text(INSTANCE_KEY)?.takeIf(instanceFormat::matches),
                 isRunning = text(RUNNING_KEY) == "true",
                 error = text(ERROR_KEY),

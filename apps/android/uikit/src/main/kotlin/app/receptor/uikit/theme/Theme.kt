@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import receptor.core.FailureRecorder
@@ -67,8 +68,16 @@ object Dimens {
     val fieldLabel = 104.dp
     val photoMinWidth = 104.dp
     val itemPicture = 300.dp
-    val questionCard = 160.dp
-    val pageDot = 8.dp
+    val pageMark = 8.dp
+    val pageMarkCurrent = 24.dp
+    val drawingTall = 168.dp
+    val drawing = 144.dp
+    val drawingShort = 88.dp
+    val drawingSmall = 48.dp
+    val drawingTallMinHeight = 900.dp
+    val drawingMinHeight = 700.dp
+    val rowDrawing = DpSize(64.dp, 48.dp)
+    val rowDrawingMinWidth = 360.dp
     val divider = 1.dp
     val switchDivider = 32.dp
 }
@@ -85,6 +94,7 @@ const val ANSWER_ARMING_GUARD_MS = 800L
 
 private val LocalReceptorColors = staticCompositionLocalOf<ReceptorColors> { error("No ReceptorTheme") }
 private val LocalReceptorType = staticCompositionLocalOf<ReceptorType> { error("No ReceptorTheme") }
+private val LocalSceneColours = staticCompositionLocalOf<SceneColours> { error("No ReceptorTheme") }
 internal val LocalReduceMotion = staticCompositionLocalOf { false }
 
 object ReceptorTheme {
@@ -92,6 +102,8 @@ object ReceptorTheme {
         @Composable @ReadOnlyComposable get() = LocalReceptorColors.current
     val type: ReceptorType
         @Composable @ReadOnlyComposable get() = LocalReceptorType.current
+    val scenes: SceneColours
+        @Composable @ReadOnlyComposable get() = LocalSceneColours.current
     val reduceMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
 }
@@ -158,6 +170,7 @@ fun ReceptorTheme(
     CompositionLocalProvider(
         LocalReceptorColors provides colors,
         LocalReceptorType provides type,
+        LocalSceneColours provides toSceneColours(dark),
         LocalReduceMotion provides reduce,
     ) {
         MaterialTheme(

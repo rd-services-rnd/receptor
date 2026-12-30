@@ -23,6 +23,8 @@ object Glyphs {
     val tick = R.drawable.ic_check
     val dropDown = R.drawable.ic_arrow_drop_down
     val back = R.drawable.ic_arrow_back
+    val previous = R.drawable.ic_chevron_left
+    val next = R.drawable.ic_chevron_right
     val copy = R.drawable.ic_content_copy
     val share = R.drawable.ic_share
     val edit = R.drawable.ic_edit

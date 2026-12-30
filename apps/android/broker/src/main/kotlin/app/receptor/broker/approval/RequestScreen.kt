@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -181,9 +182,12 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     AnswerColumn(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()))
                 }
             } else {
-                Content(Modifier.weight(1f), Modifier.pageColumn())
-                if (scroll.canScrollForward) androidx.compose.material3.HorizontalDivider(thickness = Dimens.divider, color = c.divider)
-                AnswerColumn(Modifier.pageColumn())
+                val isDecision = signIn != null && !hideDetail
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    Content(Modifier.weight(1f, fill = !isDecision), Modifier.pageColumn())
+                    if (scroll.canScrollForward) androidx.compose.material3.HorizontalDivider(thickness = Dimens.divider, color = c.divider)
+                    AnswerColumn(Modifier.pageColumn())
+                }
             }
         }
     }

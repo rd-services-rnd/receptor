@@ -59,8 +59,9 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     val client = step.client
     val address = remember(tick) { app.shell.findPublicAddress() }
     val listenState = rememberListenState(app)
+    var isOnComputer by rememberSaveable(client) { mutableStateOf(!client.opensOnPhone) }
     if (signedIn != null) {
-        Connected(app, nav, signedIn, client, tick)
+        Connected(app, nav, signedIn, client, tick, isOnThisPhone = !isOnComputer)
         return
     }
     var isReconnect by rememberSaveable(client, step.isReconnect) { mutableStateOf(step.isReconnect) }
@@ -73,7 +74,6 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     }
     val title = if (client == ConnectClient.OTHER) stringResource(R.string.connect_add_address)
         else stringResource(R.string.connect_add_to, client.displayName)
-    var isOnComputer by rememberSaveable(client) { mutableStateOf(!client.opensOnPhone) }
     Page(title, nav) {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
         Gap(Dimens.itemGap)

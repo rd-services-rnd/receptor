@@ -6,8 +6,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import receptor.core.gateway.GatewayFrameType
 import receptor.core.remote.ConnectionRef
 
-object EndedConnections {
-    val key = GatewayFrameType.CONNECTION_ENDED.wireName
+enum class ConnectionReport(type: GatewayFrameType) {
+    ENDED(GatewayFrameType.CONNECTION_ENDED),
+    READY(GatewayFrameType.CONNECTION_READY),
+    ;
+
+    val key = type.wireName
 
     fun build(refs: Set<ConnectionRef>) = JsonArray(refs.map { JsonPrimitive(it.value) })
 

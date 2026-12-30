@@ -1,6 +1,6 @@
 package receptor.server.http
 
-import receptor.core.wire.EndedConnections
+import receptor.core.wire.ConnectionReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -149,6 +149,7 @@ class ConnectionServer(
         scope.launch {
             launch { link.state.collect { heartbeat() } }
             launch { link.route.collect { heartbeat() } }
+            launch { link.readyConnections.collect { heartbeat() } }
         }
 
     private val endings = ConnectionEndDelivery(recordFailure)
@@ -156,7 +157,7 @@ class ConnectionServer(
     suspend fun heartbeat() {
         val sent = endings.listSent()
         val base = buildHeartbeat(hosted, hostedBase)
-        val report = if (sent.isEmpty()) base else JsonObject(base + (EndedConnections.key to EndedConnections.build(sent)))
+        val report = if (sent.isEmpty()) base else JsonObject(base + (ConnectionReport.ENDED.key to ConnectionReport.ENDED.build(sent)))
         recordFailure.catchAndRecordFailureRethrowingCancellation("Runtime heartbeat reporting failed") {
             withContext(Dispatchers.IO) {
                 val candidates = frontHomes.list()

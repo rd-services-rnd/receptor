@@ -6,6 +6,8 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,9 +33,14 @@ import app.receptor.broker.ui.screens.files.PickFailure
 import app.receptor.broker.ui.screens.files.rememberItemPicker
 import app.receptor.broker.ui.screens.files.rememberPhotoPicker
 import app.receptor.broker.ui.screens.rememberGrantActions
+import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
+import app.receptor.uikit.drawing.Scene
+import app.receptor.uikit.drawing.SceneDrawing
+import app.receptor.uikit.drawing.hasRoomForRowDrawings
+import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
@@ -42,6 +49,9 @@ import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.WorkingRow
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
+import app.receptor.uikit.theme.Glyphs
+import app.receptor.uikit.theme.Icon
+import app.receptor.uikit.theme.ReceptorTheme
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.GrantKind
 import receptor.core.cli.health.HealthDayNotes
@@ -91,14 +101,29 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
 private fun ChoosePhotos(app: BrokerApp, agent: String, onUp: () -> Unit, onConnectWithout: () -> Unit) {
     val folder = rememberItemPicker(app, cameraFolder) { app.sharedFiles.owner.addItem(it) }
     val photos = rememberPhotoPicker(app) { app.sharedFiles.owner.addPhotos(it) }
-    AccessPage(stringResource(R.string.setup_photos_title), agent, R.string.setup_photos_without, onUp, onConnectWithout, buttons = {
-        FilledButton(stringResource(R.string.setup_photos_folder), folder.pickFolder, Modifier.fillMaxWidth())
-        QuietButton(stringResource(R.string.setup_photos_single), photos.pick)
+    DecisionPage(stringResource(R.string.setup_photos_title), onUp, actions = {
+        QuietButton(stringResource(R.string.setup_photos_without), onConnectWithout, edge = QuietEdge.START)
     }) {
-        Para(stringResource(R.string.setup_photos_line))
+        Para(stringResource(R.string.setup_photos_later, agent))
         PickFailure(folder.outcome)
         PickFailure(photos.outcome)
+        Gap(Dimens.inset)
+        Group {
+            item { PhotoChoice(R.string.setup_photos_folder, R.string.setup_photos_folder_line, Scenes.folder, R.drawable.ic_folder, folder.pickFolder) }
+            item { PhotoChoice(R.string.setup_photos_single, R.string.setup_photos_single_line, Scenes.picked, Glyphs.photo, photos.pick) }
+        }
     }
+}
+
+@Composable
+private fun PhotoChoice(@StringRes title: Int, @StringRes scope: Int, scene: Scene, icon: Int, onClick: () -> Unit) {
+    val hasDrawing = hasRoomForRowDrawings()
+    ListRow(
+        stringResource(title),
+        leading = { if (hasDrawing) SceneDrawing(scene, Modifier.size(Dimens.rowDrawing)) else Icon(icon) },
+        below = { Text(stringResource(scope), style = ReceptorTheme.type.body) },
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -124,7 +149,7 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
                 { if (isHealthRefused) actions.openHealthSettings() else actions.request(step, isDisclosed = true) },
                 Modifier.fillMaxWidth(),
             )
-            if (isRefused) QuietButton(stringResource(R.string.setup_another_question), { isChoosing = true })
+            if (isRefused) QuietButton(stringResource(R.string.setup_another_question), { isChoosing = true }, edge = QuietEdge.START)
         },
     ) {
         if (isRefused) Para(stringResource(access.offHow))
@@ -145,11 +170,10 @@ private fun AccessPage(
     title: String, agent: String, @StringRes without: Int, onUp: () -> Unit, onConnectWithout: () -> Unit,
     buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
-    SetupPage(title, onUp, buttons = {
+    DecisionPage(title, onUp, actions = {
         buttons()
-        QuietButton(stringResource(without), onConnectWithout)
+        QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
     }) {
-        Gap(Dimens.labelGap)
         content()
         Para(stringResource(R.string.setup_share_next, agent), top = Dimens.itemGap)
     }

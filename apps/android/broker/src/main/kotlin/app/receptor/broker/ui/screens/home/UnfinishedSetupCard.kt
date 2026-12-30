@@ -15,6 +15,7 @@ import app.receptor.uikit.page.BannerAction
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
+import receptor.core.remote.ConnectionRef
 import receptor.core.setup.UnfinishedSetup
 
 internal fun buildUnfinishedSetupCard(
@@ -39,9 +40,9 @@ internal fun buildUnfinishedSetupCard(
     )
 }
 
-internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, connections: List<Connection>, getText: (Int, List<Any>) -> String): NeedsYou? {
+internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, connections: List<Connection>, ready: Set<ConnectionRef>, getText: (Int, List<Any>) -> String): NeedsYou? {
     val question = app.prefs.firstQuestion
-    val unfinished = UnfinishedSetup.find(question, app.prefs.connectingClient, connections) ?: return null
+    val unfinished = UnfinishedSetup.find(question, app.prefs.connectingClient, connections, ready) ?: return null
     return buildUnfinishedSetupCard(
         unfinished,
         hasQuestion = question != null,

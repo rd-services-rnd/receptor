@@ -30,6 +30,7 @@ import app.receptor.uikit.theme.Dimens
 import receptor.core.abilities.AbilityId
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.ConnectSignIns
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
 
@@ -42,7 +43,9 @@ internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (St
 }
 
 @Composable
-internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long) {
+internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, isOnThisPhone: Boolean = false) {
+    val isCollected = remember(conn, tick) { ConnectSignIns.hasAgentCollected(conn, app.shell.status().readyConnections) }
+    if (!isCollected) return FinishInBrowser(conn.name, isOnThisPhone) { nav.pop() }
     val record = remember(conn.id, tick) { OwnerPermissions.findAgent(app, conn.id) }
     val shared = remember(conn.id, tick) { Abilities.listChosenForAgent(app, conn.id) }
     val canReadNotifications = remember(conn.id, tick) {
