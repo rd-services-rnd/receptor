@@ -67,7 +67,7 @@ class PermsRequestTest {
         assertEquals(Exit.DENIED, ask("location"))
         assertEquals(
             """{"error":"declined","message":"Sam wasn't asked about location. An earlier request, for usage, was turned down, so asking for abilities is paused for up to an hour.",""" +
-                """"hint":"Carry on without it, and don't ask for another ability for an hour. Sam can turn it on in Receptor, under Abilities or on this agent's page.","exit":77}""",
+                """"hint":"Carry on without it, and don't ask for another ability for an hour. In Receptor, Sam can turn it on under Abilities or on this agent's page.","exit":77}""",
             phone.error.trim(),
         )
         assertEquals(listOf("Agent usage “to see which apps you've stopped using”"), requests.shown)
