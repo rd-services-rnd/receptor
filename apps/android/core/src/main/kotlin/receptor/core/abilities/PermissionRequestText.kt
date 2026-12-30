@@ -13,7 +13,15 @@ object PermissionRequestText {
 
     fun toAskHint(ability: AbilityId): String = "To ask for it, run receptor perms request ${ability.key} --why \"<what you need it for>\"."
 
-    fun buildDeclined(owner: String): CommandFailure = OwnerRequestRefusals.buildDeclined("$owner didn't turn that on.")
+    fun buildDeclined(owner: String, declined: PermissionRequestDecision.Declined): CommandFailure =
+        if (declined.notAsked.isEmpty()) OwnerRequestRefusals.buildDeclined("$owner didn't turn that on.")
+        else Reasons.fail(
+            Reason.DECLINED,
+            "$owner wasn't asked about ${toKeys(declined.notAsked)}. An earlier request, for ${toKeys(declined.turnedDown)}, was turned down, so asking for abilities is paused for up to an hour.",
+            "Carry on without it, and don't ask for another ability for an hour. $owner can turn it on in Receptor, under Abilities or on this agent's page.",
+        )
+
+    private fun toKeys(abilities: Set<AbilityId>) = abilities.joinToString(", ") { it.key }
 
     fun buildNotOnThisPhone(ability: AbilityId): CommandFailure =
         Reasons.fail(Reason.UNAVAILABLE, "This phone doesn't have ${ability.key}.", "Run receptor perms to see what it has.")
