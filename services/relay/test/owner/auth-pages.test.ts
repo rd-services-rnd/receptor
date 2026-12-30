@@ -29,7 +29,7 @@ test("sign-in page renders the Receptor card, Clerk setup and a spinner before i
   const res = buildSignInPage({ issuer: ISSUER, jwksUrl: JWKS_URL, publishableKey }, "/enrol", "0123456789abcdef0123456789abcdef");
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.ok(html.includes(`<main class="card"><div class="brand">${RECEPTOR_MARK}<span>Receptor</span></div><h1>Sign in</h1>\n<div id="sign-in-status"`));
+  assert.ok(html.includes(`<main class="card"><div class="brand">${RECEPTOR_MARK}<span>Receptor</span></div><h1>Sign in or sign up</h1>\n<div id="sign-in-status"`));
   assert.match(html, /id="sign-in-status"[^>]*><span class="spinner"[^>]*><\/span><span id="sign-in-status-text">Loading sign-in…<\/span>/);
 });
 
@@ -132,21 +132,23 @@ type ClerkListener = (event: { user: { id: string } | null }) => void;
 interface SignInPage {
   browser: Browser;
   mounted: number;
+  loadOptions: unknown[];
   mountOptions: unknown[];
   listeners: ClerkListener[];
 }
 
-async function openSignInPage(userId: string | null, readToken: () => Promise<string>): Promise<SignInPage> {
+async function openSignInPage(userId: string | null, readToken: () => Promise<string>, pageUrl?: string): Promise<SignInPage> {
   const html = await buildSignInPage(SIGN_IN, "/enrol", SIGN_IN_NONCE).text();
-  const page = { mountOptions: [] as unknown[], listeners: [] as ClerkListener[] };
+  const page = { loadOptions: [] as unknown[], mountOptions: [] as unknown[], listeners: [] as ClerkListener[] };
   const clerk = Object.assign(buildFakeClerk(userId), {
     session: { getToken: readToken },
+    load: async (options: unknown) => { page.loadOptions.push(JSON.parse(JSON.stringify(options))); },
     mountSignIn: (_mount: unknown, options: unknown) => { page.mountOptions.push(JSON.parse(JSON.stringify(options))); },
     addListener: (listener: ClerkListener) => { page.listeners.push(listener); },
   });
-  const browser = openPage(html, clerk, () => reply(404, "none"));
+  const browser = openPage(html, clerk, () => reply(404, "none"), {}, pageUrl);
   await browser.start();
-  return { browser, mounted: page.mountOptions.length, mountOptions: page.mountOptions, listeners: page.listeners };
+  return { browser, mounted: page.mountOptions.length, loadOptions: page.loadOptions, mountOptions: page.mountOptions, listeners: page.listeners };
 }
 
 function findShown(browser: Browser): string[] {
@@ -208,6 +210,17 @@ test("after signing out of the relay, the sign-in page ends the Clerk session on
   assert.equal(findSent(browser).submitCount, 0);
   assert.deepEqual(findShown(browser), ["sign-in"]);
   assert.equal(browser.cookies.at(-1), `${SIGNED_OUT_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax`);
+});
+
+test("a new account is made on the sign-in page itself, and every way in comes back to the page that was asked for", async () => {
+  const page = "/signin?next=%2Fenrol%3Fchallenge%3Dc";
+  for (const clerkStep of ["", "#/sso-callback", "#/create/continue"]) {
+    const { loadOptions, mountOptions } = await openSignInPage(null, async () => "token", `https://relay.example${page}${clerkStep}`);
+    const [{ signInUrl }] = loadOptions as { signInUrl: string }[];
+    const [mounted] = mountOptions as { forceRedirectUrl: string; signUpForceRedirectUrl: string; signUpUrl?: string }[];
+    assert.deepEqual([signInUrl, mounted.forceRedirectUrl, mounted.signUpForceRedirectUrl], [page, page, page], clerkStep);
+    assert.equal(mounted.signUpUrl, undefined);
+  }
 });
 
 test("Clerk's sign-in fills the card's width with no card of its own, hides only its first heading and takes the theme's colours", async () => {
