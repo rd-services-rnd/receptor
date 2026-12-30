@@ -301,7 +301,7 @@
     <string name="setup_share_sensors">Activity and nearby devices</string>
     <string name="setup_connected_example">What notifications do I have?</string>
     <string name="setup_question_title">What would you like to ask first?</string>
-    <string name="setup_question_lead">Next you\'ll choose your AI app and, for most people, sign in to Receptor.</string>
+    <string name="setup_question_lead">Next, choose your AI app. Most people then sign in to Receptor.</string>
     <string name="setup_question_position">Question %1$d of %2$d</string>
     <string name="setup_question_previous">Previous question</string>
     <string name="setup_question_following">Next question</string>
@@ -774,7 +774,7 @@
     <string name="approval_step_field">%1$s: %2$s</string>
     <string name="approval_step_message">“%1$s”</string>
     <string name="approval_warning_check">Check this is what you asked for.</string>
-    <string name="approval_clock_says_no">Expires in %1$s:%2$s</string>
+    <string name="approval_clock_says_no">%1$s:%2$s left to answer</string>
     <string name="approval_allow_app">Allow %1$s</string>
     <string name="approval_approve_all">Approve all %1$s</string>
     <string name="approval_approve_with_fingerprint">Approve with fingerprint</string>
@@ -1330,7 +1330,7 @@
     <string name="sandbox_files_size">Sandbox files · %1$s</string>
     <string name="connections_line_paused">%1$s · connected %2$s · paused</string>
     <string name="connections_line_used">%1$s · connected %2$s · used %3$s</string>
-    <string name="connections_line_approved">%1$s · approved %2$s · not used yet</string>
+    <string name="connections_line_approved">%1$s · approved %2$s · not connected yet</string>
     <string name="connections_line_not_used">%1$s · connected %2$s · not used yet</string>
     <string name="connections_line_key_ended">%1$s · connected %2$s · access key ended</string>
     <string name="connections_line_signed_out">%1$s · connected %2$s · signed out</string>

@@ -208,7 +208,7 @@ class ConnectReconnectTest {
         val check = buildSignedOutCheck(expiredKey, Nav(), { withoutAddress }, ::getString)
         assertEquals("Build server's access key no longer works", check.text)
         assertEquals("Create access key", check.fix)
-        assertTrue(toAgentLine(expiredKey, isSignedIn = false, isPaused = false, ::getString).endsWith("access key ended"))
+        assertTrue(toAgentLine(expiredKey, isSignedIn = false, isPaused = false, wasNeverCollected = false, ::getString).endsWith("access key ended"))
         assertEquals("Access key ended · Careful", getString(EndedAccess.toEndedAccess(expiredKey).rowWithMode, listOf("Careful")))
     }
 

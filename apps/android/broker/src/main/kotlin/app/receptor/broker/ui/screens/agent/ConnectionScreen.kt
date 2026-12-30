@@ -48,7 +48,7 @@ internal fun findAgentPhonesUrl(conn: Connection, isSignedIn: Boolean, gateway: 
     return gateway + AGENT_PHONES_PATH
 }
 
-internal fun toAgentLine(conn: Connection, isSignedIn: Boolean, isPaused: Boolean, getText: (Int, List<Any>) -> String): String {
+internal fun toAgentLine(conn: Connection, isSignedIn: Boolean, isPaused: Boolean, wasNeverCollected: Boolean, getText: (Int, List<Any>) -> String): String {
     val client = Approvals.hostOf(conn.redirectUri) ?: conn.clientName
     val connected = date(conn.createdAt)
     val lastUsedAt = conn.findLastUsedAt()
@@ -56,7 +56,7 @@ internal fun toAgentLine(conn: Connection, isSignedIn: Boolean, isPaused: Boolea
         !isSignedIn -> getText(EndedAccess.toEndedAccess(conn).line, listOf(client, connected))
         isPaused -> getText(R.string.connections_line_paused, listOf(client, connected))
         lastUsedAt != null -> getText(R.string.connections_line_used, listOf(client, connected, ago(lastUsedAt, getText)))
-        !SignInCollection.hasEverCollected(conn) -> getText(R.string.connections_line_approved, listOf(client, connected))
+        wasNeverCollected -> getText(R.string.connections_line_approved, listOf(client, connected))
         else -> getText(R.string.connections_line_not_used, listOf(client, connected))
     }
 }
@@ -83,13 +83,14 @@ fun ConnectionScreen(app: BrokerApp, nav: Nav, id: String, tick: Long) {
     val isSignedIn = remember(tick) { app.auth.isSignedIn(id) }
     val phonesUrl = findAgentPhonesUrl(conn, isSignedIn, app.relayChoice.gateway)
     val agentPaused = remember(tick) { app.agentPauses.isPaused(id) }
+    val wasNeverCollected = remember(tick) { SignInCollection.wasNeverCollected(conn, app.shell.status().readyConnections, app.clock.now()) }
 
     Page(conn.name, nav, action = BarAction(Glyphs.edit, stringResource(R.string.connections_rename)) { renaming = true }, buttons = {
         val disconnect = @Composable { DestructiveButton(stringResource(R.string.common_disconnect), { removing = true }, Modifier.fillMaxWidth()) }
         if (agentPaused) disconnect()
         else ButtonPair(first = { TonalButton(stringResource(R.string.connections_pause), { app.agentPauses.pause(id) }) }, second = disconnect)
     }) {
-        Para(toAgentLine(conn, isSignedIn, agentPaused, res::getStringWithArgs), quiet = true)
+        Para(toAgentLine(conn, isSignedIn, agentPaused, wasNeverCollected, res::getStringWithArgs), quiet = true)
         val key = conn.kind as? ConnectionKind.Key
         key?.let(app.auth::findKeyExpiryMs)?.let { Para(stringResource(R.string.key_expires, date(it))) }
         if (!isSignedIn) {
