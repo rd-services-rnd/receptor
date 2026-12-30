@@ -69,7 +69,7 @@ export async function servePhoneAdditionFinish(env: Env, bearer: PhoneBearer, ag
 }
 
 async function serveAddition(env: Env, bearer: PhoneBearer, agentId: string, act: (phone: AddingPhone) => Promise<object | PhoneAgentsRefusal>): Promise<Response | null> {
-  const me = await admitPhone(env, bearer, UncountedRequest.SignIn);
+  const me = await admitPhone(env, bearer, UncountedRequest.PhoneAddition);
   if (me === null) return null;
   const reply = typeof me === "string" ? me : await act({ env, secret: findSetSecret(env)!, origin: buildGatewayOrigin(env), account: me.accountId, phoneId: me.id, agentId });
   return typeof reply === "string" ? buildPhoneAgentsRefusal(reply) : buildJsonReply(reply, 200, NO_STORE);

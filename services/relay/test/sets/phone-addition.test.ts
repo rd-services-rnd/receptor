@@ -65,11 +65,7 @@ test("adding a phone ends the wait of a connection that lost its only one", asyn
 test("a phone that was signed out joins again under the name it had", async () => {
   const world = await additionWorld();
   world.set.rename(OWNER, OTHER, "sofa");
-  world.state.tokenStatus = 401;
-  world.state.status = 401;
-  await world.exec("sofa");
-  world.state.tokenStatus = 200;
-  world.state.status = 200;
+  await world.signPhoneOut("sofa");
   assert.deepEqual((await world.set.roster())!.members.map(({ device, signedOut }) => [device, signedOut]), [["work-phone", false], ["sofa", true]]);
   const { reply } = await world.requestStart(undefined, { phone: OTHER });
   assert.deepEqual(await world.finish(reply, { phone: OTHER }), { device: "sofa" });
@@ -94,4 +90,34 @@ test("the request the phone opens is its own, with nothing about a number", asyn
   assert.deepEqual(Object.keys(reply).sort(), ["authorizeQuery", "expiresAtMs", "ticket"]);
   assert.deepEqual([...new URLSearchParams(reply.authorizeQuery).keys()].sort(), ["client_id", "code_challenge", "code_challenge_method", "redirect_uri", "resource", "response_type", "state"]);
   assert.equal(new URL(buildPhoneLocation(reply)).origin, "https://client.example");
+});
+
+test("a signed-out phone that replaces another also serves the sign-ins only the other did", async () => {
+  const world = await additionWorld();
+  const computer = await world.connectAnotherComputer([OLD]);
+  await world.signPhoneOut("tablet");
+  const { reply } = await world.requestStart("work-phone", { phone: OTHER });
+  assert.deepEqual(await world.finish(reply, { phone: OTHER }), { device: "tablet" });
+  assert.deepEqual(world.set.findSummary(OWNER)!.signIns.map(({ phoneIds }) => phoneIds), [[OTHER], [OTHER]]);
+  assert.equal(await (await world.exec("tablet")).text(), "phone response");
+  assert.equal(await (await world.exec("tablet", "pwd", computer)).text(), "phone response");
+});
+
+test("a signed-out phone that joins again without replacing keeps to its own sign-ins", async () => {
+  const world = await additionWorld();
+  await world.connectAnotherComputer([OLD]);
+  await world.signPhoneOut("tablet");
+  const { reply } = await world.requestStart(undefined, { phone: OTHER });
+  assert.deepEqual(await world.finish(reply, { phone: OTHER }), { device: "tablet" });
+  assert.deepEqual(world.set.findSummary(OWNER)!.signIns.map(({ phoneIds }) => phoneIds), [[OLD, OTHER], [OLD]]);
+});
+
+test("a phone the dashboard adds in the same moment keeps the access it gave last", async () => {
+  const world = await additionWorld();
+  const started = await world.start("work-phone");
+  world.interruptPhone(() => world.addOnDashboard(NEW));
+  assert.deepEqual(await world.finish(started), { device: "old" });
+  assert.deepEqual(await world.listPhones(), ["tablet", "old"]);
+  assert.deepEqual(world.endings.map(({ id }) => id), [OLD]);
+  assert.equal(await (await world.exec("old")).text(), "phone response");
 });

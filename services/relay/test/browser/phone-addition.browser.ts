@@ -33,7 +33,7 @@ test("a phone replaces another in the running relay, and the AI app's own sign-i
 
 for (const [object, method, when, isAdded] of [
   ["OWNER", "listAgentSets", "before", true], ["AGENT_SET", "claimPhoneAddition", "before", true], ["AGENT_SET", "claimPhoneAddition", "after", true],
-  ["AGENT_SET", "listRecipients", "before", false], ["AGENT_SET", "finishPhoneAddition", "before", false], ["AGENT_SET", "finishPhoneAddition", "after", true],
+  ["AGENT_SET", "listAdditionRecipients", "before", false], ["AGENT_SET", "finishPhoneAddition", "before", false], ["AGENT_SET", "finishPhoneAddition", "after", true],
   ["PHONE", "queueEnding", "before", true], ["PHONE", "queueEnding", "after", true],
 ] as const) {
   test(`a relay stopped ${when} ${method} never leaves the AI app without both phones`, async () => {
@@ -49,6 +49,7 @@ for (const [object, method, when, isAdded] of [
     assert.deepEqual(await listDevices(), isAdded ? ["tablet", "fresh"] : ["pixel", "tablet"]);
     assert.match(await read(isAdded ? "fresh" : "pixel"), /Hello from/);
     await world.callObject("AGENT_SET", id, "testAlarm");
+    await waitFor(() => fresh.connections.length === (isAdded ? 1 : 0), "the new phone keeps only access that was saved");
     await waitFor(() => old.connections.length === (isAdded ? 0 : 1), "the replaced phone drops the agent only once another took its place");
   });
 }

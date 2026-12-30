@@ -1,4 +1,5 @@
 import type { TestContext } from "node:test";
+import { ApiPath } from "../../src/api/owner-api.ts";
 import { worker } from "./gateway-world.ts";
 import { GATEWAY_ORIGIN } from "./owner-jwt.ts";
 import { listPhoneAgents, PHONE_SECRET, phoneAgentsWorld, type World } from "./phone-agents-world.ts";
@@ -65,7 +66,32 @@ export async function additionWorld(phones = ids, approved = 2) {
     world.endings.length = 0;
     return [...world.stores.keys()].at(-1)!;
   };
-  return { ...world, connectAnotherApp, agentId, set: world.env.AGENT_SET.get(agentId), post, requestStart, start, finish, listPhones };
+  const connectAnotherComputer = async (phones: string[]): Promise<{ Authorization: string }> => {
+    const { access_token } = await (await world.exchange(await world.approveAll(phones))).json();
+    world.frames.length = 0;
+    world.endings.length = 0;
+    return { Authorization: "Bearer " + access_token };
+  };
+  const signPhoneOut = async (device: string): Promise<void> => {
+    Object.assign(world.state, { status: 401, tokenStatus: 401 });
+    await world.exec(device);
+    Object.assign(world.state, { status: 200, tokenStatus: 200 });
+  };
+  const addOnDashboard = async (phoneId: string): Promise<void> => {
+    const page = await world.get(ApiPath.AddAgentPhone, new URLSearchParams({ agent: agentId }));
+    const picked = await world.press(page.headers.get("location")!, "choose", [phoneId]);
+    await world.check(picked.headers.get("location")!);
+  };
+  const interruptPhone = (interrupt: () => unknown): void => {
+    const phone = world.env.PHONE.get(NEW);
+    const { fetch } = phone;
+    phone.fetch = async (url: string) => {
+      phone.fetch = fetch;
+      await interrupt();
+      return fetch(url);
+    };
+  };
+  return { ...world, connectAnotherComputer, signPhoneOut, addOnDashboard, interruptPhone, connectAnotherApp, agentId, set: world.env.AGENT_SET.get(agentId), post, requestStart, start, finish, listPhones };
 }
 
 export type AdditionWorld = Awaited<ReturnType<typeof additionWorld>>;

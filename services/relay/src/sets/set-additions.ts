@@ -7,6 +7,7 @@ import { type NamedPhone, SetJoins } from "./set-joins.ts";
 import { isSignedOut, type Member, type PhoneIssue } from "./set-members.ts";
 import { carryLatestRead } from "./set-reads.ts";
 import { SetPhase } from "./set-record.ts";
+import { isComplete, isOver } from "./set-sign-ins.ts";
 
 export interface PhoneAddition {
   nonce: string;
@@ -24,16 +25,25 @@ interface PossibleAddition {
   replaced: Member | null;
 }
 
+type ReplacedPhone = Partial<Pick<Member, "device" | "membership">> | null;
+
 export class SetAdditions extends SetJoins {
-  private findPossible(account: string, phoneId: string, replaces: Partial<Pick<Member, "device" | "membership">> | null): PossibleAddition | PhoneAgentsRefusal {
+  private findNew(account: string, phoneId: string, replaces: ReplacedPhone): PossibleAddition | PhoneAgentsRefusal {
+    const possible = this.findPossible(account, phoneId, replaces);
+    const isHere = this.findEntry()?.members.some((member) => member.phoneId === phoneId && !isSignedOut(member)) ?? false;
+    return isHere && (typeof possible !== "string" || possible === PhoneAgentsRefusal.UnknownDevice) ? PhoneAgentsRefusal.AlreadyAdded : possible;
+  }
+
+  private findPossible(account: string, phoneId: string, replaces: ReplacedPhone): PossibleAddition | PhoneAgentsRefusal {
     const entry = this.findEntry();
     if (entry?.account !== account) return PhoneAgentsRefusal.AgentGone;
     const { phase } = this.getRecord();
     if (phase === SetPhase.SignedOut) return PhoneAgentsRefusal.SignedOut;
     if (phase !== SetPhase.SignedIn && phase !== SetPhase.Waiting) return PhoneAgentsRefusal.AgentGone;
+    const nowMs = Date.now();
+    if (!entry.signIns.some((signIn) => isComplete(signIn) && !isOver(signIn, nowMs))) return PhoneAgentsRefusal.SignedOut;
     const own = entry.members.find((member) => member.phoneId === phoneId) ?? null;
     if (own !== null && !listUsable(entry).includes(own)) return PhoneAgentsRefusal.TryLater;
-    if (own !== null && !isSignedOut(own)) return PhoneAgentsRefusal.AlreadyAdded;
     const isReplaced = ({ device, membership }: Member) => device === replaces?.device || membership === replaces?.membership;
     const replaced = entry.members.find((member) => member !== own && isReplaced(member)) ?? null;
     if (replaces !== null && replaced === null) return PhoneAgentsRefusal.UnknownDevice;
@@ -41,17 +51,18 @@ export class SetAdditions extends SetJoins {
     return isRoomLeft ? { entry, own, replaced } : PhoneAgentsRefusal.Full;
   }
 
-  openPhoneAddition(account: string, { nonce, phoneId }: Pick<PhoneAddition, "nonce" | "phoneId">, device: string | null, endsAtMs: number): OpenedAddition {
-    const possible = this.findPossible(account, phoneId, device === null ? null : { device });
+  async openPhoneAddition(account: string, { nonce, phoneId }: Pick<PhoneAddition, "nonce" | "phoneId">, device: string | null, endsAtMs: number): Promise<OpenedAddition> {
+    const possible = this.findNew(account, phoneId, device === null ? null : { device });
     const client = this.findProfile(account)?.client;
     if (typeof possible === "string") return { kind: "refused", refusal: possible };
     if (client === undefined) return { kind: "refused", refusal: PhoneAgentsRefusal.AgentGone };
     this.questions.saveAddition({ nonce, phoneId, endsAtMs });
+    await this.armAlarm();
     return { kind: "opened", client, replaces: possible.replaced?.membership ?? null };
   }
 
   claimPhoneAddition(account: string, { nonce, phoneId, replaces }: PhoneAddition): PhoneAgentsRefusal | null {
-    const possible = this.findPossible(account, phoneId, replaces === null ? null : { membership: replaces });
+    const possible = this.findNew(account, phoneId, replaces === null ? null : { membership: replaces });
     if (typeof possible === "string") {
       if (possible !== PhoneAgentsRefusal.TryLater) this.questions.delete(nonce);
       return possible;
@@ -75,7 +86,7 @@ export class SetAdditions extends SetJoins {
 
   private addOrReplace({ entry, own, replaced }: PossibleAddition, phone: NamedPhone, issue: PhoneIssue): string | null {
     const others = entry.members.filter((member) => member !== own && member !== replaced);
-    const added = this.buildAdded({ ...entry, members: others }, own, phone, issue);
+    const added = this.buildAdded({ ...entry, members: others }, { known: own, replaced }, phone, issue);
     if (added === null) return null;
     if (replaced !== null) {
       this.deleteFlowUnlessJoining(entry);

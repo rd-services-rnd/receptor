@@ -2,7 +2,7 @@ import type { Env } from "../env.ts";
 import { toPhoneName } from "../owner/owner-devices.ts";
 import type { NamedPhone, Recipient } from "../sets/set-joins.ts";
 import type { PhoneIssue } from "../sets/set-members.ts";
-import { type PhoneAddress, redeemPhone, sealForSignIns } from "../sets/set-phone.ts";
+import { type IssuedTokens, type PhoneAddress, redeemPhone, sealForSignIns } from "../sets/set-phone.ts";
 import type { AgentRequest } from "./authorize-query.ts";
 
 type Reply<T> = T | Promise<T>;
@@ -12,6 +12,7 @@ export interface RedeemingSet {
   releaseAnswer(nonce: string): Reply<void>;
   dropQuestion(nonce: string): Reply<void>;
   listRecipients(phoneId: string, joiningId: string | null): Reply<Recipient[]>;
+  listAdditionRecipients(phoneId: string): Reply<Recipient[]>;
   signOutAbandoned(phoneId: string, ref: string | undefined): Reply<void>;
 }
 
@@ -41,13 +42,11 @@ export function buildCodeFields(code: string, verifier: string, { redirect }: Ag
 export async function landPhone(env: Env, set: LandingSet, answer: ApprovedAnswer & { joining: string }): Promise<Landing> {
   const { account, nonce, joining } = answer;
   if (!await set.claimAnswer(nonce)) return "claimed";
-  const redeemed = await redeemClaimedAnswer(env, set, answer);
-  if (typeof redeemed === "string") return redeemed;
-  return await set.land(account, joining, nonce, redeemed.phone, redeemed.issue) ? "landed" : "abandoned";
+  return redeemClaimedAnswer(env, set, answer, async ({ phone, issue }) => await set.land(account, joining, nonce, phone, issue) ? "landed" : "abandoned");
 }
 
-export async function redeemClaimedAnswer(env: Env, set: RedeemingSet, answer: ApprovedAnswer): Promise<RedeemedPhone | "not_sent" | "refused"> {
-  const { account, phoneId, nonce, verifier, joining, code, agent } = answer;
+export async function redeemClaimedAnswer<T>(env: Env, set: RedeemingSet, answer: ApprovedAnswer, save: (redeemed: RedeemedPhone) => Promise<T>): Promise<T | "not_sent" | "refused"> {
+  const { nonce, verifier, code, agent } = answer;
   const issued = await redeemPhone(env, answer, agent.clientId, buildCodeFields(code, verifier, agent));
   if (issued === "not_sent") {
     await set.releaseAnswer(nonce);
@@ -57,13 +56,28 @@ export async function redeemClaimedAnswer(env: Env, set: RedeemingSet, answer: A
     await set.dropQuestion(nonce);
     return "refused";
   }
-  const name = await findLinkedName(env, account, phoneId);
-  if (name === null) {
-    await set.dropQuestion(nonce);
-    await set.signOutAbandoned(phoneId, issued.connectionRef);
-    return "refused";
+  try {
+    const redeemed = await sealRedeemed(env, set, answer, issued);
+    if (redeemed !== null) return await save(redeemed);
+  } catch (error) {
+    await endUnsaved(set, answer, issued);
+    throw error;
   }
-  return { phone: { phoneId, name }, issue: await sealForSignIns(answer, issued, await set.listRecipients(phoneId, joining), null) };
+  await endUnsaved(set, answer, issued);
+  return "refused";
+}
+
+async function endUnsaved(set: RedeemingSet, { nonce, phoneId }: ApprovedAnswer, { connectionRef }: IssuedTokens): Promise<void> {
+  await set.dropQuestion(nonce);
+  await set.signOutAbandoned(phoneId, connectionRef);
+}
+
+async function sealRedeemed(env: Env, set: RedeemingSet, answer: ApprovedAnswer, issued: IssuedTokens): Promise<RedeemedPhone | null> {
+  const { account, phoneId, joining } = answer;
+  const name = await findLinkedName(env, account, phoneId);
+  if (name === null) return null;
+  const recipients = joining === null ? await set.listAdditionRecipients(phoneId) : await set.listRecipients(phoneId, joining);
+  return { phone: { phoneId, name }, issue: await sealForSignIns(answer, issued, recipients, null) };
 }
 
 async function findLinkedName(env: Env, account: string, phoneId: string): Promise<string | null> {

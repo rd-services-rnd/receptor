@@ -39,7 +39,7 @@ export class SetQuestions {
   }
 
   findNextCheckMs(): number | null {
-    const times = this.list().filter(({ sealed }) => sealed !== null).map(({ nextCheckAtMs }) => nextCheckAtMs);
+    const times = this.list().filter(({ sealed, isAddition }) => sealed !== null || isAddition).map(({ nextCheckAtMs }) => nextCheckAtMs);
     return times.length === 0 ? null : Math.min(...times);
   }
 
@@ -75,6 +75,19 @@ export class SetQuestions {
 
   deleteForPhone(phoneId: string): void {
     this.put(this.list().filter((each) => each.phoneId !== phoneId));
+  }
+
+  deleteAdditionFor(phoneId: string): void {
+    const nowMs = Date.now();
+    this.put(this.list().filter((each) => !each.isAddition || each.phoneId !== phoneId || nowMs < each.claimedUntilMs));
+  }
+
+  deleteAdditions(): void {
+    this.put(this.list().filter(({ isAddition }) => !isAddition));
+  }
+
+  deleteOver(): void {
+    this.put(this.list());
   }
 
   private put(questions: Question[]): void {

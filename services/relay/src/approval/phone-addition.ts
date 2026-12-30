@@ -91,7 +91,8 @@ export async function finishPhoneAddition(phone: AddingPhone, { ticket, location
   if (!await isPhoneConnected(phone)) return refuse(PhoneAgentsRefusal.Offline);
   const refusal = await set.claimPhoneAddition(account, opened);
   if (refusal !== null) return refuse(refusal);
-  const redeemed = await redeemClaimedAnswer(env, set, { id: agentId, account, phoneId, origin, nonce, verifier, joining: null, code: callback.code, agent });
-  if (typeof redeemed === "string") return refuse(redeemed === "not_sent" ? PhoneAgentsRefusal.Offline : PhoneAgentsRefusal.NotApproved);
-  return set.finishPhoneAddition(account, opened, redeemed.phone, redeemed.issue);
+  const finished = await redeemClaimedAnswer(env, set, { id: agentId, account, phoneId, origin, nonce, verifier, joining: null, code: callback.code, agent },
+    async ({ phone: named, issue }): Promise<FinishedAddition> => set.finishPhoneAddition(account, opened, named, issue));
+  if (typeof finished === "string") return refuse(finished === "not_sent" ? PhoneAgentsRefusal.Offline : PhoneAgentsRefusal.NotApproved);
+  return finished;
 }

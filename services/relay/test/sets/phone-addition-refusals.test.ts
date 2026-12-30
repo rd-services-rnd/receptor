@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiPath } from "../../src/api/owner-api.ts";
 import { ACCOUNT_PHONES_MAX } from "../../src/owner/account-phones.ts";
+import { GRANT_LIFETIME_MS } from "../../src/sets/set-record.ts";
+import { UNCOUNTED_PER_MINUTE, UncountedRequest } from "../../src/usage/uncounted-requests.ts";
 import { type AdditionWorld, additionWorld, buildPhoneLocation, moveClock, NEW, OLD, OTHER, type Started } from "../support/phone-addition-world.ts";
 import { OWNER } from "../support/set-world.ts";
 
@@ -12,6 +14,8 @@ async function assertUnchanged(world: AdditionWorld): Promise<void> {
   assert.deepEqual(world.endings.filter(({ id }) => id !== NEW), []);
   assert.equal(await (await world.exec("work-phone")).text(), "phone response");
 }
+
+const readQuestions = ({ stores, agentId }: AdditionWorld): unknown => stores.get(agentId)!.rows.get("questions");
 
 async function disconnect(world: AdditionWorld): Promise<void> {
   assert.equal((await world.get(ApiPath.DisconnectAgents, JSON.stringify({ agentIds: [world.agentId] }))).status, 200);
@@ -182,16 +186,7 @@ for (const [name, interrupt, answer] of [
   test("nothing is added when " + name + " while the phone gives its access", async () => {
     const world = await additionWorld();
     const started = await world.start("work-phone");
-    const phone = world.env.PHONE.get(NEW);
-    const { fetch } = phone;
-    let isInterrupted = false;
-    phone.fetch = async (url: string) => {
-      if (!isInterrupted) {
-        isInterrupted = true;
-        await interrupt(world);
-      }
-      return fetch(url);
-    };
+    world.interruptPhone(() => interrupt(world));
     assert.deepEqual(await world.finish(started), { error: answer });
     assert.ok(!(await world.listPhones()).includes("old"));
     assert.deepEqual(world.endings.filter(({ id }) => id === NEW), [{ id: NEW, ref: "agent" + NEW, kind: "sign_out" }]);
@@ -215,5 +210,67 @@ test("the dashboard and the phone can't add the same phone twice", async () => {
   const started = await world.start();
   assert.deepEqual(await world.finish(started), { device: "old" });
   await world.check(picked.headers.get("location")!);
+  assert.deepEqual(await world.listPhones(), ["work-phone", "tablet", "old"]);
+});
+
+test("access the relay couldn't save is ended on the phone, and access it did save is kept", async () => {
+  for (const isSaved of [false, true]) {
+    const world = await additionWorld();
+    const started = await world.start("work-phone");
+    const { finishPhoneAddition } = world.set;
+    world.set.finishPhoneAddition = async (...asked: Parameters<typeof finishPhoneAddition>) => {
+      if (isSaved) await finishPhoneAddition.apply(world.set, asked);
+      throw new Error("stopped");
+    };
+    await assert.rejects(world.finish(started), /stopped/);
+    assert.deepEqual(await world.listPhones(), isSaved ? ["tablet", "old"] : ["work-phone", "tablet"]);
+    assert.deepEqual(world.endings.map(({ id, kind }) => [id, kind]), isSaved ? [[OLD, "revoke"]] : [[NEW, "sign_out"]]);
+    assert.equal(readQuestions(world), undefined);
+  }
+});
+
+test("signing the app out ends an open ticket, even if the app signs in again in time", async () => {
+  const world = await additionWorld();
+  const started = await world.start();
+  await signAppOut(world);
+  world.state.tokenStatus = 200;
+  world.state.status = 200;
+  assert.equal(readQuestions(world), undefined);
+  await world.connectAnotherComputer([OLD]);
+  assert.deepEqual(await world.finish(started), { error: "expired" });
+});
+
+test("a request nobody finished is deleted when its 5 minutes end", async (t) => {
+  const pass = moveClock(t);
+  const world = await additionWorld();
+  await world.start();
+  assert.equal(world.stores.get(world.agentId)!.alarms.at(-1), Date.now() + 300_000);
+  pass(300_000);
+  await world.set.alarm();
+  assert.equal(readQuestions(world), undefined);
+});
+
+test("a request left open doesn't hide that the phone ended its connection", async () => {
+  const world = await additionWorld();
+  await world.start();
+  await world.addOnDashboard(NEW);
+  assert.equal(readQuestions(world), undefined);
+  assert.equal(await world.set.dropMemberEndedOnPhone(OWNER, NEW, "agent" + NEW), true);
+  assert.deepEqual(await world.listPhones(), ["work-phone", "tablet"]);
+});
+
+test("no phone joins a sign-in that is past its end but not cleared yet", async (t) => {
+  const pass = moveClock(t);
+  const world = await additionWorld();
+  pass(GRANT_LIFETIME_MS);
+  assert.equal((await world.requestStart()).reply.error, "signed_out");
+});
+
+test("asking too often is refused without using up what other sign-ins need", async () => {
+  const world = await additionWorld();
+  for (let n = 0; n < UNCOUNTED_PER_MINUTE[UncountedRequest.PhoneAddition]; n++) await world.finish({ ticket: "", authorizeQuery: "", expiresAtMs: 0 }, { location: "" });
+  assert.deepEqual((await world.requestStart()).reply, { error: "try_later" });
+  assert.equal(world.env.OWNER.get(OWNER).admitUncounted(UncountedRequest.SignIn, Date.now()), true);
+  await world.addOnDashboard(NEW);
   assert.deepEqual(await world.listPhones(), ["work-phone", "tablet", "old"]);
 });
