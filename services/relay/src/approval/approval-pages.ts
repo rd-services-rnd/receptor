@@ -126,8 +126,9 @@ function buildAskParts({ nonce, phones, step: { phoneId, failure } }: ViewOf<"as
 function buildWaitParts(view: ViewOf<"wait">): StepParts {
   const { nonce, phones, pagePlatform, nowMs, step: { phoneId, receipt: { deadlineMs, matchNumber = null } } } = view;
   const isOnPhone = pagePlatform !== null && phones.some(({ id, platform }) => id === phoneId && platform === pagePlatform);
+  const lead = isOnPhone ? "Open Receptor and tap this number." : "Tap this number in Receptor.";
   const open = isOnPhone ? `<div class="actions"><a class="btn primary" href="${OPEN_APP_ADDRESS}">Open Receptor</a></div>` : "";
-  const number = `<div ${ApprovalMark.Number}${matchNumber === null ? " hidden" : ""}><p class="lead">Tap this number in Receptor.</p><p class="match">${matchNumber ?? ""}</p>${open}</div>`;
+  const number = `<div ${ApprovalMark.Number}${matchNumber === null ? " hidden" : ""}><p class="lead">${lead}</p><p class="match">${matchNumber ?? ""}</p>${open}</div>`;
   const seconds = toSecondsLeft(deadlineMs, nowMs);
   return {
     title: `Approve on ${getName(phones, phoneId)}`,
