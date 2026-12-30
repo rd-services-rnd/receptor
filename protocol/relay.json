@@ -86,12 +86,20 @@
   "pushWake": {
     "phoneCalls": [
       { "method": "PUT", "path": "/v1/phone/push-token" },
-      { "method": "DELETE", "path": "/v1/phone/push-token" }
+      { "method": "DELETE", "path": "/v1/phone/push-token" },
+      { "method": "PUT", "path": "/v1/phone/activity-token" },
+      { "method": "DELETE", "path": "/v1/phone/activity-token" }
     ],
     "platformHeader": "receptor-platform",
     "platforms": ["android", "ios"],
     "tokenFields": ["platform", "apnsToken", "apnsEnv", "bundleId"],
+    "activityTokenFields": ["platform", "activityToken", "apnsEnv", "bundleId"],
     "apnsEnvironments": ["production", "sandbox"],
+    "activityStart": {
+      "attributesType": "WakeAttributes",
+      "attributeFields": ["wakeId", "sentAtMs", "deadlineMs"],
+      "contentState": { "phase": "connecting" }
+    },
     "payloadFields": {
       "aps": "aps",
       "contentAvailable": "content-available",
@@ -99,8 +107,9 @@
       "wakeKind": "wakeKind",
       "sentAtMs": "sentAtMs"
     },
-    "wakeKinds": ["background", "alert"],
+    "wakeKinds": ["background", "alert", "liveactivity"],
     "wakeTimeoutMs": 20000,
+    "activityGraceMs": 8000,
     "silentGraceMs": 6000,
     "wakeDebounceMs": 5000
   }
