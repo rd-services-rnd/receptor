@@ -65,7 +65,7 @@ struct AddPhoneModelTests {
 
         #expect(await agents.replaced == ["tablet"])
         #expect(fixture.owner.model.phoneAsk?.verb == "Replace")
-        #expect(fixture.owner.model.phoneAsk?.line?.contains("Tablet") == true)
+        #expect(fixture.owner.model.phoneAsk?.replacing?.phone.contains("Tablet") == true)
     }
 
     @Test func decliningLeavesTheChoiceAsItWas() async throws {

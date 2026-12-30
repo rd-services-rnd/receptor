@@ -37,8 +37,7 @@ struct AddPhoneGate<Steps: View>: View {
         case .failed:
             AddPhoneCheckPage(
                 app: app,
-                title: "We couldn’t check your \(app.label) connection.",
-                line: "Check your connection, then try again."
+                title: "We couldn’t check your \(app.label) connection."
             )
         case .unclear:
             AddPhoneCheckPage(
@@ -54,13 +53,12 @@ private struct AddPhoneCheckPage: View {
     @Environment(AddPhoneModel.self) private var addPhone
     let app: ConnectApp
     let title: String
-    let line: String
+    var line: String?
 
     var body: some View {
         NoticePage(symbolName: "link", title: title, line: line) {
-            PageActionsAtLargeText { actions }
+            VStack(spacing: Dimens.labelGap) { actions }
         }
-        .actionsAtStandardText { actions }
         .screenId(ScreenIds.addPhoneCheck)
     }
 

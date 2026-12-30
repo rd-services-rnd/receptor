@@ -27,8 +27,8 @@ struct FileNotice: Equatable, OwnerNotice {
         FileNotice(
             id: request.id,
             subject: .request,
-            title: RequestText.toVisibleLine(agentName),
-            body: NoticeText.buildFileRequest(request.words)
+            title: NoticeText.buildAccessTitle(agentName: agentName),
+            body: NoticeText.accessLine
         )
     }
 

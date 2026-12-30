@@ -14,7 +14,7 @@ struct SignInConnectedView: View {
     var body: some View {
         List {
             Section {
-                ConnectedNote(name: result.name)
+                ConnectedNote(name: result.name, access: result.accessLine)
             }
             Section {
                 Text("“\(prompt)”")
@@ -39,11 +39,16 @@ struct SignInConnectedView: View {
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
             }
-            NoticesHint(moment: .asking(result.name))
-            ListActionsAtLargeText { actions }
+            Section {
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    NoticesHint(moment: .asking(result.name), isOwnSection: false)
+                    actions
+                }
+                .bareRow(isAfterBareRow: true)
+            }
         }
         .receptorList(startsWith: .card)
-        .listActionsAtStandardText { actions }
+        .moreBelow()
         .task {
             place = await addPhone.findPlace(in: result.app)
         }
@@ -81,6 +86,7 @@ struct SignInConnectedView: View {
 private struct ConnectedNote: View {
     @Environment(\.dynamicTypeSize) private var textSize
     let name: String
+    let access: String?
 
     var body: some View {
         Group {
@@ -102,8 +108,14 @@ private struct ConnectedNote: View {
     }
 
     private var title: some View {
-        Text("\(name) is connected")
-            .font(ReceptorType.bannerTitle)
-            .foregroundStyle(ReceptorPalette.ok)
+        VStack(alignment: .leading, spacing: Dimens.unit) {
+            Text("\(name) is connected")
+                .font(ReceptorType.bannerTitle)
+            if let access {
+                Text(access)
+                    .font(ReceptorType.second)
+            }
+        }
+        .foregroundStyle(ReceptorPalette.ok)
     }
 }

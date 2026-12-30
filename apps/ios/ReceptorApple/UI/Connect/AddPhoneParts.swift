@@ -20,7 +20,23 @@ struct AddPhoneRow: View {
                 }
             }
         }
+        .padding(.vertical, Dimens.labelGap)
         .frame(minHeight: Dimens.phoneRow)
+        .listRowInsets(EdgeInsets(top: 0, leading: Dimens.inset, bottom: 0, trailing: Dimens.inset))
+    }
+}
+
+struct AddPhoneHeading: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let title: String
+    let drawnPhones: Int
+
+    var body: some View {
+        ScreenHeading(title: title)
+        if !textSize.isAccessibilitySize {
+            PhonesDrawing(count: drawnPhones)
+                .clipShape(RoundedRectangle(cornerRadius: Dimens.groupRadius))
+        }
     }
 }
 

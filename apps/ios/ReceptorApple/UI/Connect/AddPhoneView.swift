@@ -3,18 +3,13 @@ import SwiftUI
 
 struct AddPhoneView: View {
     @Environment(AddPhoneModel.self) private var addPhone
-    @Environment(\.dynamicTypeSize) private var textSize
     let choice: AddPhoneChoice
 
     var body: some View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    ScreenHeading(title: text.buildHeading(choice))
-                    if !textSize.isAccessibilitySize {
-                        PhonesDrawing(count: drawnPhones)
-                            .clipShape(RoundedRectangle(cornerRadius: Dimens.groupRadius))
-                    }
+                    AddPhoneHeading(title: text.buildHeading(choice), drawnPhones: drawnPhones)
                     if choice.isReplaceFirst, let phone = choice.onlyOther {
                         TwoLineText(title: text.buildLinked(phone), detail: LastSeenText.build(phone))
                             .accessibilityElement(children: .combine)
@@ -78,8 +73,10 @@ struct ReplacePhoneView: View {
     var body: some View {
         List {
             Section {
-                ScreenHeading(title: "Which phone are you replacing?")
-                    .bareRow()
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    AddPhoneHeading(title: "Which phone are you replacing?", drawnPhones: 2)
+                }
+                .bareRow()
             }
             Section {
                 ForEach(choice.others) { phone in
@@ -91,10 +88,10 @@ struct ReplacePhoneView: View {
             }
             .disabled(addPhone.isAdding)
             AddPhoneProgress(app: choice.app)
-            ListActionsAtLargeText { cancel }
+            Section { cancel.bareRow() }
         }
         .receptorList(startsWith: .bareRow)
-        .listActionsAtStandardText { cancel }
+        .moreBelow()
         .screenId(ScreenIds.replacePhone)
     }
 

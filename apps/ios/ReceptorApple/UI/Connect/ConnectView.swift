@@ -16,7 +16,8 @@ struct ConnectView: View {
 
     var body: some View {
         content
-        .titledByHeading(Self.title)
+        .titledByHeading(Self.title, isTitleShown: canChangeApp && addPhone.isChoosing)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationBarBackButtonHidden(canChangeApp)
         .toolbar {
             if canChangeApp {

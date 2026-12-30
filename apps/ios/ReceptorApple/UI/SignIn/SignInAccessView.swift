@@ -17,12 +17,16 @@ struct SignInAccessView: View {
 
     var body: some View {
         List {
-            if let line = ask?.line {
+            if let replacing = ask?.replacing {
                 Section {
-                    Text(line)
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
-                        .bareRow()
+                    VStack(alignment: .leading, spacing: Dimens.labelGap) {
+                        Text(replacing.phone)
+                            .font(ReceptorType.sectionTitle)
+                        Text(replacing.line)
+                            .font(ReceptorType.body)
+                    }
+                    .foregroundStyle(ReceptorPalette.text)
+                    .bareRow()
                 }
             }
             if let question {
@@ -59,6 +63,7 @@ struct SignInAccessView: View {
         .receptorList()
         .navigationTitle(ask?.title ?? pending.facts.title)
         .listActionsAtStandardText { actions }
+        .sheetAsTallAsContent(first: .large)
         .screenId(ScreenIds.signInAccess)
     }
 

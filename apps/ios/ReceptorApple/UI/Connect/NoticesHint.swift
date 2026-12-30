@@ -9,6 +9,7 @@ struct NoticesHint: View {
     @Environment(OwnerProblems.self) private var problems
     @Environment(\.dynamicTypeSize) private var textSize
     let moment: NoticesMoment
+    var isOwnSection = true
 
     var body: some View {
         if let line = Self.findLine(
@@ -16,20 +17,25 @@ struct NoticesHint: View {
             moment: moment,
             isLargeText: textSize.isAccessibilitySize
         ) {
-            Section {
-                MarkBeside(alignment: .firstTextBaseline) {
-                    Image(systemName: "bell")
-                        .accessibilityHidden(true)
-                } content: {
-                    Text(line)
-                }
-                .font(ReceptorType.second)
-                .foregroundStyle(ReceptorPalette.text2)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(ScreenIds.noticesHint)
-                .bareRow()
+            if isOwnSection {
+                Section { build(line).bareRow() }
+            } else {
+                build(line)
             }
         }
+    }
+
+    private func build(_ line: String) -> some View {
+        MarkBeside(alignment: .firstTextBaseline) {
+            Image(systemName: "bell")
+                .accessibilityHidden(true)
+        } content: {
+            Text(line)
+        }
+        .font(ReceptorType.second)
+        .foregroundStyle(ReceptorPalette.text2)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(ScreenIds.noticesHint)
     }
 
     static func findLine(permission: NoticePermission?, moment: NoticesMoment, isLargeText: Bool) -> String? {

@@ -74,7 +74,7 @@ import Testing
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.url.absoluteString == "https://claude.ai/new?q=" + encoded)
         #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.url.absoluteString == "https://chatgpt.com/?q=" + encoded)
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.title == "Ask in Claude")
-        let copied = "If the chat opens blank, just paste. Your question is copied."
+        let copied = "We’ll copy the question. If the chat opens blank, paste it and tap Send."
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.note == copied)
         #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.note
             == "If ChatGPT’s app doesn’t offer Receptor, use its website. " + copied)

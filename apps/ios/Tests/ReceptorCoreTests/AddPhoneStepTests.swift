@@ -125,16 +125,17 @@ import Testing
     @Test func theApprovalSaysWhatReplacingEnds() {
         let old = Fixture.buildPhone("iphone", name: "iPhone", mayBeReplaced: true)
         func build(_ others: [AgentPhone], replacing phone: AgentPhone?) -> AddPhoneAsk {
-            AddPhoneAsk(Fixture.buildChoice(others), replacing: phone, model: "iPhone")
+            AddPhoneAsk(Fixture.buildChoice(others), replacing: phone, model: "iPhone", lastSeen: phone.map { _ in Self.seen })
         }
         #expect(build([Self.pixel], replacing: nil).title == "Add this iPhone?")
-        #expect(build([Self.pixel], replacing: nil).line == nil)
+        #expect(build([Self.pixel], replacing: nil).replacing == nil)
         #expect(build([Self.pixel], replacing: nil).verb == "Add")
-        #expect(build([Self.pixel], replacing: Self.pixel).title == "Replace Pixel?")
-        #expect(build([old], replacing: old).title == "Replace the old connection?")
-        #expect(build([old, Self.pixel], replacing: old).title == "Replace iPhone?")
-        #expect(build([Self.pixel], replacing: Self.pixel).line
-            == "Claude will lose access through the previous link to Pixel. Your other AI apps won’t change.")
+        let replacing = build([old, Self.pixel], replacing: old)
+        #expect(replacing.title == "Replace the old connection?")
+        #expect(replacing.replacing?.phone == "iPhone · \(Self.seen)")
+        #expect(replacing.replacing?.line == "Claude will use this iPhone instead. Your other AI apps won’t change.")
+        let twin = Fixture.buildPhone("iphone-2", name: "iPhone")
+        #expect(build([old, twin], replacing: twin).replacing?.phone == "iPhone (iphone-2) · \(Self.seen)")
         #expect(build([Self.pixel], replacing: Self.pixel).verb == "Replace")
     }
 

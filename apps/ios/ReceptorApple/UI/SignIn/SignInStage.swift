@@ -19,6 +19,16 @@ struct SignInResult: Hashable {
         abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
     }
 
+    var accessLine: String? {
+        guard !abilities.isEmpty else {
+            return nil
+        }
+        let shared = abilities.count > 3
+            ? Plural.build(abilities.count, "ability", "abilities")
+            : NameList.build(abilities.map(\.label))
+        return "\(shared) · \(mode.label)"
+    }
+
     @MainActor
     var askLine: String {
         "“\(asked?.text ?? prompt)”"

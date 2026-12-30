@@ -23,8 +23,8 @@ struct PermissionNotice: Equatable, OwnerNotice {
     static func build(_ request: PermissionRequest, agentName: String) -> PermissionNotice {
         PermissionNotice(
             id: request.id,
-            title: RequestText.toVisibleLine(agentName),
-            body: NoticeText.buildPermissionRequest(request.words, abilityNames: NameList.build(request.abilities.map(\.label)))
+            title: NoticeText.buildAccessTitle(agentName: agentName),
+            body: NoticeText.accessLine
         )
     }
 }

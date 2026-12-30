@@ -20,6 +20,12 @@ struct ScenePen {
         return ScenePen(scaled: shifted)
     }
 
+    func clipped(to rect: CGRect, radius: CGFloat) -> ScenePen {
+        var inside = context
+        inside.clip(to: Path(roundedRect: rect, cornerRadius: radius))
+        return ScenePen(scaled: inside)
+    }
+
     func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, radius: CGFloat = 0, _ colour: Color) {
         let rect = CGRect(x: x, y: y, width: width, height: height)
         context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(colour))

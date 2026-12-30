@@ -4,12 +4,10 @@ import SwiftUI
 struct ShareAbilitySheet: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.rootLayout) private var layout
     let ability: IosAbility
     @State var choices: AgentChoices
     @State private var message: String?
     @State private var isAsking = false
-    @State private var contentPt: CGFloat?
 
     var body: some View {
         CardScreen {
@@ -33,12 +31,7 @@ struct ShareAbilitySheet: View {
         }
         .foregroundStyle(ReceptorPalette.text)
         .actionsAtStandardText { actions }
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
-        } action: { _, heightPt in
-            contentPt = heightPt
-        }
-        .presentationDetents(layout == .sidebar ? [.large] : [contentPt.map { .height($0) } ?? .medium])
+        .sheetAsTallAsContent()
         .sheetFitsContent()
         .interactiveDismissDisabled(isAsking)
         .screenId(ScreenIds.shareAbility)
