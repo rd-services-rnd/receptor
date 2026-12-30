@@ -154,7 +154,11 @@ async function redeem(request: ApprovalRequest, approval: OpenApproval, code: st
 }
 
 async function moveOn(request: ApprovalRequest, approval: OpenApproval | null): Promise<ApprovalOutcome> {
-  return approval?.step.kind === "finish" ? finishSignIn(request, approval) : askNextPhone(request, approval);
+  return approval?.step.kind === "finish" ? { kind: "step", approval } : askNextPhone(request, approval);
+}
+
+export function finishWhenApproved(request: ApprovalRequest, outcome: ApprovalOutcome): Promise<ApprovalOutcome> | ApprovalOutcome {
+  return outcome.kind === "step" && outcome.approval.step.kind === "finish" ? finishSignIn(request, outcome.approval) : outcome;
 }
 
 async function fail(request: ApprovalRequest, approval: OpenApproval, reason: ApprovalReason): Promise<ApprovalOutcome> {

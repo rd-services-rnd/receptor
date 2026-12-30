@@ -109,7 +109,7 @@ type ViewOf<K extends ApprovalStep["kind"]> = ApprovalView & { step: Extract<App
 const STEP_PARTS: { [K in ApprovalView["step"]["kind"]]: (view: ViewOf<K>) => StepParts } = {
   ask: buildAskParts,
   wait: buildWaitParts,
-  finish: ({ nonce }) => ({ title: "Phones approved", body: buildActionForm(nonce, ApprovalAction.Finish, "Finish", "btn primary") }),
+  finish: ({ nonce }) => ({ title: APPROVED_TITLE, body: buildActionForm(nonce, ApprovalAction.Finish, "Finish", "btn primary", ` ${ApprovalMark.Finish}`) }),
 };
 
 function buildAskParts({ nonce, phones, step: { phoneId, failure } }: ViewOf<"ask">): StepParts {
@@ -120,15 +120,14 @@ function buildAskParts({ nonce, phones, step: { phoneId, failure } }: ViewOf<"as
 }
 
 function buildWaitParts(view: ViewOf<"wait">): StepParts {
-  const { appName, nonce, phones, nowMs, step: { phoneId, receipt: { deadlineMs, matchNumber = null } } } = view;
+  const { nonce, phones, nowMs, step: { phoneId, receipt: { deadlineMs, matchNumber = null } } } = view;
   const number = `<div ${ApprovalMark.Number}${matchNumber === null ? " hidden" : ""}><p class="lead">Choose this number on your phone.</p><p class="match">${matchNumber ?? ""}</p></div>`;
   const seconds = toSecondsLeft(deadlineMs, nowMs);
   return {
     title: `Approve on ${getName(phones, phoneId)}`,
     body: `<div ${ApprovalMark.Step}="${nonce}"><p class="lead">${buildAppText(view)} wants to connect.</p>${number}${buildNotice(null)}
 <p class="status-row"><span class="spinner"></span><span ${ApprovalMark.Seconds}="${seconds}">${toTimeLeftText(seconds)}</span></p></div>
-<div class="actions" ${ApprovalMark.Manual}>${buildActionForm(nonce, ApprovalAction.Check, "Check again", "btn primary")}</div>
-<template ${ApprovalMark.Approved}><h1 tabindex="-1">${APPROVED_TITLE}</h1>${buildReturnBody(appName, "")}</template>`,
+<div class="actions" ${ApprovalMark.Manual}>${buildActionForm(nonce, ApprovalAction.Check, "Check again", "btn primary")}</div>`,
   };
 }
 
@@ -166,12 +165,8 @@ function buildExit({ nonce, isAdding, approvedIds, step }: ApprovalView): string
 }
 
 export function buildReturnPage(appName: string, callback: string, script: string | null): Response {
-  return buildApprovalPage(200, APPROVED_TITLE, buildReturnBody(appName, callback), script);
-}
-
-function buildReturnBody(appName: string, callback: string): string {
-  return `<p class="lead">Going back to ${escapeHtml(appName)}.</p>
-<div class="actions"><a class="btn primary" href="${escapeHtml(callback)}" ${ApprovalMark.Return}>Go back</a></div>`;
+  return buildApprovalPage(200, APPROVED_TITLE, `<p class="lead">Going back to ${escapeHtml(appName)}.</p>
+<div class="actions"><a class="btn primary" href="${escapeHtml(callback)}" ${ApprovalMark.Return}>Go back</a></div>`, script);
 }
 
 export function buildEndedPage(dashboard: string | null): Response {
