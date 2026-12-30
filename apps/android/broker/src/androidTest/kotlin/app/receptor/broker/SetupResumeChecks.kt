@@ -28,7 +28,7 @@ object SetupResumeChecks {
             check(resume() == SetupPlace.SignIn(ConnectClient.CHATGPT)) { "The chosen app was lost after $signIn" }
         }
         val saved = reopen()
-        check(UnfinishedSetup.find(saved.firstQuestion, saved.connectingClient, emptyList()) == UnfinishedSetup.Connect(ConnectClient.CHATGPT))
+        check(UnfinishedSetup.find(saved.firstQuestion, saved.connectingClient, emptyList(), ready = null, nowMs = 0) == UnfinishedSetup.Connect(ConnectClient.CHATGPT))
         reopen().signInReturn = ConnectStep.Choose
         reopen().gatewaySignIn = GatewaySignIn.None
         check(reopen().signInReturn == null)
