@@ -358,6 +358,14 @@ class GrantPlannerTest {
     }
 
     @Test
+    fun `reading leaves out every part that is only for changes, optional or not`() {
+        val changeContacts = GrantPart(PartKind.RuntimePermissions(listOf("WRITE_CONTACTS")), missing, isOptional = true, isForChanges = true)
+        val sendTexts = GrantPart(PartKind.TextsPermissions(listOf("SEND_SMS")), missing, isForChanges = true)
+        val reading = ability(contacts to missing)
+        assertEquals(reading, GrantPart.listForReading(reading + changeContacts + sendTexts))
+    }
+
+    @Test
     fun `turning an ability on asks for what is missing and for an optional permission, but never for all files`() {
         val changeContacts = GrantStep(GrantKind.RUNTIME_PERMISSIONS, listOf("WRITE_CONTACTS"))
         assertEquals(changeContacts, NextGrant.Ask(changeContacts).findStepForSwitch())

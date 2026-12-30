@@ -128,6 +128,7 @@
     <string name="disclosure_notifications">Agents you connect can read, open, snooze, clear and reply to notifications as they arrive.</string>
     <string name="disclosure_playback">Shows what\'s playing. Agents can\'t read your notifications unless you share Notifications.</string>
     <string name="disclosure_health">Agents you connect can read selected health records and add, edit or delete their own entries. We never sell health data or use it for ads.</string>
+    <string name="disclosure_health_read">Agents you connect can read the health records you choose. We never sell health data or use it for ads.</string>
     <string name="disclosure_photos">Agents you connect can view the photos and videos you share and save new ones to your gallery.</string>
     <string name="disclosure_photos_audio">Agents you connect can read shared photos, videos and audio and save photos and videos to your gallery.</string>
     <string name="disclosure_camera">Agents you connect can take photos with the camera preview on screen.</string>
@@ -460,7 +461,7 @@
     <string name="abilities_part_change_events">Change events</string>
     <string name="abilities_contacts_asks">Adding, changing or deleting a contact or event, if the agent\'s mode asks</string>
     <string name="abilities_contacts_reads">Contacts and calendar events</string>
-    <string name="abilities_contacts_shares">read your contacts and calendar events</string>
+    <string name="abilities_contacts_shares">read your contacts and calendar</string>
     <string name="abilities_files_line">Only what you pick</string>
     <string name="abilities_files_code_line">What you pick, and photos, videos, audio and documents</string>
     <string name="abilities_part_photos_videos">Photos and videos</string>
@@ -505,7 +506,12 @@
     <string name="abilities_request_title">%1$s wants to use %2$s</string>
     <string name="abilities_request_usage">%1$s wants to see your screen time</string>
     <string name="abilities_request_says">%1$s says</string>
-    <string name="abilities_request_ready">Receptor has access. %1$s doesn\'t yet.</string>
+    <string name="abilities_request_let_do">Let Receptor %1$s?</string>
+    <string name="abilities_request_let_use">Let Receptor use %1$s?</string>
+    <string name="abilities_request_separately">You decide separately what %1$s can see.</string>
+    <string name="abilities_request_share_title">Share %1$s with %2$s?</string>
+    <string name="abilities_request_reads">Can read without asking again</string>
+    <string name="abilities_request_turn_off">Turn off in Home → %1$s</string>
     <string name="abilities_request_share">Share with %1$s</string>
     <string name="abilities_request_other_agents">Nothing changes for your other agents.</string>
     <string name="notify_permission_request_usage">Wants to see your screen time</string>

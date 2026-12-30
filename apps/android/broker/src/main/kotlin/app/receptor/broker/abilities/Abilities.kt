@@ -56,6 +56,7 @@ object Abilities {
         val shell: Boolean = false,
         val isOptional: Boolean = false,
         val feature: Feature? = null,
+        val isForChanges: Boolean = false,
     )
 
     data class Ability(
@@ -91,7 +92,7 @@ object Abilities {
         Ability(AbilityId.MESSAGES, "Calls", R.string.abilities_messages_title, R.string.abilities_messages_line, R.drawable.ic_call,
             listOf(
                 Part(R.string.abilities_part_text_messages, TextsAccess.READ_PERMISSIONS, feature = Feature.TEXT_MESSAGES),
-                Part(R.string.abilities_part_sending_texts, TextsAccess.SEND_PERMISSIONS, feature = Feature.TEXT_MESSAGES),
+                Part(R.string.abilities_part_sending_texts, TextsAccess.SEND_PERMISSIONS, feature = Feature.TEXT_MESSAGES, isForChanges = true),
                 Part(R.string.abilities_part_phone, listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE, Manifest.permission.ANSWER_PHONE_CALLS)),
             ),
             reads = R.string.abilities_messages_reads, shares = R.string.abilities_messages_shares, acts = R.string.abilities_messages_acts, asks = R.string.abilities_messages_asks),
@@ -99,8 +100,8 @@ object Abilities {
             listOf(
                 Part(R.string.abilities_part_contacts, listOf(Manifest.permission.READ_CONTACTS)),
                 Part(R.string.abilities_part_calendar, listOf(Manifest.permission.READ_CALENDAR)),
-                Part(R.string.abilities_part_change_contacts, listOf(Manifest.permission.WRITE_CONTACTS), isOptional = true),
-                Part(R.string.abilities_part_change_events, listOf(Manifest.permission.WRITE_CALENDAR), isOptional = true),
+                Part(R.string.abilities_part_change_contacts, listOf(Manifest.permission.WRITE_CONTACTS), isOptional = true, isForChanges = true),
+                Part(R.string.abilities_part_change_events, listOf(Manifest.permission.WRITE_CALENDAR), isOptional = true, isForChanges = true),
             ),
             reads = R.string.abilities_contacts_reads, shares = R.string.abilities_contacts_shares, asks = R.string.abilities_contacts_asks, shortTitle = R.string.abilities_contacts_short_title),
         Ability(AbilityId.FILES, "Photos and files", R.string.abilities_files_title, R.string.abilities_files_line, R.drawable.ic_folder,
@@ -293,7 +294,7 @@ object Abilities {
     private fun listChosenGrantParts(facts: GrantFacts, chosen: Set<AbilityId>): List<List<GrantPart>> =
         listFor(facts).filter { isOnThisPhone(facts, it) && it.id in chosen }.map { toGrantParts(facts, it) }
 
-    private fun toGrantParts(facts: GrantFacts, a: Ability): List<GrantPart> = a.parts.map { GrantPart(toKind(it), toGrant(facts, it), it.isOptional) }
+    private fun toGrantParts(facts: GrantFacts, a: Ability): List<GrantPart> = a.parts.map { GrantPart(toKind(it), toGrant(facts, it), it.isOptional, it.isForChanges) }
 
     fun planGrants(app: BrokerApp): List<GrantStep> = planGrants(getGrantFacts(app), listChosen(app))
 
@@ -317,7 +318,12 @@ object Abilities {
     fun listUnusable(facts: GrantFacts, chosen: Set<AbilityId>): Set<AbilityId> =
         listNeedingAccess(facts, chosen - AbilityId.FILES).map { it.id }.toSet()
 
-    fun findStepBeforeUse(facts: GrantFacts, chosen: Set<AbilityId>): GrantStep? = planGrants(facts, listUnusable(facts, chosen)).firstOrNull()
+    fun findStepBeforeUse(facts: GrantFacts, chosen: Set<AbilityId>, canChange: Boolean = true): GrantStep? {
+        val unusable = listUnusable(facts, chosen)
+        if (canChange) return planGrants(facts, unusable).firstOrNull()
+        val step = GrantPlanner.plan(listChosenGrantParts(facts, unusable).map(GrantPart::listForReading), facts.isShellInstalled, facts.sdkLevel).firstOrNull()
+        return if (step?.kind == GrantKind.HEALTH_CONNECT) step.copy(permissions = HealthRecordTypes.readPermissions().toList()) else step
+    }
 
     fun listNeedingAccess(app: BrokerApp): List<Ability> = listNeedingAccess(getGrantFacts(app), listChosen(app))
 

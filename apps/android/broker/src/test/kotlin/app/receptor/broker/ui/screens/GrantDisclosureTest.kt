@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens
 
 import app.receptor.broker.StringsXml
+import app.receptor.broker.health.HealthRecordTypes
 import receptor.core.connect.FirstQuestion
 import app.receptor.broker.ui.screens.connect.AskedAccess
 import android.Manifest.permission
@@ -53,6 +54,7 @@ class GrantDisclosureTest {
         assertEquals(Standard.SCREEN, disclosureProvider(GrantKind.ACCESSIBILITY))
         assertEquals(Standard.TEXTS, disclosureProvider(GrantKind.TEXTS_PERMISSIONS))
         assertEquals(listOf(R.string.disclosure_health), linesFor(GrantStep(GrantKind.HEALTH_CONNECT)))
+        assertEquals(listOf(R.string.disclosure_health_read), linesFor(GrantStep(GrantKind.HEALTH_CONNECT, HealthRecordTypes.readPermissions().toList())))
         assertEquals(listOf(R.string.disclosure_usage), linesFor(GrantStep(GrantKind.USAGE_ACCESS)))
         assertEquals(emptyList(), linesFor(GrantStep.INSTALL_SHELL))
     }

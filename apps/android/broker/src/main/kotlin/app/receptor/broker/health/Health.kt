@@ -95,7 +95,9 @@ object HealthRecordTypes {
 
     fun requestedPermissions(): Set<String> = readPermissions() + writePermissions()
 
-    private fun readPermissions(): Set<String> = all.values.map { HealthPermission.getReadPermission(it) }.toSet() +
+    fun isReadingOnly(permissions: List<String>): Boolean = permissions.isNotEmpty() && permissions.none { it in writePermissions() }
+
+    fun readPermissions(): Set<String> = all.values.map { HealthPermission.getReadPermission(it) }.toSet() +
         HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
 
     val writable: Map<String, KClass<out Record>> = linkedMapOf(
