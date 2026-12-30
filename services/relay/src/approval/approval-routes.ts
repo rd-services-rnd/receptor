@@ -12,13 +12,14 @@ import { buildJsonReply, NO_STORE } from "../shared/json-reply.ts";
 import { sha256Hex } from "../shared/logic.ts";
 import { type ApprovalOutcome, askNextPhone, cancelAddition, checkPhone, choosePhones, finishSignIn, finishWhenApproved } from "./approval-actions.ts";
 import { ApprovalAction, type ApprovalCheckReply, type ApprovalCheckRequest, ApprovalField } from "./approval-contract.ts";
-import { buildCantConnectPage, buildChoicePage, buildEndedPage, buildReturnPage, buildStepPage, toSecondsLeft } from "./approval-pages.ts";
+import { type ApprovalPhone, buildCantConnectPage, buildChoicePage, buildEndedPage, buildReturnPage, buildStepPage, toSecondsLeft } from "./approval-pages.ts";
 import { toReasonText } from "./approval-reason.ts";
 import { type ApprovalRequest, ENDED_COOKIE, findOpenApproval, listApprovedIds, type OpenApproval } from "./approval-session.ts";
 import { canChoose, startAddition, type StartedApproval, startSignIn } from "./approval-start.ts";
 import { type AgentRequest, parseAuthorizeQuery } from "./authorize-query.ts";
 import { type ChoosablePhone, listChoosablePhones } from "./choosable-phones.ts";
 import { markSignInStart } from "./sign-in-start.ts";
+import { findPagePlatform } from "./page-platform.ts";
 import { findApprovalScript } from "../shared/client-files.ts";
 
 const STEP_PARAM = "device_set";
@@ -120,13 +121,16 @@ async function serveStep(request: ApprovalRequest, approval: OpenApproval): Prom
     const free = await listChoosablePhones(env, accountId, phones.filter((id) => !memberIds.includes(id)), Date.now());
     return buildChoicePage(200, { ...app, script, action: AUTHORIZE_WAIT_PATH, phones: free, selectedIds: [], notice: null, adding: { nonce: flow.nonce } });
   }
-  const names = await Promise.all((flow.selection ?? []).map(async (id) => ({ id, name: await findName(request, id) })));
-  return buildStepPage({ ...app, script, nonce: flow.nonce, step, phones: names, approvedIds: listApprovedIds(approval), isAdding: sender !== null, nowMs: Date.now() });
+  const chosen = await Promise.all((flow.selection ?? []).map((id) => findPhone(request, id)));
+  return buildStepPage({
+    ...app, script, nonce: flow.nonce, step, phones: chosen, approvedIds: listApprovedIds(approval), isAdding: sender !== null,
+    pagePlatform: findPagePlatform(request.req.headers), nowMs: Date.now(),
+  });
 }
 
-async function findName({ env, session: { accountId } }: ApprovalRequest, phoneId: string): Promise<string> {
-  const status = await env.PHONE.get(env.PHONE.idFromName(phoneId)).findPhoneStatus(accountId, true);
-  return toPhoneName(phoneId, status?.deviceName ?? null);
+async function findPhone({ env, session: { accountId } }: ApprovalRequest, id: string): Promise<ApprovalPhone> {
+  const status = await env.PHONE.get(env.PHONE.idFromName(id)).findPhoneStatus(accountId, true);
+  return { id, name: toPhoneName(id, status?.deviceName ?? null), platform: status?.platform };
 }
 
 function serveEnded({ isPage }: SignedInRequest): Response {
@@ -195,7 +199,7 @@ async function replyStep(request: ApprovalRequest, { approval, isPhoneOffline }:
   const { step, flow } = approval;
   if (flow.nonce !== nonce || step.kind !== "wait") return replyMoved(toStepPath(flow.nonce));
   const { phoneId, receipt: { matchNumber = null, deadlineMs } } = step;
-  const notice = isPhoneOffline ? toReasonText("offline", await findName(request, phoneId)) : null;
+  const notice = isPhoneOffline ? toReasonText("offline", (await findPhone(request, phoneId)).name) : null;
   return replyCheck({ kind: "waiting", matchNumber, notice, secondsLeft: toSecondsLeft(deadlineMs, Date.now()) });
 }
 

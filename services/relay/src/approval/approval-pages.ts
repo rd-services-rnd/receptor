@@ -5,6 +5,7 @@ import type { ApprovalStep } from "./approval-flow.ts";
 import { toReasonText } from "./approval-reason.ts";
 import type { ChoosablePhone } from "./choosable-phones.ts";
 import { type ReturnForm, toReturnForm } from "./return-form.ts";
+import type { Platform } from "./page-platform.ts";
 
 const APPROVAL_STYLE = `
 .lead b{font-weight:500;color:var(--text)}
@@ -24,10 +25,12 @@ const APPROVAL_STYLE = `
 const APPROVED_TITLE = "Approved";
 const OWN_FORMS = "form-action 'self'";
 const WEB_FORMS = "form-action https:";
+const OPEN_APP_ADDRESS = "app.receptor.broker://relay";
 
 export interface ApprovalPhone {
   id: string;
   name: string;
+  platform?: Platform;
 }
 
 export interface ApprovalView {
@@ -39,6 +42,7 @@ export interface ApprovalView {
   phones: ApprovalPhone[];
   approvedIds: string[];
   isAdding: boolean;
+  pagePlatform: Platform | null;
   nowMs: number;
 }
 
@@ -123,8 +127,11 @@ function buildAskParts({ nonce, phones, step: { phoneId, failure } }: ViewOf<"as
 }
 
 function buildWaitParts(view: ViewOf<"wait">): StepParts {
-  const { nonce, phones, nowMs, step: { phoneId, receipt: { deadlineMs, matchNumber = null } } } = view;
-  const number = `<div ${ApprovalMark.Number}${matchNumber === null ? " hidden" : ""}><p class="lead">Choose this number on your phone.</p><p class="match">${matchNumber ?? ""}</p></div>`;
+  const { nonce, phones, pagePlatform, nowMs, step: { phoneId, receipt: { deadlineMs, matchNumber = null } } } = view;
+  const isOnPhone = pagePlatform !== null && phones.some(({ id, platform }) => id === phoneId && platform === pagePlatform);
+  const lead = isOnPhone ? "Open Receptor and tap this number." : "Tap this number in Receptor.";
+  const open = isOnPhone ? `<div class="actions"><a class="btn primary" href="${OPEN_APP_ADDRESS}">Open Receptor</a></div>` : "";
+  const number = `<div ${ApprovalMark.Number}${matchNumber === null ? " hidden" : ""}><p class="lead">${lead}</p><p class="match">${matchNumber ?? ""}</p>${open}</div>`;
   const seconds = toSecondsLeft(deadlineMs, nowMs);
   return {
     title: `Approve on ${getName(phones, phoneId)}`,
