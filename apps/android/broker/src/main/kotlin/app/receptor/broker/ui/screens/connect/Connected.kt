@@ -85,7 +85,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             QuoteBlock(question.prompt)
             SectionLabel(outcome)
             if (collection == SignInCollection.UNREPORTED) {
-                Para(stringResource(R.string.connect_approved_line))
+                Para(stringResource(R.string.connect_approved_line, conn.name))
                 Gap(Dimens.itemGap)
             }
             if (shared.isEmpty()) Para(stringResource(R.string.setup_ask_nothing_shared))
@@ -93,7 +93,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
             return@SetupPage
         }
-        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line), top = Dimens.labelGap)
+        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name), top = Dimens.labelGap)
         Gap(Dimens.inset)
         Group {
             record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }
