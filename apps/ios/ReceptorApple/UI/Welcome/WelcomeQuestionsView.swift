@@ -18,7 +18,7 @@ struct WelcomeQuestionsView: View {
             } else {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     ScreenHeading(title: "What would you like to ask first?")
-                    buildText("\(purpose) Swipe to pick one.")
+                    buildText("\(purpose) Swipe or tap a picture to pick one.")
                 }
                 cards
             }

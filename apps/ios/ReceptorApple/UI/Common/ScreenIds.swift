@@ -1,7 +1,7 @@
 enum ScreenIds {
     static let welcome = "screen.welcome"
     static let welcomeStart = "welcome.start"
-    static let welcomeDots = "welcome.dots"
+    static let welcomePictures = "welcome.pictures"
     static let welcomeHelpMeChoose = "welcome.helpMeChoose"
     static let welcomeShowAbilities = "welcome.showAbilities"
     static let welcomeSignIn = "welcome.signIn"

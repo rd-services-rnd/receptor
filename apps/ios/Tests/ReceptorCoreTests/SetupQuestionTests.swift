@@ -11,6 +11,7 @@ import Testing
         #expect(SetupQuestion.all.map(\.startLabel) == ["Start with my calendar", "Start with photos", "Start with steps"])
         #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
+        #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])
         #expect(SetupQuestion.all.map(\.prompt) == [
             "Use Receptor to tell me what’s on my calendar this month. If the month is nearly over, include next month.",
             "Use Receptor to find recent photos of cats or dogs in my gallery.",
