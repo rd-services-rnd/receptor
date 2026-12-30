@@ -148,6 +148,8 @@ enum AppLogEvent: String, Sendable {
     case fileNoticeNotPosted = "File notification not posted"
     case problemNoticeNotPosted = "Problem notification not posted"
     case usageLimitUnreadable = "Receptor address usage limit had no usable reset time"
+    case permissionNoticeNotPosted = "Permission notification not posted"
+    case permissionRequestNotSaved = "Permission request change not saved"
     case sharedFilesNotSaved = "Shared files change not saved"
     case signInStartFailed = "Receptor address sign-in could not start"
     case signInSessionFailed = "Receptor address sign-in session failed"

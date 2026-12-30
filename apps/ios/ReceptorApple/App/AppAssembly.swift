@@ -13,6 +13,7 @@ final class AppAssembly {
     var photoSearchBackground: PhotoSearchBackgroundWork { photoSearch.background }
     let model: OwnerModel
     let sharedFiles: SharedFilesModel
+    let permissionRequests: PermissionRequestsModel
     let activityItems: ActivityItemsModel
     let healthTrends: HealthTrends
     let consent: SharingConsent
@@ -91,13 +92,15 @@ final class AppAssembly {
             shared: fileSharing.shared,
             owner: model,
             ids: ids,
-            removeNotice: { requestNotifier.removeFileRequestNotice(id: $0) }
+            removeNotice: { requestNotifier.removeNotice(id: $0) }
         )
         let problems = OwnerProblems.build(folder: folder, audit: audit, clock: clock)
         self.problems = problems
         requestNotifier.onProblemTap = { problems.openHome() }
         requestNotifier.onFileRequestTap = { id in sharedFiles.shownRequestId = id }
         self.sharedFiles = sharedFiles
+        let permissions = PermissionRequestAssembly.build(folder: folder, owner: model, ids: ids, notifier: requestNotifier)
+        permissionRequests = permissions.model
         activityItems = ActivityItemsModel(
             references: fileSharing.references,
             links: fileSharing.links,
@@ -140,7 +143,7 @@ final class AppAssembly {
             audit: audit,
             references: fileSharing.references,
             clock: clock,
-            providers: providers + ownerProviders + fileProviders,
+            providers: providers + ownerProviders + fileProviders + [permissions.provider],
             changes: CapabilityProviders.buildChangeProvider(healthOwners: healthOwners),
             model: model,
             asker: asker,
@@ -227,7 +230,8 @@ final class AppAssembly {
             agentLinks: agentLinks,
             references: fileSharing.references,
             downloads: fileSharing.downloads,
-            sharedFiles: sharedFiles
+            sharedFiles: sharedFiles,
+            permissionRequests: permissions.model
         )
         cleanup.watchConnections(of: model)
         let healthTrends = HealthTrends(
@@ -268,7 +272,7 @@ final class AppAssembly {
             address.returnToConnect(model.setupProgress.app)
         }
         problems.watch(model: model, address: address)
-        openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, address: address)
+        openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, permissionRequests: permissions.model, address: address)
         Self.current = self
     }
 

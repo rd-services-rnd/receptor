@@ -176,3 +176,37 @@ extension OwnerState {
         return with(agents: updated)
     }
 }
+
+extension OwnerState {
+    public func planPermissionRequest(
+        _ abilities: [IosAbility],
+        connectionId: String,
+        agentNames: [String: String],
+        atMs: Int64
+    ) -> OwnerChange {
+        abilities.reduce(.none(self)) { change, ability in
+            let next = change.after.planRequested(ability, connectionId: connectionId, agentNames: agentNames, atMs: atMs)
+            return OwnerChange(
+                before: self,
+                after: next.after,
+                needsBiometric: change.needsBiometric || next.needsBiometric,
+                notes: change.notes + next.notes
+            )
+        }
+    }
+
+    private func planRequested(
+        _ ability: IosAbility,
+        connectionId: String,
+        agentNames: [String: String],
+        atMs: Int64
+    ) -> OwnerChange {
+        guard !usableDeviceAbilities.contains(ability) else {
+            return planAgentAbility(ability, isOn: true, connectionId: connectionId, name: agentNames[connectionId] ?? "")
+        }
+        let shares = agentNames.sorted { $0.key < $1.key }.map {
+            AgentShare(connectionId: $0.key, name: $0.value, isOn: $0.key == connectionId)
+        }
+        return ability == .health ? planHealthConsent(atMs: atMs, shares: shares) : planShare(ability, with: shares)
+    }
+}

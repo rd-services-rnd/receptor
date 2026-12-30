@@ -39,8 +39,7 @@
       "flags": { "fields": true, "json": false, "help": false }
     },
     {
-      "name": "perms request", "tier": "METADATA", "asks": false, "platforms": ["android"],
-      "onlyBecause": "The iPhone app has no page for answering one.",
+      "name": "perms request", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
       "outputFields": ["ability", "state", "expires"],
       "outputFieldValues": { "state": ["on", "waiting", "declined"] },
       "flags": { "why": true, "fields": true, "json": false, "help": false }

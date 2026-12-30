@@ -27,10 +27,6 @@ public enum FileReachText {
     }
 
     public static func buildDeclined(ownerName: String) -> CommandFailure {
-        Reasons.fail(.declined, "\(ownerName) didn't share anything.", hint: "Don't ask again for an hour.")
-    }
-
-    public static func buildBusy() -> CommandFailure {
-        Reasons.fail(.busy, "Your last request is still waiting on the phone.", hint: "Wait for an answer to it first.")
+        OwnerRequestRefusals.buildDeclined("\(ownerName) didn't share anything.")
     }
 }

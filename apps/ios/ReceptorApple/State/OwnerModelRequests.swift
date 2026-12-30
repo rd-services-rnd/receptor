@@ -61,7 +61,7 @@ extension OwnerModel {
         guard let newAbility else {
             return await decideSignIn(id: id, mode: mode, abilities: abilities)
         }
-        return await turnOn(newAbility) {
+        return await turnOn([newAbility]) {
             await decideSignIn(id: id, mode: mode, abilities: abilities, turningOn: [newAbility])
         }
     }

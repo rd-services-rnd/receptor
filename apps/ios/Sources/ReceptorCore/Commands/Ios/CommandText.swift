@@ -7,6 +7,7 @@ public struct CommandText: Sendable, Equatable {
         case .status: CommandText(done: "Checked status", attempt: "check status")
         case .skill: CommandText(done: "Read the guide", attempt: "read the guide")
         case .perms: CommandText(done: "Checked its access", attempt: "check its access")
+        case .permsRequest: CommandText(done: "Asked to use an ability", attempt: "ask to use an ability")
         case .doctor: CommandText(done: "Checked this phone", attempt: "check this phone")
         case .auditList: CommandText(done: "Read Activity", attempt: "read Activity")
         case .auditVerify: CommandText(done: "Checked the log", attempt: "check the log")

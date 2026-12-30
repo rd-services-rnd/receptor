@@ -8,7 +8,7 @@ extension OwnerModel {
     }
 
     func shareAbility(_ ability: IosAbility, with choices: AgentChoices) async -> OwnerProof {
-        await turnOn(ability) {
+        await turnOn([ability]) {
             await apply(
                 state.planShare(ability, with: choices.buildShares(ability, agents: agents)),
                 reason: OwnerReasons.share(ability)
@@ -16,24 +16,50 @@ extension OwnerModel {
         }
     }
 
-    func turnOn(_ ability: IosAbility, approve: () async -> OwnerProof) async -> OwnerProof {
+    func shareRequested(_ abilities: [IosAbility], with agent: AgentSummary) async -> OwnerProof {
+        let isHealthNew = abilities.contains(.health) && !state.usableDeviceAbilities.contains(.health)
+        let proof = await turnOn(abilities.filter { $0 != .health }) {
+            await apply(
+                state.planPermissionRequest(
+                    abilities,
+                    connectionId: agent.id,
+                    agentNames: Dictionary(agents.map { ($0.id, $0.savedName) }, uniquingKeysWith: { first, _ in first }),
+                    atMs: clock.nowMs()
+                ),
+                reason: OwnerReasons.share(abilities, with: agent.name)
+            )
+        }
+        if proof == .proven, isHealthNew {
+            _ = await healthPermission.askAccess()
+        }
+        return proof
+    }
+
+    func turnOn(_ abilities: [IosAbility], approve: () async -> OwnerProof) async -> OwnerProof {
         guard !isTurningOnAbilities else {
             return .notProven(.cancelled)
         }
         isTurningOnAbilities = true
         defer { isTurningOnAbilities = false }
-        let verdict = await accessAsker.askIfNeverAsked(ability)
-        noteRefusal(ability, verdict: verdict)
-        switch verdict {
-        case .refused: return .refusedByIos
-        case .notAnswered: return .notProven(.cancelled)
-        case .allowed: break
+        for ability in abilities {
+            switch await askIos(ability) {
+            case .refused: return .refusedByIos
+            case .notAnswered: return .notProven(.cancelled)
+            case .allowed: continue
+            }
         }
         let proof = await approve()
         if proof == .proven {
-            onAbilitiesTurnedOn?([ability])
+            onAbilitiesTurnedOn?(Set(abilities))
         }
         return proof
+    }
+
+    @discardableResult
+    func askIos(_ ability: IosAbility) async -> IosAccessVerdict {
+        let verdict = await accessAsker.askIfNeverAsked(ability)
+        noteRefusal(ability, verdict: verdict)
+        return verdict
     }
 
     func agreeToHealth(with choices: AgentChoices) async -> OwnerProof {

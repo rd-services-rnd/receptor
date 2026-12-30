@@ -1,8 +1,10 @@
 import CryptoKit
-import Foundation
+import XCTest
 
 struct SavedAgent: Sendable {
     private struct NoStoredFolder: Error {}
+
+    static let readCommand = "receptor files list"
 
     private static let id = "0123456789abcdef0123456789abcdef"
     private static let token = "ui-test-token"
@@ -14,12 +16,40 @@ struct SavedAgent: Sendable {
     private let folder: URL
     private let replacedFolder: URL
 
-    static func save() throws -> SavedAgent {
+    @MainActor
+    static func launch(_ test: XCTestCase) throws -> (ScreenTour, SavedAgent) {
+        let first = ScreenTour.launch(test)
+        first.app.terminate()
+        let agent = try save()
+        test.addTeardownBlock { @MainActor in
+            first.app.terminate()
+            try agent.putBackReplacedFolder()
+        }
+        let tour = ScreenTour.launch(test)
+        tour.requireShown(ScreenIds.home)
+        return (tour, agent)
+    }
+
+    @MainActor
+    static func launchWithNotices(_ test: XCTestCase) throws -> (ScreenTour, SavedAgent) {
+        let (tour, agent) = try launch(test)
+        if tour.element(ScreenIds.homeOfferNotices).waitForExistence(timeout: ScreenTour.timeoutSeconds) {
+            tour.tap(ScreenIds.homeOfferNotices)
+            let allow = ScreenTour.springboard.buttons["Allow"]
+            XCTAssertTrue(allow.waitForExistence(timeout: ScreenTour.timeoutSeconds), "iOS didn't ask about notifications")
+            allow.tap()
+        }
+        return (tour, agent)
+    }
+
+    private static func save() throws -> SavedAgent {
         let folder = try findStoredFolder()
         let replacedFolder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.moveItem(at: folder, to: replacedFolder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try write(buildSignIns(nowMs: Int(Date().timeIntervalSince1970 * 1000)), to: folder.appending(path: "oauth.json"))
+        let nowMs = Int(Date().timeIntervalSince1970 * 1000)
+        try write(buildSignIns(nowMs: nowMs), to: folder.appending(path: "oauth.json"))
+        try write(buildAnswer(nowMs: nowMs), to: folder.appending(path: "audit.jsonl"))
         try write(buildOwner(), to: folder.appending(path: "owner.json"))
         try Data("allow".utf8).write(to: folder.appending(path: "ai-sharing.txt"))
         return SavedAgent(folder: folder, replacedFolder: replacedFolder)
@@ -66,7 +96,7 @@ struct SavedAgent: Sendable {
     }
 
     private static func buildSignIns(nowMs: Int) -> [String: Any] {
-        let tokenHash = SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
+        let tokenHash = hash(Data(token.utf8))
         let client: [String: Any] = [
             "clientId": "client", "clientName": "Claude", "redirectUris": [returnAddress],
             "createdAt": nowMs, "metadataDocument": false, "registration": "FINISHED",
@@ -83,6 +113,19 @@ struct SavedAgent: Sendable {
             "clients": [client], "connections": [connection],
             "codesByHash": [String: Any](), "tokensByHash": [tokenHash: access],
         ]
+    }
+
+    private static func buildAnswer(nowMs: Int) throws -> [String: Any] {
+        let (action, outcome, first) = ("cmd", "ok", String(repeating: "0", count: 64))
+        let hashed = try JSONEncoder().encode(["1", String(nowMs), id, action, readCommand, outcome, first])
+        return [
+            "seq": 1, "ts": nowMs, "actor": id, "action": action, "detail": readCommand, "outcome": outcome,
+            "prev": first, "hash": hash(hashed),
+        ]
+    }
+
+    private static func hash(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     private static func buildOwner() -> [String: Any] {

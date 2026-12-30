@@ -1,0 +1,55 @@
+public enum PermissionRequestText {
+    public static let missingWhy = "Say what you need it for with --why, for example \"to see what's on this week\"."
+
+    public static func buildAskHint(_ ability: IosAbility) -> String {
+        "To ask for it, run receptor \(IosCommand.permsRequest.name) \(ability.key) --\(IosCommand.reasonOption) \"<what you need it for>\"."
+    }
+
+    public static func buildDeclined(ownerName: String) -> CommandFailure {
+        OwnerRequestRefusals.buildDeclined("\(ownerName) didn't turn that on.")
+    }
+
+    public static func buildNotOnThisPhone(_ ability: IosAbility) -> CommandFailure {
+        Reasons.fail(.unavailable, "This phone doesn't have \(ability.key).", hint: "Run receptor perms to see what it has.")
+    }
+
+    static func buildNoneNamed() -> UsageError {
+        UsageError("Name an ability: \(keys).")
+    }
+
+    static func buildUnknown(_ key: String) -> UsageError {
+        UsageError("There's no ability called '\(key)'. Use \(keys).")
+    }
+
+    static let tooMany = UsageError("Ask for up to \(PermissionRequest.mostAbilities) abilities at once.")
+
+    private static let keys = IosAbility.allCases.map(\.key).joined(separator: ", ")
+}
+
+public struct PermissionRequestInput: Sendable, Equatable {
+    public let abilities: [IosAbility]
+    public let words: RequestWords
+
+    public static func parse(_ args: ParsedArgs) throws -> PermissionRequestInput {
+        var abilities: [IosAbility] = []
+        for key in args.positionals {
+            guard let ability = IosAbility.find(key) else {
+                throw PermissionRequestText.buildUnknown(key)
+            }
+            if !abilities.contains(ability) {
+                abilities.append(ability)
+            }
+        }
+        guard !abilities.isEmpty else {
+            throw PermissionRequestText.buildNoneNamed()
+        }
+        guard abilities.count <= PermissionRequest.mostAbilities else {
+            throw PermissionRequestText.tooMany
+        }
+        let why = args.findOpt(IosCommand.reasonOption) ?? ""
+        return PermissionRequestInput(
+            abilities: abilities,
+            words: try RequestWords.parse(why, emptyMessage: PermissionRequestText.missingWhy)
+        )
+    }
+}

@@ -32,6 +32,7 @@ struct LaunchView: View {
             .environment(assembly.model)
             .environment(assembly.photoSearchModel)
             .environment(assembly.sharedFiles)
+            .environment(assembly.permissionRequests)
             .environment(assembly.activityItems)
             .environment(assembly.healthTrends)
             .environment(assembly.address)

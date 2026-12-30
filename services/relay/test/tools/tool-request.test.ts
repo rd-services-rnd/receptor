@@ -49,7 +49,7 @@ test("each tool runs a real command with options one phone accepts", () => {
   }
 });
 
-test("every command has a tool except the two that are left out on purpose", () => {
+test("every command has a tool except the ones left out on purpose", () => {
   const run = new Set(NAMED_TOOLS.flatMap(({ run, inputSchema }) => {
     switch (run.kind) {
       case "phones": return ["devices"];

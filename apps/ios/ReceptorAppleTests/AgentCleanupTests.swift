@@ -329,7 +329,8 @@ struct AgentCleanupTests {
                 ),
                 references: references,
                 downloads: RunningDownloads(),
-                sharedFiles: SharedFilesModel(shared: files.shared, owner: model, ids: SystemIds.build(), removeNotice: { _ in })
+                sharedFiles: SharedFilesModel(shared: files.shared, owner: model, ids: SystemIds.build(), removeNotice: { _ in }),
+                permissionRequests: PermissionRequestFixture.buildModel(owner: model, folder: folder)
             )
             cleanup.watchConnections(of: model)
             model.onStateChange = { cleanup.handleStateChange($0) }

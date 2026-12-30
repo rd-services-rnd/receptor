@@ -9,6 +9,7 @@ extension EnvironmentValues {
 final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     var onFileRequestTap: (@MainActor (String) -> Void)?
+    var onPermissionRequestTap: (@MainActor (String) -> Void)?
     var onProblemTap: (@MainActor () -> Void)?
 
     func register() {
@@ -26,14 +27,13 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func post(_ notice: RequestNotice) async {
-        let content = UNMutableNotificationContent.build(title: notice.title, body: notice.body, threadId: RequestNotice.threadId)
-        await add(content, id: notice.id, failure: .requestNoticeNotPosted)
-    }
-
-    func post(_ notice: FileNotice) async {
+    func post<Notice: OwnerNotice>(_ notice: Notice) async {
         let content = UNMutableNotificationContent.build(title: notice.title, body: notice.body, threadId: notice.threadId)
-        await add(content, id: notice.id, failure: .fileNoticeNotPosted)
+        do {
+            try await center.add(UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
+        } catch {
+            AppLog.record(Notice.failure)
+        }
     }
 
     func removeRequestNotices() {
@@ -45,21 +45,14 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func removeFileRequestNotice(id: String) {
+    func removeNotice(id: String) {
         center.removeDeliveredNotifications(withIdentifiers: [id])
-    }
-
-    private func add(_ content: UNMutableNotificationContent, id: String, failure: AppLogEvent) async {
-        do {
-            try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
-        } catch {
-            AppLog.record(failure)
-        }
     }
 
     private func handleTap(threadId: String, id: String) {
         switch threadId {
         case FileNotice.requestThreadId: onFileRequestTap?(id)
+        case PermissionNotice.threadId: onPermissionRequestTap?(id)
         case ProblemNotice.threadId: onProblemTap?()
         default: return
         }

@@ -92,6 +92,6 @@ struct VisibleNamesTests {
         #expect(OwnerReasons.changes(for: Self.savedName) == "Let \(Self.shownName) ask to make changes.")
         #expect(OwnerReasons.mode(.careful, for: Self.savedName).hasPrefix("Change \(Self.shownName) to "))
         #expect(OwnerReasons.resume(Self.savedName) == "Turn access back on for \(Self.shownName).")
-        #expect(OwnerReasons.share(.files, with: Self.savedName).hasSuffix(" with \(Self.shownName)."))
+        #expect(OwnerReasons.share([.files], with: Self.savedName).hasSuffix(" with \(Self.shownName)."))
     }
 }

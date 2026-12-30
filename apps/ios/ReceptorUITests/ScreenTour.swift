@@ -15,6 +15,8 @@ struct ScreenTour {
     static let healthKey = "health"
     static let offValue = "0"
 
+    static let springboard = XCUIApplication(bundleIdentifier: HomeScreenWidget.springboardId)
+
     let app: XCUIApplication
     let test: XCTestCase
 

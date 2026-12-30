@@ -12,6 +12,9 @@ struct SkillProvider: CapabilityProvider {
         What you can reach depends on what the owner shared with you. `receptor status` says what that is,
         and `receptor perms` says whether iOS has given Receptor access. access is unknown for Apple Health, because iOS
         doesn't say what the owner allowed. A refusal names the reason.
+        If something you need is off, ask with `receptor perms request calendar --why "to see what's on this week"`, up to
+        3 at once. Don't send the owner to look for a setting. The owner decides on the phone, and it answers at once: run the
+        same command later to see if it's on. Ask once. If the answer is declined, don't ask again for an hour.
         If requests arrive late or not at all, `receptor doctor` says what stops Receptor and how the owner can fix it.
 
         Files: paths start with files/ (the owner's Receptor folder), shared/ (folders and files the owner chose for you)

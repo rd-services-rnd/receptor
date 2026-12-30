@@ -49,7 +49,13 @@ struct ProblemWords: Equatable, Sendable {
         )
     }
 
-    static func buildRefusedTitle(_ abilities: [IosAbility]) -> String {
+    static func buildRefused(_ abilities: [IosAbility], others: [IosAbility]) -> ProblemWords {
+        let rest = others.count == 1 ? others[0].ownedName : "the others"
+        let sharing = others.isEmpty ? "" : " You can still share \(rest)."
+        return ProblemWords(title: buildRefusedTitle(abilities), text: "You can allow access in Settings.\(sharing)")
+    }
+
+    private static func buildRefusedTitle(_ abilities: [IosAbility]) -> String {
         "Receptor can’t access \(NameList.build(abilities.map(\.ownedName)))"
     }
 

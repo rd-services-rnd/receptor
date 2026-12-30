@@ -12,7 +12,7 @@ public struct RequestWords: Codable, Sendable, Equatable {
         self.text = text
     }
 
-    public static func parse(_ raw: String) throws -> RequestWords {
+    public static func parse(_ raw: String, emptyMessage: String = emptyMessage) throws -> RequestWords {
         let text = String(ShownText.clean(raw).map { quoteMarks.contains($0) ? "'" : $0 })
         guard text.contains(where: { $0.isLetter || $0.isNumber }) else {
             throw UsageError(emptyMessage)
@@ -37,10 +37,7 @@ public enum FileRequestAnswer: Codable, Sendable, Equatable {
     case declined
 }
 
-public struct FileRequest: Codable, Sendable, Equatable, Identifiable {
-    public static let openMs: Int64 = 24 * 3_600_000
-    public static let quietAfterDeclineMs: Int64 = 3_600_000
-
+public struct FileRequest: Codable, Sendable, Equatable, OwnerRequest {
     public let id: String
     public let connectionId: String
     public let words: RequestWords
@@ -53,7 +50,7 @@ public struct FileRequest: Codable, Sendable, Equatable, Identifiable {
             id: id,
             connectionId: connectionId,
             words: words,
-            expiresAtMs: askedAtMs + Self.openMs,
+            expiresAtMs: askedAtMs + OwnerRequestTimes.openMs,
             answer: nil,
             answeredAtMs: nil
         )
@@ -75,15 +72,12 @@ public struct FileRequest: Codable, Sendable, Equatable, Identifiable {
         self.answeredAtMs = answeredAtMs
     }
 
-    public func isOpen(nowMs: Int64) -> Bool {
-        answer == nil && nowMs < expiresAtMs
+    public var isAnswered: Bool {
+        answer != nil
     }
 
-    public func isQuieting(nowMs: Int64) -> Bool {
-        guard answer == .declined, let answeredAtMs else {
-            return false
-        }
-        return nowMs < answeredAtMs + Self.quietAfterDeclineMs
+    public var isDeclined: Bool {
+        answer == .declined
     }
 
     func answering(_ answer: FileRequestAnswer, atMs: Int64) -> FileRequest {
