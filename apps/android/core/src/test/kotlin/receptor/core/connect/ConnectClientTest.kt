@@ -46,10 +46,9 @@ class ConnectClientTest {
     @Test fun claudeAddsACustomConnectorFromItsConnectorsPage() {
         val steps = ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"),
-            steps.beforeAddress,
+            listOf("Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector.", "Name it Receptor and paste the address.", "Choose Continue, then Add."),
+            steps.beforeAddress + steps.afterAddress,
         )
-        assertEquals(listOf("Choose Continue, then Add."), steps.afterAddress)
     }
 
     @Test fun claudesLinkFillsInTheAddressOfThisPhone() {
@@ -71,7 +70,7 @@ class ConnectClientTest {
     @Test fun chatGptAddsACustomMcpServerFromPlugins() {
         val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it, then paste this address:"),
+            listOf("In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste this address."),
             steps.beforeAddress,
         )
         assertEquals(
@@ -84,23 +83,31 @@ class ConnectClientTest {
 
     @Test fun chatGptSaysWhoCanAddReceptorAndWhereToAskAndNoOtherAppDoes() {
         val chatGpt = ConnectClient.CHATGPT
-        assertEquals("Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT's website.", chatGpt.planNote)
-        assertEquals("Ask in ChatGPT, on its website if the app doesn't offer Receptor.", chatGpt.askLink?.note)
+        assertEquals("Plus, Pro, Business, Enterprise or Edu. Set up on the web.", chatGpt.planNote)
+        assertEquals("If Receptor is missing, use ChatGPT on the web.", chatGpt.askLink?.note)
         val others = ConnectClient.entries - chatGpt
         assertTrue(others.all { it.planNote == null && it.askLink?.note == null })
     }
 
     @Test fun everyWalkthroughEndsByComingBackToReceptorWithTheNumber() {
         assertEquals(
-            listOf("Check the address, choose Connect, then come back to Receptor with the number.", "Come back here when you see a number."),
+            listOf("Check this address in Claude, then choose Connect. Come back with the number.", "Come back here when you see a number."),
             ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().map { it.finish },
         )
     }
 
-    @Test fun everyWalkthroughEndsItsFirstPartWithPastingTheAddress() {
+    @Test fun theAddressIsShownFirstOrStraightAfterTheStepThatPastesIt() {
         ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().forEach {
-            assertTrue(it.beforeAddress.last().endsWith("paste this address:", ignoreCase = true), it.beforeAddress.last())
+            assertTrue(it.beforeAddress.lastOrNull()?.endsWith("paste this address.") ?: true, it.beforeAddress.toString())
         }
+    }
+
+    @Test fun theSignInIsOnAComputerOnlyWhenTheRouteSaysSo() {
+        assertEquals(List(ConnectClient.entries.size) { SignInPlace.THIS_PHONE }, ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = false) })
+        assertEquals(
+            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.COMPUTER, SignInPlace.UNKNOWN),
+            ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = true) },
+        )
     }
 
     @Test fun claudeCodeRunsTheAddCommandWithTheAddress() {

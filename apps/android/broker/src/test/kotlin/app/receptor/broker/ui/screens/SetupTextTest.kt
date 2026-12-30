@@ -28,7 +28,29 @@ class SetupTextTest {
         assertEquals("Claude can read this without asking again.", StringsXml.getText(R.string.approval_reads_without_asking).format("Claude"))
         assertEquals("To stop sharing, tap Claude in Receptor.", StringsXml.getText(R.string.approval_stop_sharing).format("Claude"))
         assertEquals("Help me choose with my AI app", StringsXml.getText(R.string.setup_help_me_choose))
-        assertEquals("We'll copy the question. If the chat opens blank, paste it and send it.", StringsXml.getText(R.string.setup_ask_copied))
+        assertEquals("If the chat is blank, paste the copied message and send it.", StringsXml.getText(R.string.setup_ask_copied))
+    }
+
+    @Test
+    fun `signing in and connecting without an account say who receives what, who decides and how to stop`() {
+        assertEquals("Signing in shares no phone data with Claude. You choose what it can see and use on this phone.", StringsXml.getText(R.string.setup_sign_in_shares).format("Claude"))
+        assertEquals("Only what you allow goes to Claude through Receptor’s servers.", StringsXml.getText(R.string.setup_sign_in_servers).format("Claude"))
+        assertEquals("Only what you allow goes to Claude.", StringsXml.getText(R.string.setup_sign_in_own_server).format("Claude"))
+        assertEquals(
+            "You choose what your AI app can see and use on this phone. It receives only what you allow. To stop access, tap Pause on Home.",
+            StringsXml.getText(R.string.setup_consent_scope),
+        )
+    }
+
+    @Test
+    fun `each access page says what is read, how to turn it on and that sharing is decided separately`() {
+        assertEquals("Read only. You choose later whether to share them with Claude.", StringsXml.getText(R.string.setup_health_disclosure).format("Claude"))
+        assertEquals("We never sell health data or use it for ads.", StringsXml.getText(R.string.privacy_health_use))
+        assertEquals("Unlock times, apps you open and time spent in each.", StringsXml.getText(R.string.setup_usage_disclosure))
+        assertEquals("Turn on usage access for Receptor, then come back.", StringsXml.getText(R.string.setup_usage_how))
+        assertEquals("You decide separately what Claude can see.", StringsXml.getText(R.string.abilities_request_separately).format("Claude"))
+        assertEquals("In Health Connect, open App permissions → Receptor and turn on Steps.", StringsXml.getText(R.string.setup_health_off_how))
+        assertEquals("Can read without asking again. Can't make changes.", StringsXml.getText(R.string.approval_read_only))
     }
 
     @Test

@@ -9,6 +9,7 @@ import receptor.core.connect.ConnectClient
 import receptor.core.connect.SignInWait
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
 import app.receptor.broker.ui.screens.connect.findWaitingHint
@@ -64,13 +65,18 @@ class ConnectTextTest {
             findWaitingHint(client, asksToKeepOpen = client != ConnectClient.OTHER, hasLeft)?.let { StringsXml.getText(it).format(client.agentName) }
         }
         assertEquals(
-            listOf("Keep Receptor open.", "Keep Receptor open.", "Keep Receptor open.", null),
+            listOf("Keep Receptor open on this phone.", "Keep Receptor open on this phone.", "Keep Receptor open on this phone.", null),
             hints(hasLeft = false),
         )
         assertEquals(
-            listOf("Still waiting? Open Claude again.", "Still waiting? Open ChatGPT again.", "Keep Receptor open.", null),
+            listOf("Still waiting? Open Claude again.", "Still waiting? Open ChatGPT again.", "Keep Receptor open on this phone.", null),
             hints(hasLeft = true),
         )
+    }
+
+    @Test fun aPageThatCanOpenTheAppAgainDoesNotAlsoSaySo() {
+        assertNull(findWaitingHint(ConnectClient.CHATGPT, asksToKeepOpen = true, hasLeft = true, hasOpenButton = true))
+        assertEquals("Open ChatGPT again", StringsXml.getText(R.string.connect_open_again).format("ChatGPT"))
     }
 
     @Test fun theComputerStepsLeadBackToThisPhone() {
@@ -96,7 +102,7 @@ class ConnectTextTest {
 
     @Test fun eachOtherWaySaysWhoItIsFor() {
         assertEquals(
-            "You don't need these if you use a Receptor address. They work without a Receptor account.",
+            "These options work without a Receptor account.",
             StringsXml.getText(R.string.connect_other_ways_lead),
         )
         assertEquals("For Claude Code on a computer that uses Tailscale", StringsXml.getText(R.string.connect_tailscale_for))
@@ -118,7 +124,7 @@ class ConnectTextTest {
 
     @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindLearnMore() {
         assertEquals(
-            "Agents use this address to reach your phone. Requests pass through Receptor’s servers.",
+            "Your AI app uses this address to reach your phone. Requests pass through Receptor’s servers.",
             StringsXml.getText(R.string.connect_gateway_passes_through),
         )
         assertEquals(

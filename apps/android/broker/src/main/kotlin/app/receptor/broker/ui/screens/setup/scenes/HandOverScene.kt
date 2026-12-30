@@ -12,6 +12,27 @@ internal object HandOverScene {
         drawArrow()
     }
 
+    fun ScenePen.drawOnSamePhone() {
+        wash(colours.sky)
+        moved(13f) {
+            drawPhone()
+            moved(64f) { drawBrowserOnPhone() }
+            drawArrow()
+        }
+    }
+
+    private fun ScenePen.drawBrowserOnPhone() {
+        box(18f, 12f, 34f, 64f, colours.ink, radius = 6f)
+        box(21f, 16f, 28f, 56f, colours.paper, radius = 3f)
+        box(21f, 16f, 28f, 13f, colours.sand, radius = 3f)
+        box(23.5f, 19f, 23f, 7f, colours.paper, radius = 3.5f)
+        oval(25.5f, 21f, 3f, 3f, colours.pine)
+        box(30f, 21.5f, 13f, 2f, colours.mist, radius = 1f)
+        box(25f, 35f, 18f, 3.5f, colours.mist, radius = 1.75f)
+        box(25f, 42f, 20f, 3f, colours.mist, radius = 1.5f)
+        box(25f, 58f, 20f, 8f, colours.pine, radius = 4f)
+    }
+
     private fun ScenePen.drawPhone() {
         box(18f, 12f, 34f, 64f, colours.ink, radius = 6f)
         box(21f, 16f, 28f, 56f, colours.paper, radius = 3f)

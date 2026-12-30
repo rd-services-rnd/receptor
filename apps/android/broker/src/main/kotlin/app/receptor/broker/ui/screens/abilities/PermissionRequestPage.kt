@@ -137,8 +137,8 @@ private fun RequestedAbilities(abilities: List<Abilities.Ability>, agent: OwnerP
 @Composable
 private fun UsageDisclosure(usage: AskedAccess, agent: String) {
     Para(stringResource(usage.disclosure), top = Dimens.itemGap)
-    Para(stringResource(R.string.setup_share_next, agent), top = Dimens.labelGap)
     Para(stringResource(usage.how), top = Dimens.labelGap)
+    Para(stringResource(R.string.abilities_request_separately, agent), top = Dimens.labelGap)
 }
 
 @Composable

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 
 val LocalRowsKeepTheirShape = staticCompositionLocalOf { false }
@@ -98,7 +99,7 @@ private fun BesideFirstLine(content: @Composable () -> Unit) {
 
 @Composable
 internal fun RowText(title: String, subtitle: String?, status: Tone?, subtitleTint: Color, isSubtitleOneLine: Boolean) {
-    if (status == null) Text(title, style = ReceptorTheme.type.bodyMedium)
+    if (status == null) Text(title, style = ReceptorTheme.type.bodyMedium.copy(lineBreak = LineBreak.Heading))
     else StatusLine(title, status, inRow = true)
     if (subtitle != null) Text(
         subtitle, style = ReceptorTheme.type.small, color = subtitleTint,

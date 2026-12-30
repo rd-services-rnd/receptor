@@ -5,7 +5,6 @@ import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.theme.Dimens
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -13,9 +12,9 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.*
 
 @Composable
-internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?, @StringRes passesThrough: Int = R.string.connect_gateway_passes_through) {
+internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?, passesThrough: String = stringResource(R.string.connect_gateway_passes_through)) {
     if (ownServerHost == null) {
-        Para(stringResource(passesThrough))
+        Para(passesThrough)
         LearnMore(stringResource(R.string.connect_gateway_learn_more))
     } else {
         Para(ownServerHost)

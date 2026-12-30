@@ -1,6 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
-import app.receptor.uikit.page.ResultPage
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +41,7 @@ internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConne
     val again = stringResource(KitR.string.common_try_again) to tryAgain
     val home = stringResource(R.string.connect_go_home) to nav::leaveConnect
     val (main, other) = if (isWrongNumber) again to home else home to again
-    ResultPage(if (isWrongNumber) stringResource(R.string.connect_mismatch) else stringResource(R.string.connect_not_connected, declined.who), onUp = null, actions = {
+    ShortPage(if (isWrongNumber) stringResource(R.string.connect_mismatch) else stringResource(R.string.connect_not_connected, declined.who), onUp = null, actions = {
         FilledButton(main.first, main.second, Modifier.fillMaxWidth())
         QuietButton(other.first, other.second, edge = QuietEdge.START)
     }) {

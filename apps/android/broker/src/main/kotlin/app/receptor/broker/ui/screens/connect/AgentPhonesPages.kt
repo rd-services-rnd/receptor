@@ -26,6 +26,7 @@ import app.receptor.uikit.drawing.SceneDrawing
 import app.receptor.uikit.drawing.getDrawingHeight
 import app.receptor.uikit.page.Card
 import app.receptor.uikit.page.DecisionPage
+import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
@@ -57,14 +58,14 @@ internal fun CheckingPhones(agent: String, onUp: () -> Unit) =
 
 @Composable
 internal fun CheckFailed(actions: AgentPhonesActions) =
-    DecisionPage(stringResource(R.string.agent_phones_check_failed, actions.agentName), actions.onUp, actions = {
+    ShortPage(stringResource(R.string.agent_phones_check_failed, actions.agentName), actions.onUp, actions = {
         FilledButton(stringResource(KitR.string.common_try_again), actions.onCheckAgain, Modifier.fillMaxWidth())
         QuietButton(stringResource(R.string.agent_phones_open_agents), actions.onOpenAgents, edge = QuietEdge.START)
     }) {}
 
 @Composable
 internal fun ChooseInAgents(actions: AgentPhonesActions) =
-    DecisionPage(stringResource(R.string.agent_phones_choose_in_agents, actions.agentName), actions.onUp, actions = {
+    ShortPage(stringResource(R.string.agent_phones_choose_in_agents, actions.agentName), actions.onUp, actions = {
         FilledButton(stringResource(R.string.agent_phones_open_agents), actions.onOpenAgents, Modifier.fillMaxWidth())
         QuietButton(stringResource(KitR.string.common_try_again), actions.onCheckAgain, edge = QuietEdge.START)
     }) {

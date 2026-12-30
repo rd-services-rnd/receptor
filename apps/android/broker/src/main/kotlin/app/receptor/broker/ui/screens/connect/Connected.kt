@@ -38,7 +38,9 @@ import receptor.core.abilities.AbilityId
 import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 import receptor.core.connect.SignInCollection
+import receptor.core.connect.SignInPlace
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
 import receptor.core.setup.UnfinishedSetup
@@ -54,13 +56,13 @@ internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (St
 }
 
 @Composable
-internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, isOnThisPhone: Boolean = false, tryAgain: (Boolean) -> Unit = {}) {
+internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, place: SignInPlace = SignInPlace.UNKNOWN, tryAgain: (Boolean) -> Unit = {}) {
     var clock by remember { mutableIntStateOf(0) }
     RepeatWhileResumed(COLLECTION_RECHECK_MS) { clock++ }
     val collection = remember(conn, tick, clock) { SignInCollection.decide(conn, app.shell.status().readyConnections, app.clock.now()) }
     when (collection) {
-        SignInCollection.WAITING -> return FinishConnecting(conn.name, isOnThisPhone) { nav.pop() }
-        SignInCollection.MISSED -> return NotCollected(conn.name, isOnThisPhone, tryAgain) { nav.pop() }
+        SignInCollection.WAITING -> return FinishConnecting(conn.name, place) { nav.pop() }
+        SignInCollection.MISSED -> return NotCollected(conn.name, place, tryAgain) { nav.pop() }
         SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> Unit
     }
     val record = remember(conn.id, tick) { OwnerPermissions.findAgent(app, conn.id) }
@@ -78,7 +80,11 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     }
     val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     DecisionPage(
-        if (question == null) outcome else stringResource(R.string.setup_ask_title),
+        when (question) {
+            null -> outcome
+            FirstQuestion.HELP_ME_CHOOSE -> stringResource(R.string.setup_ask_ideas, client.agentName)
+            else -> stringResource(R.string.setup_ask_title)
+        },
         onUp = null,
         actions = {
             if (question == null) FilledButton(stringResource(R.string.connect_done), finish, Modifier.fillMaxWidth())
@@ -127,8 +133,7 @@ private fun AskButton(app: BrokerApp, client: ConnectClient, prompt: String, pho
         FilledButton(stringResource(KitR.string.common_try_again), { app.scope.launch { app.shell.agentPhones.check() } }, Modifier.fillMaxWidth())
         return
     }
-    client.askLink?.note?.let { Para(it) }
-    if (client.askLink != null) Para(stringResource(R.string.setup_ask_copied), quiet = true)
+    client.askLink?.let { Para(listOfNotNull(stringResource(R.string.setup_ask_copied), it.note).joinToString(" "), quiet = true) }
     val handOff = rememberHandOff { askInApp(context, client, prompt) }
     if (client.askLink != null) AskHandOffLine(handOff, client.agentName)
     val ask = if (client.askLink == null) { { askInApp(context, client, prompt) } } else handOff::start

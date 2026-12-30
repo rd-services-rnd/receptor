@@ -81,7 +81,7 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
     if (!hasAccepted && nav.current != Route.Setup) {
         BackHandler(enabled = nav.canSystemBack(isSetupDone)) { nav.pop() }
         val up = if (nav.canSystemBack(isSetupDone)) ({ nav.pop(); Unit }) else null
-        SetupConsent(up) {
+        SetupConsent(isWithoutAccount = nav.isInSetup(), up) {
             app.prefs.acceptTerms()
             if (nav.isInSetup()) finishSetup(app)
             hasAccepted = true

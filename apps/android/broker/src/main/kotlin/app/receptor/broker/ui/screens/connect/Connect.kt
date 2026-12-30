@@ -17,6 +17,7 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.broker.approval.openRequest
 import app.receptor.broker.ui.*
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -54,7 +55,8 @@ internal fun toTryItLine(template: String, connection: Connection, chosen: Conne
 internal fun toWaitingLine(template: String, generic: String, client: ConnectClient): String =
     if (client == ConnectClient.OTHER) generic else template.format(client.agentName)
 
-internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean): Int? = when {
+internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean, hasOpenButton: Boolean = false): Int? = when {
+    hasLeft && hasOpenButton -> null
     client.appLink != null && hasLeft -> R.string.connect_still_waiting
     asksToKeepOpen -> R.string.connect_keep_open
     else -> null
@@ -114,6 +116,14 @@ internal fun rememberSignedInConnection(app: BrokerApp, step: ConnectStep, tick:
 }
 
 @Composable
+internal fun rememberHasLeft(): Boolean {
+    val context = LocalContext.current
+    var hasLeft by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (context.activity()?.isChangingConfigurations != true) hasLeft = true }
+    return hasLeft
+}
+
+@Composable
 internal fun Waiting(
     app: BrokerApp,
     step: ConnectStep,
@@ -122,6 +132,8 @@ internal fun Waiting(
     listenState: ShellListenState,
     asksToKeepOpen: Boolean = client != ConnectClient.OTHER,
     startsNow: Boolean = !client.opensOnPhone,
+    hasLeft: Boolean = rememberHasLeft(),
+    hasOpenButton: Boolean = false,
 ) {
     val context = LocalContext.current
     val resumed = rememberResumeCount()
@@ -129,8 +141,6 @@ internal fun Waiting(
     val pendingSignIn = remember(tick, resumed) {
         SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
     }
-    var hasLeft by rememberSaveable { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (context.activity()?.isChangingConfigurations != true) hasLeft = true }
     if (pendingSignIn != null) {
         Banner(
             title = stringResource(R.string.home_request_waiting, pendingSignIn.who),
@@ -163,15 +173,15 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            if (startsNow || hasLeft) WaitingLines(client, asksToKeepOpen, hasLeft)
+            if (startsNow || hasLeft) WaitingLines(client, findWaitingHint(client, asksToKeepOpen, hasLeft, hasOpenButton))
         }
     }
 }
 
 @Composable
-private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean) {
+private fun WaitingLines(client: ConnectClient, @StringRes hint: Int?) {
     Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
-    findWaitingHint(client, asksToKeepOpen, hasLeft)?.let { Para(stringResource(it, client.agentName), quiet = true) }
+    hint?.let { Para(stringResource(it, client.agentName), quiet = true) }
 }
 
 @Composable

@@ -15,6 +15,8 @@ import receptor.core.connect.FirstQuestion
 import receptor.core.shared.SharedFiles
 import receptor.core.shared.SharedItem
 
+private const val STEPS_NOUN = "steps"
+
 data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emptyList(), val details: List<String> = emptyList(), @StringRes val title: Int? = null) {
     val signedText: String get() = "${ability.key} ${items.joinToString(",") { it.id }}"
 
@@ -41,7 +43,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             return when {
                 ability == AbilityId.FILES -> buildFiles(files, isOffered, getText)
                 Abilities.findStepBeforeUse(facts, setOf(ability)) != null -> null
-                ability == AbilityId.HEALTH -> buildHealth(question, facts.health)
+                ability == AbilityId.HEALTH -> buildHealth(question, facts.health, getText)
                 ability == AbilityId.USAGE -> SignInOffer(ability, details = listOf(getText(R.string.approval_screen_time_details, emptyList())), title = R.string.approval_screen_time)
                 else -> SignInOffer(ability)
             }
@@ -56,10 +58,13 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             return if (details.isEmpty()) null else SignInOffer(AbilityId.FILES, items, details)
         }
 
-        private fun buildHealth(question: FirstQuestion, health: GrantFacts.HealthFacts): SignInOffer? {
+        private fun buildHealth(question: FirstQuestion, health: GrantFacts.HealthFacts, getText: (Int, List<Any>) -> String): SignInOffer? {
             val needed = question.healthType?.let(HealthRecordTypes.all::getValue)
             val canAnswer = needed == null || HealthAccess.of(health.chosen, health.held).canRead(needed)
-            return if (canAnswer) SignInOffer(AbilityId.HEALTH, details = listOf(listHealthNouns(health).joinToString(", ")).filter(String::isNotEmpty)) else null
+            if (!canAnswer) return null
+            val nouns = listHealthNouns(health)
+            val scope = if (nouns == listOf(STEPS_NOUN)) getText(R.string.setup_health_scope, emptyList()) else nouns.joinToString(", ")
+            return SignInOffer(AbilityId.HEALTH, details = listOf(scope).filter(String::isNotEmpty))
         }
 
         private fun listHealthNouns(health: GrantFacts.HealthFacts): List<String> =

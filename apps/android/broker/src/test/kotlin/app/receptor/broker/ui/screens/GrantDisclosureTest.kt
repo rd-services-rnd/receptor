@@ -74,15 +74,15 @@ class GrantDisclosureTest {
 
     @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
         assertEquals(
-            listOf("Receptor needs to read your step counts. It won't change them.", "We never sell health data or use it for ads."),
-            (listOf(AskedAccess.STEPS.disclosure) + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
+            listOf("Let Receptor read your steps?", "Step counts only", "Read only. You choose later whether to share them with %1\$s.", "We never sell health data or use it for ads."),
+            (AskedAccess.STEPS.run { listOf(title, scope, disclosure) } + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
         )
         assertEquals(
-            listOf("Receptor can see when you unlock your phone, which apps you open and how long you use them."),
-            (listOf(AskedAccess.SCREEN_TIME.disclosure) + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
+            listOf("Let Receptor see your screen time?", "App usage", "Unlock times, apps you open and time spent in each."),
+            (AskedAccess.SCREEN_TIME.run { listOf(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
         )
         assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
-        assertEquals("Next, you decide whether Claude can use this for your answer.", StringsXml.getText(R.string.setup_share_next).format("Claude"))
+        assertEquals(R.string.abilities_request_separately, AskedAccess.SCREEN_TIME.separately)
     }
 
     @Test fun `the steps page asks Health Connect for steps and nothing else`() {

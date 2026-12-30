@@ -146,7 +146,7 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
     }
     AccessPage(
-        stringResource(if (isRefused) access.off else access.title), agent, access.without, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
+        stringResource(if (isRefused) access.off else access.title), access.without, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
         buttons = {
             FilledButton(
                 stringResource(if (isRefused) access.open else access.agree),
@@ -156,12 +156,16 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
             if (isRefused) QuietButton(stringResource(R.string.setup_another_question), { isChoosing = true }, edge = QuietEdge.START)
         },
     ) {
-        Group {
-            item {
-                ListRow(stringResource(access.scope), icon = access.icon, below = { Text(stringResource(access.disclosure), style = ReceptorTheme.type.body) })
+        if (!isHealthRefused) {
+            Group {
+                item {
+                    ListRow(stringResource(access.scope), icon = access.icon, below = { Text(stringResource(access.disclosure, agent), style = ReceptorTheme.type.body) })
+                }
             }
+            Gap(Dimens.inset)
         }
-        Para(stringResource(if (isRefused) access.offHow else access.how), top = Dimens.inset)
+        val separately = access.separately?.takeUnless { isRefused }?.let { " " + stringResource(it, agent) }.orEmpty()
+        Para(stringResource(if (isRefused) access.offHow else access.how) + separately)
         if (isRefused && access.kind.canBeRestricted && actions.canGuideAgain(access.kind)) {
             QuietButton(stringResource(R.string.setup_usage_greyed), { isGuided = true }, edge = QuietEdge.START)
         }
@@ -180,16 +184,13 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
 
 @Composable
 private fun AccessPage(
-    title: String, agent: String, @StringRes without: Int, onUp: () -> Unit, onConnectWithout: () -> Unit,
+    title: String, @StringRes without: Int, onUp: () -> Unit, onConnectWithout: () -> Unit,
     buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
     DecisionPage(title, onUp, actions = {
         buttons()
         QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
-    }) {
-        content()
-        Para(stringResource(R.string.setup_share_next, agent), top = Dimens.labelGap)
-    }
+    }, facts = content)
 }
 
 @Composable

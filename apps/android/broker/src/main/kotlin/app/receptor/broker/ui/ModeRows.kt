@@ -5,9 +5,15 @@ import app.receptor.uikit.page.RadioGroup
 import app.receptor.uikit.page.RadioRow
 import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.SectionLabel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -64,7 +70,16 @@ fun ModeSections(
 @Composable
 private fun ModeRow(mode: AgentMode, isSelected: (AgentMode) -> Boolean, onChoose: (AgentMode) -> Unit) {
     val features = BrokerApp.of(LocalContext.current).features
-    RadioRow(mode.label, isSelected(mode), onSelect = { onChoose(mode) }, subtitle = features.toSubtitle(mode))
+    val requester = remember { BringIntoViewRequester() }
+    val isChosen = isSelected(mode)
+    var wasTapped by remember { mutableStateOf(false) }
+    LaunchedEffect(isChosen, wasTapped) { if (isChosen && wasTapped) requester.bringIntoView() }
+    Box(Modifier.bringIntoViewRequester(requester)) {
+        RadioRow(mode.label, isChosen, onSelect = {
+            wasTapped = true
+            onChoose(mode)
+        }, subtitle = features.toSubtitle(mode))
+    }
 }
 
 private class OfferedModes(val shownFirst: List<AgentMode>, val more: List<AgentMode>)

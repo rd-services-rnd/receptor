@@ -6,7 +6,7 @@ import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
-import app.receptor.uikit.page.DecisionPage
+import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
@@ -191,7 +191,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
     if (first && nav.isInSetup()) {
         SetupPage(title, onUp = { nav.pop() },
             buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
-    } else if (first) DecisionPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    } else if (first) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
     else Page(title, nav, content = content)
 }
 

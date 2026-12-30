@@ -12,8 +12,6 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.openUrl
 import app.receptor.broker.ui.screens.ConsentAgreement
-import app.receptor.broker.ui.screens.ConsentStatement
-import app.receptor.broker.ui.screens.ConsentStatements
 import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
@@ -22,7 +20,6 @@ import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
-import app.receptor.uikit.theme.Glyphs
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
@@ -53,11 +50,13 @@ internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (
             Para(stringResource(it))
             Gap(Dimens.itemGap)
         }
-        ConsentStatements()
-        Gap(Dimens.itemGap)
-        ConsentStatement(Glyphs.lock, stringResource(R.string.setup_nothing_shared))
-        Gap(Dimens.inset)
-        WhoRunsTheAddress(ownServerHost, R.string.setup_passes_through)
+        val sent = stringResource(if (ownServerHost == null) R.string.setup_sign_in_servers else R.string.setup_sign_in_own_server, client.agentName)
+        val scope = if (notice == null) stringResource(R.string.setup_sign_in_shares, client.agentName) + " " + sent else sent
+        if (ownServerHost != null) {
+            Para(scope)
+            Gap(Dimens.stackGap)
+        }
+        WhoRunsTheAddress(ownServerHost, passesThrough = scope)
     }
 }
 

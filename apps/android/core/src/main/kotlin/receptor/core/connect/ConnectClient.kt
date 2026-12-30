@@ -16,12 +16,14 @@ enum class ConnectClient(
     CLAUDE(
         "Claude",
         ClientSteps.Walkthrough(
-            beforeAddress = listOf(
+            beforeAddress = emptyList(),
+            afterAddress = listOf(
                 "Open claude.ai/customize/connectors.",
-                "Choose Add, then Add custom connector, and paste this address:",
+                "Choose Add, then Add custom connector.",
+                "Name it Receptor and paste the address.",
+                "Choose Continue, then Add.",
             ),
-            afterAddress = listOf("Choose Continue, then Add."),
-            finish = "Check the address, choose Connect, then come back to Receptor with the number.",
+            finish = "Check this address in Claude, then choose Connect. Come back with the number.",
             link = AppLink(
                 "Open Claude on this phone",
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
@@ -44,7 +46,7 @@ enum class ConnectClient(
         ClientSteps.Walkthrough(
             beforeAddress = listOf(
                 "In ChatGPT, open Plugins, then choose + and Add custom MCP server.",
-                "Name it, then paste this address:",
+                "Name it Receptor and paste this address.",
             ),
             afterAddress = listOf(
                 "Choose OAuth. Read the warning and check the address before continuing.",
@@ -59,9 +61,9 @@ enum class ConnectClient(
             "Ask in ChatGPT",
             "https://chatgpt.com/",
             parameter = "q",
-            note = "Ask in ChatGPT, on its website if the app doesn't offer Receptor.",
+            note = "If Receptor is missing, use ChatGPT on the web.",
         ),
-        planNote = "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT's website.",
+        planNote = "Plus, Pro, Business, Enterprise or Edu. Set up on the web.",
         appHost = "chatgpt.com",
     ),
     CLAUDE_CODE(

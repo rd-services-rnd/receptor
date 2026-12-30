@@ -47,6 +47,7 @@ internal fun SignInMode(
     var refusedCode by remember { mutableStateOf<CodeAccess?>(null) }
     var isChangingAccess by rememberSaveable { mutableStateOf(draft.mode != firstMode) }
     val isShort = asksOnlyToConnect(offer, shared)
+    val readsOnly = isShort && !isChangingAccess && shared.isNotEmpty() && draft.mode == AgentMode.READ_ONLY
     if (shared.isEmpty()) {
         Para(stringResource(R.string.approval_can_suggest, who))
     } else {
@@ -65,7 +66,7 @@ internal fun SignInMode(
             item {
                 ListRow(
                     draft.mode.label,
-                    below = { Text(features.toSubtitle(draft.mode), style = ReceptorTheme.type.body) },
+                    below = { Text(if (readsOnly) stringResource(R.string.approval_read_only) else features.toSubtitle(draft.mode), style = ReceptorTheme.type.body) },
                     trailing = Trailing.Disclosure(isExpanded = false), onClick = { isChangingAccess = true },
                 )
             }
@@ -76,7 +77,14 @@ internal fun SignInMode(
             if (refusedCode == null) onChange(draft.copy(mode = chosen))
         })
     }
-    if (shared.isNotEmpty()) Para(toSharingText(who, draft, shared), top = Dimens.itemGap)
+    Para(
+        when {
+            shared.isEmpty() -> stringResource(R.string.approval_disconnect_later, who)
+            readsOnly -> stringResource(R.string.approval_stop_sharing, who)
+            else -> toSharingText(who, draft, shared)
+        },
+        top = Dimens.itemGap,
+    )
     refusedCode?.let { Banner(title = stringResource(toNoSandboxText(it)), modifier = Modifier.padding(top = Dimens.labelGap), icon = Glyphs.warning) }
 }
 

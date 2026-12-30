@@ -38,7 +38,7 @@ class SignInOfferTest {
 
     @Test fun `the steps question offers only the health records allowed in Health Connect`() {
         val offer = build(FirstQuestion.RECENT_STEPS, GrantFactsFixtures.facts(health = GrantFactsFixtures.healthAllowed))
-        assertEquals(SignInOffer(AbilityId.HEALTH, details = listOf("steps")), offer)
+        assertEquals(SignInOffer(AbilityId.HEALTH, details = listOf("Step counts only")), offer)
         assertNull(build(FirstQuestion.RECENT_STEPS))
     }
 
