@@ -85,7 +85,7 @@ internal fun RowContent(
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Dimens.inset)) {
             leading?.let { BesideFirstLine(it) }
-            Column(Modifier.weight(1f), content = text)
+            Column(Modifier.weight(1f).align(if (hasMore) Alignment.Top else Alignment.CenterVertically), content = text)
         }
         end()
     }
