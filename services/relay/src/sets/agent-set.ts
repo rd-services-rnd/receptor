@@ -1,7 +1,7 @@
 import { checkUnattended } from "../approval/unattended-approval.ts";
 import { randomHex } from "../shared/logic.ts";
 import { toUtcDate } from "../usage/meter.ts";
-import { hasLivePhone, listUsable, type SetEntry } from "./set-entry.ts";
+import { listUsable, type SetEntry } from "./set-entry.ts";
 import { SetJoins } from "./set-joins.ts";
 import { isAllowed, isHandle, isSignedOut, type Member, PHONE_REFRESH_MS, type PhoneIssue, RenameResult, type Seal, toIssued, TokensEnd } from "./set-members.ts";
 import { beginCall, endCall } from "./set-reads.ts";
@@ -60,7 +60,7 @@ export class AgentSetDO extends SetJoins {
 
   authoriseRosterAndRetireRetry(generation: string, accessHash: string) {
     const found = this.findSignedIn(generation);
-    if (found === null || !hasLivePhone(found.entry, found.signIn)) return null;
+    if (found === null || !this.isInUse(found.entry, found.signIn)) return null;
     const { entry, signIn } = found;
     if (signIn.retry?.accessHash === accessHash) this.saveSignIns(entry.signIns.map((each) => each === signIn ? { ...each, retry: null } : each));
     return this.findRosterForSignIn(generation);

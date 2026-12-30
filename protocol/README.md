@@ -44,6 +44,8 @@ On Android, `loc fix` and `loc last` use precise location while in use. Without 
 
 `phone-agents.json` is for a phone that is linked to an account where Claude or ChatGPT is already connected.
 
+Before that, an app that can do the three steps below sends `joinsAgents: true` when it enrols. If the phone it replaces was the only one an AI app used, that connection then waits for `waitSeconds` with no phones and can reach nothing. Without the field the connection ends at once, as it does for every older app. An older relay ignores the field.
+
 1. **List.** Match an app by `appHost`, never by `appName`, because an app chooses its own name. `signed_in` with no phones means the app is waiting for a phone. `signed_out` means the app has to connect again. `mayBeReplaced` is only a hint for the order of a list: the phone is the same kind as this one, isn't connected and hasn't been seen since this one was set up. A phone that is asleep looks the same, so the owner always chooses.
 2. **Start**, only when the owner taps Add or Replace. `replaces` is the `device` of the phone to replace. The phone opens `authorizeQuery` as its own request, in the same place and with the same checks as one that arrives at `/authorize`, except that there is no number to match. The phone decides that because it made the request itself. Nothing in a reply, a frame or a header can say so.
 3. **Finish**, after the owner approves with a fingerprint or face. `location` is the address the phone would have sent a browser to, with its `code`, `state` and `iss`. `iss` is the origin of `resource`. The relay adds the phone and removes the replaced one in one step, from that connection only. If anything fails, the replaced phone stays.

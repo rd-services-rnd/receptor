@@ -66,7 +66,11 @@ test("an enrolment kind other than gateway is refused with the same 400, even wi
 
 test("a gateway phone enrols only with a sign-in grant and verifier, and only when the gateway is configured", () => {
   assert.deepEqual(input("/v1/enrol", "POST", null, { kind: "gateway", grant, verifier }, true),
-    { kind: "enrol-gateway", grant: { accountId: "user_owner1", secret: "c".repeat(64), verifier } });
+    { kind: "enrol-gateway", grant: { accountId: "user_owner1", secret: "c".repeat(64), verifier, joinsAgents: false } });
+  for (const joinsAgents of [true, false, "true", 1, null]) {
+    const parsed = input("/v1/enrol", "POST", null, { kind: "gateway", grant, verifier, joinsAgents }, true);
+    assert.equal(parsed.kind === "enrol-gateway" && parsed.grant.joinsAgents, joinsAgents === true);
+  }
 });
 
 test("an unreadable sign-in grant or verifier is refused before anything is looked up", () => {

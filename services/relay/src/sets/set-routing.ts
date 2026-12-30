@@ -138,7 +138,7 @@ export async function serveSetMcp(env: Env, grant: SetGrant, accessHash: string,
   const set = setObject(env, grant.id);
   const generation = await sha256Hex(grant.key);
   const roster = await set.authoriseRosterAndRetireRetry(generation, accessHash);
-  if (!roster?.members.length) return null;
+  if (roster === null) return null;
   const { account, members } = roster;
   if (await env.OWNER.get(env.OWNER.idFromName(account)).isBlocked()) return null;
   const message = parseMessage(body);

@@ -14,7 +14,7 @@ import { canAddPhone, canDisconnect } from "./agent-listing.ts";
 import { toAgentName } from "./agent-names.ts";
 import { AgentPhoneItem } from "./agent-phone-item.tsx";
 import { AgentSignIns } from "./agent-sign-ins.tsx";
-import { toAgentStateText } from "./agent-state.ts";
+import { isWaitingForPhone, toAgentStateText } from "./agent-state.ts";
 import { AgentIdentity } from "./agent-table.tsx";
 import { LastUsed, SignedInAt } from "./agent-times.tsx";
 
@@ -24,7 +24,7 @@ function SignInFacts({ agent, isShared }: { agent: Agent; isShared: boolean }) {
     <dl class="facts">
       <dt>Status</dt><dd><StateMark {...toAgentStateText(agent, overview, nowMs)} /></dd>
       {!isShared && <><dt>Signed in</dt><dd><SignedInAt agent={agent} form={TimeForm.Moment} /></dd></>}
-      {!isShared && agent.state === AgentState.SignedIn && agent.signInEndsAtMs !== null && <><dt>Sign-in ends</dt><dd><Time atMs={agent.signInEndsAtMs} form={TimeForm.Moment} /><span class="sub">{toFutureText(agent.signInEndsAtMs, nowMs)}, unless it's used before then</span></dd></>}
+      {!isShared && agent.state === AgentState.SignedIn && agent.signInEndsAtMs !== null && <><dt>{isWaitingForPhone(agent) ? "Wait ends" : "Sign-in ends"}</dt><dd><Time atMs={agent.signInEndsAtMs} form={TimeForm.Moment} /><span class="sub">{toFutureText(agent.signInEndsAtMs, nowMs)}{!isWaitingForPhone(agent) && ", unless it's used before then"}</span></dd></>}
       <dt>Last used</dt><dd><LastUsed agent={agent} /></dd>
       <dt>Calls today</dt><dd>{toCountText(agent.callsToday)}</dd>
     </dl>
