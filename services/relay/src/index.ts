@@ -44,7 +44,7 @@ export default {
       if (!isControlHost(url.hostname, env.ZONE, env.CONTROL_LABEL)) return new Response("Not found", { status: 404 });
     }
     if (!env.UPDATES && route.startsWith("updates-")) return new Response("Not found", { status: 404 });
-    const body = route === "enrol" || route === "phone-push-token-put" ? await readJsonUpTo(req, CONTROL_BODY_MAX_BYTES) : null;
+    const body = route === "enrol" || route === "phone-push-token-put" || route === "phone-activity-token-put" ? await readJsonUpTo(req, CONTROL_BODY_MAX_BYTES) : null;
     const input = parseControlInput(route, url.pathname, req.headers.get("Authorization"), body, { isGatewayConfigured: isGatewayConfigured(env) });
     return control(req, url, env, input);
   },
@@ -74,12 +74,14 @@ async function control(req: Request, url: URL, env: Env, input: ControlInput): P
       const deleted = await phone(env, input.bearer.id).deletePhone(input.bearer.secret);
       return phoneChangeReply(deleted);
     }
+    case "phone-activity-token-put":
     case "phone-push-token-put": {
       const saved = await phone(env, input.bearer.id).savePushToken(input.bearer.secret, input.token);
       return phoneChangeReply(saved);
     }
+    case "phone-activity-token-delete":
     case "phone-push-token-delete": {
-      const cleared = await phone(env, input.bearer.id).clearPushToken(input.bearer.secret);
+      const cleared = await phone(env, input.bearer.id).clearPushToken(input.bearer.secret, input.kind === "phone-activity-token-delete");
       return phoneChangeReply(cleared);
     }
   }

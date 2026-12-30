@@ -30,7 +30,7 @@ import { isJsonObject, ID_RE, parseBearer, randomHex, sha256Hex } from "../share
 import { parseDeviceName, buildPhoneSeen, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
 import type { ApnsSender } from "./apns.ts";
 import { PhoneWakeQueue, resolveApnsSender } from "./phone-wake.ts";
-import { parsePushTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
+import { type ActivityTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
 
 interface Auth {
   secretHash: string;
@@ -88,17 +88,16 @@ export class PhoneDO extends DurableObject<Env> {
     return true;
   }
 
-  async savePushToken(secret: string, token: PushTokenRegistration): Promise<boolean> {
-    if (!await this.isEnrolled(secret)) return false;
-    if (this.ctx.storage.kv.get(StorageKey.Retired)) return false;
-    this.ctx.storage.kv.put(StorageKey.PushToken, token);
-    await this.wakeQueue.allowNextSilentPush(this.ctx.storage);
+  async savePushToken(secret: string, token: PushTokenRegistration | ActivityTokenRegistration): Promise<boolean> {
+    if (!await this.isEnrolled(secret) || this.ctx.storage.kv.get(StorageKey.Retired)) return false;
+    if ("activityToken" in token) this.ctx.storage.kv.put(StorageKey.ActivityToken, token);
+    else await this.wakeQueue.saveDeviceToken(this.ctx.storage, token);
     return true;
   }
 
-  async clearPushToken(secret: string): Promise<boolean> {
+  async clearPushToken(secret: string, activity = false): Promise<boolean> {
     if (!await this.isEnrolled(secret)) return false;
-    await this.ctx.storage.delete([StorageKey.PushToken, StorageKey.PushWake]);
+    await this.ctx.storage.delete(activity ? [StorageKey.ActivityToken] : [StorageKey.PushToken, StorageKey.PushWake]);
     return true;
   }
 
@@ -186,7 +185,7 @@ export class PhoneDO extends DurableObject<Env> {
   private async endAccess(owner: string | null): Promise<void> {
     const ended = this.gateway.cancelAllForReleasedPhone();
     if (owner !== null) this.ctx.waitUntil(this.billing.billReleasedOwner(owner, ended));
-    await this.ctx.storage.delete([StorageKey.Owner, StorageKey.Picker, StorageKey.ConnectionRecords, StorageKey.RelayRefusals]);
+    await this.ctx.storage.delete([StorageKey.Owner, StorageKey.Picker, StorageKey.ConnectionRecords, StorageKey.RelayRefusals, StorageKey.ActivityToken]);
   }
 
   async restoreOwnerReleasedTo(accountId: string, replacementId: string): Promise<void> {
@@ -429,7 +428,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   private canWake(): boolean {
-    return this.apns !== null && parsePushTokenRegistration(this.ctx.storage.kv.get(StorageKey.PushToken)) !== null;
+    return this.apns !== null && this.wakeQueue.canWake(this.ctx.storage);
   }
 
   async findPhoneStatus(accountId: string, picker = false): Promise<PhoneStatus | null> {

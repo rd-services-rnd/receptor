@@ -13,7 +13,7 @@ import { buildLimitLine, FairUseLimit } from "../../src/usage/limits.ts";
 import { NarrowKind, parseNarrowResult, parseNarrowSigningKey, signNarrowCommand } from "../../src/owner/narrow-command.ts";
 import { sha256Hex } from "../../src/shared/logic.ts";
 import { PLATFORM_HEADER, PLATFORMS, PhoneSocketHeader } from "../../src/phone/phone-status.ts";
-import { APNS_PAYLOAD_FIELDS, ApnsEnvironment, PUSH_TOKEN_FIELDS, PUSH_TOKEN_PATH, SILENT_GRACE_MS, WAKE_TIMEOUT_MS, WakeKind } from "../../src/phone/push-token.ts";
+import { ACTIVITY_GRACE_MS, ACTIVITY_TOKEN_FIELDS, ACTIVITY_TOKEN_PATH, APNS_PAYLOAD_FIELDS, ApnsEnvironment, PUSH_TOKEN_FIELDS, PUSH_TOKEN_PATH, SILENT_GRACE_MS, WAKE_TIMEOUT_MS, WakeKind } from "../../src/phone/push-token.ts";
 import { WAKE_DEBOUNCE_MS } from "../../src/phone/wake-limit.ts";
 import { fixture, PhoneDO } from "../support/durable-objects.ts";
 import { buildWorld, linkOwnerPhone, ownerCookie, phoneId, routeKey, worker } from "../support/gateway-world.ts";
@@ -235,8 +235,10 @@ test("the update feed's objects, fields, error and limits are those in the proto
 
 test("the push-wake routes, platform headers, token fields, APNs settings and timings match the protocol file", () => {
   const routes = pushWake.phoneCalls.map((call) => parseControlRoute(call.path, call.method));
-  assert.deepEqual([...routes].sort(), ["phone-push-token-delete", "phone-push-token-put"]);
-  assert.ok(pushWake.phoneCalls.every((call) => call.path === PUSH_TOKEN_PATH));
+  assert.deepEqual([...routes].sort(), ["phone-activity-token-delete", "phone-activity-token-put", "phone-push-token-delete", "phone-push-token-put"]);
+  assert.deepEqual(pushWake.phoneCalls.map(call => call.path), [PUSH_TOKEN_PATH, PUSH_TOKEN_PATH, ACTIVITY_TOKEN_PATH, ACTIVITY_TOKEN_PATH]);
+  assert.deepEqual(ACTIVITY_TOKEN_FIELDS, pushWake.activityTokenFields);
+  assert.equal(ACTIVITY_GRACE_MS, pushWake.activityGraceMs);
   assert.equal(PLATFORM_HEADER, pushWake.platformHeader);
   assert.deepEqual(toSorted(PLATFORMS), toSorted(pushWake.platforms));
   assert.deepEqual(toSorted(PUSH_TOKEN_FIELDS), toSorted(pushWake.tokenFields));

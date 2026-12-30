@@ -12,6 +12,8 @@ export enum StorageKey {
   ConnectionRecords = "connectionRecords",
   ConnectionCheckDue = "connection_check_due",
   ReplacedBy = "replacedBy",
+  ActivityToken = "activityToken",
+  ActivityLimit = "activityLimit",
   PushToken = "pushToken",
   PushWake = "pushWake",
   ApnsToken = "apnsToken",
