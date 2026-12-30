@@ -43,6 +43,7 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
 
     fun choose(client: ConnectClient) {
         app.prefs.signInReturn = ConnectStep.SetUpAddress(client)
+        app.prefs.isConnectingOnComputer = false
         if (hasSignedIn(app)) leaveSetup(app, nav, ConnectFlow.toNextStep(client, hasAddress = true, isReconnect = false))
         else reached = SetupPlace.SignIn(client)
     }

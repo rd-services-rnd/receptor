@@ -195,6 +195,7 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
 
     fun forgetFirstQuestion() {
         firstQuestion = null
+        isConnectingOnComputer = false
         if (gatewaySignIn !is GatewaySignIn.Started && gatewaySignIn !is GatewaySignIn.Confirming) signInReturn = null
     }
 
@@ -238,6 +239,10 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
             if (step == null) db.delete(Fixed.GATEWAY_SIGN_IN_RETURN)
             else db.save(Fixed.GATEWAY_SIGN_IN_RETURN, step.toSignInReturn())
         }
+
+    var isConnectingOnComputer: Boolean
+        get() = StoredSwitch.parse(db.find(Fixed.CONNECTING_ON_COMPUTER)).isOn
+        set(isOn) = if (isOn) db.save(Fixed.CONNECTING_ON_COMPUTER, "1") else db.delete(Fixed.CONNECTING_ON_COMPUTER)
 
     val connectingClient: ConnectClient? get() = (signInReturn as? ConnectStep.SetUpAddress)?.client
 

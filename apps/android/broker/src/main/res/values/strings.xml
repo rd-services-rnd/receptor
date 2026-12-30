@@ -174,9 +174,9 @@
     <string name="home_setup_finish">Finish setting up</string>
     <string name="home_finish_connecting">Finish connecting %1$s</string>
     <string name="home_finish_connecting_generic">Finish connecting your AI app</string>
-    <string name="home_finish_in_app">Go back to %1$s to finish connecting</string>
-    <string name="home_question_saved">Your question is saved.</string>
-    <string name="home_question_ready">Your %1$s question is ready</string>
+    <string name="home_finish_on_computer">Finish on your computer.</string>
+    <string name="home_agent_connecting">Connecting</string>
+    <string name="home_agent_not_connected">Not connected</string>
     <string name="home_continue">Continue</string>
     <string name="port_taken">Another app is using port %1$d, which Receptor needs.</string>
     <string name="port_taken_text">Close that app and Receptor will use the port again.</string>

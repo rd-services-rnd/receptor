@@ -5,7 +5,9 @@ import app.receptor.uikit.fingerprint.findFingerprintProblem
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
+import receptor.core.connection.HomeLinkStatus
 import receptor.core.connection.findLastUsedAt
+import receptor.core.setup.UnfinishedSetup
 import receptor.core.prefs.NoticeKind
 import receptor.core.prefs.SetupStep
 import app.receptor.broker.ui.*
@@ -66,7 +68,7 @@ internal data class HomeNeeds(val shown: List<NeedsYou>, val risk: RiskCardConte
 
 internal fun needsYou(
     app: BrokerApp, nav: Nav, fixes: FixActions, requestNotifications: () -> Unit, context: Context, s: ShellControl.Status, conns: List<Connection>, signedOutIds: Set<String>,
-    abilitiesNeedingAccess: List<Abilities.Ability>,
+    unfinished: UnfinishedSetup?, link: HomeLinkStatus, abilitiesNeedingAccess: List<Abilities.Ability>,
     disconnect: (Connection) -> Unit,
 ): List<NeedsYou> {
     val out = mutableListOf<NeedsYou>()
@@ -91,8 +93,7 @@ internal fun needsYou(
             need = Need.REQUEST,
         )
     }
-    val unfinished = findUnfinishedSetupCard(app, nav, context, conns, s.readyConnections, context::getStringWithArgs)
-    if (unfinished != null) out += unfinished
+    if (unfinished != null) findUnfinishedSetupCard(app, nav, context, unfinished)?.let(out::add)
     else if (!app.prefs.setupDone) {
         out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }), need = Need.SET_UP)
     }
@@ -116,7 +117,7 @@ internal fun needsYou(
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {
         out += NeedsYou(context.getString(R.string.home_add_fingerprint), actions = listOf(BannerAction(context.getString(KitR.string.common_open_security)) { openSecurity(context) }))
     }
-    if (!batteryFree(app) && !app.prefs.isStepSkipped(SetupStep.BACKGROUND_CARD)) {
+    if (isBatteryCardDue(conns, link) && !batteryFree(app) && !app.prefs.isStepSkipped(SetupStep.BACKGROUND_CARD)) {
         out += buildBatteryCard(
             context::getString,
             allow = { openBatteryDialog(context) },
@@ -213,6 +214,9 @@ internal fun buildSignedOutBanner(
         ),
     )
 }
+
+internal fun isBatteryCardDue(connections: List<Connection>, link: HomeLinkStatus): Boolean =
+    link is HomeLinkStatus.Down || connections.any { it.findLastUsedAt() != null }
 
 internal fun buildBatteryCard(getText: (Int) -> String, allow: () -> Unit, notNow: () -> Unit) = NeedsYou(
     getText(R.string.home_keep_running),

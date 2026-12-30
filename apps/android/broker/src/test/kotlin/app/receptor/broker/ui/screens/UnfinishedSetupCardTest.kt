@@ -2,57 +2,57 @@ package app.receptor.broker.ui.screens
 
 import app.receptor.broker.StringsXml
 import app.receptor.broker.ui.screens.home.buildUnfinishedSetupCard
+import app.receptor.broker.ui.screens.home.canAskNow
+import receptor.core.abilities.AbilityId
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.FirstQuestion
 import receptor.core.setup.UnfinishedSetup
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class UnfinishedSetupCardTest {
     private val taps = mutableListOf<String>()
 
-    private fun build(unfinished: UnfinishedSetup, hasQuestion: Boolean = true) = buildUnfinishedSetupCard(
-        unfinished, hasQuestion, connect = { taps += "connect" }, tryAgain = { taps += "try again" }, ask = { taps += "ask" }, dismiss = { taps += "dismiss" },
+    private val connection = Connection("a", "", "Claude", "", "", 1, 1)
+
+    private fun build(unfinished: UnfinishedSetup, isOnComputer: Boolean = false) = buildUnfinishedSetupCard(
+        unfinished, isOnComputer, connect = { taps += "connect" }, tryAgain = { taps += "try again" }, openBrowser = { taps += "open browser" },
     ) { id, args -> StringsXml.getText(id).format(*args.toTypedArray()) }
 
-    private fun ask(question: FirstQuestion, name: String) = build(UnfinishedSetup.Ask(question, Connection("a", "", name, "", "", 1, 1)))
-
-    @Test fun `someone still connecting is led back to their app and told the question is kept`() {
-        val card = build(UnfinishedSetup.Connect(ConnectClient.CLAUDE))
-        assertEquals("Finish connecting Claude", card.title)
-        assertEquals("Your question is saved.", card.text)
-        assertEquals(listOf("Continue"), card.actions.map { it.text })
+    private fun tapOnly(unfinished: UnfinishedSetup): String {
+        val card = checkNotNull(build(unfinished))
+        assertNull(card.text)
         card.actions.single().onClick()
-        assertEquals(listOf("connect"), taps)
+        return "${card.title} / ${card.actions.single().text}"
     }
 
-    @Test fun `an app that never finished is tried again, and one that still can is only pointed at`() {
-        val connection = Connection("a", "", "Claude", "", "", 1, 1)
-        val finish = build(UnfinishedSetup.Finish(connection))
-        assertEquals("Go back to Claude to finish connecting", finish.title)
-        assertEquals(emptyList(), finish.actions)
-        val again = build(UnfinishedSetup.TryAgain(connection))
-        assertEquals("Claude didn't finish connecting", again.title)
-        again.actions.single().onClick()
-        assertEquals(listOf("try again"), taps)
+    @Test fun `each unfinished step has a title and one way on, and says nothing about the saved question`() {
+        assertEquals("Finish connecting Claude / Continue", tapOnly(UnfinishedSetup.Connect(ConnectClient.CLAUDE)))
+        assertEquals("Finish connecting your AI app / Continue", tapOnly(UnfinishedSetup.Connect(null)))
+        assertEquals("Finish connecting Claude / Open browser", tapOnly(UnfinishedSetup.Finish(connection)))
+        assertEquals("Claude didn't finish connecting / Try again", tapOnly(UnfinishedSetup.TryAgain(connection)))
+        assertEquals(listOf("connect", "connect", "open browser", "try again"), taps)
     }
 
-    @Test fun `without a chosen app or question the card still leads to connecting`() {
-        assertEquals("Finish connecting your AI app", build(UnfinishedSetup.Connect(null)).title)
-        assertNull(build(UnfinishedSetup.Connect(ConnectClient.CHATGPT), hasQuestion = false).text)
+    @Test fun `a sign-in under way on a computer is finished there, not in this phone's browser`() {
+        val card = checkNotNull(build(UnfinishedSetup.Finish(connection), isOnComputer = true))
+        assertEquals("Finish connecting Claude", card.title)
+        assertEquals("Finish on your computer.", card.text)
+        assertEquals(emptyList(), card.actions)
     }
 
-    @Test fun `each question waits under its own name until it is asked or put away`() {
-        assertEquals(
-            listOf("Your photo question is ready", "Your steps question is ready", "Your screen time question is ready", "Your first question is ready"),
-            FirstQuestion.entries.map { ask(it, "Claude").title },
-        )
-        val card = ask(FirstQuestion.RECENT_PETS, "Claude")
-        assertEquals(listOf("Ask in Claude", "Dismiss"), card.actions.map { it.text })
-        card.actions.forEach { it.onClick() }
-        assertEquals(listOf("ask", "dismiss"), taps)
-        assertEquals("Copy question", ask(FirstQuestion.RECENT_PETS, "MCP Inspector").actions.first().text)
+    @Test fun `a saved question is not one of the things that need the owner`() {
+        FirstQuestion.entries.forEach { assertNull(build(UnfinishedSetup.Ask(it, connection))) }
+    }
+
+    @Test fun `a saved question is offered only once the agent has what it needs`() {
+        assertTrue(canAskNow(FirstQuestion.RECENT_STEPS, setOf(AbilityId.HEALTH), hasOffer = true))
+        assertFalse(canAskNow(FirstQuestion.RECENT_STEPS, emptySet(), hasOffer = true))
+        assertFalse(canAskNow(FirstQuestion.RECENT_STEPS, setOf(AbilityId.HEALTH), hasOffer = false))
+        assertTrue(canAskNow(FirstQuestion.HELP_ME_CHOOSE, emptySet(), hasOffer = false))
     }
 }

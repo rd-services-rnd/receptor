@@ -89,6 +89,7 @@ private fun AddAgent(
     isReconnect: Boolean, isOnComputer: Boolean, onMove: (toComputer: Boolean) -> Unit, onSwap: () -> Unit,
 ) {
     val client = step.client
+    if (!LocalIsPreviewBeneath.current) LaunchedEffect(isOnComputer) { app.prefs.isConnectingOnComputer = isOnComputer }
     val listenState = rememberListenState(app)
     val title = when {
         client == ConnectClient.OTHER -> stringResource(R.string.connect_add_address)
