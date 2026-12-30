@@ -360,6 +360,9 @@
     <string name="setup_ask_title">Your first question</string>
     <string name="setup_ask_copied">We\'ll copy the question. If the chat opens blank, paste it and send it.</string>
     <string name="setup_ask_copy">Copy question</string>
+    <string name="setup_notify_sign_in">Receptor can notify you when it\'s time to match a number or review a request.</string>
+    <string name="setup_notify_ask">Get alerts when %1$s asks for access.</string>
+    <string name="setup_notify_off">Open Receptor to check for requests.</string>
 
     <string name="playback_title">Playback</string>
     <string name="playback_line">See what\'s playing and control it</string>

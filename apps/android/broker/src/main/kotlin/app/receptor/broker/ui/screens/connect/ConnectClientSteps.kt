@@ -81,6 +81,7 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     }
     Page(title, nav) {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null))
+        if (isOnComputer) OfferWhileWaiting()
         Gap(Dimens.itemGap)
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url, step.isOnComputer)
         else ClientInstructions(client.steps, address.url, isOnComputer)
@@ -182,7 +183,9 @@ private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address
 @Composable
 private fun ColumnScope.OpenApp(link: AppLink, address: String) {
     val context = LocalContext.current
-    FilledButton(link.label, { openInBrowser(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
+    val handOff = rememberHandOff { openInBrowser(context, link.toUrl(address)) }
+    SignInHandOffLine(handOff)
+    FilledButton(link.label, handOff::start, Modifier.fillMaxWidth())
     link.note?.let {
         Gap(Dimens.labelGap)
         Para(it, quiet = true)

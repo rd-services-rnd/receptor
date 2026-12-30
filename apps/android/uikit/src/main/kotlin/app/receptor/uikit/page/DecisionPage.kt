@@ -47,7 +47,7 @@ fun DecisionPage(
     bar: @Composable (Boolean) -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
     facts: @Composable ColumnScope.() -> Unit,
-) = PlacedPage(title, bar, DecisionArrangement, actions, facts)
+) = PlacedPage(title, bar, Arrangement.Top, actions, facts)
 
 @Composable
 private fun PlacedPage(

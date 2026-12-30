@@ -117,5 +117,8 @@ private fun AskButton(client: ConnectClient, prompt: String) {
     val context = LocalContext.current
     client.askLink?.note?.let { Para(it) }
     if (client.askLink != null) Para(stringResource(R.string.setup_ask_copied), quiet = true)
-    FilledButton(toAskLabel(client, context::getString), { askInApp(context, client, prompt) }, Modifier.fillMaxWidth())
+    val handOff = rememberHandOff { askInApp(context, client, prompt) }
+    if (client.askLink != null) AskHandOffLine(handOff, client.agentName)
+    val ask = if (client.askLink == null) { { askInApp(context, client, prompt) } } else handOff::start
+    FilledButton(toAskLabel(client, context::getString), ask, Modifier.fillMaxWidth())
 }
