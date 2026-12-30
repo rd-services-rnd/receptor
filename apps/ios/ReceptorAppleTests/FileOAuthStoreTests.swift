@@ -90,4 +90,33 @@ struct FileOAuthStoreTests {
         #expect(try Data(contentsOf: temporary.folder.fileUrl(.oauthUnreadable)) == garbage)
         #expect(FileOAuthStore(folder: temporary.folder).countClients() == 1)
     }
+
+    @Test func onlyAStoreReadWithoutLossIsWhole() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let file = temporary.folder.fileUrl(.oauth)
+        let first = FileOAuthStore(folder: temporary.folder)
+        first.saveConnection(OAuthStoreScenario.buildConnection("k1", client: "c1", grant: "g1"))
+        #expect(first.isWhole)
+        #expect(FileOAuthStore(folder: temporary.folder).isWhole)
+
+        try setPermissions(0o000, of: file)
+        let locked = FileOAuthStore(folder: temporary.folder)
+        #expect(!locked.isWhole)
+        #expect(locked.listConnections().isEmpty)
+
+        try setPermissions(0o600, of: file)
+        #expect(FileOAuthStore(folder: temporary.folder).isWhole)
+
+        let halfWritten = try Data(contentsOf: file).dropLast(20)
+        try halfWritten.write(to: file)
+        let damaged = FileOAuthStore(folder: temporary.folder)
+        #expect(!damaged.isWhole)
+        damaged.saveConnection(OAuthStoreScenario.buildConnection("k2", client: "c2", grant: "g2"))
+        #expect(!FileOAuthStore(folder: temporary.folder).isWhole)
+    }
+
+    private func setPermissions(_ mode: Int, of file: URL) throws {
+        try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: file.path(percentEncoded: false))
+    }
 }

@@ -10,6 +10,7 @@ final class FileOAuthStore: OAuthStore, @unchecked Sendable {
     }
 
     let canSave: Bool
+    let isWhole: Bool
     private let fileUrl: URL
     private let lock = NSLock()
     private var state = OAuthStoreState()
@@ -27,6 +28,7 @@ final class FileOAuthStore: OAuthStore, @unchecked Sendable {
         case .unreadable:
             canSave = false
         }
+        isWhole = canSave && !FileManager.default.fileExists(atPath: folder.fileUrl(.oauthUnreadable).path(percentEncoded: false))
     }
 
     func saveClient(_ client: OAuthClient) {

@@ -17,7 +17,7 @@ const verifier = "v".repeat(64);
 
 export async function setWorld(phones = ids) {
   const { env } = await buildWorld();
-  const state = { successor: "", tokenStatus: 200, named: true, lastSeenMs: null as number | null, refusal: "", pairingClosed: false, cut: false, isJson: false, isWaiting: false, matchNumber: "42", report: false as boolean | undefined, status: 200, headers: {} as Record<string, string>, padding: "", answers: [] as string[], expires: 900, offline: new Set<string>(), over: false };
+  const state = { successor: "", tokenStatus: 200, named: true, lastSeenMs: null as number | null, refusal: "", pairingClosed: false, cut: false, isJson: false, isWaiting: false, matchNumber: "42", report: false as boolean | undefined, status: 200, headers: {} as Record<string, string>, padding: "", refs: {} as Record<string, string>, answers: [] as string[], expires: 900, offline: new Set<string>(), over: false };
   const frames: { id: string; frame: Frame }[] = [];
   const endings: { id: string; ref: string; kind: string }[] = [];
   const locations = new Map<string, string>();
@@ -86,7 +86,7 @@ export async function setWorld(phones = ids) {
             { t: "end", id: frame.id, readUntrusted: state.report, failed: state.cut || undefined }];
           assert.equal(frame.path, "/token");
           if (state.tokenStatus !== 200) return [{ ...head, status: state.tokenStatus }, chunk(JSON.stringify({ error: "invalid_grant", padding: state.padding }))];
-          return [head, chunk(JSON.stringify({ connection_ref: "agent" + id, access_token: "access-" + id, refresh_token: state.successor || "refresh-" + id, expires_in: state.expires, padding: state.padding }))];
+          return [head, chunk(JSON.stringify({ connection_ref: state.refs[id] ?? "agent" + id, access_token: "access-" + id, refresh_token: state.successor || "refresh-" + id, expires_in: state.expires, padding: state.padding }))];
         }
       }("");
       return { status: 101, webSocket: phone };

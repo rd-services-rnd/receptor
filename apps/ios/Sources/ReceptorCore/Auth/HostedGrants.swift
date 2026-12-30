@@ -14,11 +14,10 @@ extension Connection {
 }
 
 extension AuthServer {
-    public func buildHealth(isStoreRead: Bool) -> [String: JsonValue] {
-        let ok: [String: JsonValue] = ["ok": .bool(true)]
-        guard isStoreRead else { return ok }
-        let refs = listConnections().compactMap(\.hostedRef)
-        return ok.merging(["connections": .array(refs.map { .object(["ref": .string($0.value)]) })]) { $1 }
+    public func buildHealth(isStoreWhole: Bool) -> [String: JsonValue] {
+        let refs = isStoreWhole ? listConnections().compactMap(\.hostedRef) : []
+        guard !refs.isEmpty else { return ["ok": .bool(true)] }
+        return ["ok": .bool(true), "connections": .array(refs.map { .object(["ref": .string($0.value)]) })]
     }
 
     public func findHostedConnection(_ ref: ConnectionRef) -> Connection? {
