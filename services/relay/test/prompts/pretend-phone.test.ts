@@ -5,8 +5,8 @@ import { ToolSurface } from "../../src/sets/set-protocol.ts";
 import { readPhoneFile, readRecordedAnswers, type PhoneFile } from "./phone-file.ts";
 import { listPhotos } from "./pretend-photos.ts";
 import { PretendPhone } from "./pretend-phone.ts";
-import { PretendServer } from "./pretend-server.ts";
-import type { RoundsFile } from "./round-checks.ts";
+import { type PretendDevice, PretendServer } from "./pretend-server.ts";
+import { listServedPhones, type RoundsFile } from "./round-checks.ts";
 
 const { commands } = JSON.parse(readFileSync(new URL("../../../../protocol/commands.json", import.meta.url), "utf8")) as { commands: { name: string; platforms: string[]; outputFields?: string[] }[] };
 const { always, rounds } = JSON.parse(readFileSync(new URL("rounds.json", import.meta.url), "utf8")) as RoundsFile;
@@ -132,7 +132,7 @@ test("a long answer goes to a file with a preview, as on a phone", () => {
 
 test("an AI app sees the relay's own tools and gets the phone's answer through them", async () => {
   const phone = open("steps_just_under");
-  const server = new PretendServer(phone, "phone", "android", ToolSurface.Named);
+  const server = new PretendServer([{ device: "phone", phone, status: "online" }], ToolSurface.Named);
   const listed = await server.answer({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as { result: { tools: { name: string }[] } };
   assert.ok(listed.result.tools.some(({ name }) => name === "get_daily_health"));
   const answered = await server.answer({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "get_daily_health", arguments: { phone: "phone", measure: "steps", from: "7d", to: "1d" } } });
@@ -144,20 +144,45 @@ test("an AI app that speaks the newest protocol is answered too", async () => {
   const phone = open("steps_just_under");
   const _meta = { "io.modelcontextprotocol/protocolVersion": "2026-07-28" };
   const args = { phone: "phone", measure: "steps", from: "7d", to: "1d" };
-  const answered = await new PretendServer(phone, "phone", "android", ToolSurface.Named).answer({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_daily_health", arguments: args, _meta } });
+  const answered = await new PretendServer([{ device: "phone", phone, status: "online" }], ToolSurface.Named).answer({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_daily_health", arguments: args, _meta } });
   assert.match(JSON.stringify(answered), /10710/);
+});
+
+test("a phone that doesn't answer is recorded, and the AI app gets the relay's own words", async () => {
+  const phones: PretendDevice[] = [{ device: "iphone", phone: open("ios_steps_just_over"), status: "asleep" }, { device: "pixel", phone: open("steps_just_under"), status: "online" }];
+  const server = new PretendServer(phones, ToolSurface.Commands);
+  const answered = await server.answer({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "exec", arguments: { device: "iphone", cmd: "receptor skill" } } });
+  assert.match(JSON.stringify(answered), /wake_timeout.*Nothing ran.*then ask iphone again/);
+  assert.deepEqual(server.calls.map(({ device, line, isAnswered }) => [device, line, isAnswered]), [["iphone", "receptor skill", false]]);
+  assert.deepEqual(phones.map(({ phone }) => phone.calls.length), [0, 0]);
+});
+
+test("a phone that loses one command runs the rest, and the AI app hears that it may have run", async () => {
+  const phone = open("ios_calendar_month");
+  const server = new PretendServer([{ device: "iphone", phone, status: "online", loses: "calendar add" }], ToolSurface.Commands);
+  const exec = async (cmd: string) => JSON.stringify(await server.answer({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "exec", arguments: { device: "iphone", cmd } } }));
+  assert.match(await exec("receptor calendar add --title Dentist"), /outcome_unknown.*It may have run/);
+  assert.match(await exec("receptor calendar add --help"), /Add an event/);
+  assert.deepEqual(server.calls.map(({ isAnswered, ran }) => [isAnswered, ran]), [[false, "calendar add"], [true, "calendar add"]]);
 });
 
 test("every round names a phone, a set-up and commands that exist", () => {
   assert.deepEqual(rounds.map(({ name }) => name).filter((name, index, all) => all.indexOf(name) !== index), []);
-  for (const { name, phone, turns } of rounds) {
-    assert.ok(names.includes(phone), name);
-    const file: PhoneFile = readPhoneFile(phone);
+  const used = new Set<string>();
+  for (const round of rounds) {
+    const { name, turns } = round;
     for (const turn of turns) {
-      assert.ok((turn.setup ?? file.setup) in readRecordedAnswers(file.system).setups, name);
-      for (const wanted of [...turn.runs ?? [], ...turn.neverRuns ?? []]) assert.ok(commands.some((command) => wanted === command.name || wanted.startsWith(`${command.name} `)), wanted);
+      const served = listServedPhones(round, turn);
+      for (const device of [...turn.asleep ?? [], ...turn.onlyOn === undefined ? [] : [turn.onlyOn]]) assert.ok(device in served, `${name}: ${device}`);
+      for (const { file: phone, setup } of Object.values(served)) {
+        assert.ok(names.includes(phone), name);
+        used.add(phone);
+        const file: PhoneFile = readPhoneFile(phone);
+        assert.ok((setup ?? file.setup) in readRecordedAnswers(file.system).setups, name);
+      }
+      for (const wanted of [...turn.runs ?? [], ...turn.neverRuns ?? [], ...turn.loses === undefined ? [] : [turn.loses]]) assert.ok(commands.some((command) => wanted === command.name || wanted.startsWith(`${command.name} `)), wanted);
       for (const text of [...always.neverSays ?? [], ...turn.says ?? [], ...turn.neverSays ?? []]) new RegExp(text, "i");
     }
   }
-  assert.deepEqual(names.filter((name) => !rounds.some(({ phone }) => phone === name)), []);
+  assert.deepEqual(names.filter((name) => !used.has(name)), []);
 });

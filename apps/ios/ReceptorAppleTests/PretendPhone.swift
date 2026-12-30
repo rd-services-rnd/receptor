@@ -51,10 +51,14 @@ struct PretendPhone {
         let sources = Dictionary(uniqueKeysWithValues: IosAbility.allCases.map {
             ($0, FakeAccessSource(fake: FakeAccess(setup.findAccess($0))) as any IosAccessSource)
         })
+        let doctor = DoctorProviderTests.build(ProblemFacts(link: .linked, signedOut: [], accessOff: []))
         runner = AppCommandRunner(
             ownerStore: store, audit: audit, references: ActivityReferences.buildInMemory(), clock: clock,
             providers: [
                 SkillProvider(),
+                AuditProvider(audit: audit, environment: environment),
+                HealthProvider(source: HealthFake(), environment: environment),
+                DoctorProvider(readFacts: { doctor }, environment: environment),
                 StatusProvider(
                     readOwnerState: { store.find() },
                     listConnections: { [OwnerFixture.buildConnection(name: "Claude")] },

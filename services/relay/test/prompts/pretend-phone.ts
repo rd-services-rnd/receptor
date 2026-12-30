@@ -37,6 +37,10 @@ export class PretendPhone {
     this.tiles = new Map(listPhotos(file, time).map(({ id, tile }) => [id, tile]));
   }
 
+  get system(): PhoneFile["system"] {
+    return this.file.system;
+  }
+
   exec(line: string) {
     const parsed = parsePhoneCommand(line, this.file.system);
     if ("mistake" in parsed) return this.record(line, parsed.name ?? "", { output: parsed.mistake, exit: USAGE_EXIT });
