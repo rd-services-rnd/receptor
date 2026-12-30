@@ -183,11 +183,12 @@ The banned patterns live in one place: `conventions/.../BannedComment.kt`. Perso
 
 ### Pull requests
 
-- One concern per PR. Large work is a stack of small PRs, each building on the one below.
+- One concern per PR. Large work is a GitHub stack of small PRs, each building on the one below: `gh stack submit`, or `gh stack link` for PRs already open.
 - A PR that changes owner-facing text runs `app-copy` and shows each new string on a screen, before and after.
 - Open PRs as drafts. Write in plain technical English: short active sentences, one idea each.
 - Evidence is an artifact (a test run, a log, a screenshot), not a sentence claiming it. Don't report checks that found nothing.
-- Merges are squash merges, done by the maintainer. After a lower layer is squashed, rebase every layer above onto the new `main` and rerun the tests of every PR whose tree touches the changed area.
+- Merges are squash merges, done by the maintainer: `gh stack merge --squash` for a stack. After a lower layer lands, GitHub rebases the layers above. Rerun the tests of every PR whose tree touches the changed area.
+- A PR whose changes land inside another PR is closed the same day, with a link to that PR.
 - If you split work across sub-agents, you own the design and accept every change. Each implementer gets a self-contained brief and its own worktree, never pushes, and runs only the tests for what it touched. You run the full affected suites and check that nothing unused is left.
 
 ## Claude Code notes
