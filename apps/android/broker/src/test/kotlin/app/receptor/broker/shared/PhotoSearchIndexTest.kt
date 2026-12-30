@@ -270,7 +270,7 @@ internal class PhotoSearchIndexTest : PhotoSearchFixture() {
         assertEquals(listOf(first.id), calls)
     }
 
-    @Test fun permanentFailuresFinishAndRetryOnlyChangedPhotos() = runBlocking {
+    @Test fun permanentFailuresFinishAndRetryOnlyChangedPhotos() = runTest {
         settings = PhotoSearchSettings(isSubjectOn = true)
         photos = listOf(first, photo(2), photo(3))
         failure = PhotoAnalysisOutcome.PermanentFailure

@@ -62,15 +62,14 @@ class PhoneAddingTest : GatewayLinkFixture() {
         respondText(answer.body, ContentType.Application.Json, HttpStatusCode.fromValue(answer.status))
     }
 
-    private fun relay(block: suspend (PhoneAdding) -> Unit) = gateway {
-        routing {
-            get("/v1/phone/agents") {
-                val device = if (isListedAsMember) """{"device":"pixel-2","name":"Pixel","lastSeenAtMs":1,"isThisPhone":true,"isSignedOut":false,"mayBeReplaced":false}""" else ""
-                call.note("list", Answer(listStatus, """{"agents":[{"id":"${agent.id}","appName":"Claude","appHost":"claude.ai","state":"signed_in","lastUsedAtMs":null,"phones":[$device]}]}"""))
-            }
-            post("/v1/phone/agents/{id}/addition") { call.note("start", startAnswer) }
-            post("/v1/phone/agents/{id}/addition/finish") { call.note("finish", finishAnswers.removeFirst()) }
+    private fun relay(block: suspend (PhoneAdding) -> Unit) = gateway(routes = {
+        get("/v1/phone/agents") {
+            val device = if (isListedAsMember) """{"device":"pixel-2","name":"Pixel","lastSeenAtMs":1,"isThisPhone":true,"isSignedOut":false,"mayBeReplaced":false}""" else ""
+            call.note("list", Answer(listStatus, """{"agents":[{"id":"${agent.id}","appName":"Claude","appHost":"claude.ai","state":"signed_in","lastUsedAtMs":null,"phones":[$device]}]}"""))
         }
+        post("/v1/phone/agents/{id}/addition") { call.note("start", startAnswer) }
+        post("/v1/phone/agents/{id}/addition/finish") { call.note("finish", finishAnswers.removeFirst()) }
+    }) {
         block(PhoneAdding(AgentPhonesClient(link, gatewayBase) {}, auth, Clock(System::currentTimeMillis)) { METADATA })
     }
 
