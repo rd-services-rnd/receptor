@@ -8,16 +8,16 @@ import app.receptor.uikit.page.isRowStacked
 import app.receptor.uikit.theme.Dimens
 
 @Composable
-fun getDrawingHeight(): Dp {
+fun getDrawingHeight(tallest: Dp = Dimens.drawingTall): Dp {
     val density = LocalDensity.current
     val height = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
-    return toDrawingHeight(height, density.fontScale)
+    return toDrawingHeight(height, density.fontScale, tallest)
 }
 
-internal fun toDrawingHeight(windowHeight: Dp, fontScale: Float): Dp {
+internal fun toDrawingHeight(windowHeight: Dp, fontScale: Float, tallest: Dp = Dimens.drawingTall): Dp {
     val room = windowHeight / fontScale
     return when {
-        room >= Dimens.drawingTallMinHeight -> Dimens.drawingTall
+        room >= Dimens.drawingTallMinHeight -> tallest
         room >= Dimens.drawingMinHeight -> Dimens.drawing
         room >= Dimens.pinnedButtonsMinHeight -> Dimens.drawingShort
         else -> Dimens.drawingSmall

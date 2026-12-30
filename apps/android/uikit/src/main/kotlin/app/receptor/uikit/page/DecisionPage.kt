@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import app.receptor.uikit.R
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
@@ -31,7 +32,7 @@ fun DecisionPage(
     onUp: (() -> Unit)?,
     actions: @Composable ColumnScope.() -> Unit,
     facts: @Composable ColumnScope.() -> Unit,
-) = DecisionPage(title, bar = { isScrolled -> UpBar(isScrolled, onUp) }, actions, facts)
+) = PlacedPage(title, bar = { isScrolled -> UpBar(isScrolled, onUp) }, Arrangement.Top, actions, facts)
 
 @Composable
 fun ShortPage(
@@ -42,12 +43,12 @@ fun ShortPage(
 ) = PlacedPage(title, bar = { isScrolled -> UpBar(isScrolled, onUp) }, ShortPageArrangement, actions, facts)
 
 @Composable
-fun DecisionPage(
+fun SpreadPage(
     title: String,
     bar: @Composable (Boolean) -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
     facts: @Composable ColumnScope.() -> Unit,
-) = PlacedPage(title, bar, Arrangement.Top, actions, facts)
+) = PlacedPage(title, bar, SpreadPageArrangement, actions, facts)
 
 @Composable
 private fun PlacedPage(
@@ -83,5 +84,5 @@ private fun UpBar(isScrolled: Boolean, onUp: (() -> Unit)?) {
 fun DecisionHeading(text: String) = BoxWithConstraints(Modifier.padding(horizontal = Dimens.unit)) {
     val large = ReceptorTheme.type.pageTitle
     val fits = rememberTextMeasurer().measure(text, large, constraints = constraints.copy(minWidth = 0)).lineCount <= TITLE_LINES
-    Text(text, style = if (fits) large else ReceptorTheme.type.title, color = ReceptorTheme.colors.text, modifier = Modifier.semantics { heading() })
+    Text(text, style = (if (fits) large else ReceptorTheme.type.title).copy(lineBreak = LineBreak.Heading), color = ReceptorTheme.colors.text, modifier = Modifier.semantics { heading() })
 }

@@ -46,8 +46,11 @@ class ConnectClientTest {
     @Test fun claudeAddsACustomConnectorFromItsConnectorsPage() {
         val steps = ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector.", "Name it Receptor and paste the address.", "Choose Continue, then Add."),
-            steps.beforeAddress + steps.afterAddress,
+            listOf(
+                "On your computer, open claude.ai/customize/connectors.", "Choose Add, then Add custom connector.", "Name it Receptor and enter the Receptor address.",
+                "Check the address, then choose Continue and Add.", "Choose Connect, then match the number on this phone.",
+            ),
+            steps.beforeAddress + steps.afterAddress + steps.finishOnComputer,
         )
     }
 

@@ -18,10 +18,10 @@ enum class ConnectClient(
         ClientSteps.Walkthrough(
             beforeAddress = emptyList(),
             afterAddress = listOf(
-                "Open claude.ai/customize/connectors.",
+                "On your computer, open claude.ai/customize/connectors.",
                 "Choose Add, then Add custom connector.",
-                "Name it Receptor and paste the address.",
-                "Choose Continue, then Add.",
+                "Name it Receptor and enter the Receptor address.",
+                "Check the address, then choose Continue and Add.",
             ),
             finish = "Check this address in Claude, then choose Connect. Come back with the number.",
             link = AppLink(
@@ -29,6 +29,7 @@ enum class ConnectClient(
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
                 parameter = "connectorUrl",
             ),
+            finishOnComputer = "Choose Connect, then match the number on this phone.",
         ),
         ReconnectSteps(
             steps = listOf(

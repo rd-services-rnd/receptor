@@ -513,6 +513,7 @@
     <string name="abilities_request_let_do">Let Receptor %1$s?</string>
     <string name="abilities_request_let_use">Let Receptor use %1$s?</string>
     <string name="abilities_request_separately">You decide separately what %1$s can see.</string>
+    <string name="abilities_request_access_then_share">First, give Receptor access on this phone. Then choose whether to share your %1$s with %2$s.</string>
     <string name="abilities_request_next_line">Next, you choose whether to share this with %1$s.</string>
     <string name="abilities_request_share_title">Share %1$s with %2$s?</string>
     <string name="abilities_request_reads">Can read without asking again</string>

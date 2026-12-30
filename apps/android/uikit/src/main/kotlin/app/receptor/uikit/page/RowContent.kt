@@ -33,7 +33,7 @@ val LocalRowsKeepTheirShape = staticCompositionLocalOf { false }
 
 private const val STACKED_FONT_SCALE = 1.5f
 
-internal fun isRowStacked(fontScale: Float): Boolean = fontScale >= STACKED_FONT_SCALE
+fun isRowStacked(fontScale: Float): Boolean = fontScale >= STACKED_FONT_SCALE
 
 internal val RowPadding = PaddingValues(horizontal = Dimens.inset, vertical = Dimens.rowInset)
 

@@ -173,14 +173,14 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            if (startsNow || hasLeft) WaitingLines(client, findWaitingHint(client, asksToKeepOpen, hasLeft, hasOpenButton))
+            if (startsNow || hasLeft) WaitingLines(client, hasLeft, findWaitingHint(client, asksToKeepOpen, hasLeft, hasOpenButton))
         }
     }
 }
 
 @Composable
-private fun WaitingLines(client: ConnectClient, @StringRes hint: Int?) {
-    Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
+private fun WaitingLines(client: ConnectClient, hasLeft: Boolean, @StringRes hint: Int?) {
+    if (hasLeft || !client.opensOnPhone) Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
     hint?.let { Para(stringResource(it, client.agentName), quiet = true) }
 }
 

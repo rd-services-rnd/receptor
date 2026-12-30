@@ -52,11 +52,12 @@ fun BarFrame(
     modifier: Modifier,
     start: androidx.compose.ui.unit.Dp,
     column: Modifier = Modifier.pageColumn(),
+    minHeight: androidx.compose.ui.unit.Dp = Dimens.topBar,
     content: @Composable RowScope.() -> Unit,
 ) {
     BarSurface(scrolled, modifier) {
         Row(
-            column.fillMaxWidth().heightIn(min = Dimens.topBar).padding(start = start, end = 4.dp),
+            column.fillMaxWidth().heightIn(min = minHeight).padding(start = start, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) { content() }
     }

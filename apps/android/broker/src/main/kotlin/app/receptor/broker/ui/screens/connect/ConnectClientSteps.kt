@@ -1,10 +1,14 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.isRowStacked
+import app.receptor.uikit.page.SectionLabel
+import androidx.compose.ui.platform.LocalDensity
 import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
+import app.receptor.uikit.control.QuietLinks
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
@@ -136,7 +140,7 @@ private fun AddOnThisPhone(
 ) {
     DecisionPage(title, onUp = { nav.pop() }, actions = {
         OpenApp(steps.link, address, opened)
-        others()
+        QuietLinks(others)
     }) {
         waiting()
         Para(steps.finish)
@@ -205,8 +209,13 @@ private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address
         Numbered(i + 1, text)
         Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
     }
-    if (steps.beforeAddress.isEmpty()) AddressToCopy(address) else ConnectCopy(address, showAddressCheck = false)
-    (steps.afterAddress + steps.finish).forEachIndexed { i, text ->
+    if (steps.beforeAddress.isEmpty()) {
+        SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
+        AddressToCopy(address)
+    } else {
+        ConnectCopy(address, showAddressCheck = false)
+    }
+    (steps.afterAddress + steps.finishOnComputer).forEachIndexed { i, text ->
         Gap(Dimens.itemGap)
         Numbered(steps.beforeAddress.size + i + 1, text)
     }
@@ -242,7 +251,8 @@ internal fun ColumnScope.ConnectCopy(value: String, isCommand: Boolean = false, 
 }
 
 @Composable
-private fun AddressToCopy(address: String) {
+private fun ColumnScope.AddressToCopy(address: String) {
+    if (isRowStacked(LocalDensity.current.fontScale)) return ConnectCopy(address, showAddressCheck = false)
     val context = LocalContext.current
     val action = stringResource(R.string.connect_copy_address)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.unit), verticalAlignment = Alignment.CenterVertically) {

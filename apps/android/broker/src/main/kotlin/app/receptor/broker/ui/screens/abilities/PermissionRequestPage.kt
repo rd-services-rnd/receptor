@@ -111,6 +111,8 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
             chosen.isEmpty() -> Unit
             step == null -> Para(stringResource(R.string.abilities_request_turn_off, agent.connection.name), quiet = true, top = Dimens.itemGap)
             usage != null -> UsageDisclosure(usage, agent.connection.name)
+            step.kind == GrantKind.RUNTIME_PERMISSIONS && !actions.isBlocked(step) && findOnlyRead(asked, canChange) != null ->
+                Para(toAccessThenShare(agent.connection.name, asked, context::getStringWithArgs), top = Dimens.labelGap)
             else -> AndroidAccess(step, chosen, actions.isBlocked(step), agent.connection.name)
         }
         if (hasOtherAgents) Para(stringResource(R.string.abilities_request_other_agents), quiet = true, top = Dimens.itemGap)

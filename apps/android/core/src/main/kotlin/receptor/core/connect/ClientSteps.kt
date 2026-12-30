@@ -6,6 +6,7 @@ sealed interface ClientSteps {
         val afterAddress: List<String>,
         val finish: String,
         val link: AppLink,
+        val finishOnComputer: String = finish,
     ) : ClientSteps {
         val opensOnPhone: Boolean get() = link.parameter != null
     }

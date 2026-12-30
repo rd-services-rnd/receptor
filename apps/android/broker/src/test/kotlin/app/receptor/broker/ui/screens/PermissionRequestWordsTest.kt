@@ -3,6 +3,7 @@ package app.receptor.broker.ui.screens
 import app.receptor.broker.StringsXml
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.notify.toWantedText
+import app.receptor.broker.ui.screens.abilities.toAccessThenShare
 import app.receptor.broker.ui.screens.abilities.toAndroidAccessTitle
 import app.receptor.broker.ui.screens.abilities.toRequestTitle
 import app.receptor.broker.ui.screens.abilities.toShareTitle
@@ -30,6 +31,17 @@ class PermissionRequestWordsTest {
         assertEquals("Let Receptor see your screen time?", toAndroidAccessTitle(list(AbilityId.USAGE), canChange = false, getText))
         assertEquals("Let Receptor use Calls?", toAndroidAccessTitle(list(AbilityId.MESSAGES), canChange = false, getText))
         assertEquals("Let Receptor use Location and Health?", toAndroidAccessTitle(list(AbilityId.LOCATION, AbilityId.HEALTH), canChange = false, getText))
+    }
+
+    @Test fun `asking for Android's permission says that sharing is a second choice about one agent`() {
+        assertEquals(
+            "First, give Receptor access on this phone. Then choose whether to share your contacts and calendar with Claude.",
+            toAccessThenShare("Claude", list(AbilityId.CONTACTS), getText),
+        )
+        assertEquals(
+            "First, give Receptor access on this phone. Then choose whether to share your location with Claude.",
+            toAccessThenShare("Claude", list(AbilityId.LOCATION), getText),
+        )
     }
 
     @Test fun `sharing asks a different question from Android's permission`() {

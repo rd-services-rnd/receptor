@@ -39,6 +39,7 @@ import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
+import app.receptor.uikit.control.QuietLinks
 import app.receptor.uikit.drawing.Scene
 import app.receptor.uikit.drawing.SceneDrawing
 import app.receptor.uikit.drawing.hasRoomForRowDrawings
@@ -48,6 +49,7 @@ import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
+import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.WorkingRow
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
@@ -146,14 +148,14 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
     }
     AccessPage(
-        stringResource(if (isRefused) access.off else access.title), access.without, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
-        buttons = {
+        stringResource(if (isRefused) access.off else access.title), access.without, isShort = isHealthRefused, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
+        onAnother = if (isRefused) { { isChoosing = true } } else null,
+        button = {
             FilledButton(
                 stringResource(if (isRefused) access.open else access.agree),
                 { if (isHealthRefused) actions.openHealthSettings() else actions.request(step, isDisclosed = true) },
                 Modifier.fillMaxWidth(),
             )
-            if (isRefused) QuietButton(stringResource(R.string.setup_another_question), { isChoosing = true }, edge = QuietEdge.START)
         },
     ) {
         if (!isHealthRefused) {
@@ -184,13 +186,17 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
 
 @Composable
 private fun AccessPage(
-    title: String, @StringRes without: Int, onUp: () -> Unit, onConnectWithout: () -> Unit,
-    buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit,
+    title: String, @StringRes without: Int, isShort: Boolean, onUp: () -> Unit, onConnectWithout: () -> Unit, onAnother: (() -> Unit)?,
+    button: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
-    DecisionPage(title, onUp, actions = {
-        buttons()
-        QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
-    }, facts = content)
+    val actions: @Composable ColumnScope.() -> Unit = {
+        button()
+        QuietLinks {
+            onAnother?.let { QuietButton(stringResource(R.string.setup_another_question), it, edge = QuietEdge.START) }
+            QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
+        }
+    }
+    if (isShort) ShortPage(title, onUp, actions, content) else DecisionPage(title, onUp, actions, content)
 }
 
 @Composable

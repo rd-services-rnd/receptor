@@ -27,14 +27,15 @@ import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
+import app.receptor.uikit.control.QuietLinks
 import app.receptor.uikit.drawing.SceneDrawing
 import app.receptor.uikit.drawing.getDrawingHeight
 import app.receptor.uikit.page.BarAction
 import app.receptor.uikit.page.Card
-import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.PageMarks
 import app.receptor.uikit.page.Para
+import app.receptor.uikit.page.SpreadPage
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.ReceptorTheme
@@ -48,17 +49,19 @@ internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk
     val questions = remember(tick, resumed) { FirstQuestion.listOffered(Abilities.listAvailable(app)) }
     val pager = rememberPagerState(initialPage = questions.indexOf(app.prefs.firstQuestion).coerceAtLeast(0)) { questions.size }
     val shown = questions.getOrNull(pager.currentPage)
-    DecisionPage(
+    SpreadPage(
         stringResource(R.string.setup_question_title),
         bar = { isScrolled -> SetupTopBar(onUp, onSignIn?.let { BarAction(label = stringResource(R.string.setup_sign_in), onClick = it) }, isScrolled) },
         actions = {
             shown?.let { FilledButton(stringResource(R.string.setup_question_start), { onAsk(it) }, Modifier.fillMaxWidth()) }
-            HelpMeChoose(isMain = shown == null) { onAsk(FirstQuestion.HELP_ME_CHOOSE) }
-            QuietButton(stringResource(R.string.setup_see_everything), onSeeEverything, edge = QuietEdge.START)
+            QuietLinks {
+                HelpMeChoose(isMain = shown == null) { onAsk(FirstQuestion.HELP_ME_CHOOSE) }
+                QuietButton(stringResource(R.string.setup_see_everything), onSeeEverything, edge = QuietEdge.START)
+            }
         },
     ) {
         Para(stringResource(R.string.setup_question_lead))
-        if (shown == null) return@DecisionPage
+        if (shown == null) return@SpreadPage
         val scope = rememberCoroutineScope()
         var tallestPx by remember(questions, LocalDensity.current, LocalConfiguration.current) { mutableIntStateOf(0) }
         val tallest = with(LocalDensity.current) { tallestPx.toDp() }
@@ -86,7 +89,7 @@ private fun HelpMeChoose(isMain: Boolean, onClick: () -> Unit) {
 private fun QuestionCard(question: FirstQuestion, position: String, modifier: Modifier) {
     Card(
         modifier.semantics(mergeDescendants = true) { stateDescription = position },
-        picture = Scenes.findFor(question)?.let { scene -> { SceneDrawing(scene, Modifier.fillMaxWidth().height(getDrawingHeight())) } },
+        picture = Scenes.findFor(question)?.let { scene -> { SceneDrawing(scene, Modifier.fillMaxWidth().height(getDrawingHeight(Dimens.drawingHero))) } },
     ) {
         Text(question.title, style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Gap(Dimens.labelGap)
