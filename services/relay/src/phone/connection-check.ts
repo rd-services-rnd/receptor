@@ -1,5 +1,5 @@
 import type { Env } from "../env.ts";
-import type { GatewayReplyFrame } from "../gateway/gateway-frame.ts";
+import { buildConnectionReadyFrame, type GatewayReplyFrame } from "../gateway/gateway-frame.ts";
 import { setObject } from "../sets/set-object.ts";
 import { toTime } from "../shared/logic.ts";
 import { StorageKey } from "../storage/storage-key.ts";
@@ -30,12 +30,15 @@ export class ConnectionCheck {
   async accept(socket: WebSocket, frame: GatewayReplyFrame): Promise<boolean> {
     if (!this.listing.isAnsweredBy(socket, frame)) return false;
     const listing = this.listing.accept(frame);
-    if (listing !== null) await this.compareEachSet(listing);
+    if (listing !== null) await this.compareEachSet(socket, listing);
     return true;
   }
 
-  private compareEachSet(listing: PhoneListing): Promise<void> {
-    return this.updateEachSet((set, account, phoneId) => set.compareWithPhone(account, phoneId, listing));
+  private compareEachSet(socket: WebSocket, listing: PhoneListing): Promise<void> {
+    return this.updateEachSet(async (set, account, phoneId) => {
+      const readyRef = await set.compareWithPhone(account, phoneId, listing);
+      if (readyRef !== null) socket.send(buildConnectionReadyFrame(readyRef));
+    });
   }
 
   dropEnded(ref: string): Promise<void> {
