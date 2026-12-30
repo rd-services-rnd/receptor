@@ -82,10 +82,9 @@ internal fun NotOnAccount(actions: AgentPhonesActions, onAddAgent: () -> Unit) =
     }
 
 @Composable
-internal fun AddInAgents(actions: AgentPhonesActions, onReconnect: () -> Unit) =
+internal fun AddInAgents(actions: AgentPhonesActions) =
     ShortPage(stringResource(R.string.agent_phones_add_in_agents), actions.onUp, actions = {
         FilledButton(stringResource(R.string.agent_phones_open_agents), actions.onOpenAgents, Modifier.fillMaxWidth())
-        QuietButton(stringResource(R.string.agent_reconnect_title, actions.agentName), onReconnect, edge = QuietEdge.START)
     }) {
         Para(stringResource(R.string.agent_phones_add_in_agents_line, actions.agentName))
     }
@@ -104,7 +103,7 @@ internal fun MaybeSamePhone(agent: ConnectedAgent, phone: ConnectedPhone, ownNam
     ChoicePage(
         title, Scenes.samePhone, actions,
         PhoneChoice(stringResource(R.string.agent_phones_replace_old), stringResource(R.string.agent_phones_replace_old_line)) { actions.onAdd(agent, phone) },
-        PhoneChoice(stringResource(R.string.agent_phones_add_another), stringResource(R.string.agent_phones_keep_both)) { actions.onAdd(agent, null) },
+        findAddChoice(agent, actions, R.string.agent_phones_add_another, R.string.agent_phones_keep_both),
     ) {
         Text(stringResource(R.string.agent_phones_linked, phone.label, actions.agentName), style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Text(toLastSeen(LocalContext.current, phone), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
@@ -118,7 +117,7 @@ internal fun AnotherPhone(agent: ConnectedAgent, phone: ConnectedPhone, ownName:
     ChoicePage(
         if (isClear) stringResource(R.string.agent_phones_uses_yours, actions.agentName, phone.name) else stringResource(R.string.agent_phones_already_connected, actions.agentName),
         Scenes.twoPhones, actions,
-        PhoneChoice(stringResource(R.string.agent_phones_add), stringResource(R.string.agent_phones_keep_both)) { actions.onAdd(agent, null) },
+        findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_both),
         if (isClear) PhoneChoice(stringResource(R.string.agent_phones_replace_yours, phone.name), lastSeen) { actions.onAdd(agent, phone) }
         else PhoneChoice(stringResource(R.string.agent_phones_replace_old), "${phone.label} · $lastSeen") { actions.onAdd(agent, phone) },
     )
@@ -128,7 +127,7 @@ internal fun AnotherPhone(agent: ConnectedAgent, phone: ConnectedPhone, ownName:
 internal fun SeveralPhones(agent: ConnectedAgent, replacesFirst: Boolean, actions: AgentPhonesActions) {
     var isChoosing by rememberSaveable { mutableStateOf(false) }
     if (isChoosing) return WhichPhone(agent, actions) { isChoosing = false }
-    val add = PhoneChoice(stringResource(R.string.agent_phones_add), stringResource(R.string.agent_phones_keep_others)) { actions.onAdd(agent, null) }
+    val add = findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_others)
     val replace = PhoneChoice(stringResource(R.string.agent_phones_replace_one), stringResource(R.string.agent_phones_replace_one_line)) { isChoosing = true }
     ChoicePage(
         stringResource(R.string.agent_phones_uses_several, actions.agentName, agent.others.size), Scenes.twoPhones, actions,
@@ -150,8 +149,12 @@ internal fun WhichPhone(agent: ConnectedAgent, actions: AgentPhonesActions, onCa
 }
 
 @Composable
+private fun findAddChoice(agent: ConnectedAgent, actions: AgentPhonesActions, @StringRes title: Int, @StringRes line: Int): PhoneChoice? =
+    if (actions.progress.hasRoom) PhoneChoice(stringResource(title), stringResource(line)) { actions.onAdd(agent, null) } else null
+
+@Composable
 private fun ChoicePage(
-    title: String, scene: Scene, actions: AgentPhonesActions, first: PhoneChoice, second: PhoneChoice,
+    title: String, scene: Scene, actions: AgentPhonesActions, first: PhoneChoice?, second: PhoneChoice?,
     aboutPhone: (@Composable ColumnScope.() -> Unit)? = null,
 ) = DecisionPage(title, actions.onUp, actions = {}) {
     Progress(actions)
@@ -161,7 +164,7 @@ private fun ChoicePage(
         Card(picture = picture, content = aboutPhone)
         Gap(Dimens.inset)
     }
-    Choices(actions, listOf(first, second))
+    Choices(actions, listOfNotNull(first, second))
 }
 
 @Composable

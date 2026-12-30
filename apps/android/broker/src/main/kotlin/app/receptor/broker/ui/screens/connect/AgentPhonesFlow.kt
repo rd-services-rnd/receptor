@@ -60,7 +60,10 @@ internal fun OrAddPhone(
         onUp = onUp,
         onAdd = { agent, replaces -> phones.add(agent, PhoneAddition(client.agentName, replaces)) },
         onCheckAgain = checkAgain,
-        onOpenAgents = openAgents,
+        onOpenAgents = {
+            phones.forgetProblem()
+            openAgents()
+        },
     )
     when (step) {
         AddPhoneStep.AddAgent ->
@@ -69,7 +72,7 @@ internal fun OrAddPhone(
                 checkAgain()
             }
         AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { saysAdded = false }
-        AddPhoneStep.AddInAgents -> AddInAgents(actions, onReconnect)
+        AddPhoneStep.AddInAgents -> AddInAgents(actions)
         AddPhoneStep.Reconnect -> LaunchedEffect(Unit) { onReconnect() }
         is AddPhoneStep.Resume -> findConnection(app, client)?.let { resume(it) } ?: CheckFailed(actions)
         AddPhoneStep.CheckFailed -> CheckFailed(actions)

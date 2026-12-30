@@ -1,6 +1,8 @@
 package receptor.core.agents
 
 sealed interface AdditionProgress {
+    val hasRoom: Boolean get() = this != Failed(Problem.FULL)
+
     data object Idle : AdditionProgress
     data object Working : AdditionProgress
     data class Failed(val problem: Problem) : AdditionProgress

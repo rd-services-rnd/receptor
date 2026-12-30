@@ -29,7 +29,7 @@ internal fun listAgentPhonesPages(): List<GalleryPage> = listOf(
     GalleryPage("add-phone-check-failed") { CheckFailed(buildActions()) },
     GalleryPage("add-phone-choose-in-agents") { ChooseInAgents(buildActions()) },
     GalleryPage("add-phone-not-on-account") { NotOnAccount(buildActions()) {} },
-    GalleryPage("add-phone-in-agents") { AddInAgents(buildActions()) {} },
+    GalleryPage("add-phone-in-agents") { AddInAgents(buildActions()) },
     GalleryPage("add-phone-waiting") { WaitingForPhone(buildAgent(), buildActions()) },
     GalleryPage("add-phone-same") { MaybeSamePhone(buildAgent(pixel), pixel, pixel.name, buildActions()) },
     GalleryPage("add-phone-another") { AnotherPhone(buildAgent(pixel), pixel, iphone.name, buildActions()) },
