@@ -3807,7 +3807,7 @@
           },
           "days": {
             "type": "integer",
-            "description": "Use only when an iPhone's reply suggests it, with pedometer: total steps for each of this many recent complete days. Leave out seconds and rate.",
+            "description": "Use only when an iPhone's reply suggests it, with pedometer: total steps for each of this many recent complete days. iOS keeps only the last 7 days, so 7 usually gives 6 complete days. Leave out seconds and rate.",
             "minimum": 1,
             "maximum": 7
           }
