@@ -70,7 +70,7 @@ object Dimens {
     val itemPicture = 300.dp
     val pageMark = 8.dp
     val pageMarkCurrent = 24.dp
-    val drawingHero = 240.dp
+    val drawingHero = 296.dp
     val drawingTall = 168.dp
     val drawing = 144.dp
     val drawingShort = 88.dp

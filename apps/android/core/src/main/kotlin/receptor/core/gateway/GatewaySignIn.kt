@@ -7,6 +7,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import receptor.core.FailureRecorder
 import receptor.core.ReceptorJson
+import receptor.core.agents.AgentPhonesCalls
 import receptor.core.connection.HostedKind
 import receptor.core.remote.P256
 import receptor.core.wire.RuntimeHeartbeat
@@ -74,7 +75,7 @@ sealed interface GatewaySignIn {
         }
 
         fun buildSignInUrl(gatewayBase: String, started: Started): String =
-            "${gatewayBase.trimEnd('/')}$ENROL_PAGE_PATH?$CHALLENGE=${buildChallenge(started.verifier)}"
+            "${gatewayBase.trimEnd('/')}$ENROL_PAGE_PATH?$CHALLENGE=${buildChallenge(started.verifier)}&${AgentPhonesCalls.JOINS_AGENTS}=true"
 
         fun buildChallenge(verifier: String): String =
             Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
