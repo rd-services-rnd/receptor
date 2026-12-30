@@ -13,7 +13,7 @@ import { RelayRefusalStore } from "./relay-refusal-store.ts";
 import { APPROVAL_HEADER, APPROVAL_SOCKET } from "../approval/approval-reason.ts";
 import { SET_SOCKET, SET_VERSION, supportsSets } from "../sets/set-phone.ts";
 import { StorageKey } from "../storage/storage-key.ts";
-import { findStoredAuthTime, hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
+import { findStoredAuthTime, findStoredPhoneId, hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
 import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
@@ -108,13 +108,8 @@ export class PhoneDO extends DurableObject<Env> {
   private buildWakeEdges() {
     return {
       storage: this.ctx.storage, apns: this.apns, gateway: this.gateway, nowMs: this.nowMs,
-      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => this.findPhoneId(),
+      hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => findStoredPhoneId(this.ctx.storage),
     };
-  }
-
-  private async findPhoneId(): Promise<string | null> {
-    const id = await this.ctx.storage.get<unknown>(StorageKey.Id);
-    return typeof id === "string" && id !== "" ? id : null;
   }
 
   async isEnrolled(secret: string | undefined): Promise<boolean> {
@@ -131,7 +126,7 @@ export class PhoneDO extends DurableObject<Env> {
 
   async createLinkCode(secret: string): Promise<IssuedLinkCode | null> {
     const enrolled = await this.isEnrolled(secret);
-    const me = await this.findPhoneId();
+    const me = await findStoredPhoneId(this.ctx.storage);
     if (!enrolled || me === null) return null;
     return this.env.LINK_CODES.get(this.env.LINK_CODES.idFromName(LINK_CODES_NAME)).createCode(me);
   }
@@ -142,7 +137,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   private async unlinkOwner(owner: string | null): Promise<void> {
-    const me = await this.findPhoneId();
+    const me = await findStoredPhoneId(this.ctx.storage);
     if (owner !== null && me !== null) await this.getOwnerStub(owner).removePhone(me);
   }
 
@@ -295,7 +290,7 @@ export class PhoneDO extends DurableObject<Env> {
   }
 
   private async sendRoute(ws: WebSocket): Promise<void> {
-    const id = await this.findPhoneId();
+    const id = await findStoredPhoneId(this.ctx.storage);
     if (id === null || !isGatewayConfigured(this.env)) return;
     try {
       ws.send(buildRouteFrame(await buildRoutedValue(id, "", this.env.GATEWAY_ROUTE_KEY!)));
@@ -349,6 +344,11 @@ export class PhoneDO extends DurableObject<Env> {
     const forwarded = this.gateway.forwardReply(reply.frame, raw);
     if (forwarded.isFileLinkAnswered) await this.billing.recordFileLinkRequest();
     return this.billing.bill(forwarded.flushes);
+  }
+
+  async tellAppReady(): Promise<void> {
+    await this.askForConnections();
+    await this.wakeQueue.wakeSilently({ ...this.buildWakeEdges(), requestId: randomHex(REQUEST_ID_BYTES) });
   }
 
   async askForConnections(): Promise<void> {

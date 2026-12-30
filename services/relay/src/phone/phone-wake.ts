@@ -96,6 +96,14 @@ export class PhoneWakeQueue {
     if (typeof this.ctx.waitUntil === "function") this.ctx.waitUntil(task);
   }
 
+  async wakeSilently(params: WakeEdges & { requestId: string }): Promise<void> {
+    const { apns, storage, gateway, nowMs, requestId, hasPhoneSockets } = params;
+    if (hasPhoneSockets() || apns === null) return;
+    const phoneId = await params.findPhoneId();
+    if (phoneId === null) return;
+    this.dispatchInBackground({ storage, apns, gateway, phoneId, requestId, nowMs, kind: WakeKind.Background, stillWaiting: () => !hasPhoneSockets() });
+  }
+
   async sendAlert(params: WakeEdges & { requestId: string }): Promise<void> {
     if (params.hasPhoneSockets() || params.apns === null || !params.gateway.isAwaitingWake(params.requestId)) return;
     const phoneId = await params.findPhoneId();

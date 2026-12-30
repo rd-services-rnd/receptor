@@ -81,14 +81,14 @@ export async function exchangeSetGrant(env: Env, secret: string, origin: string,
   const generation = await sha256Hex(input.grant.key);
   const result = await set.rotate(hash, next, sealed ? { sealed, accessHash: await sha256Hex(access) } : null, generation);
   if (!result) return invalid();
-  if (field === "code") await askPhonesForConnections(env, (await set.roster())?.members ?? []);
+  if (field === "code") await tellPhonesAppReady(env, (await set.roster())?.members ?? []);
   const reply = result === true ? pair : replayKey && await openSeal(replayKey, context, result.sealed);
   if (!reply || typeof reply.access_token !== "string" || typeof reply.refresh_token !== "string") return invalid();
   const elapsedSeconds = result === true ? 0 : Math.ceil(result.ageMs / 1000);
   return buildJsonReply({ ...reply, token_type: "Bearer", expires_in: ACCESS_SECONDS - elapsedSeconds }, 200, NO_STORE);
 }
 
-async function askPhonesForConnections(env: Env, members: readonly { phoneId: string }[]): Promise<void> {
-  await Promise.all(members.map(({ phoneId }) => env.PHONE.get(env.PHONE.idFromName(phoneId)).askForConnections()
-    .catch(() => { console.warn("Phone not asked about a finished sign-in; it is asked when it next connects"); })));
+async function tellPhonesAppReady(env: Env, members: readonly { phoneId: string }[]): Promise<void> {
+  await Promise.all(members.map(({ phoneId }) => env.PHONE.get(env.PHONE.idFromName(phoneId)).tellAppReady()
+    .catch(() => { console.warn("Phone not told about a finished sign-in; it is told when it next connects"); })));
 }
