@@ -5,7 +5,6 @@ import UIKit
 struct SignInConnectedView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     let result: SignInResult
     var onDone: (() -> Void)?
     @State private var photoAccess: IosAccess?
@@ -34,6 +33,7 @@ struct SignInConnectedView: View {
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
             }
+            NoticesHint()
             ListActionsAtLargeText { actions }
         }
         .receptorList(startsWith: .card)
@@ -49,9 +49,8 @@ struct SignInConnectedView: View {
     @ViewBuilder
     private var actions: some View {
         if let link = result.app.buildAskLink(prompt: result.prompt) {
-            Button(link.title) { ask(link) }
+            AiAppLinkButton(link: link, identifier: ScreenIds.signInAsk, copying: result.prompt)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
-                .accessibilityIdentifier(ScreenIds.signInAsk)
             if let note = link.note {
                 Text(note)
                     .font(ReceptorType.second)
@@ -63,11 +62,6 @@ struct SignInConnectedView: View {
         Button("Done") { onDone?() ?? dismiss() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
-    }
-
-    private func ask(_ link: ConnectLink) {
-        UIPasteboard.general.string = result.prompt
-        openURL(link.url)
     }
 }
 

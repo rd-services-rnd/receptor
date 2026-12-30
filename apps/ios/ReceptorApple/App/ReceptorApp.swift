@@ -37,6 +37,10 @@ struct LaunchView: View {
             .environment(assembly.healthTrends)
             .environment(assembly.address)
             .environment(assembly.problems)
+            .environment(\.aiAppExit, AiAppExit {
+                await assembly.requestNotifier.askPermissionIfUndecided()
+                assembly.problems.checkSoon()
+            })
         case .failed:
             StartFailureView()
         case .waitingForFirstUnlock:
