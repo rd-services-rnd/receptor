@@ -182,7 +182,7 @@ private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address
 @Composable
 private fun ColumnScope.OpenApp(link: AppLink, address: String) {
     val context = LocalContext.current
-    FilledButton(link.label, { openUrl(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
+    FilledButton(link.label, { openInBrowser(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
     link.note?.let {
         Gap(Dimens.labelGap)
         Para(it, quiet = true)

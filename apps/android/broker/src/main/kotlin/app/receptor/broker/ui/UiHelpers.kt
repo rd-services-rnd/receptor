@@ -61,7 +61,17 @@ fun openBatteryDialog(context: Context, pkg: String = context.packageName) = ope
     Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
 )
 
-fun openUrl(context: Context, url: String) = openIntent(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+fun openUrl(context: Context, url: String) = openIntent(context, toPage(url))
+
+fun openInBrowser(context: Context, url: String) = openIntent(context, toBrowserPage(url), toPage(url))
+
+fun openBrowser(context: Context) = openIntent(context, browserIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+private fun toPage(url: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+
+internal fun toBrowserPage(url: String): Intent = toPage(url).apply { selector = browserIntent().selector }
+
+internal fun browserIntent(): Intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
 
 fun copy(context: Context, label: String, text: String, isSensitive: Boolean = false) {
     val clip = ClipData.newPlainText(label, text)

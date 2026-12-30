@@ -76,6 +76,7 @@ class CommandBoundaryInstrumentation : Instrumentation() {
             run.check("Event sequence") { check(EventSeqChecks.verify(app) == 5) }
             run.check("Event recording") { check(EventRecordingChecks.verify(app) == 4) }
             run.check("Permission intents") { check(PermissionIntentChecks.verify() == 3) }
+            run.check("Browser pages") { BrowserPageChecks.verify(app) }
             run.check("File links") { check(FileLinkChecks.verify(app) == 6) }
             run.check("Share claims") { check(ShareClaimChecks.verify(app) == 3) }
             run.check("Held links") { check(HeldLinkChecks.verify(app) == 5) }
