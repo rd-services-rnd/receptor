@@ -24,7 +24,7 @@ const answers = {
     ["content-type", "text/html; charset=utf-8"],
     ["referrer-policy", "same-origin"],
     ["x-content-type-options", "nosniff"],
-  ], expectedAuthPage("Sign in", `
+  ], expectedAuthPage("Sign in or sign up", `
 <div id="sign-in-status" class="status-row" role="status"><span class="spinner" aria-hidden="true"></span><span id="sign-in-status-text">Loading sign-in…</span></div>
 <div id="sign-in-load-failure" role="alert" hidden><p class="lead">Couldn't load sign-in.</p><div class="actions"><button id="sign-in-load-retry" class="btn primary" type="button">Try again</button></div></div>
 <div id="sign-in-failure" role="alert" hidden><p class="lead">Couldn't continue.</p><div class="actions"><button id="sign-in-retry" class="btn primary" type="button">Try again</button></div></div>
@@ -37,6 +37,7 @@ const answers = {
   const loadFailure = document.getElementById("sign-in-load-failure");
   const statusText = document.getElementById("sign-in-status-text");
   const mount = document.getElementById("sign-in");
+  const returnUrl = location.pathname + location.search;
   let isContinuing = false;
   const go = async () => {
     if (isContinuing) return;
@@ -65,13 +66,13 @@ const answers = {
     mount.hidden = true;
     try {
       if (!clerk) throw new Error("Sign-in unavailable");
-      await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+      await clerk.load({ signInUrl: returnUrl, ui: { ClerkUI: window.__internal_ClerkUICtor } });
       if (document.cookie.includes("__Host-receptor-signed-out")) {
         if (clerk.user) await clerk.signOut({ redirectUrl: location.href });
         document.cookie = "__Host-receptor-signed-out=; Path=/; Max-Age=0; Secure; SameSite=Lax";
       }
       if (clerk.user) return go();
-      clerk.mountSignIn(mount, { forceRedirectUrl: location.href, signUpForceRedirectUrl: location.href, appearance: {"variables":{"colorPrimary":"var(--ink)","colorPrimaryForeground":"var(--on-ink)","colorBackground":"var(--surface)","colorForeground":"var(--text)","colorMutedForeground":"var(--text2)","colorNeutral":"var(--text)","colorInput":"var(--bg)","colorInputForeground":"var(--text)","colorDanger":"var(--danger)","colorSuccess":"var(--ok)","colorWarning":"var(--ask)","fontFamily":"inherit"},"elements":{"rootBox":{"width":"100%"},"cardBox":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible","width":"100%","maxWidth":"100%","&.cl-signIn-start .cl-header":{"display":"none"}},"card":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible","margin":0,"padding":"10px 0 0"},"footer":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible"}}} });
+      clerk.mountSignIn(mount, { forceRedirectUrl: returnUrl, signUpForceRedirectUrl: returnUrl, appearance: {"variables":{"colorPrimary":"var(--ink)","colorPrimaryForeground":"var(--on-ink)","colorBackground":"var(--surface)","colorForeground":"var(--text)","colorMutedForeground":"var(--text2)","colorNeutral":"var(--text)","colorInput":"var(--bg)","colorInputForeground":"var(--text)","colorDanger":"var(--danger)","colorSuccess":"var(--ok)","colorWarning":"var(--ask)","fontFamily":"inherit"},"elements":{"rootBox":{"width":"100%"},"cardBox":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible","width":"100%","maxWidth":"100%","&.cl-signIn-start .cl-header":{"display":"none"}},"card":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible","margin":0,"padding":"10px 0 0"},"footer":{"border":"none","borderRadius":0,"boxShadow":"none","background":"none","overflow":"visible"}}} });
       clerk.addListener(({ user }) => { if (user) go(); });
       status.hidden = true;
       mount.hidden = false;
