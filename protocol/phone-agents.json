@@ -1,7 +1,7 @@
 {
   "list": {
     "call": { "method": "GET", "path": "/v1/phone/agents" },
-    "refusals": ["not_linked"],
+    "refusals": ["not_linked", "try_later"],
     "agentFields": ["id", "appName", "appHost", "state", "lastUsedAtMs", "phones"],
     "states": ["signed_in", "signed_out"],
     "phoneFields": ["device", "name", "lastSeenAtMs", "isThisPhone", "isSignedOut", "mayBeReplaced"],

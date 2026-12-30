@@ -15,7 +15,7 @@ const SETUPS = [
 ];
 const HOSTS = ["api.receptorrelay.com", "mcp.receptorrelay.com", "receptorrelay.com", "receptor.sh", "www.receptor.sh", "mcp.receptor.sh", "MCP.receptor.sh:443"];
 const PATHS = ["/", "/?x=1", "/pricing", "/terms", "/privacy", "/privacy/", "/v1/billing/webhook/paddle", "/v1/billing/webhook/stripe",
-  "/v1/billing/paddle", "/v1/version", "/v1/other", "/v1/enrol", "/v1/phone", "/v1/phone/link-code", "/activity", "/usage", "/signin?next=%2F", "/signin", "/link",
+  "/v1/billing/paddle", "/v1/version", "/v1/other", "/v1/enrol", "/v1/phone", "/v1/phone/link-code", "/v1/phone/agents", "/activity", "/usage", "/signin?next=%2F", "/signin", "/link",
   "/mcp", "/narrow", "/authorize", "/register", "/token", "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/favicon.ico"];
 const METHODS = ["GET", "HEAD", "POST", "PUT"];
 const PHONE_HOST = "0123456789ab.receptorrelay.com";
@@ -48,7 +48,7 @@ async function checkAnswers(): Promise<void> {
     for (const host of HOSTS) for (const path of PATHS) for (const method of METHODS) await check(method, host, path);
     for (const path of PHONE_PATHS) for (const method of METHODS) await check(method, PHONE_HOST, path, { "Content-Length": OVERSIZE_BYTES });
   }
-  assert.equal(cases, 3488);
+  assert.equal(cases, 3616);
 }
 
 async function withNoOutboundCalls(run: () => Promise<void>): Promise<string[]> {
