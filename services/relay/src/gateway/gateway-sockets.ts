@@ -90,7 +90,26 @@ export class GatewaySockets {
   }
 
   isAwaitingWake(id: string): boolean {
-    return this.ctx.getWebSockets(toRequestTag(id)).some((ws) => this.isAwaitingSocket(ws));
+    return this.findWaitingPushes(id) !== null;
+  }
+
+  findWaitingActivity(afterMs: number) {
+    for (const ws of this.ctx.getWebSockets(GATEWAY_AWAITING_WAKE_TAG)) {
+      const state = parseRequestState(ws.deserializeAttachment(), this.nowMs());
+      const start = state.wakePushes.liveactivity;
+      if (state.isEnded || !state.isAwaitingWake || !start || start.atMs <= afterMs) continue;
+      const id = this.findRequestId(ws);
+      if (id !== null) return { id, sentAtMs: start.atMs };
+    }
+    return null;
+  }
+
+  findWaitingPushes(id: string): CallWakePushes | null {
+    for (const ws of this.ctx.getWebSockets(toRequestTag(id))) {
+      const state = parseRequestState(ws.deserializeAttachment(), this.nowMs());
+      if (state.isAwaitingWake && !state.isEnded) return state.wakePushes;
+    }
+    return null;
   }
 
   notifyPhoneAwake(): void {

@@ -19,7 +19,11 @@ sequenceDiagram
   W->>AI: the reply, streamed as it arrives
 ```
 
-The phone always opens the connection, so nothing on the internet can reach it except through the relay. An Android phone keeps the [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) open. An iPhone can't stay connected in the background, so the relay wakes it with a silent push notification and waits for it to connect.
+The phone always opens the connection, so nothing on the internet can reach it except through the relay. An Android phone keeps the [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) open. An iPhone can't stay connected in the background, so the relay asks it to wake and waits up to 20 seconds for it to connect.
+
+An iPhone registers its notification token with `PUT /v1/phone/push-token` and can register a separate Live Activity start token with `PUT /v1/phone/activity-token`. Both use the phone bearer. Use `DELETE` on the same path to remove either token. Removing the phone clears both.
+
+With a start token, waiting calls share one Live Activity start. If the phone stays asleep the relay sends an alert after eight seconds. If Apple refuses the token, the relay drops it and tries a silent push. Other start failures bring the alert forward. After 20 starts in an hour, or for 15 minutes after Apple throttles starts, the relay uses the same path as phones without a start token: a silent push followed by an alert after six seconds. Alerts are limited to one an hour. File links only use silent pushes.
 
 An Android phone that isn't connected gets reported as offline straight away. The relay doesn't queue requests for later.
 

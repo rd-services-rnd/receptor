@@ -2,6 +2,7 @@ import { decodePkcs8Base64 } from "../shared/es256.ts";
 import { isJsonObject } from "../shared/logic.ts";
 import { type ApnsToken, isFreshApnsToken } from "./apns-token.ts";
 import {
+  WAKE_TIMEOUT_MS,
   APNS_PAYLOAD_FIELDS,
   ApnsEnvironment,
   parseApnsEnvironment,
@@ -96,6 +97,19 @@ export function parseApnsConfig(env: ApnsEnv): ApnsConfigState {
 }
 
 export function buildApnsPayload(wakeId: string, wakeKind: WakeKind, sentAtMs: number): Record<string, unknown> {
+  if (wakeKind === WakeKind.LiveActivity) {
+    const deadlineMs = sentAtMs + WAKE_TIMEOUT_MS;
+    return { aps: {
+      timestamp: Math.floor(sentAtMs / 1000),
+      event: "start",
+      "attributes-type": "WakeAttributes",
+      attributes: { wakeId, sentAtMs, deadlineMs },
+      "content-state": { phase: "connecting" },
+      alert: { title: "Receptor", body: "An AI app is connecting" },
+      "input-push-token": 1,
+      "stale-date": Math.floor(deadlineMs / 1000),
+    } };
+  }
   if (wakeKind === WakeKind.Background) {
     return {
       [APNS_PAYLOAD_FIELDS.aps]: { [APNS_PAYLOAD_FIELDS.contentAvailable]: 1 },
@@ -130,6 +144,7 @@ async function readApnsReason(response: Response): Promise<string | null> {
     const body: unknown = await response.json();
     if (!isJsonObject(body) || typeof body.reason !== "string") return null;
     const reason = body.reason.trim().slice(0, 128);
+    if (/[a-f0-9]{32}/i.test(reason)) return null;
     return reason.length > 0 ? reason : null;
   } catch {
     console.warn("APNs reply body unreadable");
@@ -160,6 +175,10 @@ export function createApnsSender(
         "apns-expiration": String(Math.floor(currentMs / 1000) + APNS_EXPIRATION_SECONDS),
         "content-type": "application/json",
       };
+      if (request.wakeKind === WakeKind.LiveActivity) {
+        headers["apns-topic"] = config.topic + ".push-type.liveactivity";
+        headers["apns-expiration"] = String(Math.floor((request.sentAtMs + WAKE_TIMEOUT_MS) / 1000));
+      }
       if (request.wakeKind === WakeKind.Alert) {
         headers["apns-collapse-id"] = `wake-${request.phoneId}`;
       }
@@ -177,7 +196,8 @@ export function createApnsSender(
       }
       if (response.status === 200) return { kind: "sent", uniqueId: findApnsUniqueId(response) };
       const reason = await readApnsReason(response);
-      if (response.status === 410 || (response.status === 400 && reason !== null && INVALID_TOKEN_REASONS.has(reason))) {
+      const wrongActivityTopic = request.wakeKind === WakeKind.LiveActivity && reason === "DeviceTokenNotForTopic";
+      if (response.status === 410 || (response.status === 400 && reason !== null && (INVALID_TOKEN_REASONS.has(reason) || wrongActivityTopic))) {
         return { kind: "invalid-token", status: response.status, reason };
       }
       console.warn(`APNs push failed: status=${response.status} reason=${reason ?? "unknown"}`);
