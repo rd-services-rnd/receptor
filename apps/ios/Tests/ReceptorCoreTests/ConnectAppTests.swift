@@ -79,10 +79,17 @@ import Testing
         #expect(ConnectApp.chatGpt.buildSteps() == ConnectSteps(
             beforeValue: [
                 "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
-                "Name it, then paste this address:"
+                "Name it Receptor, then paste this address:"
             ],
             afterValue: ["Choose OAuth and check the address before continuing.", "Choose Create as a plugin, then install it.", Self.matchNumber]
         ))
+    }
+
+    @Test func onlyChatGptOpensItsWebsiteBesideTheAddressAndNeverItsApp() throws {
+        let link = try #require(ConnectApp.chatGpt.siteLink)
+        #expect(link.title == "Open chatgpt.com")
+        #expect(link.url.absoluteString == "https://chatgpt.com/?no_universal_links=1")
+        #expect(ConnectApp.allCases.filter { $0.siteLink != nil } == [.chatGpt])
     }
 
     @Test func chatGptSaysWhichPlanAndWhoCanAddReceptorBeforeTheSteps() {

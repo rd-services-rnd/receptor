@@ -57,7 +57,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
             ConnectSteps(
                 beforeValue: [
                     "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
-                    "Name it, then paste this address:"
+                    "Name it Receptor, then paste this address:"
                 ],
                 afterValue: ["Choose OAuth and check the address before continuing.", "Choose Create as a plugin, then install it.", ConnectSteps.matchNumber]
             )
@@ -86,6 +86,10 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
 
     public func buildAddLink(address: String) -> ConnectLink? {
         self == .claude ? ClaudeConnectors.buildAddLink(address: address) : nil
+    }
+
+    public var siteLink: ConnectLink? {
+        self == .chatGpt ? ConnectLink(title: "Open chatgpt.com", address: "https://chatgpt.com/?no_universal_links=1") : nil
     }
 
     public var reconnectLink: ConnectLink? {
