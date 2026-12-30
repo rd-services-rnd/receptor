@@ -46,6 +46,7 @@ class PhoneAddingTest : GatewayLinkFixture() {
     private var startAnswer = Answer(200, buildTicket())
     private val finishAnswers = ArrayDeque<Answer>()
     private var isListedAsMember = false
+    private var listStatus = 200
 
     private fun buildTicket(expiresAtMs: Long = System.currentTimeMillis() + 300_000, resource: String = "$gatewayBase/mcp"): String {
         val query = listOf(
@@ -65,7 +66,7 @@ class PhoneAddingTest : GatewayLinkFixture() {
         routing {
             get("/v1/phone/agents") {
                 val device = if (isListedAsMember) """{"device":"pixel-2","name":"Pixel","lastSeenAtMs":1,"isThisPhone":true,"isSignedOut":false,"mayBeReplaced":false}""" else ""
-                call.note("list", Answer(200, """{"agents":[{"id":"${agent.id}","appName":"Claude","appHost":"claude.ai","state":"signed_in","lastUsedAtMs":null,"phones":[$device]}]}"""))
+                call.note("list", Answer(listStatus, """{"agents":[{"id":"${agent.id}","appName":"Claude","appHost":"claude.ai","state":"signed_in","lastUsedAtMs":null,"phones":[$device]}]}"""))
             }
             post("/v1/phone/agents/{id}/addition") { call.note("start", startAnswer) }
             post("/v1/phone/agents/{id}/addition/finish") { call.note("finish", finishAnswers.removeFirst()) }
@@ -131,6 +132,21 @@ class PhoneAddingTest : GatewayLinkFixture() {
         val failed = assertIs<Outcome.Failed>(add(adding))
         assertEquals(Problem.EXPIRED, failed.problem)
         assertFalse(SignInCollection.hasEverCollected(assertNotNull(failed.unfinished)))
+    }
+
+    @Test fun `an approval is kept while nobody can say whether the phone was added`() = relay { adding ->
+        listStatus = 502
+        finishAnswers += Answer(502, "")
+        val failed = assertIs<Outcome.Failed>(add(adding))
+        assertEquals(Problem.NOT_REACHED, failed.problem)
+        assertNull(failed.unfinished)
+    }
+
+    @Test fun `a repeated finish that says already added counts as added`() = relay { adding ->
+        isListedAsMember = true
+        finishAnswers += Answer(503, """{"error":"try_later"}""")
+        finishAnswers += Answer(409, """{"error":"already_added"}""")
+        assertIs<Outcome.Added>(add(adding))
     }
 
     @Test fun `a refused start asks the owner nothing`() = relay { adding ->

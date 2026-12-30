@@ -40,7 +40,12 @@ class PhoneAdding(
         val location = awaitApproval(pendingId, ticket.base) ?: return Outcome.Declined
         val finished = finish(agent, ticket, location)
         val approved = auth.findApproved(pendingId)
-        return if (finished is AgentPhonesReply.Answered || isAdded(agent)) Outcome.Added(approved) else Outcome.Failed(Problem.find(finished), approved)
+        if (finished is AgentPhonesReply.Answered) return Outcome.Added(approved)
+        return when (checkIsAdded(agent)) {
+            true -> Outcome.Added(approved)
+            false -> Outcome.Failed(Problem.find(finished), unfinished = approved)
+            null -> Outcome.Failed(Problem.NOT_REACHED)
+        }
     }
 
     private suspend fun awaitApproval(pendingId: String, issuer: String): String? {
@@ -59,6 +64,6 @@ class PhoneAdding(
         }
     }
 
-    private suspend fun isAdded(agent: ConnectedAgent): Boolean =
-        (client.list() as? AgentPhonesReply.Answered)?.value.orEmpty().any { it.id == agent.id && it.hasThisPhone }
+    private suspend fun checkIsAdded(agent: ConnectedAgent): Boolean? =
+        (client.list() as? AgentPhonesReply.Answered)?.value?.any { it.id == agent.id && it.hasThisPhone }
 }
