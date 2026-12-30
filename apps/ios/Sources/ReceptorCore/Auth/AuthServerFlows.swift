@@ -68,7 +68,7 @@ extension AuthServer {
             guard source == .gateway, input.state == approval.id, approval.isCurrent else {
                 return Self.pageError(Self.incompleteLink)
             }
-        } else if !pairing.isOpen() {
+        } else if source != .ownPhone, !pairing.isOpen() {
             return Self.pageError(Self.pairingClosed)
         }
         guard let reference = input.client else {
@@ -146,7 +146,8 @@ extension AuthServer {
                 issuer: issuer,
                 path: SignInPath.build(source: source),
                 phoneName: approval?.name,
-                expiresAtMs: approval.map { nowMs + $0.ttlMs }
+                expiresAtMs: approval.map { nowMs + $0.ttlMs },
+                isStartedHere: source == .ownPhone
             )
             let pending = PendingSignIn(
                 info: info,

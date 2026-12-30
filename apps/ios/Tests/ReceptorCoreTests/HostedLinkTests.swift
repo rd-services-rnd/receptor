@@ -249,7 +249,7 @@ struct HostedLinkTests {
         let ws2 = FakeWebSocketPort { _, _ in FakeWebSocketSession() }
         let link2 = makeLink(store: store2, http: http2, webSocket: ws2, failures: failures)
         await link2.start()
-        await link2.waitForState { $0 == .failed(message: HostedEnrolmentReply.signInAgainText) }
+        await link2.waitForState { $0 == .failed(message: HostedEnrolmentReply.signInAgainText, isSignInRefused: true) }
         #expect(failures.items == ["Hosted enrolment sign-in refused"])
         #expect(await ws2.connects.isEmpty)
         await link2.stop()

@@ -1,6 +1,7 @@
 import Foundation
 import ReceptorCore
 import ReceptorProtocol
+import UIKit
 
 @MainActor
 final class AppAssembly {
@@ -13,6 +14,7 @@ final class AppAssembly {
     var photoSearchBackground: PhotoSearchBackgroundWork { photoSearch.background }
     let model: OwnerModel
     let sharedFiles: SharedFilesModel
+    let permissionRequests: PermissionRequestsModel
     let activityItems: ActivityItemsModel
     let healthTrends: HealthTrends
     let consent: SharingConsent
@@ -22,7 +24,9 @@ final class AppAssembly {
     let listener: LocalHttpListener?
     let requestNotifier: RequestNotifier
     let wake: PushWake
+    let wakeCards: WakeCards
     let address: AddressModel
+    let addPhone: AddPhoneModel
     let problems: OwnerProblems
     let openAccess: OpenAccessRound
 
@@ -80,23 +84,40 @@ final class AppAssembly {
         model.authority = authority
         model.refreshAgents()
         model.pairing = pairing
+        model.setupStore = VersionedFileStore(folder: folder, name: .setupProgress, unreadableName: .setupProgressUnreadable)
         let shortcuts = ShortcutListStore(folder: folder)
         let enrolments = KeychainEnrolmentStore(folder: folder)
         let endpoint = RelayEndpoint.find(folder: folder)
         let requestNotifier = RequestNotifier()
         requestNotifier.register()
         self.requestNotifier = requestNotifier
+        let isInFront: @MainActor () -> Bool = { UIApplication.shared.applicationState == .active }
+        model.onAgentReady = { id, name in
+            guard !isInFront() else { return }
+            Task { await requestNotifier.post(ConnectedNotice.build(agentId: id, agentName: name)) }
+        }
+        let requestNotices = RequestNoticeWatch(
+            post: { await requestNotifier.post($0) },
+            removeAll: { requestNotifier.removeNotices(threadId: RequestNotice.threadId) },
+            isInFront: isInFront,
+            findShownAskId: { model.shownAskId }
+        )
+        requestNotices.watchLeaving()
+        requestNotices.handleAskChange(nil)
+        model.onAskChange = { requestNotices.handleAskChange($0) }
         let sharedFiles = SharedFilesModel(
             shared: fileSharing.shared,
             owner: model,
             ids: ids,
-            removeNotice: { requestNotifier.removeFileRequestNotice(id: $0) }
+            removeNotice: { requestNotifier.removeNotice(id: $0) }
         )
         let problems = OwnerProblems.build(folder: folder, audit: audit, clock: clock)
         self.problems = problems
         requestNotifier.onProblemTap = { problems.openHome() }
         requestNotifier.onFileRequestTap = { id in sharedFiles.shownRequestId = id }
         self.sharedFiles = sharedFiles
+        let permissions = PermissionRequestAssembly.build(folder: folder, owner: model, ids: ids, notifier: requestNotifier)
+        permissionRequests = permissions.model
         activityItems = ActivityItemsModel(
             references: fileSharing.references,
             links: fileSharing.links,
@@ -139,12 +160,13 @@ final class AppAssembly {
             audit: audit,
             references: fileSharing.references,
             clock: clock,
-            providers: providers + ownerProviders + fileProviders,
+            providers: providers + ownerProviders + fileProviders + [permissions.provider],
             changes: CapabilityProviders.buildChangeProvider(healthOwners: healthOwners),
             model: model,
             asker: asker,
             readMarks: readMarks,
-            deviceNoun: DeviceWord.noun
+            deviceNoun: DeviceWord.noun,
+            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
         )
         let viewer = AppFileViewer(
             roots: fileSharing.roots,
@@ -152,7 +174,8 @@ final class AppAssembly {
             audit: audit,
             references: fileSharing.references,
             clock: clock,
-            asker: asker
+            asker: asker,
+            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
         )
         let host = ReceptorOnlyToolHost(
             commandRunner: runner,
@@ -166,7 +189,11 @@ final class AppAssembly {
             host: UseRecordingHost(
                 host: HealthSweepingHost(host: host, sweep: healthSweep),
                 isPaused: { ownerStore.find().isPaused(connectionId: $0) },
-                recordUse: { authority.recordCallUse(connectionId: $0) }
+                recordUse: { connectionId in
+                    authority.recordCallUse(connectionId: connectionId)
+                    Task { @MainActor in requestNotifier.removeNotice(id: connectionId) }
+                    Self.showUseOnCard(ability: nil, connectionId: connectionId)
+                }
             ),
             serverName: Self.serverName,
             serverVersion: AppVersion.find(),
@@ -179,7 +206,7 @@ final class AppAssembly {
         let router = PhoneHttpRouter(
             mcp: mcp,
             authority: authority,
-            readHealth: { ["ok": .bool(true)] },
+            readHealth: { authority.buildHealth(isStoreWhole: oauthStore.isWhole) },
             metadata: Self.buildClientMetadataFetch(),
             recordInputFailure: AppLog.failureRecorder,
             recordFailure: AppLog.failureRecorder
@@ -220,13 +247,18 @@ final class AppAssembly {
         )
         wake.watchForeground()
         wake.watchNetwork()
+        let wakeCards = WakeCards(wake: wake, isPaused: { model.state.pause.isPaused })
+        wakeCards.watchForeground()
+        self.wakeCards = wakeCards
         let cleanup = AgentCleanup(
             sessions: sessions,
             healthOwners: healthOwners,
             agentLinks: agentLinks,
             references: fileSharing.references,
             downloads: fileSharing.downloads,
-            sharedFiles: sharedFiles
+            sharedFiles: sharedFiles,
+            permissionRequests: permissions.model,
+            removeNotice: { requestNotifier.removeNotice(id: $0) }
         )
         cleanup.watchConnections(of: model)
         let healthTrends = HealthTrends(
@@ -249,6 +281,9 @@ final class AppAssembly {
             Task { await link.sendConnectionEnded(ref) }
         }
         model.onPauseChange = { isPaused in
+            if isPaused {
+                Task { await wakeCards.clear() }
+            }
             Task { await wake.handleOwnerPause(isPaused: isPaused) }
         }
         model.onAskStart = { requestId in
@@ -263,8 +298,18 @@ final class AppAssembly {
             ids: ids,
             clock: clock
         )
+        requestNotifier.onConnectedTap = { [address] id in
+            address.returnRoute = model.findWaitingQuestion(id).map(HomeRoute.firstQuestion)
+        }
+        addPhone = AddPhoneModel(
+            owner: model, router: router, base: endpoint.gatewayBase,
+            findAgents: { await wake.findCurrentAddress()?.link }
+        )
+        if model.setupProgress.isStarted {
+            address.returnToConnect(model.setupProgress.app)
+        }
         problems.watch(model: model, address: address)
-        openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, address: address)
+        openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, permissionRequests: permissions.model, address: address)
         Self.current = self
     }
 

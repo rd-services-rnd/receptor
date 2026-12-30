@@ -38,8 +38,8 @@ enum ModeOption: CaseIterable, Identifiable {
         }
         return switch self {
         case .readOnly: buildLine(canAskToChange: false)
-        case .careful: "Asks before each change, once you allow changes."
-        case .askMeFirst: "Asks before each read, and each change once you allow changes."
+        case .careful: "Asks before each change you allow."
+        case .askMeFirst: "Asks before each read, and each change you allow."
         }
     }
 

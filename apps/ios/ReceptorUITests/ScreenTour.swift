@@ -11,14 +11,11 @@ struct ScreenTour {
     static let homeTab = "Home"
     static let abilitiesTab = "Abilities"
     static let activityTab = "Activity"
-    static let calendarKey = "calendar"
-    static let calendarLabel = "Calendar"
     static let contactsKey = "contacts"
     static let healthKey = "health"
-    static let healthLabel = "Apple Health"
-    static let shortcutsKey = "shortcuts"
-    static let shortcutsLabel = "Shortcuts"
     static let offValue = "0"
+
+    static let springboard = XCUIApplication(bundleIdentifier: HomeScreenWidget.springboardId)
 
     let app: XCUIApplication
     let test: XCTestCase
@@ -27,10 +24,6 @@ struct ScreenTour {
         let app = XCUIApplication()
         app.launchArguments += languageArguments
         app.launch()
-        let consent = app.buttons["consent.continue"]
-        if consent.waitForExistence(timeout: 2) {
-            consent.tap()
-        }
         return ScreenTour(app: app, test: test)
     }
 
@@ -74,9 +67,27 @@ struct ScreenTour {
         test.add(attachment)
     }
 
-    func skipWelcome() {
+    func openWelcome() {
+        if !element(ScreenIds.welcome).waitForExistence(timeout: Self.timeoutSeconds) {
+            leaveConnect()
+            tap(ScreenIds.homePickQuestion)
+        }
         requireShown(ScreenIds.welcome)
-        tap(ScreenIds.welcomeFinishLater)
+    }
+
+    func leaveConnect() {
+        requireShown(ScreenIds.connect)
+        if element(ScreenIds.connectBack).exists {
+            tap(ScreenIds.connectBack)
+        }
+        requireShown(ScreenIds.connectApp("claude"))
+        goBack()
         requireShown(ScreenIds.home)
+    }
+
+    func skipWelcome() {
+        openWelcome()
+        tap(ScreenIds.welcomeHelpMeChoose)
+        leaveConnect()
     }
 }

@@ -118,7 +118,7 @@ struct OwnerModelAskTests {
         #expect(model.activity.contains { $0.action == OwnerAuditAction.remoteDisconnectAll.key })
     }
 
-    private static func buildModel(folder: StorageFolder, biometric: CountingBiometric) -> OwnerModel {
+    static func buildModel(folder: StorageFolder, biometric: CountingBiometric) -> OwnerModel {
         let clock = FixedClock(nowValueMs: nowMs)
         return OwnerModel(
             ownerStore: FileOwnerStore(folder: folder),

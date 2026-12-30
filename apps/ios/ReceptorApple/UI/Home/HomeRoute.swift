@@ -7,6 +7,8 @@ enum HomeRoute: Hashable {
     case ability(IosAbility)
     case reconnect(String)
     case connect
+    case signIn
+    case firstQuestion(SignInResult)
     case settings
     case address
     case health

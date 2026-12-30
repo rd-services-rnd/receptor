@@ -83,7 +83,8 @@ struct PhoneHttpHarness {
     init(
         health: [String: JsonValue] = ["connections": .array([])],
         metadata: ClientMetadataFetch = noMetadata,
-        isPairingOpen: Bool = true
+        isPairingOpen: Bool = true,
+        pollWaitMs: Int64 = 0
     ) {
         let state = self.state
         let window = PairingWindow(clock: PhoneHttpTestClock(state: state))
@@ -99,7 +100,7 @@ struct PhoneHttpHarness {
             ids: SystemIds.shared,
             recordInputFailure: { state.addFailure($0) },
             pairing: window,
-            pollWaitMs: 0
+            pollWaitMs: pollWaitMs
         )
         let host = ReceptorOnlyToolHost(
             commandRunner: PhoneHttpTestRunner(state: state),

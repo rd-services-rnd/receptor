@@ -7,14 +7,15 @@ struct ScreenHeading: View {
         Text(title)
             .font(ReceptorType.screenTitle)
             .foregroundStyle(ReceptorPalette.text)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
 extension View {
-    func titledByHeading(_ title: String) -> some View {
+    func titledByHeading(_ title: String, isTitleShown: Bool = false) -> some View {
         navigationTitle(title)
             .toolbarTitleDisplayMode(.inline)
-            .toolbar(removing: .title)
+            .toolbar(removing: isTitleShown ? nil : .title)
     }
 }

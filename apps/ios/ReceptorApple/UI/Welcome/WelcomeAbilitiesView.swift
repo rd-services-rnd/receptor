@@ -2,54 +2,41 @@ import ReceptorCore
 import SwiftUI
 
 struct WelcomeAbilitiesView: View {
-    private let title = "Choose what to share"
+    private let title = "What your AI app can do"
     @Environment(OwnerModel.self) private var model
-    @Binding var choices: WelcomeChoices
-    let onReview: () -> Void
-    let onSkip: () -> Void
+    let onSetUp: () -> Void
 
     var body: some View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     ScreenHeading(title: title)
-                    Text("Nothing is shared until you choose.")
+                    Text("You choose what to turn on.")
                         .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
+                        .foregroundStyle(ReceptorPalette.text2)
                 }
                 .bareRow()
             }
             ForEach(AbilityGroup.listOffered(isOnDevice: model.isOnDevice)) { group in
                 Section {
                     ForEach(group.abilities.filter(model.isOnDevice), id: \.self) { ability in
-                        ToggleRow(isOn: .member(ability, of: $choices.abilities)) {
-                            IconRow(symbolName: ability.symbolName, title: ability.label)
-                        }
-                        .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
+                        IconRow(symbolName: ability.symbolName, title: ability.label, detail: "“\(ability.examplePrompt)”")
                     }
                 } header: {
                     SectionTitle(title: group.title)
                 }
             }
-            ListActionsAtLargeText { actions }
+            ListActionsAtLargeText { setUp }
         }
         .receptorList(startsWith: .bareRow)
         .titledByHeading(title)
-        .toolbarBackground(ReceptorPalette.bg, for: .navigationBar)
-        .toolbarBackgroundVisibility(.visible, for: .navigationBar)
-        .moreBelow()
-        .actionsAtStandardText(page: .list) { actions }
+        .listActionsAtStandardText { setUp }
         .screenId(ScreenIds.welcomeAbilities)
     }
 
-    @ViewBuilder
-    private var actions: some View {
-        Button("Review", action: onReview)
+    private var setUp: some View {
+        Button("Set up Receptor", action: onSetUp)
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
-            .disabled(choices.abilities.isEmpty)
-            .accessibilityIdentifier(ScreenIds.welcomeReview)
-        Button("Skip for now", action: onSkip)
-            .buttonStyle(QuietButtonStyle())
-            .accessibilityIdentifier(ScreenIds.welcomeSkip)
+            .accessibilityIdentifier(ScreenIds.welcomeSetUp)
     }
 }

@@ -6,6 +6,9 @@ struct ApprovedSignIn: Equatable {
     let grant: String
     let app: ConnectApp?
     let approvedAtMs: Int64
+    var question: SetupQuestion?
+    var isStartedHere = false
+    var isQuestionWaiting = true
 
     func isComplete(_ connection: Connection?) -> Bool {
         connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil
@@ -42,9 +45,22 @@ extension OwnerModel {
         return FinishedSignIn(id: approval.pendingId, clientName: agent.clientName, pairedApp: approval.app)
     }
 
+    func forgetUnusedAddition() {
+        guard let approval = approvedSignIn, approval.isStartedHere,
+              let connection = oauthStore.findConnection(id: approval.connectionId), connection.grant == approval.grant else { return }
+        authority?.revoke(connectionId: connection.id)
+        approvedSignIn = nil
+        refresh()
+    }
+
     func isUnfinished(for app: ConnectApp) -> Bool {
         guard let approval = approvedSignIn else { return false }
         return approval.app == app && unfinishedSignIn == approval.pendingId
+    }
+
+    func isFinishing(for app: ConnectApp) -> Bool {
+        guard let approval = approvedSignIn else { return false }
+        return approval.app == app && ![redeemedSignIn, unfinishedSignIn].contains(approval.pendingId)
     }
 
     private func findCompletion(of approval: ApprovedSignIn) -> SignInCompletion {

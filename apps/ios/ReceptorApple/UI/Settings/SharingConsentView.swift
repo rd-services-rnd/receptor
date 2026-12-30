@@ -13,7 +13,7 @@ struct SharingConsentView: View {
                 Text(Self.title)
                     .font(ReceptorType.screenTitle)
                     .accessibilityAddTraits(.isHeader)
-                Text("Allow the AI services you connect to receive the data you share?")
+                Text("Allow the AI apps you connect to receive the data you share?")
                     .font(ReceptorType.body)
                 PageActionsAtLargeText { actions }
             }
@@ -33,7 +33,7 @@ struct SharingConsentView: View {
     @ViewBuilder
     private var actions: some View {
         if consent.saveFailed {
-            Text(FirstRunConsentCopy.saveFailure)
+            Text(SharingConsentCopy.saveFailure)
         }
         Button("Allow") { choose(.allow) }
             .buttonStyle(CapsuleButtonStyle(kind: .ink))

@@ -5,6 +5,7 @@ public struct SignInSource: Sendable, Equatable, Hashable {
     private static let maxAddressLength = 64
 
     public static let gateway = SignInSource(value: "gateway")
+    static let ownPhone = SignInSource(value: "own-phone")
     public static let unreported = SignInSource(value: "unreported")
 
     public let value: String
@@ -96,7 +97,7 @@ public enum SignInPath: Codable, Sendable, Equatable, Hashable {
     }
 
     public static func build(source: SignInSource) -> SignInPath {
-        if source == .gateway {
+        if source == .gateway || source == .ownPhone {
             return .receptorAddress
         }
         guard let peer = source.findPeer() else {
@@ -169,8 +170,8 @@ public enum SignInOutcome: String, CaseIterable, Sendable, Equatable, Hashable {
 }
 
 public enum SignInTitle {
-    public static func build(clientName: String) -> String {
-        "Connect \(clientName) to this phone?"
+    public static func build(clientName: String, deviceNoun: String) -> String {
+        "Connect \(clientName) to this \(deviceNoun)?"
     }
 }
 

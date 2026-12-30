@@ -8,13 +8,18 @@ final class FakeMotionSource: MotionSource, @unchecked Sendable {
     private(set) var askedDurationMs: Int64?
     private(set) var askedRate: SensorRate?
 
-    init(access: FakeAccess = FakeAccess(.granted)) {
+    let steps: [String: Int]
+
+    init(access: FakeAccess = FakeAccess(.granted), steps: [String: Int] = [:]) {
         self.access = access
+        self.steps = steps
     }
 
     func findAccess() -> IosAccess { access.find() }
     func askAccess() async -> IosAccess { access.ask() }
     func isAvailable(_ type: SensorType) -> Bool { type != .magnetometer }
+
+    func countSteps(_ day: StepDay) async -> Int? { steps[day.date] }
 
     func read(_ type: SensorType, durationMs: Int64, rate: SensorRate) async -> [SensorSample] {
         askedRate = rate
@@ -101,6 +106,42 @@ struct MotionProviderTests {
         #expect(pedometer.exitCode == .unavailable)
         #expect(pedometer.output.hasPrefix("receptor: unavailable: iOS hasn't given Receptor access to Motion and fitness."))
         #expect(accelerometer.exitCode == .ok)
+    }
+
+    @Test func pastDaysLeaveOutTodayThePartOfADayIosKeptAndDaysWithNoCount() async throws {
+        let source = FakeMotionSource(steps: [
+            "2025-12-07": 4_000, "2025-12-08": 12_000, "2025-12-09": 9_000, "2025-12-10": 0, "2025-12-12": 10_500, "2025-12-14": 300,
+        ])
+        let provider = MotionProvider(source: source, environment: CapabilityFixture.buildEnvironment())
+
+        let outcome = try await CapabilityFixture.run(provider, "sensor read pedometer --days 7")
+
+        #expect(outcome == .ok(
+            "date\tsteps\n2025-12-08\t12000\n2025-12-09\t9000\n2025-12-12\t10500\n\(StepDays.sourceNote)\n"
+        ))
+    }
+
+    @Test func tooFewDaysSaysSo() async throws {
+        let provider = MotionProvider(
+            source: FakeMotionSource(steps: ["2025-12-12": 8_000, "2025-12-13": 9_000]), environment: CapabilityFixture.buildEnvironment()
+        )
+        let two = try await CapabilityFixture.run(provider, "sensor read pedometer --days 7")
+        let none = try await CapabilityFixture.run(
+            MotionProvider(source: FakeMotionSource(), environment: CapabilityFixture.buildEnvironment()), "sensor read pedometer --days 7"
+        )
+
+        #expect(two.output.hasSuffix(StepDays.listNotes(counted: 2).joined(separator: "\n") + "\n"))
+        #expect(none.output.hasPrefix(StepDays.emptyText))
+    }
+
+    @Test(arguments: [
+        "sensor read gyroscope --days 3", "sensor read pedometer --days 8", "sensor read pedometer --days 0",
+        "sensor read pedometer --days 3 --duration 5s", "sensor read pedometer --days 3 --rate ui",
+    ])
+    func daysTakesOneToSevenAndOnlyThePedometer(line: String) async throws {
+        let provider = MotionProvider(source: FakeMotionSource(), environment: CapabilityFixture.buildEnvironment())
+
+        #expect(try await CapabilityFixture.run(provider, line).exitCode == .usage)
     }
 
     @Test func tooLongADurationIsAUsageError() async throws {

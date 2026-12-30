@@ -34,7 +34,7 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
     }
 
     public enum Wake: String, CaseIterable, Codable, Sendable {
-        case pushReceived = "push_received", connected, backgroundTimeEnded = "background_time_ended"
+        case pushReceived = "push_received", connected, notConnected = "not_connected", backgroundTimeEnded = "background_time_ended"
     }
 
     public struct RequestId: Codable, Sendable, Equatable {
@@ -70,9 +70,9 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
         case requestCancelled(requestId: RequestId?, afterMs: Int64)
         case workChanged(requestId: RequestId?, work: Work)
         case signInRenewal(renewal: Renewal)
-        case backgroundTask(state: BackgroundTaskState)
+        case backgroundTask(state: BackgroundTaskState, remainingMs: Int64? = nil)
         case replyConfirmation(requestId: RequestId?, confirmed: Bool, afterMs: Int64)
-        case wakeChanged(wake: Wake, afterMs: Int64, push: PushReceipt? = nil)
+        case wakeChanged(wake: Wake, afterMs: Int64, tries: Int? = nil, push: PushReceipt? = nil)
     }
 
     private enum Name: String, Codable {
@@ -93,7 +93,7 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
 
     private enum Field: CodingKey {
         case event, atMs, lastStop, clockSkewMs, reason, closeCode, lastedMs, network, isWorking
-        case requestId, route, afterMs, durationMs, outcome, work, renewal, wake, state, confirmed
+        case requestId, route, afterMs, durationMs, outcome, work, renewal, wake, state, remainingMs, confirmed, tries
     }
 
     public let atMs: Int64
@@ -158,7 +158,10 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
                 renewal: try fields.decode(Renewal.self, forKey: .renewal)
             )
         case .backgroundTask:
-            event = .backgroundTask(state: try fields.decode(BackgroundTaskState.self, forKey: .state))
+            event = .backgroundTask(
+                state: try fields.decode(BackgroundTaskState.self, forKey: .state),
+                remainingMs: try fields.decodeIfPresent(Int64.self, forKey: .remainingMs)
+            )
         case .replyConfirmation:
             event = .replyConfirmation(
                 requestId: try fields.decode(RequestId?.self, forKey: .requestId),
@@ -171,6 +174,7 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
             event = .wakeChanged(
                 wake: wake,
                 afterMs: try fields.decode(Int64.self, forKey: .afterMs),
+                tries: try fields.decodeIfPresent(Int.self, forKey: .tries),
                 push: push?.isEmpty == true ? nil : push
             )
         }
@@ -223,18 +227,20 @@ public struct ConnectionEvent: Codable, Sendable, Equatable {
         case let .signInRenewal(renewal):
             try fields.encode(Name.signInRenewal, forKey: .event)
             try fields.encode(renewal, forKey: .renewal)
-        case let .backgroundTask(state):
+        case let .backgroundTask(state, remainingMs):
             try fields.encode(Name.backgroundTask, forKey: .event)
             try fields.encode(state, forKey: .state)
+            try fields.encodeIfPresent(remainingMs, forKey: .remainingMs)
         case let .replyConfirmation(requestId, confirmed, afterMs):
             try fields.encode(Name.replyConfirmation, forKey: .event)
             try fields.encode(requestId, forKey: .requestId)
             try fields.encode(confirmed, forKey: .confirmed)
             try fields.encode(afterMs, forKey: .afterMs)
-        case let .wakeChanged(wake, afterMs, push):
+        case let .wakeChanged(wake, afterMs, tries, push):
             try fields.encode(Name.wakeChanged, forKey: .event)
             try fields.encode(wake, forKey: .wake)
             if includeWakeDelay { try fields.encode(afterMs, forKey: .afterMs) }
+            try fields.encodeIfPresent(tries, forKey: .tries)
             try push?.encode(to: encoder)
         }
     }

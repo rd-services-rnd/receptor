@@ -4,6 +4,7 @@ import CryptoKit
 import Crypto
 #endif
 import Foundation
+import ReceptorProtocol
 
 public enum GatewaySignInError: Error, Equatable, Sendable {
     case invalidVerifier
@@ -123,7 +124,7 @@ public enum GatewaySignIn: Equatable, Sendable {
         while base.hasSuffix("/") {
             base.removeLast()
         }
-        return "\(base)\(enrolPagePath)?\(challengeKey)=\(buildChallenge(verifier: started.verifier))"
+        return "\(base)\(enrolPagePath)?\(challengeKey)=\(buildChallenge(verifier: started.verifier))&\(PhoneAgentsConstants.joinsAgentsField)=true"
     }
 
     public static func isAppAddress(_ address: String?) -> Bool {

@@ -5,9 +5,21 @@ extension Connection {
         guard path == .receptorAddress else { return nil }
         return try? ConnectionRef.parse(String(OAuthCrypto.sha256Hex(grant).prefix(32)))
     }
+
+    public func hasJustSignedIn(nowMs: Int64) -> Bool {
+        signedInAt.map { nowMs - $0 < Self.newSignInMs } ?? false
+    }
+
+    private static let newSignInMs: Int64 = 600_000
 }
 
 extension AuthServer {
+    public func buildHealth(isStoreWhole: Bool) -> [String: JsonValue] {
+        let refs = isStoreWhole ? listConnections().compactMap(\.hostedRef) : []
+        guard !refs.isEmpty else { return ["ok": .bool(true)] }
+        return ["ok": .bool(true), "connections": .array(refs.map { .object(["ref": .string($0.value)]) })]
+    }
+
     public func findHostedConnection(_ ref: ConnectionRef) -> Connection? {
         let matches = store.listConnections().filter { $0.hostedRef == ref }
         return matches.count == 1 ? matches.first : nil

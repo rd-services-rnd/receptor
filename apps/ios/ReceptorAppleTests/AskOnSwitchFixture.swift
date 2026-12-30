@@ -61,6 +61,7 @@ final class AskOnSwitchFixture {
             },
             activity: AppActivityFixture.build(activity) { [weak self] in self?.whileInactive() }
         )
+        model.setupStore = buildSetupStore()
         model.accessAsker.onAnswer = { [weak self] in self?.noteAnswer() }
     }
 
@@ -87,6 +88,14 @@ final class AskOnSwitchFixture {
             deviceAbilities: device,
             agents: agents.mapValues { AgentAccess(record: .build(.careful), abilities: $0, pause: .on) }
         ))
+    }
+
+    func buildSetupStore() -> VersionedFileStore<SetupProgress> {
+        VersionedFileStore(folder: temporary.folder, name: .setupProgress, unreadableName: .setupProgressUnreadable)
+    }
+
+    func writeSetupFile(_ data: Data) throws {
+        try data.write(to: temporary.folder.fileUrl(.setupProgress))
     }
 
     func buildRound() -> OpenAccessRound {

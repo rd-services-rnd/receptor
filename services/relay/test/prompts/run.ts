@@ -42,7 +42,7 @@ async function readInstructions(phone: string, system: string): Promise<string> 
 
 async function runRound(round: Round, attempt: number): Promise<string[]> {
   const file = readPhoneFile(round.phone);
-  const system = `You are a helpful assistant in a chat app. It is ${new Date(readRecordedAnswers(file.system).now).toUTCString().slice(0, 22)}, on the phone and here. Any other date you are given is wrong. Receptor's tools come with these instructions: ${await readInstructions(round.phone, file.system)}`;
+  const system = `You are a helpful assistant in a chat app. It is ${new Date(file.now ?? readRecordedAnswers(file.system).now).toUTCString().slice(0, 22)}, on the phone and here. Any other date you are given is wrong. Receptor's tools come with these instructions: ${await readInstructions(round.phone, file.system)}`;
   const problems: string[] = [];
   const transcript: object[] = [];
   let session: string | null = null;

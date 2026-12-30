@@ -20,6 +20,7 @@ export enum Table {
   Photos = "photos",
   Picture = "picture",
   Steps = "steps",
+  Events = "events",
   AppMinutes = "app_minutes",
   UsageDays = "usage_days",
 }
@@ -34,6 +35,7 @@ export interface PhoneAnswer {
   row?: Row;
   limit?: number;
   since?: string;
+  until?: string;
   notes?: PhoneNote[];
 }
 
@@ -46,10 +48,12 @@ export interface RecordedAnswers {
 export interface PhoneFile {
   system: "android" | "ios";
   about: string;
+  now?: string;
   setup: string;
   searched?: number;
   photos?: { count: number; pets: Record<string, string> };
   steps?: Record<string, number | null>;
+  events?: Row[];
   usage_days?: Row[];
   app_minutes?: Record<string, Record<string, number>>;
 }

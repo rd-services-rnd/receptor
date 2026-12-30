@@ -22,9 +22,7 @@ interface Range {
 
 export function selectRows(answer: PhoneAnswer, { flags }: PhoneCommand, file: PhoneFile, now: string): ShownRows {
   if (Array.isArray(answer.rows)) return { rows: answer.rows, hasMore: false, values: {} };
-  const byDay = answer.rows !== Table.Photos;
-  const days = typeof flags.days === "string" ? `${Number(flags.days) - 1}d` : undefined;
-  const range = { since: readTime(flags.since ?? days ?? answer.since, now, byDay), until: readTime(flags.until, now, byDay) };
+  const range = answer.rows === Table.Events ? readComing(answer, flags, now) : readPast(answer, flags, now);
   const all = listRows(answer.rows!, file, range, flags.subject, now);
   const limit = typeof flags.limit === "string" ? Number(flags.limit) : answer.limit ?? null;
   const chosen = limit === null ? all : all.slice(0, limit);
@@ -36,6 +34,17 @@ export function selectRows(answer: PhoneAnswer, { flags }: PhoneCommand, file: P
       searched: file.searched, total: file.photos?.count,
     },
   };
+}
+
+function readPast({ rows, since, until }: PhoneAnswer, flags: PhoneCommand["flags"], now: string): Range {
+  const byDay = rows !== Table.Photos;
+  const days = typeof flags.days === "string" ? `${Number(flags.days) - 1 + Number.parseInt(until ?? "0")}d` : undefined;
+  return { since: readTime(flags.since ?? days ?? since, now, -1, byDay), until: readTime(flags.until ?? until, now, -1, byDay) };
+}
+
+function readComing({ since, until }: PhoneAnswer, flags: PhoneCommand["flags"], now: string): Range {
+  const from = readTime(flags.from ?? since, now, 1);
+  return { since: from, until: flags.to === undefined ? readTime(until, from ?? now, 1) : readTime(flags.to, now, 1) };
 }
 
 function listRows(table: Table, file: PhoneFile, { since, until }: Range, subject: string | true | undefined, now: string): Row[] {
@@ -50,6 +59,10 @@ function listRows(table: Table, file: PhoneFile, { since, until }: Range, subjec
     case Table.Steps: {
       const days = Object.entries(file.steps ?? {}).filter(([day]) => isInRange(day)).sort(([a], [b]) => a.localeCompare(b));
       return days.some(([, value]) => value !== null) ? days.map(([date, value]) => ({ date, value, sources: value === null ? [] : [STEP_SOURCE] })) : [];
+    }
+    case Table.Events: {
+      const coming = (file.events ?? []).filter((event) => (since === null || String(event.end) > since) && (until === null || String(event.start) < until));
+      return coming.sort((a, b) => String(a.start).localeCompare(String(b.start))).map((event) => ({ ...event, id: `event-${file.events!.indexOf(event) + 1}` }));
     }
     case Table.UsageDays: return (file.usage_days ?? []).filter(({ day }) => isInRange(String(day)));
     case Table.AppMinutes: return sumMinutes(file.app_minutes ?? {}, isInRange, now);
@@ -109,9 +122,13 @@ function isShown(when: NoteWhen, { rows, hasMore, values }: ShownRows, now: stri
   }
 }
 
-function readTime(value: string | true | undefined, now: string, byDay: boolean): string | null {
+function readTime(value: string | true | undefined, now: string, direction: 1 | -1, byDay = false): string | null {
   if (typeof value !== "string") return null;
-  const ago = /^(\d+)([mhd])$/.exec(value);
-  const text = ago === null ? value : new Date(Date.parse(now) - Number(ago[1]) * UNIT_MS[ago[2]]).toISOString();
+  const length = /^(\d+)([mhd])$/.exec(value);
+  const text = length === null ? value === "now" ? now : value : new Date(Date.parse(toUtc(now)) + direction * Number(length[1]) * UNIT_MS[length[2]]).toISOString();
   return byDay ? text.slice(0, "2026-01-01".length) : text;
+}
+
+function toUtc(time: string): string {
+  return /T[\d:.]+$/.test(time) ? `${time}Z` : time;
 }

@@ -116,7 +116,7 @@ struct PhotoIndexPlanTests {
         #expect(search([], since: 100).coverage == .init(searchedCount: 0, totalCount: 2))
         for miss in [search([row()], text: "cloud"), search([row()], subject: "cat"), search([row()], confidence: 0.8)] {
             #expect(miss.hits.isEmpty)
-            #expect(miss.coverage.formatNotes() == ["Note: 1 of 2 photos searched so far."])
+            #expect(miss.coverage.formatNotes() == ["Note: 1 of 2 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)"])
         }
     }
 
@@ -136,7 +136,7 @@ struct PhotoIndexPlanTests {
         #expect(result.coverage.formatNotes() == ["Note: 1 photo couldn't be read."])
         let coverage = PhotoSearchCoverage(searchedCount: 1200, totalCount: 3000, unreadablePhotoCount: 3, inCloudCount: 1201)
         #expect(coverage.formatNotes() == [
-            "Note: 1,200 of 3,000 photos searched so far.", "Note: 3 photos couldn't be read.",
+            "Note: 1,200 of 3,000 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)", "Note: 3 photos couldn't be read.",
             "Note: 1,201 photos are in iCloud and weren't searched yet."
         ])
     }

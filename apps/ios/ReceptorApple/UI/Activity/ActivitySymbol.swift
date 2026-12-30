@@ -38,6 +38,7 @@ enum ActivitySymbol {
         case .filesDownload: "arrow.up.circle"
         case .filesDownloadHeld: refused
         case .filesRequest: "questionmark.folder"
+        case .permsRequest: "questionmark.circle"
         case .filesShareOn: "folder.badge.plus"
         case .filesShareOff: "folder.badge.minus"
         case .changesOn, .changesOff: changes

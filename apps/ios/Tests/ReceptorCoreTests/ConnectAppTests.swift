@@ -4,11 +4,26 @@ import Testing
 
 @Suite struct ConnectAppTests {
     private static let url = "https://example.org/mcp"
+    private static let matchNumber = "Come back here when you see a number."
 
     @Test func eachChoiceHasTheApprovedHeading() {
-        #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "An app that accepts an MCP address"])
-        #expect(ConnectApp.allCases.map(\.heading) == ["Add to Claude", "Add to ChatGPT", "Add to Claude Code", "Add an MCP address"])
-        #expect(ConnectApp.other.waiting == "Waiting for sign-in")
+        #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "Another AI app"])
+        #expect(ConnectApp.allCases.map(\.heading) == [
+            "Add Receptor to Claude", "Add Receptor to ChatGPT", "Add Receptor to Claude Code", "Add Receptor to your app",
+        ])
+        #expect(ConnectApp.allCases.map(\.reconnectHeading) == [
+            "Connect Claude again", "Connect ChatGPT again", "Connect Claude Code again", "Connect your app again",
+        ])
+        #expect(ConnectApp.allCases.map(\.waiting) == [
+            "Waiting for Claude", "Waiting for ChatGPT", "Waiting for Claude Code", "Waiting for sign-in",
+        ])
+        #expect(ConnectApp.allCases.map(\.unfinished) == [
+            "Claude didn’t connect. Try again.", "ChatGPT didn’t connect. Try again.",
+            "Claude Code didn’t connect. Try again.", "Your app didn’t connect. Try again.",
+        ])
+        #expect(ConnectApp.allCases.map(\.signInHeading) == [
+            "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
+        ])
     }
 
     @Test func theChoiceIsStoredUnderTheSameWordsAsBefore() {
@@ -23,8 +38,12 @@ import Testing
 
     @Test func claudeAddsACustomConnectorWithTheAddressFilledIn() throws {
         let link = try #require(ConnectApp.claude.buildAddLink(address: Self.url))
-        #expect(link.title == "Add custom connector")
-        #expect(link.note == "Claude asks you to check the address first.")
+        #expect(link.title == "Open claude.ai")
+        #expect(link.note == nil)
+        #expect(link.steps == ConnectSteps(
+            beforeValue: ["Check this address in Claude, then choose Connect. Come back with the number."],
+            afterValue: []
+        ))
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
             + "&connectorName=Receptor&connectorUrl=https%3A%2F%2Fexample.org%2Fmcp")
     }
@@ -42,10 +61,9 @@ import Testing
     }
 
     @Test func claudeAlsoHasStepsForAComputer() {
-        #expect(ConnectApp.claude.steps == ConnectSteps(
-            heading: "On a computer",
+        #expect(ConnectApp.claude.buildSteps() == ConnectSteps(
             beforeValue: ["Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"],
-            afterValue: ["Choose Continue, then Add."]
+            afterValue: ["Choose Continue, then Confirm and add.", "On the next page, choose Connect.", Self.matchNumber]
         ))
     }
 
@@ -56,45 +74,90 @@ import Testing
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors")
     }
 
+    @Test func aQuestionOpensInTheAppsThatTakeOneInALink() throws {
+        let prompt = "What’s on? A & B"
+        let encoded = "What%E2%80%99s%20on%3F%20A%20%26%20B"
+        #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.url.absoluteString == "https://claude.ai/new?q=" + encoded)
+        #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.url.absoluteString == "https://chatgpt.com/?q=" + encoded)
+        #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.title == "Ask in Claude")
+        let copied = "If the chat is empty, just paste. Your question is copied."
+        #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.note == copied)
+        #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.note
+            == "If Receptor is missing, use ChatGPT on the web. " + copied)
+        #expect(ConnectApp.claudeCode.buildAskLink(prompt: prompt) == nil)
+        #expect(ConnectApp.other.buildAskLink(prompt: prompt) == nil)
+    }
+
     @Test(arguments: ConnectApp.allCases.filter { $0 != .claude })
-    func theOtherAppsHaveNoLinkAndNoHeading(app: ConnectApp) {
+    func theOtherAppsHaveNoLink(app: ConnectApp) {
         #expect(app.buildAddLink(address: Self.url) == nil)
         #expect(app.reconnectLink == nil)
-        #expect(app.steps.heading == nil)
     }
 
     @Test func chatGptAddsACustomMcpServerFromPlugins() {
-        #expect(ConnectApp.chatGpt.steps == ConnectSteps(
+        #expect(ConnectApp.chatGpt.buildSteps() == ConnectSteps(
             beforeValue: [
                 "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
-                "Name it, then paste this address:"
+                "Name it Receptor, then paste this address:"
             ],
-            afterValue: ["Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin."]
+            afterValue: ["Choose OAuth and check the address before continuing.", "Choose Create as a plugin, then install it.", Self.matchNumber]
         ))
     }
 
+    @Test func onlyChatGptOpensItsWebsiteBesideTheAddressAndNeverItsApp() throws {
+        let link = try #require(ConnectApp.chatGpt.siteLink)
+        #expect(link.title == "Open chatgpt.com")
+        #expect(link.url.absoluteString == "https://chatgpt.com/?no_universal_links=1")
+        #expect(ConnectApp.allCases.filter { $0.siteLink != nil } == [.chatGpt])
+    }
+
+    @Test func chatGptSaysWhichPlanAndWhoCanAddReceptorBeforeTheSteps() {
+        #expect(ConnectApp.chatGpt.planNote == "Plus, Pro, Business, Enterprise or Edu")
+        #expect(ConnectApp.chatGpt.intro == "On a Business plan, only an admin or owner can add Receptor.")
+        let others = ConnectApp.allCases.filter { $0 != .chatGpt }
+        #expect(others.allSatisfy { $0.planNote == nil && $0.intro == nil })
+    }
+
     @Test func claudeCodeNamesTheServerItAddsWhenItSignsIn() {
-        #expect(ConnectApp.claudeCode.steps == ConnectSteps(
+        #expect(ConnectApp.claudeCode.buildSteps() == ConnectSteps(
             beforeValue: ["Run this in a terminal:"],
-            afterValue: ["Then open Claude Code, run /mcp and choose phone to sign in."]
+            afterValue: ["Then open Claude Code, run /mcp and choose phone to sign in.", Self.matchNumber]
         ))
     }
 
     @Test func anotherAppAsksTheOwnerToPasteTheAddress() {
-        #expect(ConnectApp.other.steps == ConnectSteps(beforeValue: ["Paste this address into your app."], afterValue: []))
+        #expect(ConnectApp.other.buildSteps() == ConnectSteps(
+            beforeValue: ["Open your app’s connection settings and paste this into the MCP server address field."],
+            afterValue: [Self.matchNumber]
+        ))
+    }
+
+    @Test func everyWayToAddReceptorEndsByMatchingTheNumber() {
+        for app in ConnectApp.allCases {
+            #expect(app.buildSteps().afterValue.last == Self.matchNumber)
+        }
+        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad").note?.contains("add this iPad in Agents") == true)
+    }
+
+    @Test func onlyAnAppReceptorCanFindByItsAddressHasAgentsToOpen() {
+        let links = ConnectApp.allCases.map { $0.buildAgentsLink(gatewayBase: "https://gw.example.org")?.url.absoluteString }
+        #expect(links == ["https://gw.example.org/agents", "https://gw.example.org/agents", nil, nil])
+        #expect(ConnectApp.allCases.map(\.host) == ["claude.ai", "chatgpt.com", nil, nil])
     }
 
     @Test func everyAppSaysHowToSignInAgainWithTheServerItAlreadyHas() {
-        #expect(ConnectApp.claude.reconnectSteps == ReconnectSteps(
-            steps: ["Choose your Receptor connector.", "Choose Connect. If you don’t see it, choose Disconnect first."]
+        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
+            steps: ["Choose your Receptor connector, then Connect.", "When a number appears, come back here."],
+            note: "If Claude still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
-        #expect(ConnectApp.chatGpt.reconnectSteps == ReconnectSteps(
-            steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."]
+        #expect(ConnectApp.chatGpt.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
+            steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."],
+            note: "If ChatGPT still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
-        #expect(ConnectApp.claudeCode.reconnectSteps == ReconnectSteps(
+        #expect(ConnectApp.claudeCode.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
             steps: ["In Claude Code, run /mcp and choose phone to sign in again."]
         ))
-        #expect(ConnectApp.other.reconnectSteps == ReconnectSteps(
+        #expect(ConnectApp.other.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
             steps: ["Open the Receptor server in your app and sign in again."]
         ))
     }

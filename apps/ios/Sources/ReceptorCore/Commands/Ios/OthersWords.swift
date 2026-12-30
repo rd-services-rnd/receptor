@@ -17,7 +17,7 @@ public enum OthersWords: Sendable, Equatable {
 extension IosCommand {
     public var othersWords: OthersWords {
         switch self {
-        case .status, .skill, .perms, .doctor, .auditVerify, .sensorList, .sensorRead, .locFix, .locLast,
+        case .status, .skill, .perms, .permsRequest, .doctor, .auditVerify, .sensorList, .sensorRead, .locFix, .locLast,
              .contactsDelete, .calendarDelete, .remindersDelete, .photosSubjects, .photosSave, .camPhoto, .notifPost,
              .filesHash, .filesShare, .filesReceive, .filesLinks, .filesRevoke,
              .healthTypes, .healthDaily, .healthSummary, .healthChart, .healthWrite, .healthDelete,

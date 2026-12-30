@@ -11,10 +11,12 @@ struct HealthDaily: Sendable {
         let (type, measure) = try HealthType.parseDaily(try args.getPositional(at: 0, label: "type (\(HealthType.dailyKeys))"))
         let (first, last) = try parseDays(args)
         let days = try await HealthDays(source: source, zone: time.zone, sleepDay: .midnightToMidnight).list(measure, first: first, last: last)
+        let limited = try await HealthNotes(source: source, time: time).findLimited(type, startMs: first.toRange(in: time.zone).startMs)
+        let notes = HealthNotes.listAverageNotes(days, today: time.today) + [limited].compactMap { $0 }
         return HealthReply(
             rows: days.contains(where: \.hasData) ? days.map { HealthDailyRow.build($0, type: type) } : [],
             empty: HealthNotes.buildEmpty(type, when: "between \(first.text) and \(last.text)"),
-            note: try await HealthNotes(source: source, time: time).findLimited(type, startMs: first.toRange(in: time.zone).startMs)
+            note: notes.isEmpty ? nil : notes.joined(separator: " ")
         )
     }
 

@@ -49,7 +49,7 @@ test("each tool runs a real command with options one phone accepts", () => {
   }
 });
 
-test("every command has a tool except the two that are left out on purpose", () => {
+test("every command has a tool except the ones left out on purpose", () => {
   const run = new Set(NAMED_TOOLS.flatMap(({ run, inputSchema }) => {
     switch (run.kind) {
       case "phones": return ["devices"];
@@ -74,6 +74,7 @@ test("values are written the way the command expects them", () => {
     ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
     ["get_app_usage_summary", { from: "2026-10-14" }, ["usage", "summary", "--since=2026-10-14", "--json"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
+    ["read_sensor", { sensor: "pedometer", days: 7 }, ["sensor", "read", "--days=7", "--json", "--", "pedometer"]],
     ["snooze_notification", { notification_id: "n1", minutes: 5 }, ["notif", "snooze", "--json", "--", "n1", "5m"]],
     ["find_texts", { containing: "parcel" }, ["events", "list", "--type=sms.received", "--match=text~parcel", "--json"]],
     ["create_automation", { schedule: "0 8 * * *", webhook_url: "https://a.example" }, ["trigger", "add", "--on=cron:0 8 * * *", "--webhook=https://a.example", "--json"]],
@@ -87,6 +88,12 @@ test("values are written the way the command expects them", () => {
     ["update_event", { event_id: "7", location: "", whole_series: false }, ["calendar", "edit", "--location=", "--json", "--", "7"]],
   ];
   for (const [name, args, words] of cases) assert.deepEqual(splitWords(readCommand(name, args)).slice(1), words, name);
+});
+
+test("a photo sheet takes as many photos as the phone draws", () => {
+  const photo_ids = Array.from({ length: 48 }, (_, index) => `p${index}`);
+  assert.equal(build("view_photo_sheet", { photo_ids }).kind, "call");
+  assert.equal(build("view_photo_sheet", { photo_ids: [...photo_ids, "p48"] }).kind, "refused");
 });
 
 test("a camera reason reaches only the iPhone", () => {
@@ -143,7 +150,8 @@ test("wrong arguments are refused in words before a phone is asked", () => {
     ["find_contacts", { query: "a", colour: "red" }, /`colour` isn't an option here/],
     ["find_contacts", { query: "a", toString: "red" }, /`toString` isn't an option here/],
     ["press_phone_button", { button: "power" }, /`button` must be one of back/],
-    ["view_photo_sheet", { photo_ids: [] }, /`photo_ids` needs at least 1/],
+    ["view_photo_sheet", { photo_ids: ["p1"] }, /`photo_ids` needs at least 2/],
+    ["read_sensor", { sensor: "pedometer", days: 8 }, /`days` must be from 1 to 7/],
     ["create_contact", { phones: [{ label: "work" }] }, /`number` is needed/],
     ["send_text", { to: "Sam", text: "a\0b" }, /can't be sent/],
   ] as const) {

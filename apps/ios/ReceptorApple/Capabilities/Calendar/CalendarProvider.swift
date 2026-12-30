@@ -37,7 +37,8 @@ struct CalendarProvider: CapabilityProvider {
         }
         let events = source.listEvents(fromMs: fromMs, toMs: toMs, calendarId: calendarId)
             .sorted { $0.timing.startMs < $1.timing.startMs }
-        return try printer.emitList(events.map { Self.buildEvent($0, time: time) }, environment: environment)
+        let note = events.count > printer.limit ? ListLimit.buildMoreNote(shown: printer.limit) : nil
+        return try printer.emitList(events.map { Self.buildEvent($0, time: time) }, note: note, environment: environment)
     }
 
     static func buildCalendar(_ calendar: CalendarInfo) -> CommandRecord {

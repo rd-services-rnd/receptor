@@ -1,93 +1,115 @@
+import ReceptorCore
 import SwiftUI
+import UIKit
 
 struct SignInConnectedView: View {
-    static let noticesLine = "Next, iOS asks about notifications. They tell you when an agent needs an answer."
-
+    @Environment(OwnerModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.requestNotifier) private var notifier
-    @Environment(\.dynamicTypeSize) private var textSize
     let result: SignInResult
-    let onDone: () -> Void
-    @State private var noticePermission: NoticePermission?
+    var onDone: (() -> Void)?
+    @Environment(AddPhoneModel.self) private var addPhone
+    @State private var photoAccess: IosAccess?
+    @State private var place: QuestionPlace?
 
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    ReceptorMark()
+                ConnectedNote(name: result.name)
+            }
+            Section {
+                Text("“\(prompt)”")
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
+            } footer: {
+                VStack(alignment: .leading, spacing: Dimens.labelGap) {
+                    if photoAccess == .limited {
+                        Text("\(result.name) can see only the photos you selected.")
+                    }
+                    if result.abilities.isEmpty {
+                        Text("Nothing is shared yet.")
+                    }
                     if !SigningTeam.current.canReceivePush {
                         Text("Open Receptor to let agents in")
-                            .font(ReceptorType.body)
-                    }
-                    Text("\(result.name) is connected")
-                        .font(ReceptorType.screenTitle)
-                        .foregroundStyle(ReceptorPalette.text)
-                        .accessibilityAddTraits(.isHeader)
-                    if textSize.isAccessibilitySize {
-                        noticesText
                     }
                 }
-                .bareRow()
+                .font(ReceptorType.second)
+                .foregroundStyle(ReceptorPalette.text2)
             }
             Section {
-                IconRow(symbolName: result.mode.symbolName, title: result.mode.label, detail: result.mode.buildOffer(canAskToChange: false))
-            } header: {
-                SectionTitle(title: "Mode")
-            }
-            Section {
-                if result.abilities.isEmpty {
-                    Text("Nothing shared yet.")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text2)
+                VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                    NoticesHint()
+                    actions
                 }
-                ForEach(result.abilities, id: \.self) { ability in
-                    IconRow(symbolName: ability.symbolName, title: ability.label)
-                }
-            } header: {
-                SectionTitle(title: "Shared abilities")
+                .bareRow(isAfterBareRow: true)
             }
-            if let first = result.abilities.first {
-                Section {
-                    Text("“\(first.examplePrompt)”")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
-                } header: {
-                    SectionTitle(title: "Try asking \(result.name)")
-                }
-            }
-            ListActionsAtLargeText { actions }
         }
-        .receptorList(startsWith: .bareRow)
-        .listActionsAtStandardText { actions }
-        .task { noticePermission = await notifier?.findPermission() }
+        .receptorList(startsWith: .card)
+        .moreBelow()
+        .onAppear { notifier?.removeNotices(threadId: ConnectedNotice.threadId) }
+        .task {
+            place = await addPhone.findPlace(in: result.app)
+        }
+        .task {
+            if result.abilities.contains(.photos) {
+                photoAccess = await model.accessAsker.findAccess(.photos)
+            }
+        }
         .screenId(ScreenIds.signInConnected)
+    }
+
+    private var prompt: String {
+        result.buildPrompt(on: place)
     }
 
     @ViewBuilder
     private var actions: some View {
-        if !textSize.isAccessibilitySize {
-            noticesText
+        if let link = result.app.buildAskLink(prompt: prompt) {
+            AiAppLinkButton(link: link, identifier: ScreenIds.signInAsk, copying: prompt)
+                .buttonStyle(CapsuleButtonStyle(kind: .ink))
+            if let note = link.note {
+                Text(note)
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+        } else {
+            CopyButton(value: prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
         }
-        Button("Done", action: finish)
-            .buttonStyle(CapsuleButtonStyle(kind: .ink))
+        Button("Done") {
+            model.finishQuestion()
+            onDone?() ?? dismiss()
+        }
+            .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
     }
+}
 
-    @ViewBuilder
-    private var noticesText: some View {
-        if let line = Self.findNoticesLine(noticePermission) {
-            Text(line)
-                .font(ReceptorType.second)
-                .foregroundStyle(ReceptorPalette.text2)
-                .frame(maxWidth: .infinity, alignment: .leading)
+private struct ConnectedNote: View {
+    @Environment(\.dynamicTypeSize) private var textSize
+    let name: String
+
+    var body: some View {
+        Group {
+            if textSize.isAccessibilitySize {
+                title
+            } else {
+                MarkBeside(alignment: .firstTextBaseline) {
+                    Image(systemName: "checkmark")
+                        .font(ReceptorType.bannerTitle)
+                        .foregroundStyle(ReceptorPalette.ok)
+                } content: {
+                    title
+                }
+            }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .listRowBackground(ReceptorPalette.okBg)
     }
 
-    static func findNoticesLine(_ permission: NoticePermission?) -> String? {
-        permission == .notAsked ? noticesLine : nil
-    }
-
-    private func finish() {
-        onDone()
-        Task { await notifier?.askPermissionIfUndecided() }
+    private var title: some View {
+        Text("\(name) is connected")
+            .font(ReceptorType.bannerTitle)
+            .foregroundStyle(ReceptorPalette.ok)
     }
 }

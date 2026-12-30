@@ -22,6 +22,7 @@ enum PushTokenDeleteOutcome: Sendable, Equatable {
 struct PushTokenRegistrar: Sendable {
     typealias ApnsEnvironment = PushWakeOpenWireNames.ProvisionalApnsEnvironment
 
+    private let kind: PushTokenKind
     private let http: any GatewayHttpPort
     private let enrolments: any GatewayEnrolmentStore
     private let controlBase: String
@@ -37,12 +38,14 @@ struct PushTokenRegistrar: Sendable {
     }
 
     init(
+        kind: PushTokenKind = .device,
         http: any GatewayHttpPort,
         enrolments: any GatewayEnrolmentStore,
         controlBase: String,
         bundleId: String,
         environment: ApnsEnvironment?
     ) {
+        self.kind = kind
         self.http = http
         self.enrolments = enrolments
         self.controlBase = controlBase
@@ -50,16 +53,17 @@ struct PushTokenRegistrar: Sendable {
         self.environment = environment
     }
 
-    func send(deviceToken: Data) async -> PushTokenSendOutcome {
+    func send(_ token: Data) async -> PushTokenSendOutcome {
         guard let enrolment = await enrolments.findEnrolment() else {
             return .notEnrolled
         }
         guard let environment, let registration = PushTokenRegistration.parse(
-            apnsTokenHex: Self.toHex(deviceToken),
+            kind: kind,
+            apnsTokenHex: Self.toHex(token),
             environment: environment,
             bundleId: bundleId
         ) else {
-            AppLog.record(.pushTokenInvalid, code: deviceToken.count)
+            AppLog.record(.pushTokenInvalid, code: token.count)
             return .invalidToken
         }
         let body: String
@@ -72,7 +76,7 @@ struct PushTokenRegistrar: Sendable {
         do {
             let response = try await http.send(
                 method: PushWakeOpenWireNames.ProvisionalEndpoint.registerPushTokenMethod,
-                url: controlBase + PushWakeOpenWireNames.ProvisionalEndpoint.pushTokenPath,
+                url: controlBase + kind.path,
                 headers: [
                     (HttpNames.Header.authorization, HostedLink.bearer(for: enrolment)),
                     (HttpNames.Header.contentType, GatewayHttpReplyConstants.jsonContentType),
@@ -80,7 +84,7 @@ struct PushTokenRegistrar: Sendable {
                 body: body
             )
             let outcome = Self.toOutcome(status: response.status)
-            if outcome != .registered {
+            if outcome != .registered, !isMissingOnOlderRelay(response.status) {
                 AppLog.record(.pushTokenRefused, code: response.status)
             }
             return outcome
@@ -97,12 +101,12 @@ struct PushTokenRegistrar: Sendable {
         do {
             let response = try await http.send(
                 method: PushWakeOpenWireNames.ProvisionalEndpoint.unregisterPushTokenMethod,
-                url: controlBase + PushWakeOpenWireNames.ProvisionalEndpoint.pushTokenPath,
+                url: controlBase + kind.path,
                 headers: [(HttpNames.Header.authorization, HostedLink.bearer(for: enrolment))],
                 body: nil
             )
             let outcome = Self.toDeleteOutcome(status: response.status)
-            if outcome != .deleted {
+            if outcome != .deleted, !isMissingOnOlderRelay(response.status) {
                 AppLog.record(.pushTokenDeleteRefused, code: response.status)
             }
             return outcome
@@ -110,6 +114,10 @@ struct PushTokenRegistrar: Sendable {
             AppLog.record(.pushTokenDeleteFailed)
             return .unreachable
         }
+    }
+
+    private func isMissingOnOlderRelay(_ status: Int) -> Bool {
+        kind == .activity && status == HttpNames.Status.notFound
     }
 
     static func toHex(_ token: Data) -> String {

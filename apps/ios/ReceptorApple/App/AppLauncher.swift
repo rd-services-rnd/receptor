@@ -16,17 +16,20 @@ final class AppLauncher {
     @ObservationIgnored var onStart: (@MainActor () -> Void)?
     @ObservationIgnored private let createFolder: @MainActor () throws -> StorageFolder
     @ObservationIgnored private let isProtectedDataAvailable: @MainActor () -> Bool
+    @ObservationIgnored private let clearEarlierInstall: @MainActor (StorageFolder) throws -> Void
     @ObservationIgnored private let buildAssembly: @MainActor (StorageFolder) throws -> AppAssembly
 
     init(
         createFolder: @escaping @MainActor () throws -> StorageFolder = { try StorageFolder.createDefault() },
         isProtectedDataAvailable: @escaping @MainActor () -> Bool = { UIApplication.shared.isProtectedDataAvailable },
+        clearEarlierInstall: @escaping @MainActor (StorageFolder) throws -> Void = { try EarlierInstall(folder: $0).clear() },
         buildAssembly: @escaping @MainActor (StorageFolder) throws -> AppAssembly = {
             AppAssembly(folder: $0, providers: CapabilityProviders.buildAll())
         }
     ) {
         self.createFolder = createFolder
         self.isProtectedDataAvailable = isProtectedDataAvailable
+        self.clearEarlierInstall = clearEarlierInstall
         self.buildAssembly = buildAssembly
     }
 
@@ -50,8 +53,12 @@ final class AppLauncher {
             guard readiness == .ready else {
                 return
             }
+            try clearEarlierInstall(folder)
             startup = .started(try buildAssembly(folder))
             onStart?()
+        } catch let error as KeychainError {
+            AppLog.record(.keychainDeleteFailed, code: Int(error.status))
+            startup = .failed
         } catch {
             AppLog.record(.storageFolderUnavailable)
             startup = .failed

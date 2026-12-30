@@ -16,7 +16,7 @@ struct FileRequestSheet: View {
                     skipLabel: "Don’t share",
                     onPick: { picked in await share(picked, for: request) },
                     onSkip: { decline(request) },
-                    header: { AgentWordsSection(agentName: agent.name, words: request.words) }
+                    header: { AgentWordsSection(title: "\(agent.name) asked for", words: request.words) }
                 )
             } else {
                 ended
@@ -51,12 +51,12 @@ struct FileRequestSheet: View {
 }
 
 struct AgentWordsSection: View {
-    let agentName: String
+    let title: String
     let words: RequestWords
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dimens.labelGap) {
-            SectionTitle(title: "\(agentName) asked for").cardTextInset()
+            SectionTitle(title: title).cardTextInset()
             Card {
                 Text(verbatim: words.quoted)
                     .font(ReceptorType.body)

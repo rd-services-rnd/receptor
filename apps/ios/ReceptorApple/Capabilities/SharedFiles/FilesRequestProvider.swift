@@ -36,7 +36,7 @@ struct FilesRequestProvider: CapabilityProvider {
             case .declined:
                 throw FileReachText.buildDeclined(ownerName: AppCommandRunner.ownerName)
             case .busy:
-                throw FileReachText.buildBusy()
+                throw OwnerRequestRefusals.buildBusy()
             }
         }
     }

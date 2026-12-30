@@ -7,6 +7,7 @@ struct HomeView: View {
 
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
+    @Environment(PermissionRequestsModel.self) private var permissionRequests
     @Environment(AddressModel.self) private var address
     @Environment(OwnerProblems.self) private var problems
     @Environment(\.rootLayout) private var layout
@@ -55,6 +56,7 @@ struct HomeView: View {
             model.refresh()
             sharedFiles.refresh()
         }
+        .task(id: model.state) { await permissionRequests.refresh() }
         .screenId(ScreenIds.home)
     }
 
@@ -63,29 +65,60 @@ struct HomeView: View {
         if access == .unreachable(.notLinked) {
             NotLinkedCard { open(.address) }
         }
-        if !model.state.hasFinishedWelcome {
-            SetupBanner(onContinue: actions.showWelcome)
+        if !model.state.isSetUp {
+            SetupBanner(
+                progress: model.setupProgress,
+                onContinue: actions.continueSetup,
+                onPickQuestion: actions.showWelcome
+            )
         }
         if let ask = model.pendingAsk {
             RequestBanner(ask: ask, onReview: actions.showRequest)
         }
         ForEach(sharedFiles.openRequests) { request in
-            FileRequestBanner(
-                agentName: model.findAgentName(actor: request.connectionId) ?? ActivityLine.goneAgentName,
+            OwnerRequestBanner(
+                title: "\(findName(request.connectionId)) asks for a folder or file",
+                symbolName: "questionmark.folder",
                 words: request.words,
+                id: ScreenIds.fileRequestBanner,
+                reviewId: ScreenIds.fileRequestReview,
                 onReview: { actions.showFileRequest(request.id) }
+            )
+        }
+        ForEach(permissionRequests.openRequests) { request in
+            OwnerRequestBanner(
+                title: "\(findName(request.connectionId)) asks to use \(NameList.build(request.abilities.map(\.label)))",
+                symbolName: request.abilities.first?.symbolName ?? AppTab.abilities.symbolName,
+                words: request.words,
+                id: ScreenIds.permissionRequestBanner,
+                reviewId: ScreenIds.permissionRequestReview,
+                onReview: { actions.showPermissionRequest(request.id) }
             )
         }
         ForEach(model.agents.filter { $0.signIn == .signedOut }) { agent in
             SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
         }
         ProblemCards(showActivity: actions.showActivity)
-        if problems.areNoticesRefused, model.state.hasFinishedWelcome {
-            NoticesOffCard()
+        if let result = model.firstQuestion {
+            ProblemCard(title: result.askLabel, text: result.askLine, tone: .calm) {
+                Button("Show question") { open(.firstQuestion(result)) }
+                    .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
+            }
+        }
+        if model.state.isSetUp {
+            switch problems.noticePermission {
+            case .refused: NoticesOffCard()
+            case .notAsked where model.hasAnsweredAnAgent: NoticesOfferCard()
+            case .notAsked, .allowed, nil: EmptyView()
+            }
         }
         if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
             RefreshOffCard()
         }
+    }
+
+    private func findName(_ connectionId: String) -> String {
+        model.findAgentName(actor: connectionId) ?? ActivityLine.goneAgentName
     }
 
     private var settingsLink: some ToolbarContent {

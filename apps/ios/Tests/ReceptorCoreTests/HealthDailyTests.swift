@@ -94,4 +94,18 @@ import Testing
         let error = try #require(await #expect(throws: UsageError.self) { try await rows([name]) })
         #expect(error.message.hasPrefix("no daily totals for '\(name)'; use steps, distance, floors"))
     }
+
+    @Test func theNotesSayWhatAnAverageShouldLeaveOut() throws {
+        let days = try (16...18).map { try #require(CalendarDay.find(year: 2026, month: 6, day: $0)) }
+        let build = { (values: [Double?]) in zip(days, values).map { HealthDay(day: $0, value: $1, sources: []) } }
+        let earlier = (1...3).map { HealthDay(day: days[0].adding(days: -$0), value: 9_000, sources: []) }
+        #expect(HealthNotes.listAverageNotes(earlier, today: days[2]).isEmpty)
+        #expect(HealthNotes.listAverageNotes(build([nil, nil, nil]), today: days[2]).isEmpty)
+        #expect(HealthNotes.listAverageNotes(build([9_000, nil, 400]) + earlier, today: days[2]) == [
+            "Today isn't over, so leave it out of an average.",
+            "A day with no value has no record. That isn't zero, so leave it out of an average.",
+        ])
+        #expect(HealthNotes.listAverageNotes(build([9_000, 9_000, 400]), today: days[2]).last
+            == "Fewer than 3 complete days, so there isn't enough yet for an average.")
+    }
 }

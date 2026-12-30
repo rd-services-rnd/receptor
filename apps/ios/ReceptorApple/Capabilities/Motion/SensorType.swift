@@ -44,4 +44,5 @@ struct SensorSample: Sendable, Equatable {
 protocol MotionSource: IosAccessSource {
     func isAvailable(_ type: SensorType) -> Bool
     func read(_ type: SensorType, durationMs: Int64, rate: SensorRate) async -> [SensorSample]
+    func countSteps(_ day: StepDay) async -> Int?
 }

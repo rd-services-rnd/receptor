@@ -1,6 +1,4 @@
 public enum NoticeText {
-    private static let answerSoon = "Answer within a minute."
-
     public static func buildRequest(
         _ command: IosCommand,
         change: ChangePreview?,
@@ -15,13 +13,17 @@ public enum NoticeText {
 
     public static func buildRequest(attempt: String, leavesDevice: Bool, deviceNoun: String) -> String {
         let ask = "Wants to \(attempt)."
-        guard leavesDevice else {
-            return "\(ask) \(answerSoon)"
-        }
-        return "\(ask) This leaves the \(deviceNoun). \(answerSoon)"
+        return leavesDevice ? "\(ask) This leaves the \(deviceNoun)." : ask
     }
 
-    public static func buildFileRequest(_ words: RequestWords) -> String {
-        "Wants to read a folder or file you choose: \(words.quoted)"
+    public static func buildAccessTitle(agentName: String) -> String {
+        "\(RequestText.toVisibleLine(agentName)) is asking for access"
     }
+
+    public static func buildConnectedTitle(agentName: String) -> String {
+        "\(RequestText.toVisibleLine(agentName)) is connected"
+    }
+
+    public static let connectedLine = "Tap to ask your first question."
+    public static let accessLine = "Open Receptor to review it."
 }

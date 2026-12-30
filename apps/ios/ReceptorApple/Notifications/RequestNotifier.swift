@@ -9,22 +9,16 @@ extension EnvironmentValues {
 final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     var onFileRequestTap: (@MainActor (String) -> Void)?
+    var onPermissionRequestTap: (@MainActor (String) -> Void)?
     var onProblemTap: (@MainActor () -> Void)?
+    var onConnectedTap: (@MainActor (String) -> Void)?
 
     func register() {
         center.delegate = self
     }
 
-    func findPermission() async -> NoticePermission {
-        await center.findPermission()
-    }
-
-    static func shouldAskOnOpening(hasAgents: Bool, isWelcomeShown: Bool) -> Bool {
-        hasAgents && !isWelcomeShown
-    }
-
     func askPermissionIfUndecided() async {
-        guard await findPermission() == .notAsked else {
+        guard await center.findPermission() == .notAsked else {
             return
         }
         do {
@@ -34,41 +28,34 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func post(_ notice: RequestNotice) async {
-        let content = UNMutableNotificationContent.build(title: notice.title, body: notice.body, threadId: RequestNotice.threadId)
-        await add(content, id: notice.id, failure: .requestNoticeNotPosted)
-    }
-
-    func post(_ notice: FileNotice) async {
+    func post<Notice: OwnerNotice>(_ notice: Notice) async {
         let content = UNMutableNotificationContent.build(title: notice.title, body: notice.body, threadId: notice.threadId)
-        await add(content, id: notice.id, failure: .fileNoticeNotPosted)
+        do {
+            try await center.add(UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
+        } catch {
+            AppLog.record(Notice.failure)
+        }
     }
 
-    func removeRequestNotices() {
+    func removeNotices(threadId: String) {
         center.getDeliveredNotifications { delivered in
             let ids = delivered
-                .filter { $0.request.content.threadIdentifier == RequestNotice.threadId }
+                .filter { $0.request.content.threadIdentifier == threadId }
                 .map(\.request.identifier)
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
         }
     }
 
-    func removeFileRequestNotice(id: String) {
+    func removeNotice(id: String) {
         center.removeDeliveredNotifications(withIdentifiers: [id])
-    }
-
-    private func add(_ content: UNMutableNotificationContent, id: String, failure: AppLogEvent) async {
-        do {
-            try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
-        } catch {
-            AppLog.record(failure)
-        }
     }
 
     private func handleTap(threadId: String, id: String) {
         switch threadId {
         case FileNotice.requestThreadId: onFileRequestTap?(id)
+        case PermissionNotice.threadId: onPermissionRequestTap?(id)
         case ProblemNotice.threadId: onProblemTap?()
+        case ConnectedNotice.threadId: onConnectedTap?(id)
         default: return
         }
     }

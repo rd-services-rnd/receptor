@@ -13,7 +13,7 @@ extension OwnerModel {
 
     func showSignIn(_ pending: PendingAuthorization) {
         expireSignInIfNeeded()
-        pendingApp = pairingApp.flatMap { $0.matches(pending) ? $0 : nil }
+        pendingApp = pending.isStartedHere ? phoneAsk?.app : pairingApp.flatMap { $0.matches(pending) ? $0 : nil }
         let reconnecting = pendingApp == nil ? nil : reconnectingId.flatMap { oauthStore.findConnection(id: $0) }
         pendingTarget = .forApproval(reconnecting: reconnecting, clientName: pending.clientName)
         if reconnectingId != nil, pendingTarget == .newAgent { pendingApp = nil }
@@ -52,7 +52,26 @@ extension OwnerModel {
     }
 
     @discardableResult
-    func approveSignIn(id: String, mode: AgentMode, abilities: Set<IosAbility>) async -> OwnerProof {
+    func approveSignIn(
+        id: String,
+        mode: AgentMode,
+        abilities: Set<IosAbility>,
+        turningOn newAbility: IosAbility? = nil
+    ) async -> OwnerProof {
+        guard let newAbility else {
+            return await decideSignIn(id: id, mode: mode, abilities: abilities)
+        }
+        return await turnOn([newAbility]) {
+            await decideSignIn(id: id, mode: mode, abilities: abilities, turningOn: [newAbility])
+        }
+    }
+
+    private func decideSignIn(
+        id: String,
+        mode: AgentMode,
+        abilities: Set<IosAbility>,
+        turningOn newAbilities: Set<IosAbility> = []
+    ) async -> OwnerProof {
         expireSignInIfNeeded()
         guard let pending = pendingSignIn, pending.id == id, let authority else {
             return .notProven(.failed)
@@ -63,13 +82,17 @@ extension OwnerModel {
         }
         expireSignInIfNeeded()
         guard pendingSignIn?.id == pending.id else { return .notProven(.failed) }
-        let access = AgentAccess.buildAtSignIn(mode: mode, abilities: abilities.intersection(state.usableDeviceAbilities))
+        let access = AgentAccess.buildAtSignIn(mode: mode, abilities: abilities.intersection(state.usableDeviceAbilities.union(newAbilities)))
+        let question = setupProgress.question
+        let earlierAgents = Set(agents.map(\.id))
         let store = ownerStore
         var notes: [OwnerAuditNote] = []
         let connection = authority.decide(
             pendingId: pending.id, approve: true, name: pending.clientName, target: pendingTarget
         ) { connection in
-            let change = store.find().planSignIn(connectionId: connection.id, name: connection.name, access: access)
+            let change = store.find().planSignIn(
+                connectionId: connection.id, name: connection.name, access: access, turningOn: newAbilities
+            )
             guard store.save(change.after) else { return false }
             notes = change.notes
             return true
@@ -88,7 +111,10 @@ extension OwnerModel {
             connectionId: connection.id,
             grant: connection.grant,
             app: pendingApp,
-            approvedAtMs: clock.nowMs()
+            approvedAtMs: clock.nowMs(),
+            question: question,
+            isStartedHere: pending.isStartedHere,
+            isQuestionWaiting: !earlierAgents.contains(connection.id)
         )
         checkSignInCompletion()
         return .proven
@@ -176,6 +202,7 @@ extension OwnerModel {
 }
 
 extension PendingAuthorization {
+    @MainActor
     var facts: SignInFacts {
         SignInFacts(self)
     }

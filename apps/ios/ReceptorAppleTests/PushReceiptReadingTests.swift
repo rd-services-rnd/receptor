@@ -20,7 +20,7 @@ struct PushReceiptReadingTests {
         let device = FakeDevice()
         device.isBatteryMonitoringEnabled = isMonitored
 
-        let receipt = PushReceiptReading.read(kind: .background, sentAtMs: nil, receivedAtMs: 0, device: device)
+        let receipt = PushReceiptReading.read(PushWakeSignal(wakeId: "w1", kind: .background), sentAtMs: nil, receivedAtMs: 0, device: device)
 
         #expect(receipt.isCharging == false)
         #expect(receipt.batteryPercent == 60)
@@ -28,12 +28,19 @@ struct PushReceiptReadingTests {
     }
 
     @Test func aReceiptHoldsTheKindAndDelayOfItsPush() {
-        let receipt = PushReceiptReading.read(kind: .alert, sentAtMs: 1_000, receivedAtMs: 3_500)
+        let wakeId = String(repeating: "a1", count: 16)
+        let signal = PushWakeSignal(wakeId: wakeId, kind: .alert)
+        let receipt = PushReceiptReading.read(signal, sentAtMs: 1_000, receivedAtMs: 3_500, areLiveActivitiesOn: false)
 
         #expect(receipt.pushKind == .alert)
         #expect(receipt.pushDelayMs == 2_500)
         #expect(receipt.isLowPowerOn == ProcessInfo.processInfo.isLowPowerModeEnabled)
         #expect(receipt.backgroundRefresh != nil)
+        #expect(receipt.wakeId?.value == wakeId)
+        #expect(receipt.sentAtMs == 1_000)
+        #expect(receipt.isProtectedDataAvailable != nil)
+        #expect(receipt.wasAppRunning != nil)
+        #expect(receipt.areLiveActivitiesOn == false)
     }
 
     @Test(arguments: [

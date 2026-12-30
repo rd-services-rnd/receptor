@@ -24,7 +24,9 @@ final class OwnerModel {
     var pendingAsk: CommandAsk? {
         didSet {
             publishStatus()
-            if let pendingAsk, pendingAsk.id != oldValue?.id {
+            guard pendingAsk?.id != oldValue?.id else { return }
+            onAskChange?(pendingAsk)
+            if let pendingAsk {
                 onAskStart?(pendingAsk.id)
             }
         }
@@ -32,11 +34,14 @@ final class OwnerModel {
     var shownAskId: String?
     var pairingApp: ConnectApp?
     var pendingApp: ConnectApp?
+    var phoneAsk: AddPhoneAsk?
     @ObservationIgnored var reconnectingId: String?
     @ObservationIgnored var pendingTarget: SignInTarget = .newAgent
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?
+    @ObservationIgnored var readyConnections: Set<ConnectionRef> = []
+    @ObservationIgnored var onAgentReady: (@MainActor (_ id: String, _ name: String) -> Void)?
     var refusedByIos: Set<IosAbility> = []
     var biometry: Biometry? { biometric.findBiometry() }
 
@@ -55,7 +60,12 @@ final class OwnerModel {
     @ObservationIgnored var onSignedOut: (@MainActor (String) -> Void)?
     @ObservationIgnored var forgetSession: (@MainActor (String) -> Void)?
     @ObservationIgnored var onAskStart: (@MainActor (String) -> Void)?
+    @ObservationIgnored var onAskChange: (@MainActor (CommandAsk?) -> Void)?
     @ObservationIgnored var pairing: PairingWindow?
+    var setup = SetupProgress.empty
+    @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>? {
+        didSet { loadSetup() }
+    }
     @ObservationIgnored var healthPermission: any HealthPermitting = SystemHealthPermission()
     @ObservationIgnored var accessAsker = IosAccessAsker.buildDefault()
     @ObservationIgnored var onAbilitiesTurnedOn: (@MainActor (Set<IosAbility>) -> Void)?
@@ -84,6 +94,7 @@ final class OwnerModel {
         state = ownerStore.find()
         refreshAgents()
         activity = ActivityEntries.listShown(audit.recent(limit: Self.recentActivityLimit))
+        forgetSetupOnceAnswered()
     }
 
     func refreshAgents() {

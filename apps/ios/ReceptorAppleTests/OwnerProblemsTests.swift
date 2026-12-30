@@ -134,7 +134,31 @@ final class OwnerProblemsTests {
 
         #expect(scenario.centre.added.isEmpty)
         #expect(scenario.problems.facts.accessOff == [.location])
-        #expect(scenario.problems.areNoticesRefused)
+        #expect(scenario.problems.noticePermission == .refused)
+    }
+
+    @Test(arguments: [NoticePermission.notAsked, .refused])
+    func notificationsAreOfferedUntilTheOwnerAnswersEvenAfterReceptorCloses(permission: NoticePermission) async {
+        let scenario = ProblemsScenario(folder: temporary.folder)
+        #expect(!scenario.problems.isNoticesOfferDue)
+        scenario.centre.setPermission(permission)
+        await scenario.problems.check()
+        #expect(scenario.problems.isNoticesOfferDue)
+
+        scenario.problems.answerNoticesOffer()
+        #expect(!scenario.problems.isNoticesOfferDue)
+        scenario.restart()
+        await scenario.problems.check()
+
+        #expect(!scenario.problems.isNoticesOfferDue)
+    }
+
+    @Test func allowedNotificationsAreNeverOffered() async {
+        let scenario = ProblemsScenario(folder: temporary.folder)
+
+        await scenario.problems.check()
+
+        #expect(!scenario.problems.isNoticesOfferDue)
     }
 
     @Test func permissionGivenDuringTheTwoMinutesStillSchedulesTheNotice() async {
@@ -142,7 +166,7 @@ final class OwnerProblemsTests {
         scenario.centre.setPermission(.notAsked)
         scenario.link = .notLinked
         await scenario.problems.check()
-        #expect(!scenario.problems.areNoticesRefused)
+        #expect(scenario.problems.noticePermission == .notAsked)
 
         scenario.centre.setPermission(.allowed)
         await scenario.checkAfter(ms: 20_000)

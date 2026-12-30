@@ -14,7 +14,7 @@ struct AbilityDetailView: View {
         let isAccessOff = model.refusedByIos.contains(ability) || (isOnPhone && problems.facts.accessOff.contains(ability))
         List {
             if isAccessOff {
-                Section { AccessOffCard(abilities: [ability]).bareRow() }
+                Section { AccessOffCard(words: .buildAccessOff([ability])).bareRow() }
             }
             Section {
                 ToggleRow(isOn: Binding(get: { isOnPhone }, set: { changeDevice(isOn: $0) })) {

@@ -16,33 +16,32 @@ struct NoticeTextTests {
     ])
     func aChangeSaysWhatTheAgentWantsAndNotThatItLeaves(command: IosCommand, kind: ChangeKind, ask: String) {
         let change = ChangePreview(kind: kind, item: "Dentist", rows: [])
-        #expect(NoticeText.buildRequest(command, change: change, deviceNoun: "phone") == "\(ask) Answer within a minute.")
+        #expect(NoticeText.buildRequest(command, change: change, deviceNoun: "phone") == ask)
     }
 
     @Test(arguments: ["phone", "iPad"])
     func sendingAFileSaysItLeavesTheDevice(deviceNoun: String) {
         #expect(NoticeText.buildRequest(.filesShare, change: nil, deviceNoun: deviceNoun)
-            == "Wants to send a file. This leaves the \(deviceNoun). Answer within a minute.")
+            == "Wants to send a file. This leaves the \(deviceNoun).")
     }
 
     @Test func savingToPhotosNeverSaysItLeavesTheDevice() {
         #expect(NoticeText.buildRequest(.photosSave, change: nil, deviceNoun: "phone")
-            == "Wants to save to Photos. Answer within a minute.")
+            == "Wants to save to Photos.")
     }
 
     @Test func onlyASendAndAShortcutLeaveTheDevice() {
         #expect(IosCommand.allCases.filter(\.leavesDevice) == [.filesShare, .shortcutsRun])
     }
 
-    @Test func aFileRequestQuotesTheAgentsWordsAndSetsNoMinute() throws {
-        let words = try RequestWords.parse("this year's “invoices”")
-        #expect(NoticeText.buildFileRequest(words)
-            == "Wants to read a folder or file you choose: “this year's 'invoices'”")
+    @Test func anAccessNoticeNamesOnlyTheAgent() {
+        #expect(NoticeText.buildAccessTitle(agentName: "Cla\u{200B}ude") == "Cla⟨U+200B⟩ude is asking for access")
+        #expect(NoticeText.accessLine == "Open Receptor to review it.")
     }
 
     @Test(arguments: [
-        (false, "Wants to do 3 things. Answer within a minute."),
-        (true, "Wants to do 3 things. This leaves the phone. Answer within a minute."),
+        (false, "Wants to do 3 things."),
+        (true, "Wants to do 3 things. This leaves the phone."),
     ])
     func aBatchNoticeSaysWhetherAnyStepLeavesTheDevice(leavesDevice: Bool, body: String) {
         #expect(NoticeText.buildRequest(attempt: "do 3 things", leavesDevice: leavesDevice, deviceNoun: "phone") == body)

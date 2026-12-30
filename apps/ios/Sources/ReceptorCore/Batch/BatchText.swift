@@ -82,7 +82,7 @@ public enum BatchText {
         case .filesRead, .filesFetch, .filesShare: "files"
         case .notifPost: "notifications"
         case .healthWrite, .healthDelete: "Apple Health entries"
-        case .status, .skill, .perms, .doctor, .auditList, .auditVerify, .contactsSearch, .calendarList, .calendarEvents,
+        case .status, .skill, .perms, .permsRequest, .doctor, .auditList, .auditVerify, .contactsSearch, .calendarList, .calendarEvents,
              .remindersLists, .remindersList, .locFix, .locLast, .photosAlbums, .photosSubjects, .photosSearch, .photosSheet, .photosSave, .camPhoto,
              .filesList, .filesHash, .filesReceive, .filesLinks, .filesRevoke, .filesRequest, .sensorList, .sensorRead,
              .healthTypes, .healthRead, .healthDaily, .healthSummary, .healthChart, .shortcutsList, .shortcutsRun, .batch: nil

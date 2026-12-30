@@ -3,15 +3,25 @@ import Foundation
 public struct ConnectLink: Equatable, Sendable {
     public let title: String
     public let note: String?
+    public let steps: ConnectSteps
     public let url: URL
 
-    init?(title: String, note: String? = nil, address: String) {
+    init?(title: String, note: String? = nil, steps: ConnectSteps = .none, address: String) {
         guard let url = URL(string: address) else {
             return nil
         }
         self.title = title
         self.note = note
+        self.steps = steps
         self.url = url
+    }
+
+    static func buildAsk(app: String, page: String, prompt: String, placeNote: String? = nil) -> ConnectLink? {
+        ConnectLink(
+            title: "Ask in \(app)",
+            note: [placeNote, "If the chat is empty, just paste. Your question is copied."].compactMap { $0 }.joined(separator: " "),
+            address: page + PathSegment.encode(prompt)
+        )
     }
 }
 
@@ -24,8 +34,11 @@ enum ClaudeConnectors {
 
     static func buildAddLink(address: String) -> ConnectLink? {
         ConnectLink(
-            title: "Add custom connector",
-            note: "Claude asks you to check the address first.",
+            title: "Open claude.ai",
+            steps: ConnectSteps(
+                beforeValue: ["Check this address in Claude, then choose Connect. Come back with the number."],
+                afterValue: []
+            ),
             address: page + "?modal=add-custom-connector&connectorName=Receptor&connectorUrl=\(PathSegment.encode(address))"
         )
     }

@@ -26,6 +26,7 @@ struct PushWakeLinkStateEventTests {
     func failedIsDisconnected() {
         for phase in Self.allPhases {
             #expect(PushWakeEvent.find(from: .failed(message: "x"), phase: phase) == Self.lostSocket)
+            #expect(PushWakeEvent.find(from: .failed(message: "x", isSignInRefused: true), phase: phase) == .signInRefused)
         }
     }
 

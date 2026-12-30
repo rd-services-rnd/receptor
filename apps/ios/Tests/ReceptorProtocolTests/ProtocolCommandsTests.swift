@@ -43,7 +43,7 @@ struct ProtocolCommandsTests {
     func repeatedNamesCoverDifferentPlatforms() throws {
         let document = try ProtocolFiles.decode(CommandsDocument.self, from: "commands.json")
         let repeated = Dictionary(grouping: document.commands, by: \.name).filter { $0.value.count > 1 }
-        #expect(Set(repeated.keys) == ["calendar add", "calendar edit", "cam photo", "files hash", "photos search"])
+        #expect(Set(repeated.keys) == ["calendar add", "calendar edit", "cam photo", "files hash", "photos search", "sensor read"])
         for (name, entries) in repeated {
             let platforms = entries.flatMap(\.platforms)
             #expect(Set(platforms).count == platforms.count, "\(name)")

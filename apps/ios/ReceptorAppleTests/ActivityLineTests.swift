@@ -129,6 +129,8 @@ struct ActivityLineTests {
         (.filesDownloadHeld, "Claude", AuditLog.okOutcome, "Download refused while Claude was paused"),
         (.filesRequest, "invoices", AuditLog.okOutcome, "Asked for a folder or file"),
         (.filesRequest, "Claude", CommandAskAnswer.declined.auditOutcome, "Didn’t share a folder or file with Claude"),
+        (.permsRequest, "calendar: to plan the week", AuditLog.okOutcome, "Asked to use an ability"),
+        (.permsRequest, "Claude", CommandAskAnswer.declined.auditOutcome, "Didn’t turn on what Claude asked for"),
         (.filesShareOn, "Claude: Invoices", AuditLog.okOutcome, "Shared Invoices with Claude"),
         (.filesShareOff, "Claude: Invoices", AuditLog.okOutcome, "Stopped sharing Invoices with Claude"),
         (.filesShareOn, "\(ActivityLine.deviceScope): Invoices", AuditLog.okOutcome, "Added Invoices"),

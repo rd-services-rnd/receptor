@@ -5,10 +5,49 @@ enum SignInStage: Equatable {
     case access
     case approved(SignInResult)
     case mismatch
+    case declined
 }
 
-struct SignInResult: Equatable {
+struct SignInResult: Hashable {
     let name: String
-    let mode: ModeOption
+    let app: ConnectApp
     let abilities: [IosAbility]
+    let question: SetupQuestion?
+
+    var askLabel: String {
+        abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
+    }
+
+    @MainActor
+    var askLine: String {
+        "“\(asked?.text ?? prompt)”"
+    }
+
+    private var asked: SetupQuestion? {
+        SetupPrompt.findAnswerable(question, shared: abilities)
+    }
+
+    @MainActor
+    var prompt: String {
+        buildPrompt(on: nil)
+    }
+
+    @MainActor
+    func buildPrompt(on place: QuestionPlace?) -> String {
+        SetupPrompt.build(question: question, shared: abilities, on: place ?? .model(DeviceWord.model), example: \.examplePrompt)
+    }
+}
+
+extension SignInResult {
+    init?(agent: AgentSummary, question: SetupQuestion?) {
+        guard ModeOption.find(agent.access.record.view) != nil else {
+            return nil
+        }
+        self.init(
+            name: agent.name,
+            app: .find(clientName: agent.clientName),
+            abilities: AbilityGroup.sort(agent.access.abilities),
+            question: question
+        )
+    }
 }

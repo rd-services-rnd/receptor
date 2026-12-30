@@ -4,13 +4,12 @@ import ReceptorCore
 struct SignInFacts: Equatable {
     let title: String
     let clientName: String
-    let phoneName: String?
     let returnsTo: String?
 
+    @MainActor
     init(_ pending: PendingAuthorization) {
-        title = RequestText.toVisibleLine(pending.addPhoneQuestion ?? "Connect \(pending.clientName)")
         clientName = RequestText.toVisibleLine(pending.clientName)
-        phoneName = pending.phoneName.map(RequestText.toVisibleLine)
+        title = SignInTitle.build(clientName: clientName, deviceNoun: DeviceWord.noun)
         returnsTo = OAuthUriInput.parse(pending.redirectUri, recordInputFailure: AppLog.failureRecorder)
             .receiver.map(RequestText.toVisibleLine)
     }

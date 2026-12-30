@@ -7,8 +7,8 @@ enum DeviceWord {
     }
 
     @MainActor
-    static var label: String {
-        isPad ? "iPad" : "Phone"
+    static var model: String {
+        isPad ? "iPad" : "iPhone"
     }
 
     @MainActor

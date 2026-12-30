@@ -207,4 +207,15 @@ private final class MutableClock: Clock, @unchecked Sendable {
         clock.advance(by: 60_000)
         #expect(rateLimit.admit())
     }
+
+    @Test func anAgentIsUsedOnlyOnceItHasCalledATool() {
+        func build(lastUsedAt: Int64) -> Connection {
+            Connection(
+                id: "c1", clientId: "cl1", clientName: "Claude", redirectUri: "https://a/cb", grant: "g1",
+                createdAt: 100, lastUsedAt: lastUsedAt, signedInAt: 150
+            )
+        }
+        #expect(build(lastUsedAt: 100).usedAt == nil)
+        #expect(build(lastUsedAt: 200).usedAt == 200)
+    }
 }

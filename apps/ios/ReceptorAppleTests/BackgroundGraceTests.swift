@@ -12,10 +12,11 @@ struct BackgroundGraceTests {
         let events = Mutex<[ConnectionEvent.Kind]>([])
         var history: [ConnectionEvent.Kind] { events.withLock { $0 } }
 
-        func grace(refused: Bool = false, budgetMs: Int64 = 25_000) -> BackgroundGrace {
+        func grace(refused: Bool = false, budgetMs: Int64? = 25_000, timeLeftMs: Int64? = nil) -> BackgroundGrace {
             BackgroundGrace(
                 budgetMs: budgetMs,
                 record: { [self] event in events.withLock { $0.append(event) } },
+                findTimeLeftMs: { timeLeftMs },
                 start: { expire in
                     self.expiries.append(expire)
                     return refused ? .invalid : UIBackgroundTaskIdentifier(rawValue: .init(self.expiries.count))
@@ -30,6 +31,21 @@ struct BackgroundGraceTests {
         let hold = system.grace()
         hold.begin { #expect(system.ended.isEmpty) }
         system.expiries[0]()
+        #expect(system.ended.count == 1)
+    }
+
+    @Test func theCardsHoldLastsForAllTheTimeSoTheCardCanEnd() async throws {
+        let system = System()
+        let cardHold = BackgroundGrace(
+            endMarginMs: 0,
+            findTimeLeftMs: { 1_200 },
+            start: { _ in UIBackgroundTaskIdentifier(rawValue: 1) },
+            stop: { system.ended.append($0) }
+        )
+        #expect(cardHold.begin {} == 1_200)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(system.ended.isEmpty)
+        try await Task.sleep(for: .milliseconds(1_200))
         #expect(system.ended.count == 1)
     }
 
@@ -68,6 +84,53 @@ struct BackgroundGraceTests {
         #expect(system.ended.count == 1)
     }
 
+    @Test func aWakeThatRunsOutLeavesTheConnectionToTheLongerLeavingHold() async {
+        let system = System()
+        let leaving = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        let wake = system.grace()
+        let waiters = PushWakeWaiters()
+        var canClose: [Bool] = []
+        leaving.begin { canClose.append(waiters.canClose(isForeground: false, leaving: leaving)) }
+        wake.begin {
+            waiters.expire(ObjectIdentifier(wake)) { canClose.append(waiters.canClose(isForeground: false, leaving: leaving)) }
+        }
+        _ = await waiters.wait(for: "w", grace: wake) { system.expiries[1]() }
+        #expect(canClose == [false])
+
+        system.expiries[0]()
+        #expect(canClose == [false, true])
+    }
+
+    @Test func aLeavingHoldThatRunsOutLeavesTheConnectionToTheWake() async {
+        let system = System()
+        let leaving = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        let wake = system.grace()
+        let waiters = PushWakeWaiters()
+        leaving.begin { #expect(!waiters.canClose(isForeground: false, leaving: leaving)) }
+        wake.begin {}
+        _ = await waiters.wait(for: "w", grace: wake) {
+            system.expiries[0]()
+            waiters.finish("w", outcome: .served)
+        }
+        #expect(waiters.canClose(isForeground: false, leaving: leaving))
+        #expect(!waiters.canClose(isForeground: true, leaving: leaving))
+        wake.end()
+    }
+
+    @Test func aHoldSaysHowMuchTimeIsLeftOnlyWhileItHolds() {
+        let system = System()
+        let hold = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        #expect(hold.timeLeftMs == 0)
+        hold.begin {}
+        #expect((29_000...29_500).contains(hold.timeLeftMs))
+        hold.end()
+        #expect(hold.timeLeftMs == 0)
+        let refused = system.grace(refused: true)
+        refused.begin {}
+        #expect(refused.timeLeftMs == 0)
+        refused.end()
+    }
+
     @Test func expiryBeforeRegistrationReturnsStillReleasesExactlyOnce() {
         let system = System()
         let hold = BackgroundGrace(
@@ -96,6 +159,42 @@ struct BackgroundGraceTests {
         #expect(waiters.isEmpty)
         #expect(system.ended.isEmpty)
         #expect(system.history == [.backgroundTask(state: .refused)])
+    }
+
+    @Test func aHoldLastsAsLongAsIosAllowsAndSaysHowLongThatWas() {
+        let system = System()
+        let hold = system.grace(budgetMs: nil, timeLeftMs: 29_400)
+        #expect(hold.begin {} == 29_400)
+        hold.end()
+        #expect(system.history == [.backgroundTask(state: .started, remainingMs: 29_400), .backgroundTask(state: .ended, remainingMs: 29_400)])
+    }
+
+    @Test func aHoldIosGaveNoTimeForStillSaysHowMuchWasLeftWhenItEnded() {
+        var readings: [Int64?] = [nil, 6_200]
+        let recorded = Mutex<[ConnectionEvent.Kind]>([])
+        let hold = BackgroundGrace(
+            record: { event in recorded.withLock { $0.append(event) } },
+            findTimeLeftMs: { readings.removeFirst() },
+            start: { _ in UIBackgroundTaskIdentifier(rawValue: 1) },
+            stop: { _ in }
+        )
+        #expect(hold.begin {} == PushWake.wakeBudgetMs)
+        hold.end()
+        #expect(recorded.withLock { $0 } == [.backgroundTask(state: .started), .backgroundTask(state: .ended, remainingMs: 6_200)])
+    }
+
+    @Test func aHoldEndsItselfBeforeIosWould() async {
+        let system = System()
+        let hold = system.grace(budgetMs: nil, timeLeftMs: BackgroundGrace.endMarginMs + 20)
+        await withCheckedContinuation { over in hold.begin { over.resume() } }
+        #expect(hold.expired)
+        #expect(system.ended.count == 1)
+    }
+
+    @Test func aHoldFallsBackToTheWakeTimeWhenIosGivesNoFigure() {
+        let hold = System().grace(budgetMs: nil)
+        #expect(hold.begin {} == PushWake.wakeBudgetMs)
+        hold.end()
     }
 
     @Test func expiryDuringLookupCannotStartAConnection() async {

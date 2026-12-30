@@ -28,6 +28,9 @@ extension PushWakeMachine {
             return
         }
         let cutoff = computeBudgetCutoff(budgetMs: budgetMs, nowMs: nowMs)
+        if phase == .sleeping {
+            connectTries = 0
+        }
         if cutoff <= nowMs {
             actions.append(.finishBackgroundWake(wakeId: signal.wakeId, outcome: .failed))
             return
@@ -36,19 +39,22 @@ extension PushWakeMachine {
         case .sleeping:
             appendPendingWake(signal.wakeId)
             backgroundDeadlineMs = cutoff
-            backgroundConnectAttempts = 0
+            connectDeadlineMs = signal.deadlineMs
+            failuresSinceNetworkChange = 0
             servedRequestsInSession = 0
             startConnect(wakeId: signal.wakeId, nowMs: nowMs, into: &actions)
             scheduleTimer(.backgroundBudget, deadlineMs: cutoff, into: &actions)
-        case .connecting:
+        case .connecting, .retrying:
             appendPendingWake(signal.wakeId)
             extendBackgroundBudget(to: cutoff, into: &actions)
+            joinConnectDeadline(signal.deadlineMs)
+            if phase == .retrying {
+                failuresSinceNetworkChange = 0
+                retryOrGiveUp(nowMs: nowMs, into: &actions)
+            }
         case .serving:
             appendPendingWake(signal.wakeId)
             extendBackgroundBudget(to: cutoff, into: &actions)
-            if activeRequestIds.isEmpty {
-                armIdleTimer(nowMs: nowMs, into: &actions)
-            }
         case .closing:
             if closeTarget == .paused {
                 actions.append(.finishBackgroundWake(wakeId: signal.wakeId, outcome: .paused))
@@ -57,6 +63,11 @@ extension PushWakeMachine {
             } else {
                 appendPendingWake(signal.wakeId)
                 extendBackgroundBudget(to: cutoff, into: &actions)
+                if closeTarget == .reconnecting {
+                    joinConnectDeadline(signal.deadlineMs)
+                } else {
+                    connectDeadlineMs = signal.deadlineMs
+                }
                 closeTarget = .reconnecting
             }
         case .paused, .retired:
@@ -66,7 +77,6 @@ extension PushWakeMachine {
 
     mutating func handleForegroundEntered(nowMs: Int64, into actions: inout [PushWakeAction]) {
         isForeground = true
-        cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelTimerIfActive(.backgroundBudget, into: &actions)
         backgroundDeadlineMs = nil
         let wakeOutcome: PushWakeOutcome = (servedRequestsInSession > 0 || !activeRequestIds.isEmpty) ? .served : .idle
@@ -74,15 +84,15 @@ extension PushWakeMachine {
         if phase == .closing && closeTarget == .sleeping && isEnrolled {
             closeTarget = .reconnecting
         }
-        if phase == .sleeping && isEnrolled {
+        if (phase == .sleeping || phase == .retrying) && isEnrolled {
             servedRequestsInSession = 0
-            backgroundConnectAttempts = 0
             startConnect(wakeId: nil, nowMs: nowMs, into: &actions)
         }
     }
 
     mutating func handleBackgroundEntered(budgetMs: Int64?, nowMs: Int64, into actions: inout [PushWakeAction]) {
         isForeground = false
+        guard phase != .retrying else { return }
         cancelTimerIfActive(.reconnectBackoff, into: &actions)
         guard isEnrolled, phase != .sleeping, phase != .paused, phase != .retired else {
             return
@@ -108,9 +118,6 @@ extension PushWakeMachine {
         }
         backgroundDeadlineMs = cutoff
         scheduleTimer(.backgroundBudget, deadlineMs: cutoff, into: &actions)
-        if phase == .serving && activeRequestIds.isEmpty {
-            armIdleTimer(nowMs: nowMs, into: &actions)
-        }
     }
 
     mutating func handleWebSocketConnected(nowMs: Int64, into actions: inout [PushWakeAction]) {
@@ -118,10 +125,10 @@ extension PushWakeMachine {
         phase = .serving
         cancelTimerIfActive(.connectTimeout, into: &actions)
         backoffMs = config.initialBackoffMs
-        backgroundConnectAttempts = 0
-        if !isForeground && activeRequestIds.isEmpty {
-            armIdleTimer(nowMs: nowMs, into: &actions)
-        }
+        connectTries = 0
+        failuresSinceNetworkChange = 0
+        connectDeadlineMs = nil
+        closeIfOutOfTime(nowMs: nowMs, into: &actions)
     }
 
     mutating func handleRequestStarted(id: String, into actions: inout [PushWakeAction]) {
@@ -129,14 +136,13 @@ extension PushWakeMachine {
         if activeRequestIds.insert(id).inserted {
             servedRequestsInSession += 1
         }
-        cancelTimerIfActive(.idleTimeout, into: &actions)
     }
 
     mutating func handleRequestFinished(id: String, nowMs: Int64, into actions: inout [PushWakeAction]) {
         activeRequestIds.remove(id)
         pendingApprovalRequestIds.remove(id)
-        guard phase == .serving && !isForeground && activeRequestIds.isEmpty else { return }
-        armIdleTimer(nowMs: nowMs, into: &actions)
+        guard phase == .serving else { return }
+        closeIfOutOfTime(nowMs: nowMs, into: &actions)
     }
 
     mutating func handleApprovalRequired(requestId: String, into actions: inout [PushWakeAction]) {
@@ -150,19 +156,15 @@ extension PushWakeMachine {
     mutating func handleTimerFired(_ kind: PushWakeTimerKind, nowMs: Int64, into actions: inout [PushWakeAction]) {
         activeTimers.remove(kind)
         switch kind {
-        case .idleTimeout:
-            guard phase == .serving && !isForeground && activeRequestIds.isEmpty else { return }
-            phase = .closing
-            closeTarget = .sleeping
-            actions.append(.closeWebSocket(
-                code: PushWakeOpenWireNames.ProvisionalCloseCode.normalIdleClose,
-                reason: PushWakeOpenWireNames.ProvisionalCloseReason.idle
-            ))
         case .backgroundBudget:
             handleBackgroundBudgetExpiring(into: &actions)
         case .connectTimeout:
             handleConnectTimeout(nowMs: nowMs, into: &actions)
         case .reconnectBackoff:
+            if phase == .retrying {
+                retryOrGiveUp(nowMs: nowMs, into: &actions)
+                return
+            }
             guard phase == .sleeping && isForeground && isEnrolled else { return }
             servedRequestsInSession = 0
             startConnect(wakeId: nil, nowMs: nowMs, into: &actions)
@@ -172,26 +174,19 @@ extension PushWakeMachine {
     mutating func handleConnectTimeout(nowMs: Int64, into actions: inout [PushWakeAction]) {
         guard phase == .connecting else { return }
         if !isForeground {
-            if isEnrolled,
-               backgroundConnectAttempts < config.maxBackgroundConnectAttempts,
-               let deadline = backgroundDeadlineMs,
-               nowMs < deadline {
-                backgroundConnectAttempts += 1
+            if canRetryInBackground(atMs: nowMs) {
                 actions.append(.closeWebSocket(
                     code: PushWakeOpenWireNames.ProvisionalCloseCode.normalIdleClose,
                     reason: PushWakeOpenWireNames.ProvisionalCloseReason.idle
                 ))
-                startConnect(wakeId: pendingWakeIds.last, nowMs: nowMs, into: &actions)
+                waitToRetry(nowMs: nowMs, into: &actions)
                 return
             }
-            cancelAllTimers(into: &actions)
-            phase = .sleeping
-            backgroundDeadlineMs = nil
             actions.append(.closeWebSocket(
                 code: PushWakeOpenWireNames.ProvisionalCloseCode.normalIdleClose,
                 reason: PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget
             ))
-            finishPendingWakes(outcome: .failed, into: &actions)
+            giveUpConnecting(into: &actions)
             return
         }
         cancelAllTimers(into: &actions)
@@ -213,6 +208,10 @@ extension PushWakeMachine {
                 closeTarget = .sleeping
                 backgroundDeadlineMs = nil
             }
+            return
+        }
+        if phase == .retrying {
+            giveUpConnecting(into: &actions)
             return
         }
         guard phase == .connecting || phase == .serving else { return }

@@ -18,7 +18,7 @@ struct ProblemCards: View {
 
     var body: some View {
         if !problems.facts.accessOff.isEmpty {
-            AccessOffCard(abilities: problems.facts.accessOff)
+            AccessOffCard(words: .buildAccessOff(problems.facts.accessOff))
         }
         if let alteration = problems.facts.alteration, !problems.isDismissed(alteration.problem) {
             ActivityChangedCard(problem: alteration.problem, showActivity: showActivity)
@@ -56,10 +56,26 @@ struct NoticesOffCard: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        ProblemCard(title: ProblemWords.noticesOff, tone: .ask) {
-            Button("Fix") { SystemSettings.open(.notifications, with: openURL) }
+        ProblemCard(title: ProblemWords.noticesOff, tone: .calm) {
+            Button("Open Settings") { SystemSettings.open(.notifications, with: openURL) }
                 .accessibilityIdentifier(ScreenIds.homeFixNotices)
         }
+    }
+}
+
+struct NoticesOfferCard: View {
+    @Environment(OwnerProblems.self) private var problems
+    @Environment(\.requestNotifier) private var notifier
+
+    var body: some View {
+        ProblemCard(words: .noticesOffer, tone: .calm) {
+            Button("Turn on notifications", action: askIos)
+                .accessibilityIdentifier(ScreenIds.homeOfferNotices)
+        }
+    }
+
+    private func askIos() {
+        Task { await problems.turnOnNotices(with: notifier) }
     }
 }
 

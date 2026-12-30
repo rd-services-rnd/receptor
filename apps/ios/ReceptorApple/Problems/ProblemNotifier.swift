@@ -15,8 +15,8 @@ final class ProblemNotifier {
         self.clock = clock
     }
 
-    func isRefused() async -> Bool {
-        await centre.findPermission() == .refused
+    func findPermission() async -> NoticePermission {
+        await centre.findPermission()
     }
 
     func cancel(_ concerns: Set<ProblemConcern>) {

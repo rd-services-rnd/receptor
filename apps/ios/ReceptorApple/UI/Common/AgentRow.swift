@@ -15,7 +15,7 @@ struct AgentRow: View {
         case .signedOut: return "Signed out · \(agent.modeLabel)"
         case .paused: return "Paused · \(agent.modeLabel)"
         case .active:
-            let use = isPausedEverywhere ? "Connection kept" : "Used \(TimeText.buildAgo(agent.lastUsedAtMs, nowMs: nowMs))"
+            let use = isPausedEverywhere ? "Connection kept" : agent.buildLatest(nowMs: nowMs)
             return "\(agent.modeLabel) · \(use)"
         }
     }

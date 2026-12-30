@@ -1,12 +1,11 @@
-import ReceptorCore
 import SwiftUI
 
 struct AccessOffCard: View {
-    let abilities: [IosAbility]
+    let words: ProblemWords
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        ProblemCard(words: .buildAccessOff(abilities), tone: .ask) {
+        ProblemCard(words: words, tone: .ask) {
             Button("Open Settings") { SystemSettings.open(.app, with: openURL) }
                 .accessibilityIdentifier(ScreenIds.accessOpenSettings)
         }

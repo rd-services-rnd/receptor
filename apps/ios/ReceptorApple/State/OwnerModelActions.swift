@@ -6,7 +6,7 @@ extension OwnerModel {
     @discardableResult
     func setAgentAbility(_ ability: IosAbility, isOn: Bool, agent: AgentSummary) async -> OwnerProof {
         let change = state.planAgentAbility(ability, isOn: isOn, connectionId: agent.id, name: agent.savedName)
-        return await apply(change, reason: OwnerReasons.share(ability, with: agent.name))
+        return await apply(change, reason: OwnerReasons.share([ability], with: agent.name))
     }
 
     @discardableResult

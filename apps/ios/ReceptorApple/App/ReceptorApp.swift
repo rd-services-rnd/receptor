@@ -18,19 +18,25 @@ struct LaunchView: View {
         switch launcher.startup {
         case .started(let assembly):
             Group {
-                if assembly.consent.choice == nil {
-                    FirstRunConsentView()
+                if assembly.consent.choice == nil, assembly.model.state.isSetUp {
+                    SharingConsentView()
                 } else {
-                    RootTabs(notifier: assembly.requestNotifier, openAccess: assembly.openAccess)
+                    RootTabs(
+                        notifier: assembly.requestNotifier,
+                        openAccess: assembly.openAccess,
+                        isWelcomeDeferred: assembly.model.setupProgress.isStarted
+                    )
                 }
             }
             .environment(assembly.consent)
             .environment(assembly.model)
             .environment(assembly.photoSearchModel)
             .environment(assembly.sharedFiles)
+            .environment(assembly.permissionRequests)
             .environment(assembly.activityItems)
             .environment(assembly.healthTrends)
             .environment(assembly.address)
+            .environment(assembly.addPhone)
             .environment(assembly.problems)
         case .failed:
             StartFailureView()

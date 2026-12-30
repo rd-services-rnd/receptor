@@ -6,13 +6,18 @@ import Testing
 
 final class FakeCalendarSource: CalendarSource, @unchecked Sendable {
     let access: FakeAccess
-    let calendars = [CalendarInfo(id: "K1", title: "Home", source: "iCloud", isWritable: true)]
+    let calendars: [CalendarInfo]
     let events: [CalendarEvent]
     let stored: FakeItem<CalendarEvent>
     private(set) var asked: (fromMs: Int64, toMs: Int64, calendarId: String?)?
 
-    init(access: FakeAccess, events: [CalendarEvent] = []) {
+    init(
+        access: FakeAccess,
+        events: [CalendarEvent] = [],
+        calendars: [CalendarInfo] = [CalendarInfo(id: "K1", title: "Home", source: "iCloud", isWritable: true)]
+    ) {
         self.access = access
+        self.calendars = calendars
         self.events = events
         stored = FakeItem(events.first)
     }
@@ -42,6 +47,17 @@ struct CalendarProviderTests {
         guestCount: 0,
         modifiedMs: nil
     )
+
+    @Test func aBusyMonthSaysThereIsMore() async throws {
+        let source = FakeCalendarSource(access: FakeAccess(.granted), events: Array(repeating: Self.dinner, count: 3))
+        let provider = CalendarProvider(source: source, environment: CapabilityFixture.buildEnvironment())
+
+        let cut = try await CapabilityFixture.run(provider, "calendar events --limit 2 --fields id")
+        let whole = try await CapabilityFixture.run(provider, "calendar events --limit 3 --fields id")
+
+        #expect(cut.output == "id\nE1\nE1\n\(ListLimit.buildMoreNote(shown: 2))\n")
+        #expect(whole.output == "id\nE1\nE1\nE1\n")
+    }
 
     @Test func aRepeatingEventWithGuestsShowsWhatAChangeNeeds() async throws {
         let event = CalendarEvent(

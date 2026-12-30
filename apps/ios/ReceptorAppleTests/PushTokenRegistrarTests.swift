@@ -3,14 +3,14 @@ import ReceptorCore
 import Testing
 @testable import Receptor
 
-private struct SentRequest: Sendable {
+struct SentRequest: Sendable {
     let method: String
     let url: String
     let headers: [String: String]
     let body: String?
 }
 
-private actor RecordingHttp: GatewayHttpPort {
+actor RecordingHttp: GatewayHttpPort {
     private var status: Int
 
     func respond(with status: Int) { self.status = status }
@@ -64,7 +64,7 @@ struct PushTokenRegistrarTests {
     @Test func sendsPutWithBearerAndBody() async throws {
         let http = RecordingHttp(status: 204)
 
-        let outcome = await buildRegistrar(http: http).send(deviceToken: Self.token)
+        let outcome = await buildRegistrar(http: http).send(Self.token)
 
         #expect(outcome == .registered)
         let request = try #require(await http.sent.first)
@@ -86,7 +86,7 @@ struct PushTokenRegistrarTests {
     @Test func withoutEnrolmentNothingIsSent() async {
         let http = RecordingHttp(status: 204)
 
-        let outcome = await buildRegistrar(http: http, enrolment: nil).send(deviceToken: Self.token)
+        let outcome = await buildRegistrar(http: http, enrolment: nil).send(Self.token)
 
         #expect(outcome == .notEnrolled)
         #expect(await http.sent.isEmpty)
@@ -95,7 +95,7 @@ struct PushTokenRegistrarTests {
     @Test func shortTokenIsRefusedBeforeSending() async {
         let http = RecordingHttp(status: 204)
 
-        let outcome = await buildRegistrar(http: http).send(deviceToken: Data([1, 2, 3]))
+        let outcome = await buildRegistrar(http: http).send(Data([1, 2, 3]))
 
         #expect(outcome == .invalidToken)
         #expect(await http.sent.isEmpty)
@@ -114,7 +114,7 @@ struct PushTokenRegistrarTests {
     @Test func transportFailureIsUnreachableWithoutRetry() async {
         let http = RecordingHttp(status: 204, failure: URLError(.notConnectedToInternet))
 
-        let outcome = await buildRegistrar(http: http).send(deviceToken: Self.token)
+        let outcome = await buildRegistrar(http: http).send(Self.token)
 
         #expect(outcome == .unreachable)
         #expect(await http.sent.count == 1)

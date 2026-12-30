@@ -10,6 +10,8 @@ extension View {
             case .ability(let ability): AbilityDetailView(ability: ability)
             case .reconnect(let id): ConnectView(reconnectingId: id)
             case .connect: ConnectView()
+            case .signIn: ConnectView(startsWithSignIn: true)
+            case .firstQuestion(let result): SignInConnectedView(result: result)
             case .settings: SettingsView()
             case .address: AddressView()
             case .health: HealthView()

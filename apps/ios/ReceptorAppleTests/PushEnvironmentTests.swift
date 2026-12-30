@@ -29,7 +29,7 @@ struct PushEnvironmentTests {
             environment: PushTokenRegistrar.environment(for: setting)
         )
         let token = Data(repeating: 1, count: 32)
-        #expect(await registrar.send(deviceToken: token) == .registered)
+        #expect(await registrar.send(token) == .registered)
         #expect(await request.method == "PUT")
         #expect(await request.url == "https://relay.example/v1/phone/push-token")
         let body = try #require(await request.body)
