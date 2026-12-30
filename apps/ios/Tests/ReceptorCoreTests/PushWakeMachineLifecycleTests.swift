@@ -13,7 +13,6 @@ import Testing
         #expect(machine.isForeground)
         #expect(machine.backgroundDeadlineMs == nil)
         #expect(fgActions == [
-            .cancelTimer(kind: .idleTimeout),
             .cancelTimer(kind: .backgroundBudget),
             .finishBackgroundWake(wakeId: "w1", outcome: .idle),
         ])
@@ -234,21 +233,21 @@ import Testing
             atMs: 0
         )
         _ = budgetExpiringWhileReconnecting.handle(.webSocketConnected, atMs: 500)
-        _ = budgetExpiringWhileReconnecting.handle(.timerFired(.idleTimeout), atMs: 5_500)
+        _ = budgetExpiringWhileReconnecting.handle(.timerFired(.backgroundBudget), atMs: 22_000)
         _ = budgetExpiringWhileReconnecting.handle(
             .pushReceived(PushWakeSignal(wakeId: "w2", kind: .alert), budgetMs: 25_000),
-            atMs: 5_600
+            atMs: 22_100
         )
         #expect(budgetExpiringWhileReconnecting.closeTarget == .reconnecting)
 
-        let expired = budgetExpiringWhileReconnecting.handle(.backgroundBudgetExpiring, atMs: 6_000)
+        let expired = budgetExpiringWhileReconnecting.handle(.backgroundBudgetExpiring, atMs: 22_200)
         #expect(expired == [.cancelTimer(kind: .backgroundBudget)])
         #expect(budgetExpiringWhileReconnecting.closeTarget == .sleeping)
         #expect(budgetExpiringWhileReconnecting.backgroundDeadlineMs == nil)
 
         let closedAfterExpiry = budgetExpiringWhileReconnecting.handle(
             .webSocketDisconnected(closeCode: 1000, isUnauthorized: false),
-            atMs: 6_100
+            atMs: 22_300
         )
         #expect(budgetExpiringWhileReconnecting.phase == .sleeping)
         #expect(closedAfterExpiry == [

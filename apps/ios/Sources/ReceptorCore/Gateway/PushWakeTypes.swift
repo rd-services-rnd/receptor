@@ -2,8 +2,6 @@ import Foundation
 
 public struct PushWakeConfig: Equatable, Hashable, Sendable {
     public var connectTimeoutMs: Int64
-    public var initialWakeIdleMs: Int64
-    public var postRequestIdleMs: Int64
     public var defaultBackgroundBudgetMs: Int64
     public var closeSafetyMarginMs: Int64
     public var initialBackoffMs: Int64
@@ -12,8 +10,6 @@ public struct PushWakeConfig: Equatable, Hashable, Sendable {
 
     public init(
         connectTimeoutMs: Int64 = 15_000,
-        initialWakeIdleMs: Int64 = 5_000,
-        postRequestIdleMs: Int64 = 10_000,
         defaultBackgroundBudgetMs: Int64 = 25_000,
         closeSafetyMarginMs: Int64 = 3_000,
         initialBackoffMs: Int64 = 2_000,
@@ -21,8 +17,6 @@ public struct PushWakeConfig: Equatable, Hashable, Sendable {
         maxBackgroundConnectAttempts: Int = 2
     ) {
         self.connectTimeoutMs = connectTimeoutMs
-        self.initialWakeIdleMs = initialWakeIdleMs
-        self.postRequestIdleMs = postRequestIdleMs
         self.defaultBackgroundBudgetMs = defaultBackgroundBudgetMs
         self.closeSafetyMarginMs = closeSafetyMarginMs
         self.initialBackoffMs = initialBackoffMs
@@ -42,7 +36,6 @@ public enum PushWakePhase: Equatable, Hashable, Sendable {
 
 public enum PushWakeTimerKind: CaseIterable, Equatable, Hashable, Sendable {
     case connectTimeout
-    case idleTimeout
     case backgroundBudget
     case reconnectBackoff
 }

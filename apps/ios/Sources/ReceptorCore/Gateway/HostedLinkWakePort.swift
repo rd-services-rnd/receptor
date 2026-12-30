@@ -15,12 +15,6 @@ public struct HostedLinkWakePort: PushWakeLinkPort {
         await link.start()
     }
 
-    public func canCloseIdleConnection() async -> Bool {
-        guard let session = await link.activeSession else { return true }
-        _ = await session.confirmFrames()
-        return await gateway.isIdle
-    }
-
     public func close(code: Int, reason: String, historyReason: ConnectionEvent.Reason) async {
         await link.stop(closeCode: code, reason: reason, historyReason: historyReason)
     }

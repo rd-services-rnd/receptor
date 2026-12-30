@@ -81,10 +81,6 @@ public actor GatewayLink {
         self.recordFailure = recordFailure
     }
 
-    var isIdle: Bool {
-        running.isEmpty && awaitingBody.isEmpty
-    }
-
     public var activeRequestCount: Int {
         running.count
     }

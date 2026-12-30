@@ -19,7 +19,7 @@ sequenceDiagram
   W->>AI: the reply, streamed as it arrives
 ```
 
-The phone always opens the connection, so nothing on the internet can reach it except through the relay. An Android phone keeps the [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) open. An iPhone can't stay connected in the background, so the relay wakes it with a silent push notification and waits for it to connect. When you leave Receptor, an iPhone stays connected for as long as iOS allows, usually about 30 seconds, so a question you ask straight away doesn't need a wake.
+The phone always opens the connection, so nothing on the internet can reach it except through the relay. An Android phone keeps the [WebSocket](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) open. An iPhone can't stay connected in the background, so the relay wakes it with a silent push notification and waits for it to connect. When you leave Receptor, an iPhone stays connected for as long as iOS allows, usually about 30 seconds, so a question you ask straight away doesn't need a wake. After a wake it stays connected for as long as iOS allows too, so the next questions don't each need one.
 
 An Android phone that isn't connected gets reported as offline straight away. The relay doesn't queue requests for later.
 

@@ -34,22 +34,15 @@ extension PushWakeMachine {
         }
         switch phase {
         case .sleeping:
-            isHeld = false
             appendPendingWake(signal.wakeId)
             backgroundDeadlineMs = cutoff
             backgroundConnectAttempts = 0
             servedRequestsInSession = 0
             startConnect(wakeId: signal.wakeId, nowMs: nowMs, into: &actions)
             scheduleTimer(.backgroundBudget, deadlineMs: cutoff, into: &actions)
-        case .connecting:
+        case .connecting, .serving:
             appendPendingWake(signal.wakeId)
             extendBackgroundBudget(to: cutoff, into: &actions)
-        case .serving:
-            appendPendingWake(signal.wakeId)
-            extendBackgroundBudget(to: cutoff, into: &actions)
-            if activeRequestIds.isEmpty {
-                armIdleTimer(nowMs: nowMs, into: &actions)
-            }
         case .closing:
             if closeTarget == .paused {
                 actions.append(.finishBackgroundWake(wakeId: signal.wakeId, outcome: .paused))
@@ -67,8 +60,6 @@ extension PushWakeMachine {
 
     mutating func handleForegroundEntered(nowMs: Int64, into actions: inout [PushWakeAction]) {
         isForeground = true
-        isHeld = false
-        cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelTimerIfActive(.backgroundBudget, into: &actions)
         backgroundDeadlineMs = nil
         let wakeOutcome: PushWakeOutcome = (servedRequestsInSession > 0 || !activeRequestIds.isEmpty) ? .served : .idle
@@ -84,7 +75,6 @@ extension PushWakeMachine {
     }
 
     mutating func handleBackgroundEntered(budgetMs: Int64?, nowMs: Int64, into actions: inout [PushWakeAction]) {
-        isHeld = isHeld || isForeground
         isForeground = false
         cancelTimerIfActive(.reconnectBackoff, into: &actions)
         guard isEnrolled, phase != .sleeping, phase != .paused, phase != .retired else {
@@ -111,9 +101,6 @@ extension PushWakeMachine {
         }
         backgroundDeadlineMs = cutoff
         scheduleTimer(.backgroundBudget, deadlineMs: cutoff, into: &actions)
-        if phase == .serving && activeRequestIds.isEmpty {
-            armIdleTimer(nowMs: nowMs, into: &actions)
-        }
     }
 
     mutating func handleWebSocketConnected(nowMs: Int64, into actions: inout [PushWakeAction]) {
@@ -122,9 +109,7 @@ extension PushWakeMachine {
         cancelTimerIfActive(.connectTimeout, into: &actions)
         backoffMs = config.initialBackoffMs
         backgroundConnectAttempts = 0
-        if !isForeground && activeRequestIds.isEmpty {
-            armIdleTimer(nowMs: nowMs, into: &actions)
-        }
+        closeIfOutOfTime(nowMs: nowMs, into: &actions)
     }
 
     mutating func handleRequestStarted(id: String, into actions: inout [PushWakeAction]) {
@@ -132,14 +117,13 @@ extension PushWakeMachine {
         if activeRequestIds.insert(id).inserted {
             servedRequestsInSession += 1
         }
-        cancelTimerIfActive(.idleTimeout, into: &actions)
     }
 
     mutating func handleRequestFinished(id: String, nowMs: Int64, into actions: inout [PushWakeAction]) {
         activeRequestIds.remove(id)
         pendingApprovalRequestIds.remove(id)
-        guard phase == .serving && !isForeground && activeRequestIds.isEmpty else { return }
-        armIdleTimer(nowMs: nowMs, into: &actions)
+        guard phase == .serving else { return }
+        closeIfOutOfTime(nowMs: nowMs, into: &actions)
     }
 
     mutating func handleApprovalRequired(requestId: String, into actions: inout [PushWakeAction]) {
@@ -153,14 +137,6 @@ extension PushWakeMachine {
     mutating func handleTimerFired(_ kind: PushWakeTimerKind, nowMs: Int64, into actions: inout [PushWakeAction]) {
         activeTimers.remove(kind)
         switch kind {
-        case .idleTimeout:
-            guard phase == .serving && !isForeground && activeRequestIds.isEmpty else { return }
-            phase = .closing
-            closeTarget = .sleeping
-            actions.append(.closeWebSocket(
-                code: PushWakeOpenWireNames.ProvisionalCloseCode.normalIdleClose,
-                reason: PushWakeOpenWireNames.ProvisionalCloseReason.idle
-            ))
         case .backgroundBudget:
             handleBackgroundBudgetExpiring(into: &actions)
         case .connectTimeout:

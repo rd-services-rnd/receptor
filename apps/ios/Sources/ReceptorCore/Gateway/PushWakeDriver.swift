@@ -1,7 +1,6 @@
 import Foundation
 
 public actor PushWakeDriver {
-    private static let busyRetryMs: Int64 = 1_000
 
     private struct ScheduledTimer {
         let generation: UInt64
@@ -147,18 +146,6 @@ public actor PushWakeDriver {
                 return
             } catch {
                 recordFailure("Push wake timer sleep failed")
-            }
-            if kind == .idleTimeout {
-                guard timers[kind]?.generation == generation else { return }
-                let idle = await link.canCloseIdleConnection()
-                guard timers[kind]?.generation == generation else { return }
-                if !idle {
-                    let retry = clock.nowMs() + Self.busyRetryMs
-                    if let deadline = machine.backgroundDeadlineMs, retry < deadline {
-                        scheduleTimer(kind, deadlineMs: retry)
-                    }
-                    return
-                }
             }
             await self.runInOrder(.timerElapsed(kind, generation: generation))
         }
