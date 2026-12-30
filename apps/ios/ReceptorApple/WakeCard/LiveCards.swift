@@ -7,6 +7,8 @@ protocol WakeCardScreen: Sendable {
 }
 
 struct LiveCardScreen: WakeCardScreen {
+    static let popUpSoundFile = "SilentPopUp.caf"
+
     func perform(_ action: WakeCardAction) async {
         switch action {
         case .show(let cardId, let state, let staleAtMs, let isPopUp):
@@ -25,7 +27,7 @@ struct LiveCardScreen: WakeCardScreen {
     @MainActor
     private static func buildPopUp(_ state: WakeCardState) -> AlertConfiguration {
         let text = WakeCardText.build(state, isStale: false, deviceName: DeviceWord.model)
-        return AlertConfiguration(title: "\(text.title)", body: "\(text.ability?.label ?? "")", sound: .default)
+        return AlertConfiguration(title: "\(text.title)", body: "\(text.ability?.label ?? "")", sound: .named(popUpSoundFile))
     }
 
     private static func find(_ cardId: String) -> Activity<WakeAttributes>? {
