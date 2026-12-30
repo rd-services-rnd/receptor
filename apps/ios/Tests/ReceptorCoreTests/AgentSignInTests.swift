@@ -143,6 +143,19 @@ struct AgentSignInTests {
         #expect(auth.listConnections() == [agent])
     }
 
+    @Test func healthListsEveryHostedConnectionButNeverAnEmptyListForAStoreItCouldNotRead() async throws {
+        let auth = server()
+        #expect(auth.buildHealth(isStoreRead: true)["connections"] == .array([]))
+        let id = try await pending(auth, port: 5555)
+        let agent = try #require(auth.decide(pendingId: id, approve: true))
+        let ref = try #require(agent.hostedRef)
+
+        #expect(auth.buildHealth(isStoreRead: true) == [
+            "ok": .bool(true), "connections": .array([.object(["ref": .string(ref.value)])])
+        ])
+        #expect(auth.buildHealth(isStoreRead: false) == ["ok": .bool(true)])
+    }
+
     @Test func pausedAndSignedOutCountsOnlyOnce() {
         let both = AgentSignIn(isSignedIn: false, isPaused: true)
         let counts = AgentSignIn.counts([.active, .paused, both])

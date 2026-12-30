@@ -206,7 +206,7 @@ final class AppAssembly {
         let router = PhoneHttpRouter(
             mcp: mcp,
             authority: authority,
-            readHealth: { ["ok": .bool(true)] },
+            readHealth: { authority.buildHealth(isStoreRead: oauthStore.canSave) },
             metadata: Self.buildClientMetadataFetch(),
             recordInputFailure: AppLog.failureRecorder,
             recordFailure: AppLog.failureRecorder
