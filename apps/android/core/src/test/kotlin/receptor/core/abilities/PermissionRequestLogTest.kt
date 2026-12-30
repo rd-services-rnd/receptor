@@ -34,14 +34,16 @@ class PermissionRequestLogTest {
     @Test fun `turning everything down keeps that agent quiet for an hour, whatever it asks for`() {
         val declined = asked.withAnswer("r1", setOf(USAGE, CONTACTS), atMs = 10)
         assertEquals(emptyList(), declined.listOpen(11))
-        assertEquals(PermissionRequestDecision.Declined, declined.decide(build(LOCATION), 11))
+        assertEquals(PermissionRequestDecision.Declined(setOf(USAGE, CONTACTS), notAsked = setOf(LOCATION)), declined.decide(build(LOCATION), 11))
+        assertEquals(PermissionRequestDecision.Declined(setOf(USAGE, CONTACTS), notAsked = setOf(LOCATION)), declined.decide(build(USAGE, LOCATION), 11))
+        assertEquals(PermissionRequestDecision.Declined(setOf(USAGE, CONTACTS)), declined.decide(build(USAGE), 11))
         assertEquals(PermissionRequestDecision.Ask(build(LOCATION, agent = "b")), declined.decide(build(LOCATION, agent = "b"), 11))
         assertEquals(PermissionRequestDecision.Ask(build(USAGE)), declined.decide(build(USAGE), 10 + OwnerRequest.QUIET_AFTER_DECLINE_MS))
     }
 
     @Test fun `turning part of it down refuses only that part for an hour`() {
         val partly = asked.withAnswer("r1", setOf(CONTACTS), atMs = 10)
-        assertEquals(PermissionRequestDecision.Declined, partly.decide(build(CONTACTS), 11))
+        assertEquals(PermissionRequestDecision.Declined(setOf(CONTACTS)), partly.decide(build(CONTACTS), 11))
         assertEquals(PermissionRequestDecision.Ask(build(LOCATION)), partly.decide(build(LOCATION, CONTACTS), 11))
     }
 
