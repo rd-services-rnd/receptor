@@ -320,6 +320,8 @@ class AuthServer(
 
     private val endings = GrantEndings(store, signIns, signInLock, log)
 
+    fun recordCollected(ready: Set<receptor.core.remote.ConnectionRef>) = receptor.core.connect.SignInCollection.record(ready, store, clock.now())
+
     fun signOut(ref: String) = endings.signOut(ref)
 
     fun applyToCurrentConnection(ref: String, apply: (String) -> Boolean) = endings.applyToCurrentConnection(ref, apply)

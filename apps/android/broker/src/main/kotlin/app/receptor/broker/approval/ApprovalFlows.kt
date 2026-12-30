@@ -40,13 +40,14 @@ internal object ApprovalFlows {
             hooks.decideSignIn(p.id, false, p.clientName, via, SignInTarget.NewAgent) {}
             return
         }
+        val retry = reconnect?.let { hooks.findRetry(p) }
         val name = reconnect?.connection?.name ?: connectionName(hooks, p, via)
         val request = Approvals.Request(
             id = p.id,
             kind = Approvals.Kind.SIGN_IN,
             connectionId = "",
             who = name,
-            title = reconnect?.let { "Reconnect $name · ${receptor.core.policy.ModeText.toTitle(it.record.view)}" }
+            title = reconnect?.takeIf { retry == null }?.let { "Reconnect $name · ${receptor.core.policy.ModeText.toTitle(it.record.view)}" }
                 ?: SignInTitle.build(p.clientName, p.phoneName),
             band = null,
             description = null,
@@ -59,8 +60,9 @@ internal object ApprovalFlows {
             match = p.match,
             clientName = p.clientName,
             replaceable = choices,
-            isReconnect = reconnect != null,
-            offer = hooks.findSignInOffer(),
+            isReconnect = reconnect != null && retry == null,
+            offer = if (retry == null) hooks.findSignInOffer() else retry.offer,
+            retry = retry,
             createdAt = hooks.nowMs(),
         )
         if (p.phoneName != null) {
@@ -75,12 +77,12 @@ internal object ApprovalFlows {
         val toOutcome = { isConnected: Boolean ->
             SignInReplyFacts(isConnected, answer, result.isAnsweredByOwner, result.isTimedOut).toOutcome().text
         }
-        if (kept == null) connectNewAgent(hooks, p, request, reply, isApproved, toOutcome)
+        if (kept == null || retry != null) connectAgent(hooks, p, request, reply, isApproved, toOutcome)
         else reconnectAgent(hooks, p, request, kept, isApproved, toOutcome)
         hooks.onChanged()
     }
 
-    private fun connectNewAgent(
+    private fun connectAgent(
         hooks: ApprovalHooks,
         p: PendingAuthorization,
         request: Approvals.Request,
@@ -88,10 +90,13 @@ internal object ApprovalFlows {
         isApproved: Boolean,
         toOutcome: (Boolean) -> String,
     ) {
-        val connection = hooks.decideSignIn(p.id, isApproved, request.who, request.via, SignInTarget.NewAgent) {
-            hooks.createAtSignIn(it, reply.mode, reply.excludedAbilities)
+        val retry = request.retry
+        val target = if (retry == null) SignInTarget.NewAgent else SignInTarget.Replace(retry.agent.connection.id)
+        val connection = hooks.decideSignIn(p.id, isApproved, request.who, request.via, target) {
+            hooks.saveAtSignIn(it, reply.mode, reply.excludedAbilities, emptySet())
         }
         if (connection != null) {
+            if (retry != null) hooks.saveAtSignIn(connection, reply.mode, reply.excludedAbilities, retry.excluded - reply.excludedAbilities)
             hooks.recordSignInExclusions(connection, reply.excludedAbilities)
             hooks.applySandboxModes()
         }

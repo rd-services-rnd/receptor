@@ -45,19 +45,21 @@ object OwnerPermissions {
 
     fun getExecMode(app: BrokerApp, connectionId: String): ExecMode = findAgent(app, connectionId)?.settings?.code?.execMode ?: ExecMode.RECEPTOR
 
-    internal fun createAtSignIn(app: BrokerApp, connection: Connection, mode: AgentMode, excluded: Set<AbilityId>) {
-        saveInitialAgent(connection.id, mode, excluded, app.prefs::saveAgent, app.prefs::setAgentAbility)
+    internal fun saveAtSignIn(app: BrokerApp, connection: Connection, mode: AgentMode, excluded: Set<AbilityId> = emptySet(), included: Set<AbilityId> = emptySet()) {
+        saveInitialAgent(connection.id, mode, excluded, included, app.prefs::saveAgent, app.prefs::setAgentAbility)
     }
 
     internal fun saveInitialAgent(
         connectionId: String,
         mode: AgentMode,
         excluded: Set<AbilityId>,
+        included: Set<AbilityId> = emptySet(),
         saveRecord: (String, AgentRecord) -> Unit,
         setAbility: (String, AbilityId, Boolean) -> Unit,
     ) {
         saveRecord(connectionId, AgentRecord.build(toModeBeforeSandbox(mode)))
         excluded.forEach { setAbility(connectionId, it, false) }
+        included.forEach { setAbility(connectionId, it, true) }
     }
 
     private fun toModeBeforeSandbox(mode: AgentMode): AgentMode = if (mode.settings.code.runsCode) AgentMode.AT_SIGN_IN else mode

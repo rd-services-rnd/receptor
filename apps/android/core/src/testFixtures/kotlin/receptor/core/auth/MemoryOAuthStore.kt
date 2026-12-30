@@ -25,6 +25,10 @@ class MemoryOAuthStore : OAuthStore {
         connections[id]?.let { if (it.signedInAt == null) connections[id] = it.copy(signedInAt = at) }
     }
 
+    @Synchronized override fun markCollected(id: String, at: Long) {
+        connections[id]?.let { if (it.collectedAt == null) connections[id] = it.copy(collectedAt = at) }
+    }
+
     @Synchronized override fun deleteConnection(id: String) {
         connections.remove(id)
         deleteCodesAndTokens(id)

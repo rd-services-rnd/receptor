@@ -5,6 +5,8 @@ import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
 import app.receptor.broker.approval.SignInOffer
+import receptor.core.auth.hostedRef
+import app.receptor.broker.approval.SignInRetry
 import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.storage.Prefs
 import kotlinx.coroutines.async
@@ -51,6 +53,7 @@ class ApprovalsTest {
     private var replaceable = emptyList<OwnerPermissions.Agent>()
     private val decidedTargets = mutableListOf<SignInTarget>()
     private var offer: SignInOffer? = null
+    private var retry: SignInRetry? = null
 
     private fun buildApprovals(
         signInTimeoutMs: Long = 30L,
@@ -90,11 +93,12 @@ class ApprovalsTest {
                     createdConnection = it
                 }
             },
-            createAtSignIn = { _, mode, _ -> events += "create:${mode.key}" },
+            saveAtSignIn = { _, mode, _, included -> events += "create:${mode.key}${included.joinToString("") { "+${it.key}" }}" },
             recordSignInExclusions = { _, _ -> events += "exclusions" },
             applySandboxModes = { events += "apply-modes" },
             startSignInSandbox = { _, mode -> events += "start-sandbox:${mode.key}" },
             findSignInOffer = { offer },
+            findRetry = { retry },
             turnOnAtSignIn = { connection, turnedOn -> events += "turn-on:${connection.id}:${turnedOn.ability.key}" },
             signInChoices = { replaceable },
             existingConnectionNames = { emptySet() },
@@ -206,6 +210,33 @@ class ApprovalsTest {
         val request = answerSignIn("reconnect", SignInTarget.Replace("old"), reconnect = kept.connection)
         assertEquals("Reconnect Work Claude · Trusted", request?.title)
         assertTrue(request?.isReconnect == true)
+        assertEquals(emptyList(), setUpEvents)
+    }
+
+    @Test fun `trying again after a sign-in nobody collected asks for the same choices and saves the answer on the same agent`() = runBlocking {
+        val kept = keptAgent("old", "Claude", AgentMode.READ_ONLY)
+        replaceable = listOf(kept)
+        retry = SignInRetry(kept, AgentMode.READ_ONLY, excluded = setOf(AbilityId.HEALTH), offer = SignInOffer(AbilityId.HEALTH))
+
+        val request = answerSignIn("s-retry", SignInTarget.Replace("old"), mode = AgentMode.CAREFUL, reconnect = kept.connection)
+
+        assertEquals("Connect Claude?", request?.title)
+        assertEquals(false, request?.isReconnect)
+        assertEquals("SIGN_IN Claude\nhealth \n${kept.connection.hostedRef()}", request?.signedText())
+        assertEquals(listOf<SignInTarget>(SignInTarget.Replace("old")), decidedTargets)
+        assertEquals(listOf("create:careful+health"), events.filter { it.startsWith("create:careful+") })
+        assertEquals(listOf("turn-on:c1:health"), events.filter { it.startsWith("turn-on") })
+    }
+
+    @Test fun `a retry the owner didn't approve changes nothing`() = runBlocking {
+        val kept = keptAgent("old", "Claude", AgentMode.READ_ONLY)
+        replaceable = listOf(kept)
+        retry = SignInRetry(kept, AgentMode.READ_ONLY)
+        isSignatureValid = false
+
+        answerSignIn("s-retry", SignInTarget.Replace("old"), reconnect = kept.connection)
+
+        assertNull(createdConnection)
         assertEquals(emptyList(), setUpEvents)
     }
 

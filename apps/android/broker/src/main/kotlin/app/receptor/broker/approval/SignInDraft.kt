@@ -44,11 +44,20 @@ internal data class SignInDraft(
     companion object {
         private const val FIXED_FIELDS = 7
 
+        fun build(request: Approvals.Request): SignInDraft = when {
+            request.retry != null -> buildRetry(request.retry)
+            request.isReconnect -> buildReconnect(request.replaceable.single().connection.id)
+            else -> build(request.replaceable.isNotEmpty())
+        }
+
         fun build(hasReplaceable: Boolean): SignInDraft =
             if (hasReplaceable) SignInDraft(target = null, asksReplace = true) else SignInDraft()
 
         fun buildReconnect(connectionId: String): SignInDraft =
             SignInDraft(target = SignInTarget.Replace(connectionId), asksReplace = true)
+
+        fun buildRetry(retry: SignInRetry): SignInDraft =
+            SignInDraft(mode = retry.mode, excluded = retry.excluded, target = SignInTarget.Replace(retry.agent.connection.id))
 
         val saver = listSaver<SignInDraft, Any>(
             save = {

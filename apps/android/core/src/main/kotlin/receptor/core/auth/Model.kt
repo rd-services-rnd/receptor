@@ -29,6 +29,7 @@ data class Connection(
     val createdAt: Long,
     val lastUsedAt: Long,
     val signedInAt: Long? = null,
+    val collectedAt: Long? = null,
     val name: String = clientName,
     val via: String = "",
     val path: SignInPath = SignInPath.Unknown,
@@ -126,6 +127,7 @@ interface OAuthStore {
     fun connections(): List<Connection>
     fun touchConnection(id: String, at: Long)
     fun markSignedIn(id: String, at: Long)
+    fun markCollected(id: String, at: Long)
 
     fun deleteConnection(id: String)
     fun deleteCodesAndTokens(connectionId: String)

@@ -47,11 +47,12 @@ internal class ApprovalHooks(
         target: SignInTarget,
         saveOwnerChoices: (Connection) -> Unit,
     ) -> Connection?,
-    val createAtSignIn: (Connection, AgentMode, Set<AbilityId>) -> Unit,
+    val saveAtSignIn: (Connection, AgentMode, excluded: Set<AbilityId>, included: Set<AbilityId>) -> Unit,
     val recordSignInExclusions: (Connection, Set<AbilityId>) -> Unit,
     val applySandboxModes: () -> Unit,
     val startSignInSandbox: (Connection, AgentMode) -> Unit,
     val findSignInOffer: () -> SignInOffer?,
+    val findRetry: (PendingAuthorization) -> SignInRetry?,
     val turnOnAtSignIn: (Connection, SignInOffer) -> Unit,
     val signInChoices: (pending: receptor.core.auth.PendingAuthorization) -> List<OwnerPermissions.Agent>,
     val existingConnectionNames: () -> Set<String>,
@@ -83,11 +84,12 @@ internal class ApprovalHooks(
                 decideSignIn = { id, approved, name, via, target, save ->
                     app.auth.decide(id, approved, name = name, via = via, target = target, saveOwnerChoices = save)
                 },
-                createAtSignIn = { conn, mode, excluded -> OwnerPermissions.createAtSignIn(app, conn, mode, excluded) },
+                saveAtSignIn = { conn, mode, excluded, included -> OwnerPermissions.saveAtSignIn(app, conn, mode, excluded, included) },
                 recordSignInExclusions = { conn, excluded -> OwnerPermissions.recordSignInExclusions(app, conn, excluded) },
                 applySandboxModes = { app.sandboxes.applyModes() },
                 startSignInSandbox = { conn, mode -> OwnerPermissions.startSignInSandbox(app, conn, mode) },
                 findSignInOffer = { SignInOffer.find(app) },
+                findRetry = { SignInRetry.find(app, it) },
                 turnOnAtSignIn = { conn, offer -> OwnerPermissions.turnOnAtSignIn(app, conn, offer.ability, offer.items) },
                 signInChoices = { pending ->
                     val choices = pending.reconnect?.let(::listOf)

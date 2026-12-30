@@ -41,10 +41,11 @@ internal fun SignInMode(
     shared: Set<AbilityId>,
     findRefusal: (AgentMode) -> CodeAccess?,
     offer: SignInOffer? = null,
+    firstMode: AgentMode = AgentMode.AT_SIGN_IN,
     onChange: (SignInDraft) -> Unit,
 ) {
     var refusedCode by remember { mutableStateOf<CodeAccess?>(null) }
-    var isChangingAccess by rememberSaveable { mutableStateOf(draft.mode != AgentMode.AT_SIGN_IN) }
+    var isChangingAccess by rememberSaveable { mutableStateOf(draft.mode != firstMode) }
     val isShort = asksOnlyToConnect(offer, shared)
     if (shared.isEmpty()) {
         Para(stringResource(R.string.approval_can_suggest, who))

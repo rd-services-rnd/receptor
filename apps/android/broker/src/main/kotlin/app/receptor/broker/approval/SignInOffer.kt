@@ -25,12 +25,21 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             findPendingQuestion(app)?.let { build(it, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) }
 
         internal fun findShared(app: BrokerApp, question: FirstQuestion, connectionId: String): SignInOffer? =
-            build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs, connectionId)
+            build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { it.isSharedWith(connectionId) }
 
-        fun build(question: FirstQuestion, facts: GrantFacts, files: SharedFiles, getText: (Int, List<Any>) -> String, connectionId: String? = null): SignInOffer? {
+        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.firstQuestion?.let { question ->
+            build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { isNotShared(it) || it.isSharedWith(connectionId) }
+        }
+
+        internal fun listShared(app: BrokerApp, offer: SignInOffer?): Set<AbilityId> =
+            Abilities.listChosen(app).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(offer?.ability)
+
+        private fun isNotShared(item: SharedItem): Boolean = item.connectionIds.isEmpty()
+
+        fun build(question: FirstQuestion, facts: GrantFacts, files: SharedFiles, getText: (Int, List<Any>) -> String, isOffered: (SharedItem) -> Boolean = ::isNotShared): SignInOffer? {
             val ability = question.ability ?: return null
             return when {
-                ability == AbilityId.FILES -> buildFiles(files, connectionId, getText)
+                ability == AbilityId.FILES -> buildFiles(files, isOffered, getText)
                 Abilities.findStepBeforeUse(facts, setOf(ability)) != null -> null
                 ability == AbilityId.HEALTH -> buildHealth(question, facts.health)
                 ability == AbilityId.USAGE -> SignInOffer(ability, details = listOf(getText(R.string.approval_screen_time_details, emptyList())), title = R.string.approval_screen_time)
@@ -38,8 +47,8 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
             }
         }
 
-        private fun buildFiles(files: SharedFiles, connectionId: String?, getText: (Int, List<Any>) -> String): SignInOffer? {
-            val items = files.items.filter { if (connectionId == null) it.connectionIds.isEmpty() else it.isSharedWith(connectionId) }
+        private fun buildFiles(files: SharedFiles, isOffered: (SharedItem) -> Boolean, getText: (Int, List<Any>) -> String): SignInOffer? {
+            val items = files.items.filter(isOffered)
             val names = items.map { if (it.isFolder) getText(R.string.approval_folder, listOf(it.name)) else it.name }
             val count = files.photos.size
             val photos = getText(toCountedStringId(R.string.approval_photos_one, R.string.approval_photos_other, count), listOf(count)).takeIf { count > 0 }

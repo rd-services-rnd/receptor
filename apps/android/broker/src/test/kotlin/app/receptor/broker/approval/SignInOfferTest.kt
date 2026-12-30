@@ -67,7 +67,7 @@ class SignInOfferTest {
     }
 
     @Test fun `once connected, the Ask page names what that agent was given`() {
-        val shared = SignInOffer.build(FirstQuestion.RECENT_PETS, GrantFactsFixtures.nothingGranted, SharedFiles(items = listOf(camera, alreadyShared)), getText, "c1")
+        val shared = SignInOffer.build(FirstQuestion.RECENT_PETS, GrantFactsFixtures.nothingGranted, SharedFiles(items = listOf(camera, alreadyShared)), getText) { it.isSharedWith("c1") }
         assertEquals(listOf("Everything in the Notes folder, including files added later"), shared?.details)
     }
 

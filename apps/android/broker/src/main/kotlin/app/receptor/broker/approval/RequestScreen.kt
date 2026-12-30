@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.ApprovalActivity
 import app.receptor.broker.approval.Approvals
@@ -51,6 +50,7 @@ import app.receptor.broker.ui.RequestTopBar
 import app.receptor.broker.ui.getStringWithArgs
 import app.receptor.uikit.page.scrolled
 import kotlinx.coroutines.flow.first
+import receptor.core.policy.AgentMode
 import receptor.core.policy.ModeText
 
 private const val ENTRANCE_MS = 200
@@ -67,7 +67,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
     }
     var fingerprintProblem by remember(r.id) { mutableStateOf<String?>(null) }
     var draft by rememberSaveable(r.id, stateSaver = SignInDraft.saver) {
-        mutableStateOf(if (r.isReconnect) SignInDraft.buildReconnect(r.replaceable.single().connection.id) else SignInDraft.build(r.replaceable.isNotEmpty()))
+        mutableStateOf(SignInDraft.build(r))
     }
     var excluded by rememberSaveable(r.id) { mutableStateOf(emptySet<AppAccess>()) }
     val signIn = draft.takeIf { r.kind == Approvals.Kind.SIGN_IN }
@@ -115,7 +115,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     Band(band)
                     Spacer(Modifier.height(Dimens.labelGap))
                 }
-                val shared = Abilities.listChosen(BrokerApp.of(this@RequestScreen)).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
+                val shared = SignInOffer.listShared(BrokerApp.of(this@RequestScreen), r.offer)
                 val title = when {
                     hideDetail -> r.toPublicTitle(this@RequestScreen)
                     showsModes && asksOnlyToConnect(r.offer, shared) -> stringResource(R.string.approval_connect_title, r.who)
@@ -130,7 +130,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 if (!hideDetail) {
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
-                        SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
+                        SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer, r.retry?.mode ?: AgentMode.AT_SIGN_IN) { draft = it }
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {

@@ -1,11 +1,19 @@
 package receptor.core.connect
 
 import receptor.core.auth.Connection
+import receptor.core.auth.MatchNumber
+import receptor.core.auth.MemoryOAuthStore
+import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInPath
+import receptor.core.auth.SignInTargets
 import receptor.core.auth.hostedRef
 import receptor.core.remote.ConnectionRef
+import receptor.core.testIds
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SignInCollectionTest {
     private val approved = Connection("a", "", "Claude", "", "rg_new", createdAt = 5, lastUsedAt = 5, path = SignInPath.ReceptorAddress, signedInAt = 5)
@@ -30,6 +38,35 @@ class SignInCollectionTest {
     @Test fun `a relay that never reports is never waited for`() {
         assertEquals(SignInCollection.UNREPORTED, decide(approved, null))
         assertEquals(SignInCollection.UNREPORTED, decide(approved, null, deadline))
+    }
+
+    @Test fun `only a sign-in nobody collected or used can be started over`() {
+        fun startsOver(connection: Connection, ready: Set<ConnectionRef>? = emptySet()) = SignInCollection.wasNeverCollected(connection, ready, deadline)
+
+        assertTrue(startsOver(approved))
+        assertFalse(startsOver(approved, setOf(refOf(approved))), "collected, not used")
+        assertFalse(startsOver(approved.copy(collectedAt = 7)), "collected before the app restarted")
+        assertFalse(startsOver(approved.copy(collectedAt = 7, signedInAt = 9)), "collected by an earlier sign-in")
+        assertFalse(startsOver(approved.copy(lastUsedAt = 9)), "used")
+        assertFalse(startsOver(approved.copy(lastUsedAt = 9, signedInAt = 12)), "used after an earlier sign-in")
+        assertFalse(startsOver(approved, ready = null), "nobody can say")
+    }
+
+    @Test fun `an app is only trying again when it comes back with the same registration`() {
+        val sameName = PendingAuthorization("p", "other-app", "Claude", "https://other.example/callback", 9, MatchNumber.build(testIds()), path = SignInPath.ReceptorAddress)
+        val first = approved.copy(clientId = "claude", redirectUri = "https://claude.ai/callback")
+
+        assertNull(SignInTargets.resolve(sameName, listOf(first), ref = null))
+        assertEquals(first, SignInTargets.resolve(sameName.copy(clientId = "claude", redirectUri = first.redirectUri), listOf(first), ref = null))
+    }
+
+    @Test fun `a collected sign-in is remembered from its first report`() {
+        val store = MemoryOAuthStore().apply { putConnection(approved); putConnection(earlier.copy(id = "b")) }
+
+        SignInCollection.record(setOf(refOf(approved)), store, nowMs = 7)
+        SignInCollection.record(setOf(refOf(approved)), store, nowMs = 8)
+
+        assertEquals(listOf(7L, null), store.connections().map { it.collectedAt })
     }
 
     @Test fun `an agent that reaches the phone directly has its sign-in at once`() =
