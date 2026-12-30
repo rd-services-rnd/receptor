@@ -9,14 +9,17 @@ public enum PermissionRequestText {
         return ability == .health ? "\(recentSteps) \(ask)" : ask
     }
 
-    public static func buildDeclined(ownerName: String, notAsked: [IosAbility]) -> CommandFailure {
+    public static func buildDeclined(ownerName: String, turnedDown: [IosAbility], notAsked: [IosAbility]) -> CommandFailure {
         guard !notAsked.isEmpty else {
             return OwnerRequestRefusals.buildDeclined("\(ownerName) didn't turn that on.")
         }
         let owner = ownerName.prefix(1).uppercased() + ownerName.dropFirst()
-        return OwnerRequestRefusals.buildPaused(
-            notAsked: "\(owner) wasn't asked about \(notAsked.map(\.key).joined(separator: ", ")).",
-            ownWay: "\(owner) can turn it on in Receptor, under Abilities or on this agent's page."
+        return Reasons.fail(
+            .declined,
+            "\(owner) wasn't asked about \(listKeys(notAsked)). "
+                + "An earlier request, for \(listKeys(turnedDown)), was turned down, so asking for abilities is paused for up to an hour.",
+            hint: "Carry on without it, and don't ask for another ability for an hour. "
+                + "\(owner) can turn it on in Receptor, under Abilities or on this agent's page."
         )
     }
 
@@ -34,7 +37,11 @@ public enum PermissionRequestText {
 
     static let tooMany = UsageError("Ask for up to \(PermissionRequest.mostAbilities) abilities at once.")
 
-    private static let keys = IosAbility.allCases.map(\.key).joined(separator: ", ")
+    private static let keys = listKeys(IosAbility.allCases)
+
+    private static func listKeys(_ abilities: [IosAbility]) -> String {
+        abilities.map(\.key).joined(separator: ", ")
+    }
 }
 
 public struct PermissionRequestInput: Sendable, Equatable {

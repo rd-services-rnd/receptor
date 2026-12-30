@@ -51,8 +51,8 @@ struct PermissionRequestProvider: CapabilityProvider {
             return request
         case .waiting(let earlier):
             return earlier
-        case .declined(let notAsked):
-            throw PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName, notAsked: notAsked)
+        case .declined(let turnedDown, let notAsked):
+            throw PermissionRequestText.buildDeclined(ownerName: AppCommandRunner.ownerName, turnedDown: turnedDown, notAsked: notAsked)
         case .busy:
             throw OwnerRequestRefusals.buildBusy()
         }
