@@ -29,7 +29,7 @@ struct AskedAbilitySections: View {
                 FullAccessNote(abilities: abilities, agentName: agentName, isReadOnly: mode == .readOnly)
             }
         }
-        ChangeAccessSection(line: "Everything else stays off. You can turn this off at any time.", mode: $mode)
+        ChangeAccessSection(line: "Everything else stays off. Turn this off at any time.", mode: $mode)
     }
 }
 
@@ -43,12 +43,10 @@ struct ChangeAccessSection: View {
             if isChoosingMode {
                 ModeChoiceRows(selected: mode) { mode = $0 }
             } else {
-                IconRow(symbolName: mode.symbolName, title: mode.summary)
                 ChevronButton(action: { withAnimation { isChoosingMode = true } }) {
-                    Text("Change access")
-                        .font(ReceptorType.body)
-                        .foregroundStyle(ReceptorPalette.text)
+                    IconRow(symbolName: mode.symbolName, title: mode.label)
                 }
+                .accessibilityHint("Changes what it can do")
                 .accessibilityIdentifier(ScreenIds.signInChangeAccess)
             }
         } footer: {

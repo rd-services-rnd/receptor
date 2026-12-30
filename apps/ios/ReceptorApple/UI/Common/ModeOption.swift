@@ -43,10 +43,6 @@ enum ModeOption: CaseIterable, Identifiable {
         }
     }
 
-    var summary: String {
-        self == .readOnly ? "\(label) · Can’t make changes" : label
-    }
-
     var symbolName: String {
         switch self {
         case .readOnly: "eye"
