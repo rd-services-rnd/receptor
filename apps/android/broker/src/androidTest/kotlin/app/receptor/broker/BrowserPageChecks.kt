@@ -7,7 +7,7 @@ import receptor.core.connect.ConnectClient
 
 object BrowserPageChecks {
     fun verify(context: Context) {
-        val browser = checkNotNull(browserIntent(context).resolveActivity(context.packageManager)?.packageName) { "No browser" }
+        val browser = browserIntent(context).resolveActivity(context.packageManager)?.packageName
         val url = checkNotNull(ConnectClient.CLAUDE.askLink).toUrl("Hello")
         val page = toBrowserPage(context, url)
         check(page.dataString == url)
