@@ -43,7 +43,7 @@ const tools = [
 const NAMED_START = "Call list_phones first. Every other tool needs its `phone` value.";
 
 function buildSameDeviceRule(noun: string): string {
-  return `A ${noun} listed as asleep wakes when you call it. If a ${noun} doesn't answer, ask the owner to open Receptor on it, then try the same ${noun} again. Never use another ${noun} instead unless the owner says so.`;
+  return `When you call a ${noun} listed as asleep, Receptor tries to wake it. If a ${noun} doesn't answer, ask the owner to open Receptor on it, then try the same ${noun} again. Never use another ${noun} instead unless the owner says so.`;
 }
 
 export enum ToolSurface {

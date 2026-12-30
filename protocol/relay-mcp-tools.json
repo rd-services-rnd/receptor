@@ -3,7 +3,7 @@
     {
       "name": "exec",
       "title": "Run a command on one device",
-      "description": "On each device, run `receptor skill` first, then `receptor help`. Put the device in `device` and the command in `cmd`. A device listed as asleep wakes when you call it. If a device doesn't answer, ask the owner to open Receptor on it, then try the same device again. Never use another device instead unless the owner says so.",
+      "description": "On each device, run `receptor skill` first, then `receptor help`. Put the device in `device` and the command in `cmd`. When you call a device listed as asleep, Receptor tries to wake it. If a device doesn't answer, ask the owner to open Receptor on it, then try the same device again. Never use another device instead unless the owner says so.",
       "inputSchema": {
         "type": "object",
         "properties": {
