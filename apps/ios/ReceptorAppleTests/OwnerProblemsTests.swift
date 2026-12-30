@@ -137,6 +137,30 @@ final class OwnerProblemsTests {
         #expect(scenario.problems.noticePermission == .refused)
     }
 
+    @Test(arguments: [NoticePermission.notAsked, .refused])
+    func notificationsAreOfferedUntilTheOwnerAnswersEvenAfterReceptorCloses(permission: NoticePermission) async {
+        let scenario = ProblemsScenario(folder: temporary.folder)
+        #expect(!scenario.problems.isNoticesOfferDue)
+        scenario.centre.setPermission(permission)
+        await scenario.problems.check()
+        #expect(scenario.problems.isNoticesOfferDue)
+
+        scenario.problems.answerNoticesOffer()
+        #expect(!scenario.problems.isNoticesOfferDue)
+        scenario.restart()
+        await scenario.problems.check()
+
+        #expect(!scenario.problems.isNoticesOfferDue)
+    }
+
+    @Test func allowedNotificationsAreNeverOffered() async {
+        let scenario = ProblemsScenario(folder: temporary.folder)
+
+        await scenario.problems.check()
+
+        #expect(!scenario.problems.isNoticesOfferDue)
+    }
+
     @Test func permissionGivenDuringTheTwoMinutesStillSchedulesTheNotice() async {
         let scenario = ProblemsScenario(folder: temporary.folder)
         scenario.centre.setPermission(.notAsked)

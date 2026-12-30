@@ -4,12 +4,12 @@ import SwiftUI
 struct NoticesOfferView: View {
     @Environment(OwnerProblems.self) private var problems
     @Environment(\.requestNotifier) private var notifier
+    @Environment(\.openURL) private var openURL
     let app: ConnectApp
-    let onAnswer: () -> Void
     @State private var isAsking = false
 
     var body: some View {
-        NoticePage(symbolName: "bell", title: "Turn on notifications", line: app.noticesLine) {
+        NoticePage(symbolName: "bell", title: "Turn on notifications", line: app.noticesLine, scene: AlertScene.draw) {
             PageActionsAtLargeText { actions }
         }
         .actionsAtStandardText { actions }
@@ -22,17 +22,19 @@ struct NoticesOfferView: View {
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
             .disabled(isAsking)
             .accessibilityIdentifier(ScreenIds.connectNoticesOn)
-        Button("Not now", action: onAnswer)
+        Button("Not now", action: problems.answerNoticesOffer)
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .disabled(isAsking)
             .accessibilityIdentifier(ScreenIds.connectNoticesLater)
     }
 
     private func turnOn() {
-        isAsking = true
-        Task {
-            await problems.turnOnNotices(with: notifier)
-            onAnswer()
+        guard problems.noticePermission != .refused else {
+            SystemSettings.open(.notifications, with: openURL)
+            problems.answerNoticesOffer()
+            return
         }
+        isAsking = true
+        Task { await problems.turnOnNotices(with: notifier) }
     }
 }

@@ -21,6 +21,12 @@ struct QuestionDrawingTests {
         #expect(Set(drawings).count == 4)
     }
 
+    @Test func theNotificationHasItsOwnDrawingInLightAndDark() throws {
+        let drawings = try [ColorScheme.light, .dark].map { try render(SceneDrawing(draw: AlertScene.draw), in: $0) }
+
+        #expect(Set(drawings).count == 2)
+    }
+
     private func render(_ drawing: some View, in colours: ColorScheme) throws -> Data {
         let drawing = drawing
             .frame(width: ScenePen.sizePt.width, height: ScenePen.sizePt.height)

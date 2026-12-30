@@ -14,7 +14,6 @@ struct ConnectView: View {
     @State private var wait: ConnectWait?
     @State private var completed: SignInResult?
     @State private var hasLoaded = false
-    @State private var hasAnsweredNotices = false
 
     var body: some View {
         content
@@ -61,7 +60,7 @@ struct ConnectView: View {
             case .chooseApp: chooser
             case .signIn: AddressView(isConnecting: true, selected: wait?.app)
             case .allowSharing: SharingConsentView(isConnecting: true)
-            case .offerNotices(let app): NoticesOfferView(app: app) { hasAnsweredNotices = true }
+            case .offerNotices(let app): NoticesOfferView(app: app)
             case .steps(let app, let url) where app.host != nil && reconnectingId == nil:
                 AddPhoneGate(app: app, onHere: { completed = $0 }) { isAlreadyAdded in
                     buildSteps(app, url: url, isAlreadyAdded: isAlreadyAdded)
@@ -78,7 +77,7 @@ struct ConnectView: View {
             app: wait?.app,
             startsWithSignIn: startsWithSignIn,
             isSharingAllowed: consent.choice == .allow,
-            areNoticesUndecided: problems.noticePermission == .notAsked && reconnectingId == nil && !hasAnsweredNotices
+            areNoticesUndecided: problems.isNoticesOfferDue && reconnectingId == nil
         )
     }
 
