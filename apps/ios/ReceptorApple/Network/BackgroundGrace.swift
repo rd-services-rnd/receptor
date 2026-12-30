@@ -84,7 +84,7 @@ final class BackgroundGrace {
         guard taskId != .invalid else { return }
         let ended = taskId
         taskId = .invalid
-        record?(.backgroundTask(state: .ended))
+        record?(.backgroundTask(state: .ended, remainingMs: findTimeLeftMs()))
         stop(ended)
     }
 

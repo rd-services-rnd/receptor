@@ -145,7 +145,7 @@ struct WakeCardsTests {
         )
         await cards.handleStart(buildCard("one"))
 
-        #expect(recorded.withLock { $0 } == [.backgroundTask(state: .started, remainingMs: 41_000), .backgroundTask(state: .ended)])
+        #expect(recorded.withLock { $0 } == [.backgroundTask(state: .started, remainingMs: 41_000), .backgroundTask(state: .ended, remainingMs: 41_000)])
     }
 
     @Test func whetherLiveActivitiesAreOffIsOnEveryWakeLine() async throws {
