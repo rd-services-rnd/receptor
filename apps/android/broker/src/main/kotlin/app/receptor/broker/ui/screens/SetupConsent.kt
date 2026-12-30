@@ -1,6 +1,6 @@
 package app.receptor.broker.ui.screens
 
-import app.receptor.uikit.page.DecisionPage
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
@@ -21,7 +21,7 @@ import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
 internal fun SetupConsent(isWithoutAccount: Boolean, onUp: (() -> Unit)?, onContinue: () -> Unit) {
-    DecisionPage(stringResource(if (isWithoutAccount) R.string.setup_consent_without_account else R.string.setup_consent_title), onUp, actions = {
+    ShortPage(stringResource(if (isWithoutAccount) R.string.setup_consent_without_account else R.string.setup_consent_title), onUp, actions = {
         ConsentAgreement()
         FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
     }) {

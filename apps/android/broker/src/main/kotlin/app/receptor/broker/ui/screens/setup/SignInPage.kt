@@ -1,6 +1,6 @@
 package app.receptor.broker.ui.screens.setup
 
-import app.receptor.uikit.page.DecisionPage
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,7 +32,7 @@ internal fun SignInPage(app: BrokerApp, nav: Nav, client: ConnectClient, onUp: (
     val wasCancelled = remember(resumed) { app.prefs.gatewaySignIn is GatewaySignIn.Started }
     val notice = app.shell.gatewaySignInNotice ?: R.string.setup_still_signed_out.takeIf { wasCancelled }
     val ownServerHost = app.relayChoice.findOwnServerHost()
-    DecisionPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, actions = {
+    ShortPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, actions = {
         ConsentAgreement()
         FilledButton(stringResource(if (ownServerHost != null) R.string.relay_continue else R.string.connect_gateway_sign_in), {
             app.prefs.acceptTerms()
