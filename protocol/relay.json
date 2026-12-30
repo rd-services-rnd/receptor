@@ -11,7 +11,7 @@
       "cancel": { "from": "relay", "fields": ["id"] },
       "credit": { "from": "relay", "fields": ["id", "bytes"] },
       "limit": { "from": "relay", "fields": ["limit", "used", "allowed", "resetsInSeconds"] },
-      "route": { "from": "relay", "fields": ["prefix"] },
+      "route": { "from": "relay", "fields": ["prefix"], "optionalFields": ["connectionReady"] },
       "owner": { "from": "relay", "fields": ["linked"], "optionalFields": ["account"] },
       "connection_ready": { "from": "relay", "fields": ["ref"] },
       "connection_ended": { "from": "phone", "fields": ["ref"] },

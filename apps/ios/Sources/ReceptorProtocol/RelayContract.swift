@@ -105,6 +105,7 @@ public enum GatewayConstants {
     public static let requestBodyBytesField = "bodyBytes"
     public static let endFailedField = "failed"
     public static let ownerLinkedField = "linked"
+    public static let routeReadyField = "connectionReady"
     public static let requestBodyMaxBytes = 4_194_304
     public static let replyWindowBytes = 1_048_576
     public static let bytesPerMegabyte = 1_000_000

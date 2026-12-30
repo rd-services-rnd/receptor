@@ -72,8 +72,10 @@ export function buildRequestFrames(id: string, method: string, path: string, hea
   return [JSON.stringify({ t: "req", id, method, path, headers: sized, body: "", [BODY_BYTES_FIELD]: length }), buildBinaryFrame(BinaryKind.RequestBody, id, body)];
 }
 
+export const ROUTE_READY_FIELD = "connectionReady";
+
 export function buildRouteFrame(prefix: string): string {
-  return JSON.stringify({ t: "route", prefix });
+  return JSON.stringify({ t: "route", prefix, [ROUTE_READY_FIELD]: true });
 }
 
 export function buildConnectionReadyFrame(ref: string): string {

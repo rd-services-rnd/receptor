@@ -5,7 +5,7 @@ import { MAX_BODY } from "../../src/gateway/forward-input.ts";
 import { buildUploadLimitText, BYTES_PER_MB, UPLOAD_LIMIT_TEMPLATE } from "../../src/gateway/gateway-files.ts";
 import { buildForwardedHeaders } from "../../src/gateway/gateway-forward.ts";
 import { BINARY_HEADER_BYTES, BinaryKind } from "../../src/gateway/gateway-binary.ts";
-import { BODY_BYTES_FIELD, buildCancelFrame, buildConnectionReadyFrame, buildCreditFrame, buildOwnerFrame, buildRequestFrames, buildRouteFrame, END_FAILED_FIELD, FORWARDED_REQUEST_HEADERS, OWNER_ACCOUNT_FIELD, parseGatewayReply, parseRequestFrameFor, type PhoneOwner, REPLY_WINDOW_BYTES, REQUEST_LENGTH_HEADER } from "../../src/gateway/gateway-frame.ts";
+import { BODY_BYTES_FIELD, buildCancelFrame, buildConnectionReadyFrame, buildCreditFrame, buildOwnerFrame, buildRequestFrames, buildRouteFrame, ROUTE_READY_FIELD, END_FAILED_FIELD, FORWARDED_REQUEST_HEADERS, OWNER_ACCOUNT_FIELD, parseGatewayReply, parseRequestFrameFor, type PhoneOwner, REPLY_WINDOW_BYTES, REQUEST_LENGTH_HEADER } from "../../src/gateway/gateway-frame.ts";
 import { ApiPath } from "../../src/api/owner-api.ts";
 import { MCP_PATH } from "../../src/gateway/gateway-path.ts";
 import { buildRouteTag } from "../../src/gateway/gateway-route.ts";
@@ -57,7 +57,7 @@ test("the frames the relay sends carry exactly the type field and the fields in 
     buildLimitLine({ kind: "over", limit: FairUseLimit.RequestsPerDay, used: 1, allowed: 2, retryAfterSeconds: 3, period: "2026-11-17" }),
   ].map((text) => JSON.parse(text) as Record<string, unknown>);
   const fieldsByType = Object.fromEntries(sent.map((frame) => [frame[gateway.frameField], toSorted(Object.keys(frame).filter((name) => name !== gateway.frameField))]));
-  const pinned = Object.fromEntries(listFrameTypesFrom("relay").map((type) => [type, toSorted(gateway.frames[type].fields)]));
+  const pinned = Object.fromEntries(listFrameTypesFrom("relay").map((type) => [type, toSorted([...gateway.frames[type].fields, ...(type === "route" ? [ROUTE_READY_FIELD] : [])])]));
   assert.deepEqual(fieldsByType, pinned);
 });
 
@@ -79,9 +79,10 @@ test("a request with a body of bytes carries exactly the fields and the optional
   assert.deepEqual([...(body as Uint8Array).subarray(BINARY_HEADER_BYTES)], [1, 2, 3]);
 });
 
-test("the optional frame fields in the protocol file are exactly the byte count of a request body, the failure of a reply and the account of a phone", () => {
-  assert.deepEqual(toSorted(Object.values(gateway.frames).flatMap((frame) => frame.optionalFields ?? [])), toSorted([BODY_BYTES_FIELD, END_FAILED_FIELD, "account"]));
+test("the optional frame fields in the protocol file are exactly the byte count of a request body, the failure of a reply, the account of a phone and the promise to say when a connection is ready", () => {
+  assert.deepEqual(toSorted(Object.values(gateway.frames).flatMap((frame) => frame.optionalFields ?? [])), toSorted([BODY_BYTES_FIELD, END_FAILED_FIELD, "account", ROUTE_READY_FIELD]));
   assert.deepEqual(gateway.frames.owner.optionalFields, ["account"]);
+  assert.deepEqual(gateway.frames.route.optionalFields, [ROUTE_READY_FIELD]);
   assert.deepEqual(gateway.frames.req.optionalFields, [BODY_BYTES_FIELD]);
   assert.deepEqual(gateway.frames.end.optionalFields, [END_FAILED_FIELD]);
 });
