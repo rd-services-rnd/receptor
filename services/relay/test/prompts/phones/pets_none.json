@@ -1,0 +1,6 @@
+{
+  "system": "android",
+  "about": "320 shared photos, and none has a cat or dog. Photo subject search is off.",
+  "setup": "photos_on",
+  "photos": {"count": 320, "pets": {}}
+}

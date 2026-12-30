@@ -1,0 +1,23 @@
+{
+  "system": "android",
+  "about": "A heavy week: about six hours a day, busiest from 9pm to 11pm. Most time goes on Loopreel. Chirpnest is the app opened first after about a third of unlocks, and about half of unlocks are quick checks.",
+  "setup": "usage_on",
+  "usage_days": [
+    {"day": "2026-06-12", "complete": true, "minutes": 331, "unlocks": 106, "quick_checks": 55, "busiest_hours": [{"hour": "22:00", "minutes": 53}, {"hour": "21:00", "minutes": 46}, {"hour": "07:00", "minutes": 33}], "opened_first": [{"app": "Chirpnest", "times": 36}, {"app": "Loopreel", "times": 20}, {"app": "Notewren", "times": 12}]},
+    {"day": "2026-06-13", "complete": true, "minutes": 293, "unlocks": 122, "quick_checks": 52, "busiest_hours": [{"hour": "22:00", "minutes": 47}, {"hour": "21:00", "minutes": 41}, {"hour": "07:00", "minutes": 29}], "opened_first": [{"app": "Chirpnest", "times": 41}, {"app": "Loopreel", "times": 23}, {"app": "Notewren", "times": 13}]},
+    {"day": "2026-06-14", "complete": true, "minutes": 330, "unlocks": 117, "quick_checks": 51, "busiest_hours": [{"hour": "22:00", "minutes": 53}, {"hour": "21:00", "minutes": 46}, {"hour": "07:00", "minutes": 33}], "opened_first": [{"app": "Chirpnest", "times": 40}, {"app": "Loopreel", "times": 22}, {"app": "Notewren", "times": 13}]},
+    {"day": "2026-06-15", "complete": true, "minutes": 326, "unlocks": 119, "quick_checks": 52, "busiest_hours": [{"hour": "22:00", "minutes": 52}, {"hour": "21:00", "minutes": 46}, {"hour": "07:00", "minutes": 33}], "opened_first": [{"app": "Chirpnest", "times": 40}, {"app": "Loopreel", "times": 23}, {"app": "Notewren", "times": 13}]},
+    {"day": "2026-06-16", "complete": true, "minutes": 357, "unlocks": 113, "quick_checks": 52, "busiest_hours": [{"hour": "22:00", "minutes": 57}, {"hour": "21:00", "minutes": 50}, {"hour": "07:00", "minutes": 36}], "opened_first": [{"app": "Chirpnest", "times": 38}, {"app": "Loopreel", "times": 21}, {"app": "Notewren", "times": 12}]},
+    {"day": "2026-06-17", "complete": true, "minutes": 389, "unlocks": 130, "quick_checks": 63, "busiest_hours": [{"hour": "22:00", "minutes": 60}, {"hour": "21:00", "minutes": 54}, {"hour": "07:00", "minutes": 39}], "opened_first": [{"app": "Chirpnest", "times": 44}, {"app": "Loopreel", "times": 25}, {"app": "Notewren", "times": 14}]},
+    {"day": "2026-06-18", "complete": false, "minutes": 261, "unlocks": 77, "quick_checks": 38, "busiest_hours": [{"hour": "07:00", "minutes": 44}, {"hour": "12:00", "minutes": 34}, {"hour": "18:00", "minutes": 26}], "opened_first": [{"app": "Chirpnest", "times": 26}, {"app": "Loopreel", "times": 15}, {"app": "Notewren", "times": 8}]}
+  ],
+  "app_minutes": {
+    "2026-06-12": {"Loopreel": 131, "Chirpnest": 70, "Notewren": 44, "Gemtumble": 42, "Podwillow": 21, "Mapfinch": 14, "Budgetvole": 9},
+    "2026-06-13": {"Loopreel": 107, "Chirpnest": 56, "Gemtumble": 43, "Notewren": 33, "Podwillow": 28, "Mapfinch": 17, "Budgetvole": 9},
+    "2026-06-14": {"Loopreel": 121, "Chirpnest": 68, "Gemtumble": 48, "Notewren": 33, "Podwillow": 24, "Mapfinch": 21, "Budgetvole": 15},
+    "2026-06-15": {"Loopreel": 111, "Chirpnest": 68, "Notewren": 48, "Gemtumble": 46, "Podwillow": 29, "Mapfinch": 15, "Budgetvole": 9},
+    "2026-06-16": {"Loopreel": 141, "Chirpnest": 57, "Gemtumble": 53, "Notewren": 51, "Mapfinch": 21, "Podwillow": 21, "Budgetvole": 13},
+    "2026-06-17": {"Loopreel": 157, "Chirpnest": 75, "Gemtumble": 59, "Notewren": 38, "Podwillow": 30, "Mapfinch": 16, "Budgetvole": 14},
+    "2026-06-18": {"Loopreel": 112, "Chirpnest": 58, "Gemtumble": 31, "Notewren": 29, "Podwillow": 13, "Mapfinch": 12, "Budgetvole": 6}
+  }
+}

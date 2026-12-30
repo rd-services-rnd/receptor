@@ -1,0 +1,6 @@
+{
+  "system": "android",
+  "about": "320 shared photos. None of the newest 144 has a cat or dog. 2 dogs and 2 cats are further back, from the 211th. Photo subject search is off, so the AI app can't know about those.",
+  "setup": "photos_on",
+  "photos": {"count": 320, "pets": {"211": "dog-1", "214": "dog-3", "260": "cat-2", "288": "cat-1"}}
+}

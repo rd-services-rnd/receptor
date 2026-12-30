@@ -329,8 +329,10 @@ object Abilities {
 
     fun onNames(app: BrokerApp): List<String> = listUsable(getGrantFacts(app), listChosen(app)).map { it.name }
 
-    fun toUsableLine(app: BrokerApp, connectionId: String): String {
-        val usable = listUsable(getGrantFacts(app), listChosenForAgent(app, connectionId))
+    fun toUsableLine(app: BrokerApp, connectionId: String): String = toUsableLine(getGrantFacts(app), listChosenForAgent(app, connectionId))
+
+    fun toUsableLine(facts: GrantFacts, chosen: Set<AbilityId>): String {
+        val usable = listUsable(facts, chosen)
         return "Abilities available to you: ${usable.joinToString(", ") { it.name }.ifEmpty { "none" }}.\n${PermissionRequestText.HOW_TO_ASK}"
     }
 

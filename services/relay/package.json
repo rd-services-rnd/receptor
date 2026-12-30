@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p client && tsc --noEmit -p test",
     "test": "tsx --test 'test/**/*.test.ts'",
     "test:browser": "tsx --test --test-concurrency=2 'test/browser/*.browser.ts'",
-    "test:e2e": "tsx --test 'test/e2e/*.e2e.ts'"
+    "test:e2e": "tsx --test 'test/e2e/*.e2e.ts'",
+    "test:prompts": "tsx test/prompts/run.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261112.1",
