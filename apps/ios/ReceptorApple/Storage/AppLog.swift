@@ -52,6 +52,7 @@ enum AppLogEvent: String, Sendable {
     case agentOutFolderUnnamed = "Agent out folder name refused"
     case notificationPermissionFailed = "Notification permission request failed"
     case agentNoticeNotPosted = "Agent notification not posted"
+    case connectedNoticeNotPosted = "Connected notification not posted"
     case requestNoticeNotPosted = "Request notification not posted"
     case ownerFileOtherVersion = "Owner state file is from another version"
     case ownerWriteFailed = "Owner state write failed"

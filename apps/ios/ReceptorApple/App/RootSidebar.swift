@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RootSidebar: View {
+    @Environment(AddressModel.self) private var address
     @Binding var tab: AppTab
     let actions: HomeActions
     @State private var selection: SidebarItem? = .tab(.home)
@@ -21,6 +22,9 @@ struct RootSidebar: View {
         }
         .onChange(of: tab, initial: true) { _, newTab in
             selection = .tab(newTab)
+        }
+        .onChange(of: address.returnRoute) { _, route in
+            if case .firstQuestion = route { selection = .tab(.home) }
         }
         .onHomeOpening {
             isPauseChooserShown = false

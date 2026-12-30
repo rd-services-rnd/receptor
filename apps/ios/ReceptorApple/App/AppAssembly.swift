@@ -91,10 +91,15 @@ final class AppAssembly {
         let requestNotifier = RequestNotifier()
         requestNotifier.register()
         self.requestNotifier = requestNotifier
+        let isInFront: @MainActor () -> Bool = { UIApplication.shared.applicationState == .active }
+        model.onAgentReady = { id, name in
+            guard !isInFront() else { return }
+            Task { await requestNotifier.post(ConnectedNotice.build(agentId: id, agentName: name)) }
+        }
         let requestNotices = RequestNoticeWatch(
             post: { await requestNotifier.post($0) },
             removeAll: { requestNotifier.removeRequestNotices() },
-            isInFront: { UIApplication.shared.applicationState == .active },
+            isInFront: isInFront,
             findShownAskId: { model.shownAskId }
         )
         requestNotices.watchLeaving()
@@ -291,6 +296,9 @@ final class AppAssembly {
             ids: ids,
             clock: clock
         )
+        requestNotifier.onConnectedTap = { [address] id in
+            address.returnRoute = model.findWaitingQuestion(id).map(HomeRoute.firstQuestion)
+        }
         addPhone = AddPhoneModel(
             owner: model, router: router, base: endpoint.gatewayBase,
             findAgents: { await wake.findCurrentAddress()?.link }

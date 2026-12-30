@@ -11,6 +11,7 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
     var onFileRequestTap: (@MainActor (String) -> Void)?
     var onPermissionRequestTap: (@MainActor (String) -> Void)?
     var onProblemTap: (@MainActor () -> Void)?
+    var onConnectedTap: (@MainActor (String) -> Void)?
 
     func register() {
         center.delegate = self
@@ -54,6 +55,7 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         case FileNotice.requestThreadId: onFileRequestTap?(id)
         case PermissionNotice.threadId: onPermissionRequestTap?(id)
         case ProblemNotice.threadId: onProblemTap?()
+        case ConnectedNotice.threadId: onConnectedTap?(id)
         default: return
         }
     }

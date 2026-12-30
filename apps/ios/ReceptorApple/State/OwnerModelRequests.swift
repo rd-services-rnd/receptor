@@ -84,6 +84,7 @@ extension OwnerModel {
         guard pendingSignIn?.id == pending.id else { return .notProven(.failed) }
         let access = AgentAccess.buildAtSignIn(mode: mode, abilities: abilities.intersection(state.usableDeviceAbilities.union(newAbilities)))
         let question = setupProgress.question
+        let earlierAgents = Set(agents.map(\.id))
         let store = ownerStore
         var notes: [OwnerAuditNote] = []
         let connection = authority.decide(
@@ -112,7 +113,8 @@ extension OwnerModel {
             app: pendingApp,
             approvedAtMs: clock.nowMs(),
             question: question,
-            isStartedHere: pending.isStartedHere
+            isStartedHere: pending.isStartedHere,
+            isNewAgent: !earlierAgents.contains(connection.id)
         )
         checkSignInCompletion()
         return .proven

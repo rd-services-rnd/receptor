@@ -20,5 +20,10 @@ public enum NoticeText {
         "\(RequestText.toVisibleLine(agentName)) is asking for access"
     }
 
+    public static func buildConnectedTitle(agentName: String) -> String {
+        "\(RequestText.toVisibleLine(agentName)) is connected"
+    }
+
+    public static let connectedLine = "Tap to ask your first question."
     public static let accessLine = "Open Receptor to review it."
 }

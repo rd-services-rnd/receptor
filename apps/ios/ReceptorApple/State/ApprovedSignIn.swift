@@ -8,6 +8,7 @@ struct ApprovedSignIn: Equatable {
     let approvedAtMs: Int64
     var question: SetupQuestion?
     var isStartedHere = false
+    var isNewAgent = true
 
     func isComplete(_ connection: Connection?) -> Bool {
         connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil

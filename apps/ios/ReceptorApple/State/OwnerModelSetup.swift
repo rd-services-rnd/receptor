@@ -26,11 +26,15 @@ extension OwnerModel {
     }
 
     var firstQuestion: SignInResult? {
-        guard state.isSetUp, !state.pause.isPaused, !hasAnsweredAnAgent, let setup = setupStore?.find(), setup.isStarted,
-              let agent = agents.first(where: { $0.signIn == .active }) else {
+        guard !state.pause.isPaused, let setup = waitingSetup, let agent = agents.first(where: { $0.signIn == .active }) else {
             return nil
         }
         return SignInResult(agent: agent, question: setup.question)
+    }
+
+    var waitingSetup: SetupProgress? {
+        guard state.isSetUp, !hasAnsweredAnAgent, let setup = setupStore?.find(), setup.isStarted else { return nil }
+        return setup
     }
 
     func forgetSetupOnceAnswered() {

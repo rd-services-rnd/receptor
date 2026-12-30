@@ -40,6 +40,8 @@ final class OwnerModel {
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?
+    @ObservationIgnored var readyConnections: Set<ConnectionRef> = []
+    @ObservationIgnored var onAgentReady: (@MainActor (_ id: String, _ name: String) -> Void)?
     var refusedByIos: Set<IosAbility> = []
     var biometry: Biometry? { biometric.findBiometry() }
 

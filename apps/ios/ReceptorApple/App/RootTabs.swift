@@ -21,12 +21,11 @@ struct RootTabs: View {
         .environment(\.rootLayout, rootLayout)
         .environment(\.openAccess, openAccess)
         .tint(ReceptorPalette.text)
-        .onOpenURL { url in
-            address.openCallback(url)
-            if address.returnRoute != nil {
-                isWelcomeDeferred = true
-                tab = .home
-            }
+        .onOpenURL { address.openCallback($0) }
+        .onChange(of: address.returnRoute, initial: true) { _, route in
+            guard route != nil else { return }
+            isWelcomeDeferred = true
+            tab = .home
         }
         .onHomeOpening {
             tab = .home
@@ -142,8 +141,6 @@ struct RootTabs: View {
     private func startSetup(_ question: SetupQuestion?, at route: HomeRoute) {
         model.startSetup(question)
         address.returnRoute = route
-        tab = .home
-        isWelcomeDeferred = true
     }
 
     private func buildBinding<Model: AnyObject>(

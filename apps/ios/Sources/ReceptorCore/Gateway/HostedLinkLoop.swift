@@ -228,8 +228,10 @@ extension HostedLink {
             try await session.send(frame)
         }
         switch input {
-        case .ignored, .invalid, .connectionReady:
+        case .ignored, .invalid:
             break
+        case .connectionReady(let ref):
+            onConnectionReady?(ref)
         case .request(let request):
             await gateway.start(request, phone: phone, confirm: session.confirmFrames, send: send)
         case .awaitsBody(let awaiting):

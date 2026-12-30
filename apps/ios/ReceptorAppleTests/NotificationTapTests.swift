@@ -53,12 +53,14 @@ struct NotificationTapTests {
         (FileNotice.requestThreadId, ["file r1", "finished"]),
         (PermissionNotice.threadId, ["permission r1", "finished"]),
         (ProblemNotice.threadId, ["problem", "finished"]),
+        (ConnectedNotice.threadId, ["connected r1", "finished"]),
         ("other", ["finished"]),
     ])
     func aTapFinishesOnceOnTheMainThreadAfterItIsHandled(threadId: String, steps: [String]) async throws {
         notifier.onFileRequestTap = { calls.steps.append("file \($0)") }
         notifier.onPermissionRequestTap = { calls.steps.append("permission \($0)") }
         notifier.onProblemTap = { calls.steps.append("problem") }
+        notifier.onConnectedTap = { calls.steps.append("connected \($0)") }
         let delegate: any UNUserNotificationCenterDelegate = notifier
 
         delegate.userNotificationCenter?(.current(), didReceive: try buildTap(threadId: threadId)) { recordFinish("finished") }

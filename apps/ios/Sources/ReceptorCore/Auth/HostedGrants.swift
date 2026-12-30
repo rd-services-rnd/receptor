@@ -5,6 +5,12 @@ extension Connection {
         guard path == .receptorAddress else { return nil }
         return try? ConnectionRef.parse(String(OAuthCrypto.sha256Hex(grant).prefix(32)))
     }
+
+    public func hasJustSignedIn(nowMs: Int64) -> Bool {
+        signedInAt.map { nowMs - $0 < Self.newSignInMs } ?? false
+    }
+
+    private static let newSignInMs: Int64 = 600_000
 }
 
 extension AuthServer {
