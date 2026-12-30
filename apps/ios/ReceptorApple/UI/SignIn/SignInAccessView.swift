@@ -71,8 +71,6 @@ struct SignInAccessView: View {
     private var everythingSections: some View {
         Section {
             ModeChoiceRows(selected: mode) { mode = $0 }
-        } header: {
-            SectionTitle(title: "Choose a mode")
         }
         Section {
             ForEach(offered, id: \.self) { ability in
@@ -90,12 +88,6 @@ struct SignInAccessView: View {
                 title: "Shared abilities",
                 link: offered.count > 1 ? .selectAll(offered, in: $abilities) : nil
             )
-        } footer: {
-            if let offLine {
-                Text(offLine)
-                    .font(ReceptorType.second)
-                    .foregroundStyle(ReceptorPalette.text2)
-            }
         }
     }
 
@@ -133,14 +125,6 @@ struct SignInAccessView: View {
         isRefused ? [] : abilities.intersection(offered)
     }
 
-    private var offLine: String? {
-        let off = AbilityGroup.listMissing(from: Set(offered)).map(\.label)
-        guard !off.isEmpty else {
-            return nil
-        }
-        return "Off on this \(DeviceWord.noun): \(NameList.build(off))."
-    }
-
     private func connect() {
         message = nil
         isAsking = true
@@ -161,7 +145,6 @@ struct SignInAccessView: View {
             onApproved(SignInResult(
                 name: pending.facts.clientName,
                 app: .find(clientName: pending.clientName),
-                mode: chosenMode,
                 abilities: AbilityGroup.sort(chosen),
                 question: model.approvedSignIn?.question
             ))

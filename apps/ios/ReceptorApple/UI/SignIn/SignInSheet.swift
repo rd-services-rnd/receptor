@@ -41,14 +41,13 @@ struct SignInSheet: View {
             SignInConnectedView(result: result, onDone: onClose)
         case .approved where model.unfinishedSignIn == pending.id:
             endedView(
-                title: UnfinishedSignInText.title,
-                line: UnfinishedSignInText.line,
+                title: approvedApp.unfinished,
                 identifier: ScreenIds.signInUnfinished
             )
         case .approved:
             VStack(spacing: Dimens.itemGap) {
                 ProgressView()
-                Text(model.approvedSignIn?.app?.waiting ?? ConnectApp.other.waiting)
+                Text(approvedApp.waiting)
                 Button("Close", action: onClose)
             }
         case .mismatch:
@@ -80,6 +79,10 @@ struct SignInSheet: View {
         } else {
             stage = .approved(result)
         }
+    }
+
+    private var approvedApp: ConnectApp {
+        model.approvedSignIn?.app ?? .other
     }
 
     private var isLive: Bool {
@@ -114,7 +117,7 @@ struct SignInSheet: View {
         }
     }
 
-    private func endedView(title: String, line: String, identifier: String) -> some View {
+    private func endedView(title: String, line: String? = nil, identifier: String) -> some View {
         EndedPage(symbolName: "nosign", title: title, line: line, onHome: onHome, onClose: onClose)
             .screenId(identifier)
     }

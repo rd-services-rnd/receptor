@@ -8,7 +8,6 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
     public let id: String
     public let ability: IosAbility
     public let text: String
-    public let startLabel: String
     public let askLabel: String
     public let scene: Scene
     let reads: String
@@ -17,7 +16,7 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
     public static let all = [
         SetupQuestion(
             id: "calendar-this-month", ability: .calendar, text: "What’s on my calendar this month?",
-            startLabel: "Start with my calendar", askLabel: "Ask your calendar question",
+            askLabel: "Ask your calendar question",
             scene: .calendar,
             reads: "read your calendars",
             promptAroundPlace: [
@@ -26,14 +25,14 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
         ),
         SetupQuestion(
             id: "recent-cats-dogs", ability: .photos, text: "Find recent photos of cats or dogs in my gallery",
-            startLabel: "Start with photos", askLabel: "Ask your photo question",
+            askLabel: "Ask your photo question",
             scene: .pets,
             reads: "look at the photos you allow",
             promptAroundPlace: ["Use Receptor to find recent photos of cats or dogs on ", "."]
         ),
         SetupQuestion(
             id: "recent-steps", ability: .motion, text: "Have I been hitting 10k steps on average recently?",
-            startLabel: "Start with steps", askLabel: "Ask your steps question",
+            askLabel: "Ask your steps question",
             scene: .steps,
             reads: "read your steps and motion data",
             promptAroundPlace: ["Use Receptor to check my step counts on ", ". Have I been averaging 10,000 steps a day recently?"]

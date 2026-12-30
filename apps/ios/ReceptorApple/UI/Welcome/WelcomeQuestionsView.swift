@@ -52,7 +52,7 @@ struct WelcomeQuestionsView: View {
     @ViewBuilder
     private var actions: some View {
         if let shown = SetupQuestion.find(id: shownId) {
-            Button(shown.startLabel) { onStart(shown) }
+            Button("Start") { onStart(shown) }
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
                 .accessibilityIdentifier(ScreenIds.welcomeStart)
         }

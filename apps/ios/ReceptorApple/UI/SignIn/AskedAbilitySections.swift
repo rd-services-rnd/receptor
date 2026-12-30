@@ -24,10 +24,6 @@ struct AskedAbilitySections: View {
                 }
                 .accessibilityIdentifier(ScreenIds.abilityToggle(question.ability.key))
             }
-        } footer: {
-            if !isRefused {
-                FullAccessNote(abilities: abilities, agentName: agentName, isReadOnly: mode == .readOnly)
-            }
         }
         ChangeAccessSection(line: "Nothing else is shared. You can turn this off in Receptor at any time.", mode: $mode)
     }

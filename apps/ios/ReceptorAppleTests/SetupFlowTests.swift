@@ -217,7 +217,7 @@ struct SetupFlowTests {
 
     @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {
         func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
-            SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: question).prompt
+            SignInResult(name: "Claude", app: .claude, abilities: abilities, question: question).prompt
         }
         #expect(build([.photos], question: Self.photos) == Self.photos?.buildPrompt(on: .model("iPhone")))
         #expect(build([.contacts], question: Self.photos) == "Use Receptor on my iPhone. \(IosAbility.contacts.examplePrompt)")

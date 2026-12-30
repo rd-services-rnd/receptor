@@ -11,22 +11,11 @@ enum SignInStage: Equatable {
 struct SignInResult: Hashable {
     let name: String
     let app: ConnectApp
-    let mode: ModeOption
     let abilities: [IosAbility]
     let question: SetupQuestion?
 
     var askLabel: String {
         abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
-    }
-
-    var accessLine: String? {
-        guard !abilities.isEmpty else {
-            return nil
-        }
-        let shared = abilities.count > 3
-            ? Plural.build(abilities.count, "ability", "abilities")
-            : NameList.build(abilities.map(\.label))
-        return "\(shared) · \(mode.label)"
     }
 
     @MainActor
@@ -51,13 +40,12 @@ struct SignInResult: Hashable {
 
 extension SignInResult {
     init?(agent: AgentSummary, question: SetupQuestion?) {
-        guard let mode = ModeOption.find(agent.access.record.view) else {
+        guard ModeOption.find(agent.access.record.view) != nil else {
             return nil
         }
         self.init(
             name: agent.name,
             app: .find(clientName: agent.clientName),
-            mode: mode,
             abilities: AbilityGroup.sort(agent.access.abilities),
             question: question
         )

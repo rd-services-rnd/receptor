@@ -1,6 +1,4 @@
 public enum NoticeText {
-    private static let answerSoon = "Answer within a minute."
-
     public static func buildRequest(
         _ command: IosCommand,
         change: ChangePreview?,
@@ -15,10 +13,7 @@ public enum NoticeText {
 
     public static func buildRequest(attempt: String, leavesDevice: Bool, deviceNoun: String) -> String {
         let ask = "Wants to \(attempt)."
-        guard leavesDevice else {
-            return "\(ask) \(answerSoon)"
-        }
-        return "\(ask) This leaves the \(deviceNoun). \(answerSoon)"
+        return leavesDevice ? "\(ask) This leaves the \(deviceNoun)." : ask
     }
 
     public static func buildAccessTitle(agentName: String) -> String {

@@ -25,7 +25,7 @@ struct VisibleNamesTests {
         )
 
         #expect(pending.facts.clientName == Self.shownName)
-        #expect(pending.facts.title == "Connect \(Self.shownName)")
+        #expect(pending.facts.title == "Connect \(Self.shownName) to this \(DeviceWord.noun)?")
         #expect(pending.facts.returnsTo == nil)
     }
 
@@ -62,13 +62,13 @@ struct VisibleNamesTests {
         }
     }
 
-    @Test func addingAPhoneShowsBothNames() {
+    @Test func addingAPhoneAsksAboutThisPhone() {
         let pending = PendingAuthorization(
             id: "p", clientId: "client", clientName: "Claude\u{2066}", redirectUri: "https://example.org/back",
             createdAt: 0, match: MatchNumber.build(ids: SystemIds.shared), phoneName: "Pix\u{200B}el"
         )
 
-        #expect(pending.facts.title == "Add Pix⟨U+200B⟩el to Claude⟨U+2066⟩?")
+        #expect(pending.facts.title == "Connect Claude⟨U+2066⟩ to this \(DeviceWord.noun)?")
         #expect(pending.facts.returnsTo == "example.org")
     }
 

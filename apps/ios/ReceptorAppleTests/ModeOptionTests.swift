@@ -8,9 +8,9 @@ struct ModeOptionTests {
     }
 
     @Test func aModeOnOfferPromisesNoChangesBeforeTheyAreAllowed() {
-        #expect(ModeOption.careful.buildOffer(canAskToChange: false) == "Asks before each change, once you allow changes.")
+        #expect(ModeOption.careful.buildOffer(canAskToChange: false) == "Asks before each change you allow.")
         #expect(ModeOption.askMeFirst.buildOffer(canAskToChange: false)
-            == "Asks before each read, and each change once you allow changes.")
+            == "Asks before each read, and each change you allow.")
     }
 
     @Test func aModeSaysItAsksOnceChangesAreAllowed() {

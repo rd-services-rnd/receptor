@@ -36,11 +36,15 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     public var waiting: String {
-        self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
+        self == .other ? "Waiting for sign-in" : "Waiting for \(label)"
+    }
+
+    public var unfinished: String {
+        "\(self == .other ? "Your app" : label) didn’t connect. Try again."
     }
 
     public var planNote: String? {
-        self == .chatGpt ? "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT’s website." : nil
+        self == .chatGpt ? "Plus, Pro, Business, Enterprise or Edu" : nil
     }
 
     public var intro: String? {
@@ -115,7 +119,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                 app: label,
                 page: "https://chatgpt.com/?q=",
                 prompt: prompt,
-                placeNote: "If ChatGPT’s app doesn’t offer Receptor, use its website."
+                placeNote: "If Receptor is missing, use ChatGPT on the web."
             )
         case .claudeCode, .other: nil
         }

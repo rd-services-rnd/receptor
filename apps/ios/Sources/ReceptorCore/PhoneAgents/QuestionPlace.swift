@@ -14,14 +14,6 @@ public enum QuestionPlace: Equatable, Hashable, Sendable {
         }
     }
 
-    public var label: String {
-        switch self {
-        case .model(let model): "On my \(model)"
-        case .named(let name): "On “\(name)”"
-        case .handle(let model, let device): "On \(model) (\(device))"
-        }
-    }
-
     public static func find(in agents: [PhoneAgent], app: ConnectApp, model: String) -> QuestionPlace? {
         let agent = agents.first { agent in
             agent.appHost != nil && agent.appHost == app.host && agent.state == .signedIn

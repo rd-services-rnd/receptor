@@ -11,7 +11,7 @@ struct SignInMatchView: View {
     var body: some View {
         CardScreen {
             VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                Text("Tap the number your browser shows")
+                Text("Tap the number you see in your browser.")
                     .font(ReceptorType.question)
                     .accessibilityAddTraits(.isHeader)
                 Text("Connect only if you started this sign-in.")

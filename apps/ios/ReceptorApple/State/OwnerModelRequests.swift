@@ -200,6 +200,7 @@ extension OwnerModel {
 }
 
 extension PendingAuthorization {
+    @MainActor
     var facts: SignInFacts {
         SignInFacts(self)
     }

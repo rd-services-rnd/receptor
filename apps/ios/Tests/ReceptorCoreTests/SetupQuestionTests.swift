@@ -8,7 +8,6 @@ import Testing
             "What’s on my calendar this month?", "Find recent photos of cats or dogs in my gallery",
             "Have I been hitting 10k steps on average recently?",
         ])
-        #expect(SetupQuestion.all.map(\.startLabel) == ["Start with my calendar", "Start with photos", "Start with steps"])
         #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
         #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])

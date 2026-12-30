@@ -1,7 +1,7 @@
 import XCTest
 
 final class NotificationTapUITests: XCTestCase {
-    private static let noticeWords = "Answer within a minute"
+    private static let noticeWords = "Wants to "
     private static let settleSeconds: Duration = .seconds(3)
 
     override func setUp() {

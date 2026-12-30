@@ -43,7 +43,6 @@ struct ConnectStepsView: View {
                 }
             }
             waiting
-            NoticesHint(moment: .matching)
             Section {
                 ChevronButton(action: { isAlreadyAdded.toggle() }) {
                     Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
@@ -89,7 +88,7 @@ struct ConnectStepsView: View {
             AiAppLinkButton(link: shownLink)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
         }
-        Button(isOnComputer ? "I’ll use this \(DeviceWord.noun)" : "I’ll use a computer") { changePlace() }
+        Button(isOnComputer ? "Use this \(DeviceWord.noun)" : "Use a computer") { changePlace() }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.connectComputer)
     }
@@ -105,13 +104,9 @@ struct ConnectStepsView: View {
     private var waiting: some View {
         if model.isUnfinished(for: app) {
             Section {
-                IconRow(
-                    symbolName: "exclamationmark.triangle",
-                    title: UnfinishedSignInText.title,
-                    detail: UnfinishedSignInText.line
-                )
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(ScreenIds.connectUnfinished)
+                IconRow(symbolName: "exclamationmark.triangle", title: app.unfinished)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier(ScreenIds.connectUnfinished)
             }
         }
         if hosted.canPair {

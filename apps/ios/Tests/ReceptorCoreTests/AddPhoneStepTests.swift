@@ -69,8 +69,6 @@ import Testing
         #expect(QuestionPlace.model("iPhone").phrase == "my iPhone")
         #expect(QuestionPlace.named("Work phone").phrase == "the phone called ‘Work phone’")
         #expect(QuestionPlace.handle(model: "iPhone", device: "iphone-2").phrase == "my iPhone (iphone-2)")
-        #expect([QuestionPlace.model("iPhone"), .named("Work phone"), .handle(model: "iPhone", device: "iphone-2")].map(\.label)
-            == ["On my iPhone", "On “Work phone”", "On iPhone (iphone-2)"])
     }
 }
 

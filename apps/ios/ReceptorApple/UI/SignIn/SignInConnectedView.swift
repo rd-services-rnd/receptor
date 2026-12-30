@@ -14,23 +14,19 @@ struct SignInConnectedView: View {
     var body: some View {
         List {
             Section {
-                ConnectedNote(name: result.name, access: result.accessLine)
+                ConnectedNote(name: result.name)
             }
             Section {
                 Text("“\(prompt)”")
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
-            } header: {
-                if let place {
-                    SectionTitle(title: place.label)
-                }
             } footer: {
                 VStack(alignment: .leading, spacing: Dimens.labelGap) {
                     if photoAccess == .limited {
                         Text("\(result.name) can see only the photos you selected.")
                     }
                     if result.abilities.isEmpty {
-                        Text("Nothing is shared yet. \(result.name) can suggest things, and only you can turn them on.")
+                        Text("Nothing is shared yet.")
                     }
                     if !SigningTeam.current.canReceivePush {
                         Text("Open Receptor to let agents in")
@@ -41,7 +37,7 @@ struct SignInConnectedView: View {
             }
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    NoticesHint(moment: .asking(result.name), isOwnSection: false)
+                    NoticesHint()
                     actions
                 }
                 .bareRow(isAfterBareRow: true)
@@ -86,7 +82,6 @@ struct SignInConnectedView: View {
 private struct ConnectedNote: View {
     @Environment(\.dynamicTypeSize) private var textSize
     let name: String
-    let access: String?
 
     var body: some View {
         Group {
@@ -108,14 +103,8 @@ private struct ConnectedNote: View {
     }
 
     private var title: some View {
-        VStack(alignment: .leading, spacing: Dimens.unit) {
-            Text("\(name) is connected")
-                .font(ReceptorType.bannerTitle)
-            if let access {
-                Text(access)
-                    .font(ReceptorType.second)
-            }
-        }
-        .foregroundStyle(ReceptorPalette.ok)
+        Text("\(name) is connected")
+            .font(ReceptorType.bannerTitle)
+            .foregroundStyle(ReceptorPalette.ok)
     }
 }
