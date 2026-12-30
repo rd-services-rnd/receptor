@@ -56,7 +56,6 @@ internal fun toWaitingLine(template: String, generic: String, client: ConnectCli
 
 internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean): Int? = when {
     client.appLink != null && hasLeft -> R.string.connect_still_waiting
-    client.appLink != null && !client.opensOnPhone -> R.string.connect_open_in_browser
     asksToKeepOpen -> R.string.connect_keep_open
     else -> null
 }

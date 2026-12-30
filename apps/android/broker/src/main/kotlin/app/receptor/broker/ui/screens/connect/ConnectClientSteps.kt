@@ -80,7 +80,7 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         }
     }
     Page(title, nav) {
-        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer)
+        Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null))
         Gap(Dimens.itemGap)
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address.url, step.isOnComputer)
         else ClientInstructions(client.steps, address.url, isOnComputer)

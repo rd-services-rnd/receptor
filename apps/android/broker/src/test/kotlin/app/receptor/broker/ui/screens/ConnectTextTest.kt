@@ -64,7 +64,7 @@ class ConnectTextTest {
             findWaitingHint(client, asksToKeepOpen = client != ConnectClient.OTHER, hasLeft)?.let { StringsXml.getText(it).format(client.agentName) }
         }
         assertEquals(
-            listOf("Keep Receptor open.", "Open ChatGPT in your browser. Come back here when you see a number.", "Keep Receptor open.", null),
+            listOf("Keep Receptor open.", "Keep Receptor open.", "Keep Receptor open.", null),
             hints(hasLeft = false),
         )
         assertEquals(

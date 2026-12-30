@@ -34,8 +34,8 @@ internal object HandOverScene {
     }
 
     private fun ScenePen.drawArrow() {
-        curve(at(57f, 46f), at(65f, 36f), at(75f, 41f), 2.6f, colours.bark)
-        curve(at(75f, 41f), at(73f, 38f), at(71f, 35f), 2.6f, colours.bark)
-        curve(at(75f, 41f), at(71f, 42f), at(67.5f, 43f), 2.6f, colours.bark)
+        curve(at(57f, 46f), at(65f, 36f), at(75f, 41f), 2.6f, colours.pine)
+        curve(at(75f, 41f), at(73f, 38f), at(71f, 35f), 2.6f, colours.pine)
+        curve(at(75f, 41f), at(71f, 42f), at(67.5f, 43f), 2.6f, colours.pine)
     }
 }

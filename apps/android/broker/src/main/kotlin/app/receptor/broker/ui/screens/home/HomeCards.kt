@@ -111,7 +111,7 @@ internal fun needsYou(
     }
     out += listProblemCards(app, nav, context)
     if (!notificationsOn(app) && conns.any { it.findLastUsedAt() != null }) {
-        out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.common_fix)) { requestNotifications() }))
+        out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.home_turn_on_notifications)) { requestNotifications() }))
     }
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {
         out += NeedsYou(context.getString(R.string.home_add_fingerprint), actions = listOf(BannerAction(context.getString(KitR.string.common_open_security)) { openSecurity(context) }))
