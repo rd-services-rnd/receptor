@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
+import app.receptor.broker.ui.screens.connect.findWaitingHint
 import app.receptor.broker.ui.screens.connect.toWaitingLine
 
 class ConnectTextTest {
@@ -35,7 +36,7 @@ class ConnectTextTest {
 
     @Test fun theTryItLineNamesTheChosenAppWhenTheConnectionHasNoClientName() {
         assertEquals(
-            listOf("Try asking Claude", "Try asking ChatGPT", "Try asking Claude Code", "Try asking your agent"),
+            listOf("Try asking Claude", "Try asking ChatGPT", "Try asking Claude Code", "Try asking your AI app"),
             ConnectClient.entries.map { toTryItLine(tryItTemplate, connection(""), it) },
         )
     }
@@ -49,13 +50,32 @@ class ConnectTextTest {
         val generic = StringsXml.getText(R.string.connect_waiting_generic)
         assertEquals(
             listOf(
-                "Waiting for Claude to sign in",
-                "Waiting for ChatGPT to sign in",
-                "Waiting for Claude Code to sign in",
+                "Waiting for Claude",
+                "Waiting for ChatGPT",
+                "Waiting for Claude Code",
                 "Waiting for sign-in",
             ),
             ConnectClient.entries.map { toWaitingLine(template, generic, it) },
         )
+    }
+
+    @Test fun theWaitingHintSaysWhereToGoNext() {
+        fun hints(hasLeft: Boolean) = ConnectClient.entries.map { client ->
+            findWaitingHint(client, asksToKeepOpen = client != ConnectClient.OTHER, hasLeft)?.let { StringsXml.getText(it).format(client.agentName) }
+        }
+        assertEquals(
+            listOf("Keep Receptor open.", "Keep Receptor open.", "Keep Receptor open.", null),
+            hints(hasLeft = false),
+        )
+        assertEquals(
+            listOf(null, null, "Keep Receptor open.", null),
+            hints(hasLeft = true),
+        )
+    }
+
+    @Test fun theComputerStepsLeadBackToThisPhone() {
+        assertEquals("Use a computer", StringsXml.getText(R.string.connect_use_computer))
+        assertEquals("Use this phone", StringsXml.getText(R.string.connect_use_phone))
     }
 
     @Test fun aWaitThatCannotEndSaysWhy() {
@@ -76,7 +96,7 @@ class ConnectTextTest {
 
     @Test fun eachOtherWaySaysWhoItIsFor() {
         assertEquals(
-            "You don't need these if you use a Receptor address. They work without a Receptor account.",
+            "These options work without a Receptor account.",
             StringsXml.getText(R.string.connect_other_ways_lead),
         )
         assertEquals("For Claude Code on a computer that uses Tailscale", StringsXml.getText(R.string.connect_tailscale_for))
@@ -92,13 +112,13 @@ class ConnectTextTest {
     @Test fun theTerminalPageSaysWhichAppsCannotUseIt() {
         assertEquals("Terminal app on this phone", StringsXml.getText(R.string.connect_terminal_title))
         assertEquals("For an app such as Termux.", StringsXml.getText(R.string.connect_terminal_line))
-        assertEquals("The Claude and ChatGPT apps can't use this address.", StringsXml.getText(R.string.connect_terminal_not_for_line))
+        assertEquals("This won't work in the Claude or ChatGPT apps.", StringsXml.getText(R.string.connect_terminal_not_for_line))
         assertEquals("Already added? Sign in again from your app.", StringsXml.getText(R.string.connect_sign_in_again))
     }
 
-    @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindLearnMore() {
+    @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindPrivacy() {
         assertEquals(
-            "Agents use this address to reach your phone. Requests pass through Receptor’s servers.",
+            "Your AI app uses this address to reach your phone. Requests pass through Receptor’s servers.",
             StringsXml.getText(R.string.connect_gateway_passes_through),
         )
         assertEquals(
@@ -121,8 +141,8 @@ class ConnectTextTest {
     }
 
     @Test fun theReconnectAndTailscaleDiscoverabilityCopyIsShortAndPlain() {
-        assertEquals("First time", StringsXml.getText(R.string.connect_first_time))
-        assertEquals("Already added", StringsXml.getText(R.string.connect_already_added))
+        assertEquals("Add Receptor for the first time", StringsXml.getText(R.string.connect_first_time))
+        assertEquals("I've already added Receptor", StringsXml.getText(R.string.connect_already_added))
         assertEquals("Need the address?", StringsXml.getText(R.string.connect_need_address))
         assertTrue("connect_tailscale_instead" !in StringsXml.texts)
     }

@@ -12,6 +12,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import receptor.core.connection.ListenPort
 import receptor.core.http.isLoopbackHost
+import receptor.core.remote.ConnectionRef
+import receptor.core.wire.ConnectionReport
 import receptor.core.wire.HostedGiveUpReport
 import receptor.core.wire.RuntimeHeartbeat
 import receptor.core.wire.TrafficPath
@@ -29,6 +31,7 @@ data class HeartbeatInput(
     val hostedBase: String?,
     val hostedRoutePrefix: String?,
     val hostedAccount: String?,
+    val readyConnections: Set<ConnectionRef>?,
     val hostedState: String?,
     val hostedError: String?,
     val giveUp: HostedGiveUpReport?,
@@ -49,6 +52,7 @@ object HeartbeatReport {
                 input.hostedBase?.let { put(RuntimeHeartbeat.HOSTED_URL_KEY, "$it/mcp") }
                 input.hostedRoutePrefix?.let { put(RuntimeHeartbeat.HOSTED_ROUTE_KEY, it) }
                 input.hostedAccount?.let { put(RuntimeHeartbeat.HOSTED_ACCOUNT_KEY, it) }
+                input.readyConnections?.let { put(ConnectionReport.READY.key, ConnectionReport.READY.build(it)) }
                 input.hostedState?.let { put(RuntimeHeartbeat.HOSTED_STATE_KEY, it) }
                 input.hostedError?.let { put(RuntimeHeartbeat.HOSTED_ERROR_KEY, it) }
             }

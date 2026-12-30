@@ -14,11 +14,15 @@ class AgentLineTest {
     private val connected = date(unused.createdAt)
 
     @Test fun `a paused agent's page says it is paused in its header line`() {
-        assertEquals("claude.ai · connected $connected · paused", toAgentLine(unused, isSignedIn = true, isPaused = true, ::text))
+        assertEquals("claude.ai · connected $connected · paused", toAgentLine(unused, isSignedIn = true, isPaused = true, wasNeverCollected = false, ::text))
     }
 
     @Test fun `signed out comes before paused, and an agent that is neither shows its use`() {
-        assertEquals("claude.ai · connected $connected · signed out", toAgentLine(unused, isSignedIn = false, isPaused = true, ::text))
-        assertEquals("claude.ai · connected $connected · not used yet", toAgentLine(unused, isSignedIn = true, isPaused = false, ::text))
+        assertEquals("claude.ai · connected $connected · signed out", toAgentLine(unused, isSignedIn = false, isPaused = true, wasNeverCollected = false, ::text))
+        assertEquals("claude.ai · connected $connected · not used yet", toAgentLine(unused, isSignedIn = true, isPaused = false, wasNeverCollected = false, ::text))
+    }
+
+    @Test fun `an agent that hasn't collected its sign-in is approved, not connected`() {
+        assertEquals("claude.ai · approved $connected · not connected yet", toAgentLine(unused, isSignedIn = true, isPaused = false, wasNeverCollected = true, ::text))
     }
 }

@@ -47,7 +47,7 @@ object GallerySeed {
     }
 
     private fun savePermissionRequest(app: BrokerApp) {
-        val words = RequestWords.parse("to see which apps you've stopped using")
+        val words = RequestWords.parse("to see which apps you use when you are out")
         val request = PermissionRequest.build(GalleryPermissionRequests.REQUEST, GalleryAgents.SIGNED_IN, setOf(AbilityId.USAGE, AbilityId.LOCATION), words, app.clock.now())
         app.db.save(StoredKey.Fixed.PERMISSION_REQUESTS, PermissionRequestLog(listOf(request)).toStored())
     }

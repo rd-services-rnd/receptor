@@ -265,6 +265,11 @@ fun QuietButton(
 }
 
 @Composable
+fun QuietLinks(content: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) { content() }
+}
+
+@Composable
 fun ButtonStack(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     androidx.compose.foundation.layout.Column(
         modifier.fillMaxWidth(),

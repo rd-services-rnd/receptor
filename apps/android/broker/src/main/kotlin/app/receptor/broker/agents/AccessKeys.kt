@@ -14,7 +14,7 @@ internal object AccessKeys {
             app.auditedWrites.transaction {
                 if (app.prefs.findDirectOrigin() != origin) return@transaction null
                 val connection = create()
-                OwnerPermissions.createAtSignIn(app, connection, mode, emptySet())
+                OwnerPermissions.saveAtSignIn(app, connection, mode)
                 check(app.prefs.findAgent(connection.id) != null)
                 app.audit.record(AuditActor.OWNER, AuditAction.ACCESS_KEY_CREATED, connection.name)
                 connection

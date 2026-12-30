@@ -27,7 +27,7 @@ object GallerySharedFiles {
 }
 
 internal fun listScreenPages(): List<GalleryPage> = listOf(
-    GalleryPage("screen-consent") { SetupConsent {} },
+    GalleryPage("screen-consent") { SetupConsent(isWithoutAccount = true, onUp = {}) {} },
     GalleryPage("screen-health-privacy") { HealthPrivacyPage {} },
     buildScreenPage("setup", Route.Setup),
     buildScreenPage("home", Route.Home),

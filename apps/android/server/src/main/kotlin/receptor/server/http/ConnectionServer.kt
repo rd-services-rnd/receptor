@@ -1,6 +1,6 @@
 package receptor.server.http
 
-import receptor.core.wire.EndedConnections
+import receptor.core.wire.ConnectionReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,6 +31,7 @@ import receptor.server.broker.BrokerCalls
 import receptor.server.broker.BrokerTransport
 import receptor.server.broker.TriggerRunner
 import receptor.server.direct.HostStatus
+import receptor.server.hosted.AgentPhonesClient
 import receptor.server.hosted.HostedLink
 import receptor.server.hosted.HostedSettings
 import receptor.server.hosted.PublicAddressStarter
@@ -71,6 +72,8 @@ class ConnectionServer(
 
     val hosted: HostedLink? get() = publicAddress.hosted
     val hostedBase: String? get() = publicAddress.gatewayBase.takeIf { hosted?.host != null }
+
+    fun findAgentPhones(): AgentPhonesClient? = hosted?.let { link -> hostedBase?.let { AgentPhonesClient(link, it, recordFailure) } }
 
     fun start() {
         localServer.start()
@@ -149,6 +152,7 @@ class ConnectionServer(
         scope.launch {
             launch { link.state.collect { heartbeat() } }
             launch { link.route.collect { heartbeat() } }
+            launch { link.readyConnections.collect { heartbeat() } }
         }
 
     private val endings = ConnectionEndDelivery(recordFailure)
@@ -156,7 +160,7 @@ class ConnectionServer(
     suspend fun heartbeat() {
         val sent = endings.listSent()
         val base = buildHeartbeat(hosted, hostedBase)
-        val report = if (sent.isEmpty()) base else JsonObject(base + (EndedConnections.key to EndedConnections.build(sent)))
+        val report = if (sent.isEmpty()) base else JsonObject(base + (ConnectionReport.ENDED.key to ConnectionReport.ENDED.build(sent)))
         recordFailure.catchAndRecordFailureRethrowingCancellation("Runtime heartbeat reporting failed") {
             withContext(Dispatchers.IO) {
                 val candidates = frontHomes.list()
@@ -172,6 +176,7 @@ class ConnectionServer(
                 val reply = r as? JsonObject
                 HostedLink.acknowledgeGiveUp(hostedStore, (reply?.get(HostedGiveUpReport.SEEN_AT) as? JsonPrimitive)?.content?.toLongOrNull())
                 if (reply?.get(RuntimeHeartbeat.OPEN_KEY)?.toString() == "false") onClosed()
+                hosted?.forgetReported(ConnectionReport.READY.parse(base))
                 if (reply != null) endings.send(reply, sent) { hosted?.sendConnectionEnded(it) == true }
             }
             .onFailure { status.value = status.value.copy(error = RuntimeFailure(RuntimeFault.BROKER_UNREACHABLE, it.message ?: it.javaClass.simpleName)) }

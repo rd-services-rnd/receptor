@@ -64,16 +64,21 @@ internal fun findWideAccessLine(
 }
 
 @Composable
-internal fun RiskCard(app: BrokerApp, nav: Nav, tick: Long, asker: PermissionAsker) {
+internal fun rememberRiskContent(app: BrokerApp, tick: Long): RiskCardContent? {
     val context = LocalContext.current
     val resumed = rememberResumeCount()
-    val pins = rememberSavedPins(app, tick, resumed) ?: return
-    val content = remember(tick, resumed, pins) {
+    val pins = rememberSavedPins(app, tick, resumed) ?: return null
+    return remember(tick, resumed, pins) {
         val agents = OwnerPermissions.listAgents(app)
         val hasRiskyAppListItems = pins.listAppPackages().isNotEmpty()
         val hasRiskySwitchOn = Risks.listOffered(app).any { Risks.isSwitchedOn(app, it) }
         RiskCardContent.find(Risks.listReasons(app, pins), agents.map { it.record.settings }, hasRiskyAppListItems, hasRiskySwitchOn, findWideAccessLine(agents, app.prefs::findWideAccess, context::getStringWithArgs))
-    } ?: return
+    }
+}
+
+@Composable
+internal fun RiskCard(content: RiskCardContent, nav: Nav, asker: PermissionAsker) {
+    val context = LocalContext.current
     val brake = AgentMode.BRAKE
     val actions = content.actions.map { action ->
         when (action) {

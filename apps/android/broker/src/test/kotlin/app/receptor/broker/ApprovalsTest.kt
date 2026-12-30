@@ -1,121 +1,35 @@
 package app.receptor.broker
 
 import app.receptor.broker.agents.AgentPauses
-import app.receptor.broker.agents.OwnerPermissions
-import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
+import app.receptor.broker.approval.SignInOffer
 import app.receptor.broker.apps.AppAccess
-import app.receptor.broker.storage.Prefs
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
-import receptor.core.audit.AuditAction
-import receptor.core.auth.Connection
-import receptor.core.auth.MatchNumber
-import receptor.core.auth.PendingAuthorization
-import receptor.core.auth.SignInOutcome
-import receptor.core.auth.SignInPath
-import receptor.core.auth.SignInTarget
-import receptor.core.changes.ItemChangeKind
-import receptor.core.cli.Description
-import receptor.core.cli.Tier
-import receptor.core.net.SitePattern
-import receptor.core.policy.AgentMode
-import receptor.core.policy.AgentRecord
-import receptor.core.policy.Answer
-import receptor.core.policy.ConfirmRequest
-import receptor.core.policy.RequestKind
-import receptor.core.testIds
-import receptor.core.wire.EgressAskOutcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import receptor.core.abilities.AbilityId
+import receptor.core.audit.AuditAction
+import receptor.core.auth.Connection
+import receptor.core.auth.SignInOutcome
+import receptor.core.auth.SignInTarget
+import receptor.core.changes.ItemChangeKind
+import receptor.core.cli.Description
+import receptor.core.cli.Tier
+import receptor.core.net.SitePattern
+import receptor.core.policy.AgentMode
+import receptor.core.policy.Answer
+import receptor.core.policy.ConfirmRequest
+import receptor.core.policy.RequestKind
+import receptor.core.wire.EgressAskOutcome
 
-class ApprovalsTest {
-    private val events = mutableListOf<String>()
-    private val auditEntries = mutableListOf<Triple<AuditAction, String, String>>()
-    private val missedNotices = mutableListOf<Pair<String, String>>()
-    private val appRules = mutableMapOf<String, Prefs.AppRule>()
-    private val blockedSites = mutableListOf<SitePattern>()
-    private var nextTokenCounter = 0
-    private var nowCounter = 1_000L
-    private var createdConnection: Connection? = null
-    private var isSignatureValid = true
-    private var verifiedPayload: ByteArray? = null
-    private var replaceable = emptyList<OwnerPermissions.Agent>()
-    private val decidedTargets = mutableListOf<SignInTarget>()
-
-    private fun buildApprovals(
-        signInTimeoutMs: Long = 30L,
-        confirmTimeoutMs: Long = 30L,
-    ): Approvals = Approvals(
-        ApprovalHooks(
-            signInTimeoutMs = signInTimeoutMs,
-            confirmTimeoutMs = confirmTimeoutMs,
-            nowMs = { nowCounter++ },
-            nextToken = { "tok${++nextTokenCounter}" },
-            ownerName = { "Owner" },
-            getString = { id, args -> StringsXml.getText(id).format(*args.toTypedArray()) },
-            isAgentPaused = { false },
-            withAgentPauseLock = { it() },
-            isReceptorPaused = { false },
-            isScreenShowing = { false },
-            verifySignature = { payload, _ -> verifiedPayload = payload; isSignatureValid },
-            notifyRequest = { events += "notify:${it.id}" },
-            clearRequest = { events += "clear:$it" },
-            notifyMissed = { events += "missed-notif:${it.id}" },
-            onChanged = { events += "changed" },
-            pauseReceptor = { events += "pause:$it" },
-            auditRecord = { _, action, detail, outcome ->
-                auditEntries += Triple(action, detail, outcome)
-                events += "audit:${action.key}:$outcome"
-            },
-            recordMissedNotice = { r ->
-                missedNotices += r.connectionId to r.act
-                events += "missed-notice:${r.connectionId}"
-            },
-            markCallAsked = { events += "call-asked:$it" },
-            decideSignIn = { _, approved, name, via, target, save ->
-                decidedTargets += target
-                if (!approved) null
-                else Connection("c1", "client-1", name, "http://localhost", "grant", 0L, 0L, name = name, via = via).also {
-                    save(it)
-                    createdConnection = it
-                }
-            },
-            createAtSignIn = { _, mode, _ -> events += "create:${mode.key}" },
-            recordSignInExclusions = { _, _ -> events += "exclusions" },
-            applySandboxModes = { events += "apply-modes" },
-            startSignInSandbox = { _, mode -> events += "start-sandbox:${mode.key}" },
-            signInChoices = { replaceable },
-            existingConnectionNames = { emptySet() },
-            receptorAddressHosts = { emptySet() },
-            setAppRule = { pkg, rule ->
-                appRules[pkg] = rule
-                events += "set-app:$pkg"
-            },
-            blockSiteRule = { pattern ->
-                blockedSites += pattern
-                events += "block-site:${pattern.canonical}"
-            },
-        ),
-    )
-
-    private fun pendingSignIn(id: String = "signin-1") = PendingAuthorization(
-        id = id,
-        clientId = "client-1",
-        clientName = "Claude",
-        redirectUri = "http://localhost/cb",
-        createdAt = 1_000L,
-        match = MatchNumber.build(testIds()),
-        issuer = "http://localhost",
-        path = SignInPath.ThisPhone,
-    )
-
+class ApprovalsTest : ApprovalsFixture() {
     @Test fun `a named phone needs a signed decision even with the matching number`() = runBlocking {
         val approvals = buildApprovals(signInTimeoutMs = 1000L)
         val pending = pendingSignIn().copy(phoneName = "Pixel")
@@ -169,21 +83,14 @@ class ApprovalsTest {
         assertEquals(Approvals.Ended.Outcome.APPROVED, approvals.ended("s-approve")?.outcome)
     }
 
-    private suspend fun answerSignIn(id: String, target: SignInTarget, mode: AgentMode = AgentMode.AT_SIGN_IN, reconnect: Connection? = null) = coroutineScope {
-        val approvals = buildApprovals(signInTimeoutMs = 500L)
-        val pending = pendingSignIn(id).copy(reconnect = reconnect)
-        val job = async { approvals.signIn(pending) }
-        while (approvals.find(id) == null) delay(5)
-        val request = approvals.find(id)
-        assertTrue(approvals.answer(id, Approvals.Reply(true, mode = mode, signature = byteArrayOf(1), pickedNumber = pending.match.answer, target = target)))
-        job.await()
-        request
+    @Test fun `an approved sign-in turns on what the first question needs, unless it was switched off or not signed`() = runBlocking {
+        offer = SignInOffer(AbilityId.HEALTH, details = listOf("steps"))
+        assertEquals("SIGN_IN Claude\nhealth ", answerSignIn("s-offer", SignInTarget.NewAgent)?.signedText())
+        answerSignIn("s-without", SignInTarget.NewAgent, excluded = setOf(AbilityId.HEALTH))
+        isSignatureValid = false
+        answerSignIn("s-unsigned", SignInTarget.NewAgent)
+        assertEquals(listOf("turn-on:c1:health"), events.filter { it.startsWith("turn-on") })
     }
-
-    private val setUpEvents get() = events.filter { it.startsWith("create:") || it == "exclusions" || it == "apply-modes" || it.startsWith("start-sandbox:") }
-
-    private fun keptAgent(id: String, name: String, mode: AgentMode) =
-        OwnerPermissions.Agent(Connection(id, "client-0", "Claude", "http://localhost", "grant-$id", 0L, 0L, name = name), AgentRecord.build(mode))
 
     @Test fun `a named reconnect shows the retained mode without recreating permissions or sandbox`() = runBlocking {
         val kept = keptAgent("old", "Work Claude", AgentMode.TRUSTED)

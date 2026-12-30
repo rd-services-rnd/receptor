@@ -18,6 +18,7 @@ class ActRequestTextTest {
     fun `the sign-in request asks the owner to choose a mode for the agent and connects it by name`() {
         assertEquals("Choose a mode for Claude", shownFor(R.string.approval_choose_mode, "Claude"))
         assertEquals("Connect Claude", shownFor(R.string.approval_connect, "Claude"))
+        assertEquals("Connect Claude?", shownFor(R.string.approval_connect_title, "Claude"))
         assertEquals("More modes", StringsXml.getText(R.string.mode_more))
     }
 
@@ -31,7 +32,7 @@ class ActRequestTextTest {
         assertEquals("Chat", shownFor(R.string.approval_chat))
         assertEquals("Typed", shownFor(R.string.approval_typed))
         assertEquals("Check this is what you asked for.", shownFor(R.string.approval_warning_check))
-        assertEquals("Expires in 1:32", shownFor(R.string.approval_clock_says_no, "1", "32"))
+        assertEquals("1:32 left", shownFor(R.string.approval_clock_says_no, "1", "32"))
         assertEquals("Approve with fingerprint", shownFor(R.string.approval_approve_with_fingerprint))
         assertEquals("Don't allow", shownFor(R.string.approval_dont_allow))
         assertEquals("Something wrong? Pause", shownFor(R.string.approval_pause))

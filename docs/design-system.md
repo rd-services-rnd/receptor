@@ -120,6 +120,9 @@ A closed set. Each is defined once and used everywhere, the request screen inclu
 | Section label | Section, `accent`, 24 above, 8 below; optional quiet link at the end ("See all") |
 | Group | Rows on `surface`, 2 dp apart, with the page showing between them. Radius 20 at the group's own corners, 4 between rows |
 | Card | `surface`, radius 20, padding 16 |
+| Saved for later | A card with one line in Body, a tonal pill and a quiet "Dismiss" at the end. No heading, icon or edge. It never counts as something that needs the owner |
+| Decision page | `DecisionPage`. A page title close under the top bar, then the picture or choices, then the actions. The whole page scrolls together |
+| Short page | `ShortPage`. A title, a sentence or two and the actions, with no picture and no choices. They stay together, with 45% of the unused space above them and 55% below |
 | Row | Body Medium title, optional Small second line in `text2`, optional 24 dp icon level with the title's first line, optional trailing value, switch or pill. A row that opens a page has no arrow. A row that opens a page and also has a switch has a divider before the switch. In a list to choose from, the chosen row is filled with `chosen` and keeps the shape of its place in the group, so it meets its neighbours with no wedge of page between them. From 1.5× text size the value or pill moves below the text. The whole row is the target. While pressed, its corners round to 20, except on a request. In a sheet, rows sit directly on the sheet |
 | Filled button | Material's medium button, in `accent`, optional icon. The one yes on a screen |
 | Tonal button | Same size, `tonal` / `onTonal` |
@@ -136,7 +139,7 @@ A closed set. Each is defined once and used everywhere, the request screen inclu
 | Code block | Radius 12, padding 12, Mono, wraps, selectable. The one surface around a command or address: `surface` on a page or sheet, never inside a card |
 | Quote block | As the code block on the page, in Body, for message previews. Never inside a card |
 | Field list | Small `text2` label in a 104 dp column, Body value, baselines aligned. A list widens its one column to fit its longest label, up to 40% of its width, so every row lines up. Past that, and from 1.5× text size, every label in the list goes above its value. A single field keeps the 104 dp column, or puts a longer label above its value |
-| Steps | 24 dp `tonal` circles with a number, Body text, a pill each. Done: the number becomes a tick in `ok` |
+| Steps | 24 dp `tonal` circles with a number, level with the first line of the step, Body text, a pill each. Done: the number becomes a tick in `ok` |
 | Progress | Material's linear indicator, `accent` on `divider`. The request clock turns `ask` in its last 20 seconds. The loading indicator only while Receptor is doing something: checking, downloading, installing, signing in. When the next step is the owner's, the line says what to do, with no indicator |
 | Status line | Small words. A state that needs the owner (offline, paused, failed, needs you, ending) leads with an 8 dp dot in `ask` or `danger`. A normal, lasting state (connected, ready, signed in, no changes found) is plain `text2`, or nothing when the screen already shows it. `StatusLine` holds the rule |
 | Sheet | Material's bottom sheet on `sheet`, so groups stand out on it as they do on a page, top radius 28, a 32 × 4 dp handle |

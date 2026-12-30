@@ -25,9 +25,9 @@ class ConnectClientTest {
         kinds.forEach { (client, kind) -> assertEquals(kind, client.steps::class, client.name) }
     }
 
-    @Test fun theNamedClientsAreAskedByTheirOwnNameAndAnotherClientIsCalledYourAgent() {
+    @Test fun theNamedClientsAreAskedByTheirOwnNameAndAnotherClientIsCalledYourAiApp() {
         assertEquals(
-            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            listOf("Claude", "ChatGPT", "Claude Code", "your AI app"),
             ConnectClient.entries.map { it.agentName },
         )
     }
@@ -38,7 +38,7 @@ class ConnectClientTest {
             ConnectClient.entries.map { it.toAskedName("Claude Desktop") },
         )
         assertEquals(
-            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            listOf("Claude", "ChatGPT", "Claude Code", "your AI app"),
             ConnectClient.entries.map { it.toAskedName("") },
         )
     }
@@ -46,16 +46,17 @@ class ConnectClientTest {
     @Test fun claudeAddsACustomConnectorFromItsConnectorsPage() {
         val steps = ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("Open claude.ai/customize/connectors.", "Choose Add, then Add custom connector, and paste this address:"),
-            steps.beforeAddress,
+            listOf(
+                "On your computer, open claude.ai/customize/connectors.", "Choose Add, then Add custom connector.", "Name it Receptor and enter the Receptor address.",
+                "Check the address, then choose Continue and Add.", "Choose Connect, then match the number on this phone.",
+            ),
+            steps.steps + steps.finishOnComputer,
         )
-        assertEquals(listOf("Choose Continue, then Add."), steps.afterAddress)
     }
 
     @Test fun claudesLinkFillsInTheAddressOfThisPhone() {
-        val link = (ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough).link!!
-        assertEquals("Add custom connector", link.label)
-        assertEquals("Claude asks you to check the address first.", link.note)
+        val link = (ConnectClient.CLAUDE.steps as ClientSteps.Walkthrough).link
+        assertEquals("Open claude.ai", link.label)
         assertEquals(
             "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor" +
                 "&connectorUrl=https%3A%2F%2Fmcp.receptor.sh%2Fmcp",
@@ -72,19 +73,37 @@ class ConnectClientTest {
     @Test fun chatGptAddsACustomMcpServerFromPlugins() {
         val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.", "Name it, then paste this address:"),
-            steps.beforeAddress,
+            listOf(
+                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste the address you copied.",
+                "Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it.",
+            ),
+            steps.steps,
         )
+        assertEquals("Open chatgpt.com", steps.link.label)
+        assertEquals("https://chatgpt.com/", steps.link.toUrl("https://mcp.receptor.sh/mcp"))
+    }
+
+    @Test fun chatGptSaysWhoCanAddReceptorAndWhereToAskAndNoOtherAppDoes() {
+        val chatGpt = ConnectClient.CHATGPT
+        assertEquals("Plus, Pro, Business, Enterprise or Edu", chatGpt.planNote)
+        assertEquals("If Receptor is missing, use ChatGPT on the web.", chatGpt.askLink?.note)
+        val others = ConnectClient.entries - chatGpt
+        assertTrue(others.all { it.planNote == null && it.askLink?.note == null })
+    }
+
+    @Test fun everyWalkthroughEndsByComingBackToReceptorWithTheNumber() {
         assertEquals(
-            listOf("Choose OAuth, accept the warning, then choose Create as a plugin.", "Install the plugin."),
-            steps.afterAddress,
+            listOf("Check this address in Claude, then choose Connect. Come back with the number.", "Come back here when you see a number."),
+            ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().map { it.finish },
         )
     }
 
-    @Test fun everyWalkthroughEndsItsFirstPartWithPastingTheAddress() {
-        ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().forEach {
-            assertTrue(it.beforeAddress.last().endsWith("paste this address:", ignoreCase = true), it.beforeAddress.last())
-        }
+    @Test fun theSignInIsOnAComputerOnlyWhenTheRouteSaysSo() {
+        assertEquals(List(ConnectClient.entries.size) { SignInPlace.THIS_PHONE }, ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = false) })
+        assertEquals(
+            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.COMPUTER, SignInPlace.UNKNOWN),
+            ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = true) },
+        )
     }
 
     @Test fun claudeCodeRunsTheAddCommandWithTheAddress() {
@@ -190,5 +209,15 @@ class ConnectClientTest {
 
     @Test fun everyAppIsFoundFromItsOwnDisplayName() {
         ConnectClient.entries.forEach { assertEquals(it, ConnectClient.fromClientName(it.displayName), it.name) }
+    }
+
+    @Test fun theFirstQuestionOpensInTheChatAppsAndIsCopiedForTheRest() {
+        assertEquals("https://claude.ai/new?q=Am+I+there%3F", ConnectClient.CLAUDE.askLink?.toUrl("Am I there?"))
+        assertEquals("https://chatgpt.com/?q=Am+I+there%3F", ConnectClient.CHATGPT.askLink?.toUrl("Am I there?"))
+        assertEquals(listOf(null, null), listOf(ConnectClient.CLAUDE_CODE, ConnectClient.OTHER).map { it.askLink })
+    }
+
+    @Test fun onlyClaudeIsAddedFromThisPhone() {
+        assertEquals(listOf(ConnectClient.CLAUDE), ConnectClient.entries.filter { it.opensOnPhone })
     }
 }

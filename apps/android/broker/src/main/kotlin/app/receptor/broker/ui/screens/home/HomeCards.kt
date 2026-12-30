@@ -5,7 +5,11 @@ import app.receptor.uikit.fingerprint.findFingerprintProblem
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
+import receptor.core.connection.HomeLinkStatus
+import receptor.core.connection.findLastUsedAt
+import receptor.core.setup.UnfinishedSetup
 import receptor.core.prefs.NoticeKind
+import receptor.core.prefs.SetupStep
 import app.receptor.broker.ui.*
 import android.content.Context
 import app.receptor.broker.abilities.Abilities
@@ -19,9 +23,8 @@ import app.receptor.broker.connection.ShellControl
 import receptor.core.auth.Connection
 import receptor.core.activity.Fix
 import receptor.core.activity.findAbilityFix
-import receptor.core.toAndList
+import app.receptor.broker.ui.screens.abilities.toRequestTitle
 import app.receptor.broker.ui.screens.agent.EndedAccess
-import app.receptor.broker.ui.screens.SetupFlow
 import app.receptor.broker.ui.screens.activity.FixActions
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
 import app.receptor.broker.ui.screens.connect.getReconnectFacts
@@ -32,7 +35,6 @@ import app.receptor.broker.ui.screens.module.findModuleUpdatesRoute
 import app.receptor.broker.ui.screens.module.listModuleUpdates
 import app.receptor.broker.ui.screens.setup.batteryFree
 import app.receptor.broker.ui.screens.setup.notificationsOn
-import app.receptor.broker.ui.screens.setup.setupStepsLeft
 
 internal data class NeedsYou(
     val title: String,
@@ -40,22 +42,33 @@ internal data class NeedsYou(
     val tone: BannerTone = BannerTone.Ask,
     val actions: List<BannerAction>,
     val fix: Fix? = null,
+    val need: Need = when {
+        fix is Fix.Review -> Need.LIVE_REQUEST
+        tone == BannerTone.Danger -> Need.BROKEN
+        tone == BannerTone.Info -> Need.INFO
+        else -> Need.ASK
+    },
 )
 
-internal const val CARDS_SHOWN_FIRST = 1
+internal enum class Need { LIVE_REQUEST, REQUEST, BROKEN, SET_UP, RISK, ASK, INFO }
 
-internal fun listByUrgency(cards: List<NeedsYou>): List<NeedsYou> = cards.sortedBy { card ->
-    when {
-        card.fix is Fix.Review -> 0
-        card.tone == BannerTone.Danger -> 1
-        card.tone == BannerTone.Ask -> 2
-        else -> 3
+internal fun listByUrgency(cards: List<NeedsYou>): List<NeedsYou> = cards.sortedBy { it.need }
+
+internal data class HomeNeeds(val shown: List<NeedsYou>, val risk: RiskCardContent?, val hidden: Int) {
+    companion object {
+        fun build(cards: List<NeedsYou>, risk: RiskCardContent?, showsAll: Boolean): HomeNeeds {
+            val sorted = listByUrgency(cards)
+            if (showsAll) return HomeNeeds(sorted, risk, hidden = 0)
+            val first = sorted.firstOrNull()?.takeIf { risk == null || it.need < Need.RISK }
+            val total = sorted.size + listOfNotNull(risk).size
+            return HomeNeeds(listOfNotNull(first), risk.takeIf { first == null }, hidden = (total - 1).coerceAtLeast(0))
+        }
     }
 }
 
 internal fun needsYou(
     app: BrokerApp, nav: Nav, fixes: FixActions, requestNotifications: () -> Unit, context: Context, s: ShellControl.Status, conns: List<Connection>, signedOutIds: Set<String>,
-    abilitiesNeedingAccess: List<Abilities.Ability>,
+    unfinished: UnfinishedSetup?, link: HomeLinkStatus, abilitiesNeedingAccess: List<Abilities.Ability>,
     disconnect: (Connection) -> Unit,
 ): List<NeedsYou> {
     val out = mutableListOf<NeedsYou>()
@@ -70,22 +83,23 @@ internal fun needsYou(
         NeedsYou(
             context.getString(R.string.home_file_request, name(request.connectionId)), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.FileRequest(request.id)) }),
+            need = Need.REQUEST,
         )
     }
     app.permissionRequests.listOpen().mapTo(out) { request ->
-        val titles = request.abilities.mapNotNull { Abilities.find(it, app.features) }.map { context.getString(it.title) }
         NeedsYou(
-            context.getString(R.string.home_permission_request, name(request.connectionId), titles.toAndList()), request.words.quoted,
+            toRequestTitle(name(request.connectionId), request.abilities.mapNotNull { Abilities.find(it, app.features) }, context::getStringWithArgs), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
+            need = Need.REQUEST,
         )
+    }
+    if (unfinished != null) findUnfinishedSetupCard(app, nav, context, unfinished)?.let(out::add)
+    else if (!app.prefs.setupDone) {
+        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }), need = Need.SET_UP)
     }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)
-    }
-    if (!app.prefs.setupDone) {
-        val left = setupStepsLeft(app)
-        out += NeedsYou(SetupFlow.toBannerTitle(left, { context.getString(R.string.home_setup_finish) }, { context.resources.getCountedString(R.string.home_setup_steps_left_one, R.string.home_setup_steps_left_other, it, it) }), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     out += listConnectionNeedsYou(app, nav, context, s)
     app.listModuleUpdates().takeIf { it.isNotEmpty() }?.let { updates ->
@@ -97,13 +111,22 @@ internal fun needsYou(
         )
     }
     out += listProblemCards(app, nav, context)
-    if (!notificationsOn(app)) {
-        out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.common_fix)) { requestNotifications() }))
+    if (!notificationsOn(app) && conns.any { it.findLastUsedAt() != null }) {
+        out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.home_turn_on_notifications)) { requestNotifications() }))
     }
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {
         out += NeedsYou(context.getString(R.string.home_add_fingerprint), actions = listOf(BannerAction(context.getString(KitR.string.common_open_security)) { openSecurity(context) }))
     }
-    buildBatteryBanner(batteryFree(app), context::getString) { openBatteryDialog(context) }?.let { out += it }
+    if (isBatteryCardDue(conns, link) && !batteryFree(app) && !app.prefs.isStepSkipped(SetupStep.BACKGROUND_CARD)) {
+        out += buildBatteryCard(
+            context::getString,
+            allow = { openBatteryDialog(context) },
+            notNow = {
+                app.prefs.skipStep(SetupStep.BACKGROUND_CARD)
+                app.changed()
+            },
+        )
+    }
     conns.filter { it.id in signedOutIds }.forEach { conn ->
         out += buildSignedOutBanner(conn, nav, { getReconnectFacts(app) }, context::getStringWithArgs) { disconnect(conn) }
     }
@@ -192,6 +215,11 @@ internal fun buildSignedOutBanner(
     )
 }
 
-internal fun buildBatteryBanner(isUnrestricted: Boolean, getText: (Int) -> String, fix: () -> Unit): NeedsYou? =
-    if (isUnrestricted) null
-    else NeedsYou(getText(R.string.home_battery_limited), actions = listOf(BannerAction(getText(R.string.common_fix), fix)))
+internal fun isBatteryCardDue(connections: List<Connection>, link: HomeLinkStatus): Boolean =
+    link is HomeLinkStatus.Down || connections.any { it.findLastUsedAt() != null }
+
+internal fun buildBatteryCard(getText: (Int) -> String, allow: () -> Unit, notNow: () -> Unit) = NeedsYou(
+    getText(R.string.home_keep_running),
+    getText(R.string.home_keep_running_line),
+    actions = listOf(BannerAction(getText(R.string.abilities_allow), allow), BannerAction(getText(R.string.common_not_now), notNow)),
+)

@@ -9,21 +9,26 @@ enum class ConnectClient(
     val reconnectSteps: ReconnectSteps,
     val registeredNames: List<String>,
     val agentName: String = displayName,
+    val askLink: AppLink? = null,
+    val planNote: String? = null,
+    val appHost: String? = null,
 ) {
     CLAUDE(
         "Claude",
         ClientSteps.Walkthrough(
-            beforeAddress = listOf(
-                "Open claude.ai/customize/connectors.",
-                "Choose Add, then Add custom connector, and paste this address:",
+            steps = listOf(
+                "On your computer, open claude.ai/customize/connectors.",
+                "Choose Add, then Add custom connector.",
+                "Name it Receptor and enter the Receptor address.",
+                "Check the address, then choose Continue and Add.",
             ),
-            afterAddress = listOf("Choose Continue, then Add."),
+            finish = "Check this address in Claude, then choose Connect. Come back with the number.",
             link = AppLink(
-                "Add custom connector",
+                "Open claude.ai",
                 "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Receptor",
-                addressParameter = "connectorUrl",
-                note = "Claude asks you to check the address first.",
+                parameter = "connectorUrl",
             ),
+            finishOnComputer = "Choose Connect, then match the number on this phone.",
         ),
         ReconnectSteps(
             steps = listOf(
@@ -33,21 +38,31 @@ enum class ConnectClient(
             link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
         ),
         registeredNames = listOf("Claude"),
+        askLink = AppLink("Ask in Claude", "https://claude.ai/new", parameter = "q"),
+        appHost = "claude.ai",
     ),
     CHATGPT(
         "ChatGPT",
         ClientSteps.Walkthrough(
-            beforeAddress = listOf(
-                "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
-                "Name it, then paste this address:",
+            steps = listOf(
+                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.",
+                "Name it Receptor and paste the address you copied.",
+                "Choose OAuth. Read the warning and check the address before continuing.",
+                "Choose Create as a plugin, then install it.",
             ),
-            afterAddress = listOf(
-                "Choose OAuth, accept the warning, then choose Create as a plugin.",
-                "Install the plugin.",
-            ),
+            finish = "Come back here when you see a number.",
+            link = AppLink("Open chatgpt.com", "https://chatgpt.com/"),
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
+        askLink = AppLink(
+            "Ask in ChatGPT",
+            "https://chatgpt.com/",
+            parameter = "q",
+            note = "If Receptor is missing, use ChatGPT on the web.",
+        ),
+        planNote = "Plus, Pro, Business, Enterprise or Edu",
+        appHost = "chatgpt.com",
     ),
     CLAUDE_CODE(
         "Claude Code",
@@ -60,9 +75,13 @@ enum class ConnectClient(
         ClientSteps.Address("Paste this address into your app."),
         ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
         registeredNames = emptyList(),
-        agentName = "your agent",
+        agentName = "your AI app",
     ),
     ;
+
+    val appLink: AppLink? get() = (steps as? ClientSteps.Walkthrough)?.link
+
+    val opensOnPhone: Boolean get() = (steps as? ClientSteps.Walkthrough)?.opensOnPhone == true
 
     fun toAskedName(connectionClientName: String): String = connectionClientName.ifBlank { agentName }
 

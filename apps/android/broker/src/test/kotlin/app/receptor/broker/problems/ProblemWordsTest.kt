@@ -143,7 +143,7 @@ class ProblemWordsTest {
         val card = buildRequestChannelCard({}, ::text)
         assertEquals("Request notifications are off, so requests can't reach you.", card.title)
         assertEquals(BannerTone.Ask, card.tone)
-        assertEquals(listOf("Fix"), card.actions.map { it.text })
+        assertEquals(listOf("Turn on notifications"), card.actions.map { it.text })
     }
 
     @Test fun `a tap opens where the problem is fixed, or Home when its card has the button`() {

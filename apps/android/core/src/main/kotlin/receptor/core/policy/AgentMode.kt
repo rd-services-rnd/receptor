@@ -16,7 +16,7 @@ enum class AgentMode(val key: String, val label: String, val subtitle: String, v
     CAREFUL(
         "careful", "Careful", "Uses allowed apps and asks before sending",
         AgentSettings(asksEveryStep = false, canAct = true, canUseAnyApp = false, asking = EVERY_KIND, asksAfterReading = true, code = CodeAccess.NONE, internet = InternetAccess.OFF, riskyAbilities = emptySet()),
-        subtitleWithoutScreen = "Can make changes and asks before sending",
+        subtitleWithoutScreen = "Can make changes, but asks before sending",
     ),
     TRUSTED(
         "trusted", "Trusted", "Uses any app you haven't hidden and runs code offline",

@@ -6,6 +6,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import receptor.core.Exit
 import receptor.core.activity.ActivityItem
 import receptor.core.activity.ActivitySubject
@@ -208,7 +209,7 @@ internal class PhotoContactSheetTest : PhotoSearchFixture() {
         }
     }
 
-    @Test fun overlappingSharesUseDocumentKeysWithoutHashing() = runBlocking {
+    @Test fun overlappingSharesUseDocumentKeysWithoutHashing() = runTest {
         val child = folder.copy(id = "child", name = "Camera", uri = "child")
         shared = shared.copy(items = listOf(folder, child))
         val parentPhoto = first.copy(documentKey = "document")

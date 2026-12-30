@@ -6,6 +6,7 @@ import app.receptor.broker.apps.openIntent
 import app.receptor.broker.apps.openIntentOrAppInfo
 import app.receptor.broker.apps.toPackageUri
 import receptor.core.FailureRecorder
+import receptor.core.android.DefaultBrowser
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
 import app.receptor.broker.BrokerLog
@@ -61,7 +62,28 @@ fun openBatteryDialog(context: Context, pkg: String = context.packageName) = ope
     Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
 )
 
-fun openUrl(context: Context, url: String) = openIntent(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+fun openUrl(context: Context, url: String) = openIntent(context, toPage(url))
+
+fun openInBrowser(context: Context, url: String) = openIntent(context, toBrowserPage(context, url), toPage(url))
+
+fun openBrowser(context: Context) = openIntent(context, browserIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+private fun toPage(url: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+
+internal fun toBrowserPage(context: Context, url: String): Intent = toPage(url).apply {
+    val browser = findDefaultBrowser(context)
+    if (browser == null) selector = anyBrowser().selector else setPackage(browser)
+}
+
+internal fun browserIntent(context: Context): Intent =
+    findDefaultBrowser(context)?.let(context.packageManager::getLaunchIntentForPackage) ?: anyBrowser()
+
+private fun anyBrowser(): Intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
+
+private fun findDefaultBrowser(context: Context): String? {
+    val anyPage = Intent(Intent.ACTION_VIEW, Uri.fromParts(DefaultBrowser.ANY_PAGE_SCHEME, "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
+    return DefaultBrowser.find(context.packageManager.resolveActivity(anyPage, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName)
+}
 
 fun copy(context: Context, label: String, text: String, isSensitive: Boolean = false) {
     val clip = ClipData.newPlainText(label, text)

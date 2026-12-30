@@ -174,6 +174,11 @@ class Nav private constructor(
         if (!isInSetup()) reset(Route.Home)
     }
 
+    internal fun openFirstQuestion() {
+        val page = stack.lastOrNull { it is Route.Connect && it.step is ConnectStep.AddClient }
+        if (page == null) openHomeUnlessInSetup() else pushOrReturnTo(page)
+    }
+
     internal fun leaveConnect() {
         if (isInSetup()) reset(Route.Home)
         else state = state.popWhile { it is Route.Connect }
@@ -187,7 +192,14 @@ class Nav private constructor(
         else replace(picker)
     }
 
-    fun returnFromSignIn(destination: ConnectStep?) {
+    internal fun returnToSetupSignIn() {
+        val under = stack.dropLast(1).lastOrNull()
+        val step = (current as? Route.Connect)?.step
+        if (under == Route.Setup && step is ConnectStep.SetUpAddress) pop()
+    }
+
+    fun returnFromSignIn(destination: ConnectStep?, isRefused: Boolean = false) {
+        if (isRefused && current == Route.Setup) return
         if (destination == null || !destination.isSignInDestination) pushAddress()
         else pushOrReturnTo(Route.Connect(destination))
     }

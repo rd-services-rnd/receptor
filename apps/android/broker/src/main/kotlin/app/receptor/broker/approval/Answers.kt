@@ -71,16 +71,16 @@ internal fun ApprovalActivity.SignInAnswers(
                 FilledButton(stringResource(R.string.connect_next), { onChange(draft.withNewAgent()) }, Modifier.fillMaxWidth(),
                     enabled = draft.target != null, arming = true, armKey = r.id)
             } else if (problem == null) {
-                FilledButton(stringResource(R.string.approval_reconnect, kept.connection.name), { approveSignIn(r, draft, onProblem) },
+                FilledButton(r.addition?.toYes() ?: stringResource(R.string.approval_reconnect, kept.connection.name), { approveSignIn(r, draft, onProblem) },
                     Modifier.fillMaxWidth(), icon = Glyphs.fingerprint, arming = true, armKey = r.id)
             } else NoFingerprint(problem)
         } else if (problem == null || draft.mode.settings.code.runsCode) {
             val runsCode = draft.mode.settings.code.runsCode
-            FilledButton(stringResource(R.string.approval_connect, r.who), {
+            FilledButton(r.addition?.toYes() ?: stringResource(R.string.approval_connect, r.who), {
                 if (runsCode) onChange(draft.copy(showsSandbox = true)) else approveSignIn(r, draft, onProblem)
             }, Modifier.fillMaxWidth(), icon = Glyphs.fingerprint.takeUnless { runsCode }, arming = true, armKey = r.id)
         } else NoFingerprint(problem)
-        OutlinedButton(stringResource(R.string.approval_dont_connect), { decline(r) }, Modifier.fillMaxWidth(), arming = true, armKey = r.id)
+        OutlinedButton(stringResource(if (r.addition == null) R.string.approval_dont_connect else KitR.string.common_cancel), { decline(r) }, Modifier.fillMaxWidth(), arming = true, armKey = r.id)
     }
 }
 

@@ -2,6 +2,9 @@ package receptor.core.abilities
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import receptor.core.update.InstallSource
 
 class GrantPlannerTest {
     private val missing = PartGrant.MISSING
@@ -124,15 +127,26 @@ class GrantPlannerTest {
             listOf(ability(PartKind.UsageAccess to missing), ability(PartKind.Accessibility to missing), ability(PartKind.NotificationAccess to missing)),
         )
         assertEquals(listOf(GrantKind.NOTIFICATION_ACCESS, GrantKind.ACCESSIBILITY, GrantKind.USAGE_ACCESS), kinds(plan))
-        assertEquals(listOf(true, true, false), plan.map { it.kind.canBeRestricted })
+        assertEquals(listOf(true, true, true), plan.map { it.kind.canBeRestricted })
     }
 
     @Test
-    fun `only notification access and accessibility can be blocked as restricted settings`() {
+    fun `only notification access, accessibility and usage access can be blocked as restricted settings`() {
         assertEquals(
-            setOf(GrantKind.NOTIFICATION_ACCESS, GrantKind.ACCESSIBILITY),
+            setOf(GrantKind.NOTIFICATION_ACCESS, GrantKind.ACCESSIBILITY, GrantKind.USAGE_ACCESS),
             GrantKind.entries.filter { it.canBeRestricted }.toSet(),
         )
+    }
+
+    @Test
+    fun `usage access opens Android's page first, and explains the block after a try unless Google Play installed Receptor`() {
+        val outside = InstallSource.RECEPTOR_SH
+        assertFalse(GrantKind.USAGE_ACCESS.shouldGuide(wasTried = false, outside))
+        assertTrue(GrantKind.USAGE_ACCESS.shouldGuide(wasTried = true, outside))
+        assertFalse(GrantKind.USAGE_ACCESS.shouldGuide(wasTried = true, InstallSource.GOOGLE_PLAY))
+        assertTrue(GrantKind.NOTIFICATION_ACCESS.shouldGuide(wasTried = false, InstallSource.GOOGLE_PLAY))
+        assertTrue(GrantKind.ACCESSIBILITY.shouldGuide(wasTried = false, outside))
+        assertFalse(GrantKind.HEALTH_CONNECT.shouldGuide(wasTried = true, outside))
     }
 
     @Test
@@ -341,6 +355,14 @@ class GrantPlannerTest {
         assertEquals(NextGrant.Ask(asked), nextOf(parts))
         assertEquals(listOf(asked), planGrants(listOf(parts)))
         assertEquals(emptyList(), planGrants(listOf(ability(contacts to granted) + changeContacts)))
+    }
+
+    @Test
+    fun `reading leaves out every part that is only for changes, optional or not`() {
+        val changeContacts = GrantPart(PartKind.RuntimePermissions(listOf("WRITE_CONTACTS")), missing, isOptional = true, isForChanges = true)
+        val sendTexts = GrantPart(PartKind.TextsPermissions(listOf("SEND_SMS")), missing, isForChanges = true)
+        val reading = ability(contacts to missing)
+        assertEquals(reading, GrantPart.listForReading(reading + changeContacts + sendTexts))
     }
 
     @Test

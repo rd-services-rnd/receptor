@@ -26,13 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 
 val LocalRowsKeepTheirShape = staticCompositionLocalOf { false }
 
 private const val STACKED_FONT_SCALE = 1.5f
 
-internal fun isRowStacked(fontScale: Float): Boolean = fontScale >= STACKED_FONT_SCALE
+fun isRowStacked(fontScale: Float): Boolean = fontScale >= STACKED_FONT_SCALE
 
 internal val RowPadding = PaddingValues(horizontal = Dimens.inset, vertical = Dimens.rowInset)
 
@@ -84,7 +85,7 @@ internal fun RowContent(
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Dimens.inset)) {
             leading?.let { BesideFirstLine(it) }
-            Column(Modifier.weight(1f), content = text)
+            Column(Modifier.weight(1f).align(if (hasMore) Alignment.Top else Alignment.CenterVertically), content = text)
         }
         end()
     }
@@ -98,7 +99,7 @@ private fun BesideFirstLine(content: @Composable () -> Unit) {
 
 @Composable
 internal fun RowText(title: String, subtitle: String?, status: Tone?, subtitleTint: Color, isSubtitleOneLine: Boolean) {
-    if (status == null) Text(title, style = ReceptorTheme.type.bodyMedium)
+    if (status == null) Text(title, style = ReceptorTheme.type.bodyMedium.copy(lineBreak = LineBreak.Heading))
     else StatusLine(title, status, inRow = true)
     if (subtitle != null) Text(
         subtitle, style = ReceptorTheme.type.small, color = subtitleTint,

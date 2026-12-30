@@ -73,6 +73,9 @@ data class PublicAddress(val url: String) {
     companion object {
         private val UNUSABLE_HOSTED_STATES = setOf(RuntimeHeartbeat.HOSTED_FAILED, RuntimeHeartbeat.HOSTED_GIVEN_UP, RuntimeHeartbeat.HOSTED_NOT_LINKED)
 
+        fun isOutOfReach(s: Sources): Boolean =
+            s.hostedKind is HostedKind.Gateway && s.hostedState == RuntimeHeartbeat.HOSTED_FAILED && s.savedHostedUrl.isNotBlank()
+
         fun find(s: Sources): PublicAddress? {
             if (s.hostedKind !is HostedKind.Gateway) return null
             if (s.hostedState in UNUSABLE_HOSTED_STATES) return null

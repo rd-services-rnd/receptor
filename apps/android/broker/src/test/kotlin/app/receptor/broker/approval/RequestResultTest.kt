@@ -55,4 +55,11 @@ class RequestResultTest {
         id = id, kind = Approvals.Kind.ALWAYS, connectionId = "c", who = "Example Agent", title = "Title", band = null,
         description = null, action = "", provenance = null, why = null, timeoutMs = endsAt, createdAt = 0,
     )
+
+    @Test fun `a wrong number ends apart from a deliberate no`() {
+        assertEquals(Approvals.Ended.Outcome.WRONG_NUMBER, Approvals.Ended.Outcome.of(Approvals.Reply(false, pickedNumber = "42"), isTimedOut = false))
+        assertEquals(Approvals.Ended.Outcome.DECLINED, Approvals.Ended.Outcome.of(Approvals.Reply(false), isTimedOut = false))
+        assertEquals(Approvals.Ended.Outcome.APPROVED, Approvals.Ended.Outcome.of(Approvals.Reply(true, pickedNumber = "42"), isTimedOut = false))
+        assertEquals(Approvals.Ended.Outcome.RAN_OUT, Approvals.Ended.Outcome.of(Approvals.Reply(false), isTimedOut = true))
+    }
 }

@@ -48,7 +48,7 @@ class FeaturesScreenTest {
 
     @Test fun theBaseAppDescribesItsModesWithoutApps() {
         assertEquals(
-            listOf("Can read shared data, can't make changes", "Can make changes and asks before sending", "Asks you before every step"),
+            listOf("Can read shared data, can't make changes", "Can make changes, but asks before sending", "Asks you before every step"),
             Features.BASE.listOffered(AgentMode.SHOWN_FIRST + AgentMode.MORE).map(Features.BASE::toSubtitle),
         )
         assertEquals(AgentMode.CAREFUL.subtitle, every.toSubtitle(AgentMode.CAREFUL))

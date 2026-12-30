@@ -18,7 +18,7 @@ class SignInSentenceTest {
     fun eachOutcomeHasItsSentence() {
         val cases = mapOf(
             "requested" to R.string.feed_sign_in_requested,
-            "approved" to R.string.feed_connected_as,
+            "approved" to R.string.feed_approved_as,
             "no answer" to R.string.feed_didnt_answer_sign_in,
             "declined" to R.string.feed_didnt_connect,
             "declined (no valid fingerprint)" to R.string.feed_didnt_connect,
@@ -28,16 +28,16 @@ class SignInSentenceTest {
     }
 
     @Test
-    fun aConnectionSaysTheModeItWasGiven() {
+    fun anApprovalSaysTheModeItGave() {
         val detail = SignInDetail.build("Claude", "c1", ModeView.Named(AgentMode.CAREFUL))
         assertEquals("Claude (c1) mode=careful", detail)
-        assertEquals("Connected Claude as Careful", toConnectedSentence(detail))
+        assertEquals("Approved Claude as Careful", toConnectedSentence(detail))
     }
 
     @Test
     fun aReconnectedCustomAgentSaysItIsCustom() {
         val detail = SignInDetail.build("Work Claude", "c1", ModeView.Custom(sameAs = AgentMode.CAREFUL))
-        assertEquals("Connected Work Claude as Custom", toConnectedSentence(detail))
+        assertEquals("Approved Work Claude as Custom", toConnectedSentence(detail))
     }
 
     private fun toConnectedSentence(detail: String): String =

@@ -12,10 +12,10 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.*
 
 @Composable
-internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?) {
+internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?, passesThrough: String = stringResource(R.string.connect_gateway_passes_through)) {
     if (ownServerHost == null) {
-        Para(stringResource(R.string.connect_gateway_passes_through))
-        LearnMore(stringResource(R.string.connect_gateway_learn_more))
+        Para(passesThrough)
+        LearnMore(stringResource(R.string.connect_gateway_learn_more), label = R.string.connect_privacy)
     } else {
         Para(ownServerHost)
         Gap(Dimens.stackGap)

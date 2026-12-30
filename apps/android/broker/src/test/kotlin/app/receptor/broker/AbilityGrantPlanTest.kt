@@ -2,6 +2,7 @@ package app.receptor.broker
 
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
+import app.receptor.broker.health.HealthRecordTypes
 import kotlin.test.Test
 import receptor.core.features.Features
 import kotlin.test.assertEquals
@@ -35,6 +36,25 @@ class AbilityGrantPlanTest {
         val allowed = GrantFactsFixtures.facts(specialAccessOn = setOf(Abilities.Special.USAGE))
         assertEquals(null, Abilities.findStepBeforeUse(allowed, asked))
         assertEquals(emptySet(), Abilities.listUnusable(allowed, asked))
+    }
+
+    @Test fun `an agent that can only read asks Android only for reading`() {
+        val asked = setOf(AbilityId.CONTACTS)
+        val reading = listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.READ_CALENDAR)
+        assertEquals(GrantStep(GrantKind.RUNTIME_PERMISSIONS, reading), Abilities.findStepBeforeUse(missingShell, asked, canChange = false))
+        val changing = listOf(Manifest.permission.WRITE_CONTACTS, Manifest.permission.WRITE_CALENDAR)
+        assertEquals(GrantStep(GrantKind.RUNTIME_PERMISSIONS, reading + changing), Abilities.findStepBeforeUse(missingShell, asked))
+        val readable = missingShell.copy(permissionsHeld = reading.toSet())
+        assertEquals(null, Abilities.findStepBeforeUse(readable, asked, canChange = false))
+    }
+
+    @Test fun `an agent that can only read asks Health Connect only for reading`() {
+        val step = Abilities.findStepBeforeUse(missingShell, setOf(AbilityId.HEALTH), canChange = false)
+        assertEquals(GrantKind.HEALTH_CONNECT, step?.kind)
+        assertEquals(HealthRecordTypes.readPermissions(), step?.permissions?.toSet())
+        assertTrue(HealthRecordTypes.isReadingOnly(step?.permissions.orEmpty()))
+        assertFalse(HealthRecordTypes.isReadingOnly(HealthRecordTypes.requestedPermissions().toList()))
+        assertFalse(HealthRecordTypes.isReadingOnly(emptyList()))
     }
 
     @Test fun `a request for photos and files never asks Android, because the owner picks them`() {

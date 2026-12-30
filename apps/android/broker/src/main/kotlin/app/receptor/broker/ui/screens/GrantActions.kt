@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.health.connect.client.HealthConnectClient
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.BrokerLog
 import app.receptor.broker.NotifListener
@@ -38,20 +39,21 @@ import app.receptor.broker.ui.screens.setup.downloadShell
 internal class GrantActions(
     private val app: BrokerApp,
     private val context: Context,
-    private val chooseHealth: () -> Unit,
+    private val chooseHealth: (Set<String>) -> Unit,
     private val launchPermissions: (List<String>) -> Unit,
-    private val reviewSettings: (GrantStep) -> Unit,
-    private val saveRequest: (GrantStep) -> Unit,
+    private val reviewSettings: (GrantStep, isDisclosed: Boolean) -> Unit,
+    val wasTried: (GrantKind) -> Boolean,
+    private val saveRequest: (GrantStep, isDisclosed: Boolean) -> Unit,
 ) {
-    fun request(step: GrantStep, guide: (() -> Unit)? = null) {
-        if (guide != null && step.kind.canBeRestricted) {
+    fun request(step: GrantStep, isDisclosed: Boolean = false, guide: (() -> Unit)? = null) {
+        if (guide != null && step.kind.shouldGuide(wasTried(step.kind), app.installSource)) {
             guide()
             return
         }
         when (val action = toAction(step)) {
             GrantAction.NothingToAsk -> app.changed()
-            is GrantAction.RequestPermissions -> saveRequest(step.copy(permissions = action.permissions))
-            else -> saveRequest(step)
+            is GrantAction.RequestPermissions -> saveRequest(step.copy(permissions = action.permissions), isDisclosed)
+            else -> saveRequest(step, isDisclosed)
         }
     }
 
@@ -72,6 +74,8 @@ internal class GrantActions(
             }
         }
 
+    fun openHealthSettings() = openAccess(context, GrantKind.HEALTH_CONNECT)
+
     fun openTextsAppInfo() {
         app.texts.findPermissionPackage()?.let { openAppInfo(context, it) }
     }
@@ -83,14 +87,16 @@ internal class GrantActions(
         openIntentOrAppInfo(context, pages.first(), *pages.drop(1).toTypedArray())
     }
 
-    fun requestNotifications() {
+    fun requestNotifications(isDisclosed: Boolean = false) {
         val step = GrantStep(GrantKind.RUNTIME_PERMISSIONS, listOf(AskablePermissions.POST_NOTIFICATIONS))
-        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step) else request(step)
+        if (toAction(step) == GrantAction.NothingToAsk) reviewSettings(step, isDisclosed) else request(step, isDisclosed)
     }
 
-    fun requestRestrictedSettings(kind: GrantKind) {
+    fun canGuideAgain(kind: GrantKind): Boolean = kind.shouldGuide(wasTried = true, app.installSource)
+
+    fun requestRestrictedSettings(kind: GrantKind, isDisclosed: Boolean = false) {
         require(kind.canBeRestricted)
-        reviewSettings(GrantStep(kind))
+        reviewSettings(GrantStep(kind), isDisclosed)
     }
 
     fun checkShell() {
@@ -102,7 +108,7 @@ internal class GrantActions(
             is GrantAction.RequestPermissions -> launchPermissions(action.permissions)
             GrantAction.OpenAppInfo, GrantAction.OpenNotificationSettings -> openBlockedSettings(context, action)
             GrantAction.NothingToAsk -> app.changed()
-            GrantAction.ChooseHealthData -> chooseHealth()
+            GrantAction.ChooseHealthData -> chooseHealth(step.permissions.toSet())
             GrantAction.OpenTextsPermissions -> openTextsAccessPage()
             GrantAction.InstallShell -> downloadShell(context)
             is GrantAction.AskShellForPermissions -> openIntentOrAppInfo(context, app.shell.ask(action.permissions.toTypedArray()))
@@ -148,12 +154,13 @@ internal fun rememberGrantActions(app: BrokerApp, onLaunch: (GrantStep) -> Unit 
         permissions.launch(askable.toTypedArray())
     }
     var settingsOnly by rememberSaveable { mutableStateOf(false) }
-    val actions = GrantActions(app, context, chooseHealth, launch, reviewSettings = { step ->
+    var tried by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    val actions = GrantActions(app, context, chooseHealth, launch, reviewSettings = { step, isDisclosed ->
         settingsOnly = true
-        pending = step
-    }) { step ->
+        if (isDisclosed) request = step else pending = step
+    }, wasTried = { it.name in tried }) { step, isDisclosed ->
         settingsOnly = false
-        if (step.kind == GrantKind.INSTALL_SHELL) request = step else pending = step
+        if (isDisclosed || step.kind == GrantKind.INSTALL_SHELL) request = step else pending = step
     }
     pending?.let { step ->
         GrantDisclosure(app, step, onContinue = { request = step }, onDismiss = { pending = null })
@@ -163,6 +170,7 @@ internal fun rememberGrantActions(app: BrokerApp, onLaunch: (GrantStep) -> Unit 
         request = null
         BrokerLog.catchAndRecordFailure("Grant step launch failed") {
             onLaunch(step)
+            tried = ArrayList(tried + step.kind.name)
             when {
                 !settingsOnly -> actions.run(step)
                 step.kind.canBeRestricted -> actions.findAccessApp(step.kind)?.let { openAppInfo(context, it.packageName) }
@@ -188,10 +196,7 @@ private fun accessPage(context: Context, kind: GrantKind): List<Intent> {
         )
         GrantKind.ACCESSIBILITY -> listAccessibilityActions().map(::Intent)
         GrantKind.USAGE_ACCESS -> listOf(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, settingsUri), Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-        GrantKind.HEALTH_CONNECT -> listOf(
-            Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName),
-            Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS"),
-        )
+        GrantKind.HEALTH_CONNECT -> listOf(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
         GrantKind.TEXTS_PERMISSIONS -> error("Use the active Texts module's App info")
         GrantKind.SHELL_ALL_FILES -> listOf(
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, toPackageUri(BrokerApp.FRONT_SHELL_PACKAGE)),

@@ -23,6 +23,7 @@ import receptor.core.approval.WaitingMatch
 import receptor.core.approval.WaitingRequest
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
+import receptor.core.agents.PhoneAddition
 import receptor.core.auth.MatchNumber
 import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInPath
@@ -83,6 +84,9 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         val clientName: String = "",
         val isReconnect: Boolean = false,
         val replaceable: List<OwnerPermissions.Agent> = emptyList(),
+        val offer: SignInOffer? = null,
+        val retry: SignInRetry? = null,
+        val addition: PhoneAddition? = null,
         val createdAt: Long = System.currentTimeMillis(),
         val answer: CompletableDeferred<Reply> = CompletableDeferred(),
     ) {
@@ -106,7 +110,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                 else -> d.title
             }
         }
-        fun signedText() = if (isReconnect) "$title ${replaceable.single().connection.hostedRef()}" else action.ifEmpty { "$kind $who" }
+        fun signedText() = if (isReconnect) "$title ${replaceable.single().connection.hostedRef()}" else action.ifEmpty { listOfNotNull("$kind $who", addition?.signedText, offer?.signedText, retry?.agent?.connection?.hostedRef()).joinToString("\n") }
         val hasPrivateTitle get() = steps.isNotEmpty() || kind == Kind.STEP || kind == Kind.MESSAGING_ACT
         fun toPublicTitle(context: Context): String =
             if (hasPrivateTitle) context.getString(R.string.approval_title_private, who) else title
@@ -127,7 +131,18 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
     )
 
     class Ended(val title: String, val who: String, val at: Long, val outcome: Outcome, val act: String = title) {
-        enum class Outcome { RAN_OUT, APPROVED, DECLINED }
+        enum class Outcome {
+            RAN_OUT, APPROVED, WRONG_NUMBER, DECLINED;
+
+            companion object {
+                fun of(reply: Reply, isTimedOut: Boolean): Outcome = when {
+                    isTimedOut -> RAN_OUT
+                    reply.approved -> APPROVED
+                    reply.pickedNumber != null -> WRONG_NUMBER
+                    else -> DECLINED
+                }
+            }
+        }
     }
 
     private val pool = ApprovalPool<Request, Reply, Ended>()
@@ -334,11 +349,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                     request.title,
                     request.who,
                     request.createdAt,
-                    when {
-                        finished.isTimedOut -> Ended.Outcome.RAN_OUT
-                        finished.reply.approved -> Ended.Outcome.APPROVED
-                        else -> Ended.Outcome.DECLINED
-                    },
+                    Ended.Outcome.of(finished.reply, finished.isTimedOut),
                     request.act,
                 )
             }

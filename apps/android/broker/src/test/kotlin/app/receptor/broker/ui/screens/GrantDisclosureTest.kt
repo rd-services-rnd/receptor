@@ -1,5 +1,9 @@
 package app.receptor.broker.ui.screens
 
+import app.receptor.broker.StringsXml
+import app.receptor.broker.health.HealthRecordTypes
+import receptor.core.connect.FirstQuestion
+import app.receptor.broker.ui.screens.connect.AskedAccess
 import android.Manifest.permission
 import app.receptor.broker.R
 import receptor.core.abilities.AbilityId
@@ -50,6 +54,7 @@ class GrantDisclosureTest {
         assertEquals(Standard.SCREEN, disclosureProvider(GrantKind.ACCESSIBILITY))
         assertEquals(Standard.TEXTS, disclosureProvider(GrantKind.TEXTS_PERMISSIONS))
         assertEquals(listOf(R.string.disclosure_health), linesFor(GrantStep(GrantKind.HEALTH_CONNECT)))
+        assertEquals(listOf(R.string.disclosure_health_read), linesFor(GrantStep(GrantKind.HEALTH_CONNECT, HealthRecordTypes.readPermissions().toList())))
         assertEquals(listOf(R.string.disclosure_usage), linesFor(GrantStep(GrantKind.USAGE_ACCESS)))
         assertEquals(emptyList(), linesFor(GrantStep.INSTALL_SHELL))
     }
@@ -65,5 +70,22 @@ class GrantDisclosureTest {
         assertEquals(listOf(R.string.disclosure_photos), linesFor(photos))
         assertEquals(listOf(R.string.disclosure_photos_audio), linesFor(photos.copy(permissions = photos.permissions + permission.READ_MEDIA_AUDIO)))
         assertEquals(listOf(R.string.disclosure_audio), linesFor(photos.copy(permissions = listOf(permission.READ_MEDIA_AUDIO))))
+    }
+
+    @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
+        assertEquals(
+            listOf("Let Receptor read your steps?", "Step counts only", "Read only.", "We never sell health data or use it for ads."),
+            (AskedAccess.STEPS.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
+        )
+        assertEquals(
+            listOf("Let Receptor see your screen time?", "Unlock times, apps you open and time spent in each."),
+            (AskedAccess.SCREEN_TIME.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
+        )
+        assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
+    }
+
+    @Test fun `the steps page asks Health Connect for steps and nothing else`() {
+        assertEquals(GrantStep(GrantKind.HEALTH_CONNECT, listOf("android.permission.health.READ_STEPS")), AskedAccess.STEPS.toStep(FirstQuestion.RECENT_STEPS))
+        assertEquals(GrantStep(GrantKind.USAGE_ACCESS), AskedAccess.SCREEN_TIME.toStep(FirstQuestion.SCREEN_TIME))
     }
 }

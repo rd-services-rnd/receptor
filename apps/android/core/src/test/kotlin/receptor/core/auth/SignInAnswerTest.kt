@@ -32,4 +32,11 @@ class SignInAnswerTest {
     @Test fun aPlainDeclineIsADecline() {
         assertEquals(SignInAnswer.Declined, SignInAnswer.decide(approved = false, signed = false, match, null))
     }
+
+    @Test fun `a request without a number still needs a yes and a valid fingerprint`() {
+        assertEquals(SignInAnswer.Approved, SignInAnswer.decide(approved = true, signed = true, match = null, pickedNumber = null))
+        assertEquals(SignInAnswer.NoValidFingerprint, SignInAnswer.decide(approved = true, signed = false, match = null, pickedNumber = null))
+        assertEquals(SignInAnswer.Declined, SignInAnswer.decide(approved = false, signed = false, match = null, pickedNumber = null))
+        assertEquals(SignInAnswer.WrongNumber, SignInAnswer.decide(approved = true, signed = true, match = null, pickedNumber = "27"))
+    }
 }

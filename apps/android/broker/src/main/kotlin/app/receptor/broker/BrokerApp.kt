@@ -200,6 +200,7 @@ class BrokerApp : Application() {
 
     internal val foregroundPrompts = ForegroundPromptQueue(clock)
     val grantRefusals = GrantRefusals()
+    internal val connectedNotice = app.receptor.broker.notify.ConnectedNotice(this)
     val isForeground: Boolean get() = foregroundPrompts.isForeground
 
     fun onActivityResumed() {

@@ -30,9 +30,9 @@ class GatewaySignInTest {
     }
 
     @Test
-    fun `the sign-in address is the gateway's enrol page with the challenge`() {
+    fun `the sign-in address is the enrol page, and says this app asks about other phones itself`() {
         assertEquals(
-            "https://mcp.example.test/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+            "https://mcp.example.test/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&joinsAgents=true",
             GatewaySignIn.buildSignInUrl("https://mcp.example.test/", GatewaySignIn.start(verifier, startedAtMs)),
         )
     }

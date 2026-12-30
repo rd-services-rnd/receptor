@@ -27,6 +27,7 @@ class StoredBoundaryInstrumentation : Instrumentation() {
         Db(context).use { db ->
             run.check("Registered runners") { InstrumentationChecks.verify(this) }
             run.check("Stored preferences") { StoredPreferencesChecks.verify(db) }
+            run.check("Set-up picks up where it was left") { SetupResumeChecks.verify(db) }
             run.check("Stored rows") { StoredRowsChecks.verify(db, targetContext) }
             run.check("Photo search index database") { PhotoIndexDbChecks.verify(targetContext) }
             run.check("Stored feature rows") { StoredFeatureRowsChecks.verify(db, app) }

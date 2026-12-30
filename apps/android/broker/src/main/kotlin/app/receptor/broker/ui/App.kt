@@ -7,6 +7,7 @@ import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.uikit.theme.fadeMotion
 import app.receptor.uikit.theme.moveMotion
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -39,7 +40,8 @@ import app.receptor.broker.BrokerApp
 import kotlin.coroutines.cancellation.CancellationException
 import app.receptor.broker.ui.screens.HiddenAppsScreen
 import app.receptor.broker.ui.screens.SetupConsent
-import app.receptor.broker.ui.screens.SetupScreen
+import app.receptor.broker.ui.screens.setup.SetupScreen
+import app.receptor.broker.ui.screens.setup.finishSetup
 import app.receptor.broker.ui.screens.abilities.AbilitiesScreen
 import app.receptor.broker.ui.screens.abilities.AppPage
 import app.receptor.broker.ui.screens.abilities.AbilityScreen
@@ -70,18 +72,23 @@ import app.receptor.broker.ui.screens.settings.UpdatesScreen
 
 @Composable
 fun App(app: BrokerApp, nav: Nav, tick: Long) {
-    var accepted by remember(app) { mutableStateOf(app.prefs.hasAcceptedTerms) }
-    if (!accepted) {
-        SetupConsent {
-            app.prefs.acceptTerms()
-            accepted = true
-        }
-        return
-    }
     val reduce = ReceptorTheme.reduceMotion
     val fade = fadeMotion<Float>()
     val move = moveMotion<IntOffset>()
     val saved = rememberSaveableStateHolder()
+    val isSetupDone = remember(tick, nav.currentEntry) { app.prefs.setupDone }
+    var hasAccepted by remember(app, tick, nav.currentEntry) { mutableStateOf(app.prefs.hasAcceptedTerms) }
+    if (!hasAccepted && nav.current != Route.Setup) {
+        BackHandler(enabled = nav.canSystemBack(isSetupDone)) { nav.pop() }
+        val up = if (nav.canSystemBack(isSetupDone)) ({ nav.pop(); Unit }) else null
+        SetupConsent(isWithoutAccount = nav.isInSetup(), up) {
+            app.prefs.acceptTerms()
+            if (nav.isInSetup()) finishSetup(app)
+            hasAccepted = true
+        }
+        return
+    }
+    OpenWaitingSignIn(app, tick)
     val previewNav = remember(nav) { nav.asPreview() }
     val transition = updateTransition(nav.pages.last(), label = "screen")
     val removedIds = nav.removedEntryIds
@@ -97,7 +104,6 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
     }
     val resumed = rememberResumeCount()
     LaunchedEffect(resumed) { if (resumed > 0) app.modules.rescan() }
-    val isSetupDone = remember(tick, nav.currentEntry) { app.prefs.setupDone }
     PredictiveBackHandler(enabled = nav.canSystemBack(isSetupDone)) { events ->
         var committed = false
         try {

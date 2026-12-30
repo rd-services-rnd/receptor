@@ -1,21 +1,10 @@
 package app.receptor.broker.ui.screens
 
-import app.receptor.uikit.page.pageColumn
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -27,70 +16,29 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.LearnMore
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
-import app.receptor.uikit.page.Card
-import app.receptor.uikit.page.Gap
-import app.receptor.uikit.theme.Glyphs
-import app.receptor.uikit.theme.Icon
+import app.receptor.uikit.page.Para
 import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
-internal fun SetupConsent(onContinue: () -> Unit) {
-    val colors = ReceptorTheme.colors
-    val type = ReceptorTheme.type
-    Column(
-        Modifier.fillMaxSize().background(colors.bg).statusBarsPadding().navigationBarsPadding()
-            .pageColumn().padding(horizontal = Dimens.margin),
-    ) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Icon(R.drawable.ic_receptor, colors.text, Dimens.consentMark)
-        }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = Dimens.stackGap)) {
-            Text(stringResource(R.string.setup_consent_title), style = type.state, color = colors.text)
-            Gap(Dimens.inset)
-            ConsentStatement(Glyphs.eye, stringResource(R.string.setup_consent_access))
-            Gap(Dimens.itemGap)
-            ConsentStatement(Glyphs.upRight, stringResource(R.string.setup_consent_sharing))
-            Gap(Dimens.inset)
-            OwnerControls()
-            Gap(Dimens.inset)
-            Text(
-                AnnotatedString.fromHtml(
-                    stringResource(R.string.setup_consent_agreement),
-                    linkStyles = TextLinkStyles(SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline)),
-                ),
-                style = type.small,
-                color = colors.text2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Gap(Dimens.stackGap)
-            FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
-        }
+internal fun SetupConsent(isWithoutAccount: Boolean, onUp: (() -> Unit)?, onContinue: () -> Unit) {
+    ShortPage(stringResource(if (isWithoutAccount) R.string.setup_consent_without_account else R.string.setup_consent_title), onUp, actions = {
+        ConsentAgreement()
+        FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
+    }) {
+        Para(stringResource(R.string.setup_consent_scope))
+        LearnMore(stringResource(R.string.setup_welcome_more))
     }
 }
 
 @Composable
-private fun OwnerControls() {
-    val controls = listOf(
-        R.string.setup_this_phone to R.string.setup_welcome_phone,
-        R.string.setup_each_agent to R.string.setup_welcome_agent,
-        R.string.setup_activity_pause to R.string.setup_welcome_activity,
+internal fun ConsentAgreement() {
+    Text(
+        AnnotatedString.fromHtml(
+            stringResource(R.string.setup_consent_agreement),
+            linkStyles = TextLinkStyles(SpanStyle(color = ReceptorTheme.colors.accent, textDecoration = TextDecoration.Underline)),
+        ),
+        style = ReceptorTheme.type.small,
+        color = ReceptorTheme.colors.text2,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.unit),
     )
-    Card {
-        controls.forEachIndexed { index, (title, body) ->
-            if (index > 0) Gap(Dimens.itemGap)
-            Column {
-                Text(stringResource(title), style = ReceptorTheme.type.bodyMedium, color = ReceptorTheme.colors.text)
-                Text(stringResource(body), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
-            }
-        }
-    }
-    LearnMore(stringResource(R.string.setup_welcome_more))
-}
-
-@Composable
-private fun ConsentStatement(icon: Int, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.itemGap)) {
-        Icon(icon)
-        Text(text, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)
-    }
 }

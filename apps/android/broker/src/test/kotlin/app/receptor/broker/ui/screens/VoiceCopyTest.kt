@@ -17,8 +17,6 @@ import receptor.core.cli.Outbound
 class VoiceCopyTest {
     private fun text(id: Int, vararg args: Any) = StringsXml.getText(id).format(*args)
 
-    private fun linesOf(path: String) = BrokerSourceTree.get(path).readLines()
-
     @Test fun `an expired request says it expired and that nothing was done`() {
         assertEquals("The request from beta expired. Nothing was done.", text(R.string.approval_ran_out, "beta"))
         assertEquals("The request expired. Nothing was done.", text(R.string.approval_ran_out_unnamed))
@@ -50,7 +48,7 @@ class VoiceCopyTest {
                 "Agents you choose can read the health records you choose in Health Connect.",
                 "Agents you choose can see where the phone is now.",
                 "Agents you choose can see when a call is in progress.",
-                "Agents you choose can read your contacts and calendar events.",
+                "Agents you choose can read your contacts and calendar.",
                 "Agents you choose can open the photos, folders and files you pick.",
                 "Agents you choose can see your screen time and when you used each app.",
                 "Agents you choose can read steps, motion, heart rate and Bluetooth events.",
@@ -106,15 +104,9 @@ class VoiceCopyTest {
 
     @Test fun `the connected page puts the outcome in its title once`() {
         assertFalse("connect_connected" in StringsXml.texts)
-        val connect = BrokerSourceTree.get("Connect.kt").readText()
+        val connect = BrokerSourceTree.get("Connected.kt").readText()
         val connected = connect.substringAfter("internal fun Connected(").substringBefore("\n}\n")
         assertEquals(1, Regex("R.string.connect_is_connected").findAll(connected).count())
         assertFalse("Glyphs.tick" in connected)
-    }
-
-    @Test fun `choosing no abilities still leaves a working button`() {
-        val without = linesOf("SetupShare.kt").single { "SetupFlow.ShareButton.CONTINUE_WITHOUT_SHARING ->" in it }
-        assertTrue("onNext" in without)
-        assertFalse("setup_turn_on_abilities_none" in StringsXml.texts)
     }
 }

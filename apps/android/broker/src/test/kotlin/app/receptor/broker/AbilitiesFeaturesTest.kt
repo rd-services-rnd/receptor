@@ -5,7 +5,6 @@ import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
 import app.receptor.broker.abilities.GrantStepText
 import app.receptor.broker.phone.TextsAccess
-import app.receptor.broker.ui.screens.SetupAbility
 import app.receptor.broker.ui.screens.listSharedAbilities
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.GrantAction
@@ -78,7 +77,5 @@ class AbilitiesFeaturesTest {
         fun titles(features: Features) = listSharedAbilities(features, setOf(AbilityId.MESSAGES)).map { StringsXml.getText(it.title) }
         assertEquals(listOf("Messages"), titles(withTexts))
         assertEquals(listOf("Calls"), titles(Features.BASE))
-        val shown = SetupAbility.listShown(withTexts, showsMore = true).first { it.id == AbilityId.MESSAGES }
-        assertEquals("Messages", StringsXml.getText(shown.title))
     }
 }

@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import receptor.core.Clock
+import receptor.core.agents.PhoneAddition
 import receptor.core.sha256B64Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,6 +63,21 @@ class AuthServerPairingTest {
         assertEquals(null, server.decide(pending.id, true))
         assertEquals("error", submit(id).kind)
     }
+
+    @Test fun `a request made on this phone opens outside the window and shows no number`() = runTest {
+        val client = registerThenLeaveConnect()
+        val reply = server.authorize(mapOf(
+            "client_id" to client, "redirect_uri" to REDIRECT, "response_type" to "code", "state" to "s",
+            "code_challenge" to sha256B64Url("a".repeat(50)), "code_challenge_method" to "S256", "resource" to resource,
+        ), null, "https://phone.example", resource, SignInSource.ofOwner(PhoneAddition("Claude")))
+        assertEquals("pending", reply.kind)
+        assertEquals(null, reply.matchNumber)
+        assertEquals(null, pendings.single().numberToMatch)
+        assertEquals(SignInPath.ReceptorAddress, pendings.single().path)
+    }
+
+    @Test fun `nothing sent from outside can pass as a request made on this phone`() =
+        listOf("owner", "approval:owner", "peer:owner").forEach { assertEquals(false, SignInSource.parse(it).isFromOwner) }
 
     @Test fun registrationOutsideTheWindowIsRefused() = runTest {
         val reply = server.register(buildJsonObject {

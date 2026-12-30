@@ -52,7 +52,7 @@ internal class PendingSignIns(
             withTimeoutOrNull(waitMs) { p.awaitDecision() }?.let { return handBack(p, it) }
             if (p.isApprovalExpired(clock.now())) return expire(p)
         }
-        return AuthorizeReply("pending", pendingId = id, clientName = p.info.clientName, matchNumber = p.info.match.answer)
+        return AuthorizeReply("pending", pendingId = id, clientName = p.info.clientName, matchNumber = p.info.numberToMatch?.answer)
     }
 
     private fun handBack(p: PendingSignIn, decision: SignInDecision): AuthorizeReply {
