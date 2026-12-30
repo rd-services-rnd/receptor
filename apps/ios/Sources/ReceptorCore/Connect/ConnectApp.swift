@@ -47,6 +47,10 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         "Receptor will tell you when \(self == .other ? "your AI app" : label) is connected and when it needs your OK."
     }
 
+    public func findReturnLine(isOnComputer: Bool, areNoticesOn: Bool) -> String? {
+        host == nil || isOnComputer || areNoticesOn ? nil : ConnectSteps.finishInBrowser
+    }
+
     public var planNote: String? {
         self == .chatGpt ? "Plus, Pro, Business, Enterprise or Edu" : nil
     }

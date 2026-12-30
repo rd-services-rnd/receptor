@@ -59,6 +59,13 @@ import Testing
         #expect(ConnectApp.other.noticesLine == "Receptor will tell you when your AI app is connected and when it needs your OK.")
     }
 
+    @Test func theOwnerIsToldToComeBackOnlyWhenTheBrowserIsOnThisPhoneAndNoNotificationWill() {
+        let line = "Finish in your browser, then come back to Receptor."
+        #expect(ConnectApp.allCases.map { $0.findReturnLine(isOnComputer: false, areNoticesOn: false) } == [line, line, nil, nil])
+        #expect(ConnectApp.claude.findReturnLine(isOnComputer: true, areNoticesOn: false) == nil)
+        #expect(ConnectApp.claude.findReturnLine(isOnComputer: false, areNoticesOn: true) == nil)
+    }
+
     @Test(arguments: [nil, ConnectApp.claude])
     func aSignedInPhoneThatDoesNotAllowSharingIsAskedBeforeAnythingElse(app: ConnectApp?) {
         #expect(Self.decide(Self.linked, app: app, isSharingAllowed: false) == .allowSharing)
