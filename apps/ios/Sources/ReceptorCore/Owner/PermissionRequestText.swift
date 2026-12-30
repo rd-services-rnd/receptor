@@ -19,7 +19,7 @@ public enum PermissionRequestText {
             "\(owner) wasn't asked about \(listKeys(notAsked)). "
                 + "An earlier request, for \(listKeys(turnedDown)), was turned down, so asking for abilities is paused for up to an hour.",
             hint: "Carry on without it, and don't ask for another ability for an hour. "
-                + "\(owner) can turn it on in Receptor, under Abilities or on this agent's page."
+                + "In Receptor, \(ownerName) can turn it on under Abilities or on this agent's page."
         )
     }
 

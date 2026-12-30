@@ -65,7 +65,7 @@ import Testing
         #expect(paused.message == "The owner wasn't asked about location. "
             + "An earlier request, for calendar, photos, was turned down, so asking for abilities is paused for up to an hour.")
         #expect(paused.hint == "Carry on without it, and don't ask for another ability for an hour. "
-            + "The owner can turn it on in Receptor, under Abilities or on this agent's page.")
+            + "In Receptor, the owner can turn it on under Abilities or on this agent's page.")
     }
 
     @Test("A request ends once its agent can use everything in it")
