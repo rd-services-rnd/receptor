@@ -48,11 +48,10 @@ for (const { name, headers } of OLDER_IPHONES) {
 for (const { name, headers, hasPushToken } of OLDER_ANDROIDS) {
   test(name + " gets the frames it always got, and is offline straight away between calls", async t => {
     const world = await sleepingMember(t, 900, hasPushToken);
-    const android = { ...headers, "Receptor-Platform": "" };
-    await serveThenLeave(world, android);
+    await serveThenLeave(world, headers);
     assert.equal(await findStatus(world), "offline");
     assert.equal((await readAnswer(world.exec("tablet"))).reason, "device-offline");
     assert.deepEqual(world.pushes, []);
-    await serveThenLeave(world, android);
+    await serveThenLeave(world, headers);
   });
 }
