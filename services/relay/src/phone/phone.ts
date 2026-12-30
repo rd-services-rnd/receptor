@@ -13,7 +13,7 @@ import { RelayRefusalStore } from "./relay-refusal-store.ts";
 import { APPROVAL_HEADER, APPROVAL_SOCKET } from "../approval/approval-reason.ts";
 import { SET_SOCKET, SET_VERSION, supportsSets } from "../sets/set-phone.ts";
 import { StorageKey } from "../storage/storage-key.ts";
-import { hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
+import { findStoredAuthTime, hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
 import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
@@ -26,8 +26,8 @@ import type { IssuedLinkCode } from "../owner/link-codes.ts";
 import { LINK_CODES_NAME } from "../owner/link-code.ts";
 import { NarrowKind, type NarrowSeq, toNextNarrowSeq } from "../owner/narrow-command.ts";
 import { REQUEST_ID_BYTES } from "../gateway/gateway-binary.ts";
-import { isJsonObject, ID_RE, parseBearer, randomHex, sha256Hex } from "../shared/logic.ts";
-import { parseDeviceName, buildPhoneSeen, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
+import { ID_RE, parseBearer, randomHex, sha256Hex } from "../shared/logic.ts";
+import { parseDeviceName, buildPhoneSeen, buildPhoneStatus, type EnrolledPhone, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
 import type { ApnsSender } from "./apns.ts";
 import { PhoneWakeQueue, resolveApnsSender } from "./phone-wake.ts";
 import { parsePushTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
@@ -122,6 +122,12 @@ export class PhoneDO extends DurableObject<Env> {
     if (!secret) return false;
     const hash = await sha256Hex(secret);
     return matchesStoredAuth(this.ctx.storage.kv.get(StorageKey.Auth), hash);
+  }
+
+  async findEnrolled(secret: string): Promise<EnrolledPhone | null> {
+    if (!await this.isEnrolled(secret)) return null;
+    const platform = parseStoredPhoneSeen(this.ctx.storage.kv.get(StorageKey.Seen))?.platform;
+    return { accountId: await this.findOwner(), addedAtMs: findStoredAuthTime(this.ctx.storage.kv.get(StorageKey.Auth)), ...(platform && { platform }) };
   }
 
   async createLinkCode(secret: string): Promise<IssuedLinkCode | null> {
@@ -436,17 +442,6 @@ export class PhoneDO extends DurableObject<Env> {
     if (await this.findOwner() !== accountId) return null;
     const seen = parseStoredPhoneSeen(await this.ctx.storage.get<unknown>(StorageKey.Seen));
     const choice = picker && await this.ctx.storage.get<unknown>(StorageKey.Picker);
-    const alias = isJsonObject(choice) && typeof choice.name === "string" ? parseDeviceName(choice.name) : null;
-    const isConnected = this.sockets.hasOpen();
-    return {
-      isConnected,
-      ...(seen?.platform && { platform: seen.platform }),
-      lastSeenMs: isConnected ? this.nowMs() : seen?.lastSeenMs ?? null,
-      appVersion: seen?.appVersion ?? null,
-      deviceName: alias ?? seen?.deviceName ?? null,
-      ...(isJsonObject(choice) && choice.hidden === true && { hidden: true }),
-      refusals: await this.refusals.getAll(),
-      agentsToDrop: this.revokes.count(),
-    };
+    return { ...buildPhoneStatus(seen, choice, this.sockets.hasOpen(), this.nowMs()), refusals: await this.refusals.getAll(), agentsToDrop: this.revokes.count() };
   }
 }

@@ -170,6 +170,11 @@ export class OwnerDO extends DurableObject<Env> {
     return removals.some((endings) => endings !== null);
   }
 
+  async removeReplacedPhoneFromAgents(phoneId: string): Promise<void> {
+    const account = this.getAccount();
+    await Promise.all(this.listAgentSets().map((id) => this.getAgentSet(id).removeReplacedPhone(account, phoneId).catch(skipUnreadableSet)));
+  }
+
   private getAccount(): string {
     const { name } = this.ctx.id;
     if (name === undefined) throw new Error("Account opened without its id");

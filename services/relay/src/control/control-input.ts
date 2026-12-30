@@ -1,7 +1,9 @@
-import { parseBearer, type PhoneBearer } from "../shared/logic.ts";
+import { isJsonObject, parseBearer, type PhoneBearer } from "../shared/logic.ts";
 import { type EnrolGrant, EnrolRefusal, isGatewayEnrolment, parseEnrolGrant } from "../owner/enrol-grant.ts";
 import { isSandboxSlot, parseUpdateBuild, type SandboxSlot, UPDATE_APK_PATH_PREFIX, UPDATE_FEED_PATH, UPDATE_RUNTIME_PATH_PREFIX, UPDATE_SANDBOX_PATH_PREFIX } from "./update-feed.ts";
 
+import type { AdditionAnswer } from "../approval/phone-addition.ts";
+import { findAdditionAgent, findFinishedAdditionAgent, PHONE_AGENTS_PATH } from "../api/phone-agents-replies.ts";
 import { parsePushTokenRegistration, PUSH_TOKEN_PATH, type PushTokenRegistration } from "../phone/push-token.ts";
 
 export type ControlRoute =
@@ -11,6 +13,9 @@ export type ControlRoute =
   | "phone"
   | "phone-delete"
   | "phone-link-code"
+  | "phone-agents"
+  | "phone-addition"
+  | "phone-addition-finish"
   | "phone-push-token-put"
   | "phone-push-token-delete"
   | "updates-feed"
@@ -26,6 +31,9 @@ export type ControlInput =
   | { kind: "phone"; id: string }
   | { kind: "phone-delete"; bearer: PhoneBearer }
   | { kind: "phone-link-code"; bearer: PhoneBearer }
+  | { kind: "phone-agents"; bearer: PhoneBearer }
+  | { kind: "phone-addition"; bearer: PhoneBearer; agentId: string; device: string | null }
+  | { kind: "phone-addition-finish"; bearer: PhoneBearer; agentId: string; answer: AdditionAnswer }
   | { kind: "phone-push-token-put"; bearer: PhoneBearer; token: PushTokenRegistration }
   | { kind: "phone-push-token-delete"; bearer: PhoneBearer }
   | { kind: "updates-feed"; bearer: PhoneBearer }
@@ -40,6 +48,9 @@ export function parseControlRoute(path: string, method: string): ControlRoute {
   if (path === "/v1/enrol" && method === "POST") return "enrol";
   if (path === "/v1/phone" && method === "DELETE") return "phone-delete";
   if (path === "/v1/phone/link-code" && method === "POST") return "phone-link-code";
+  if (path === PHONE_AGENTS_PATH && method === "GET") return "phone-agents";
+  if (method === "POST" && findAdditionAgent(path) !== null) return "phone-addition";
+  if (method === "POST" && findFinishedAdditionAgent(path) !== null) return "phone-addition-finish";
   if (path === PUSH_TOKEN_PATH && method === "PUT") return "phone-push-token-put";
   if (path === PUSH_TOKEN_PATH && method === "DELETE") return "phone-push-token-delete";
   if (path === "/v1/phone") return "phone";
@@ -54,6 +65,7 @@ const UNKNOWN_PHONE: ControlInput = { kind: "refused", status: 401, body: "Unkno
 const NOT_FOUND: ControlInput = { kind: "refused", status: 404, body: "Not found" };
 const BAD_ENROLMENT: ControlInput = { kind: "refused", status: 400, body: { error: "bad_enrolment" } };
 const BAD_PUSH_TOKEN: ControlInput = { kind: "refused", status: 400, body: { error: "bad_push_token" } };
+const BAD_ADDITION: ControlInput = { kind: "refused", status: 400, body: { error: "bad_addition" } };
 const SIGN_IN_AGAIN: ControlInput = { kind: "refused", status: 403, body: { error: EnrolRefusal.SignInAgain } };
 
 export interface ControlConfig {
@@ -78,11 +90,24 @@ export function parseControlInput(route: ControlRoute, path: string, authorizati
     case "phone": return { kind: route, id: bearer.id };
     case "phone-delete":
     case "phone-link-code":
+    case "phone-agents":
     case "phone-push-token-delete":
     case "updates-feed": return { kind: route, bearer };
     case "phone-push-token-put": {
       const token = parsePushTokenRegistration(body);
       return token === null ? BAD_PUSH_TOKEN : { kind: "phone-push-token-put", bearer, token };
+    }
+    case "phone-addition": {
+      const agentId = findAdditionAgent(path);
+      if (agentId === null || !isJsonObject(body)) return BAD_ADDITION;
+      const { replaces = null } = body;
+      return replaces === null || typeof replaces === "string" ? { kind: route, bearer, agentId, device: replaces } : BAD_ADDITION;
+    }
+    case "phone-addition-finish": {
+      const agentId = findFinishedAdditionAgent(path);
+      if (agentId === null || !isJsonObject(body)) return BAD_ADDITION;
+      const { ticket, location } = body;
+      return typeof ticket === "string" && typeof location === "string" ? { kind: route, bearer, agentId, answer: { ticket, location } } : BAD_ADDITION;
     }
     case "updates-apk": {
       const build = parseUpdateBuild(path.slice(UPDATE_APK_PATH_PREFIX.length));

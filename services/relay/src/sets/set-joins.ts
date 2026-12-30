@@ -5,6 +5,7 @@ import { randomHex } from "../shared/logic.ts";
 import type { PhoneEnding } from "./set-endings.ts";
 import { hasLivePhone, type SetEntry } from "./set-entry.ts";
 import { SetLifecycle } from "./set-lifecycle.ts";
+import { canSignInAgain } from "./stored-set.ts";
 import { buildHandle, isAllowed, type Member, type PhoneIssue, toIssued } from "./set-members.ts";
 import type { Question } from "./set-questions.ts";
 import { carryLatestRead } from "./set-reads.ts";
@@ -33,8 +34,7 @@ export type RenewalReplay = Pick<RenewalRetry, "sealed"> & { accessHash: string 
 export class SetJoins extends SetLifecycle {
   async startJoin(account: string, flow: string, profile: Profile): Promise<boolean> {
     if (!this.findProfile(account)) return false;
-    const { phase } = this.getRecord();
-    if (phase !== SetPhase.SignedIn && phase !== SetPhase.SignedOut) return false;
+    if (!canSignInAgain(this.getRecord().phase)) return false;
     this.endOpenJoin();
     const entry = this.getEntry();
     this.saveSignIns([...entry.signIns, buildJoiningSignIn(profile, Date.now() + JOIN_LIMIT_MS)]);
@@ -143,11 +143,24 @@ export class SetJoins extends SetLifecycle {
   add(account: string, phone: NamedPhone, issue: PhoneIssue): string | null {
     const entry = this.findEntry();
     if (entry?.account !== account || entry.members.length >= ACCOUNT_PHONES_MAX || entry.members.some(({ phoneId }) => phoneId === phone.phoneId)) return null;
-    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : entry.signIns.filter(isComplete).map(({ id }) => id);
-    const member = toIssued(buildMember(entry, phone), issue, allowedIds);
-    if (!Object.values(member.seals).some((seal) => seal !== null) || (issue.connectionRef !== undefined && !CONNECTION_REF.test(issue.connectionRef))) return null;
+    const member = this.buildAdded(entry, null, phone, issue);
+    if (member === null) return null;
     this.savePhones({ ...entry, members: [...entry.members, member], reads: carryLatestRead(entry.reads, member.phoneId) });
+    if (this.isWaiting()) this.endWait(entry);
     return member.device;
+  }
+
+  protected buildAdded(entry: SetEntry, known: Member | null, phone: NamedPhone, issue: PhoneIssue): Member | null {
+    const allowed = entry.signIns.filter((signIn) => known === null ? isComplete(signIn) : isAllowed(known, signIn.id));
+    const allowedIds = entry.signIns.length === 0 ? [UNFINISHED_SIGN_IN_ID] : allowed.map(({ id }) => id);
+    const member = toIssued(known === null ? buildMember(entry, phone) : { ...known, name: phone.name, joinedAtMs: Date.now() }, issue, allowedIds);
+    const isUsable = Object.values(member.seals).some((seal) => seal !== null) && (issue.connectionRef === undefined || CONNECTION_REF.test(issue.connectionRef));
+    return isUsable ? member : null;
+  }
+
+  private endWait({ signIns }: SetEntry): void {
+    this.enterPhase(SetPhase.SignedIn);
+    this.saveSignIns(signIns);
   }
 
   async signOutAbandoned(phoneId: string, ref: string | undefined): Promise<void> {
@@ -183,7 +196,7 @@ export class SetJoins extends SetLifecycle {
   async rotate(previous: string, next: string, replay: RenewalReplay | null, generation: string): Promise<boolean | { sealed: string; ageMs: number }> {
     const entry = this.findEntry();
     const signIn = entry?.signIns.find(({ profile }) => profile.generation === generation);
-    if (!entry || signIn === undefined || !hasLivePhone(entry, signIn)) return false;
+    if (!entry || signIn === undefined || !this.isInUse(entry, signIn)) return false;
     if (this.getRecord().phase === SetPhase.SignedOut && isComplete(signIn)) return false;
     if (signIn.grant !== previous) return replay === null ? false : this.answerUsedRenewal(entry, signIn, previous);
     if (isComplete(signIn) && this.getRecord().phase !== SetPhase.SigningIn) {
@@ -207,7 +220,7 @@ export class SetJoins extends SetLifecycle {
 
   private renewSignIn(entry: SetEntry, signIn: SignIn, grant: string, retry: RenewalRetry | null): void {
     const nowMs = Date.now();
-    this.enterPhase(SetPhase.SignedIn);
+    if (!this.isWaiting()) this.enterPhase(SetPhase.SignedIn);
     this.saveSignIns(entry.signIns.map((each) => each === signIn ? toRenewed(signIn, grant, retry, nowMs) : each));
   }
 
