@@ -16,8 +16,7 @@ enum class ConnectClient(
     CLAUDE(
         "Claude",
         ClientSteps.Walkthrough(
-            beforeAddress = emptyList(),
-            afterAddress = listOf(
+            steps = listOf(
                 "On your computer, open claude.ai/customize/connectors.",
                 "Choose Add, then Add custom connector.",
                 "Name it Receptor and enter the Receptor address.",
@@ -45,11 +44,9 @@ enum class ConnectClient(
     CHATGPT(
         "ChatGPT",
         ClientSteps.Walkthrough(
-            beforeAddress = listOf(
+            steps = listOf(
                 "In ChatGPT, open Plugins, then choose + and Add custom MCP server.",
-                "Name it Receptor and paste this address.",
-            ),
-            afterAddress = listOf(
+                "Name it Receptor and paste the address you copied.",
                 "Choose OAuth. Read the warning and check the address before continuing.",
                 "Choose Create as a plugin, then install it.",
             ),

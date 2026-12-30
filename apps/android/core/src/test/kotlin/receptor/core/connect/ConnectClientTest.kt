@@ -50,7 +50,7 @@ class ConnectClientTest {
                 "On your computer, open claude.ai/customize/connectors.", "Choose Add, then Add custom connector.", "Name it Receptor and enter the Receptor address.",
                 "Check the address, then choose Continue and Add.", "Choose Connect, then match the number on this phone.",
             ),
-            steps.beforeAddress + steps.afterAddress + steps.finishOnComputer,
+            steps.steps + steps.finishOnComputer,
         )
     }
 
@@ -73,12 +73,11 @@ class ConnectClientTest {
     @Test fun chatGptAddsACustomMcpServerFromPlugins() {
         val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
         assertEquals(
-            listOf("In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste this address."),
-            steps.beforeAddress,
-        )
-        assertEquals(
-            listOf("Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it."),
-            steps.afterAddress,
+            listOf(
+                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste the address you copied.",
+                "Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it.",
+            ),
+            steps.steps,
         )
         assertEquals("Open chatgpt.com", steps.link.label)
         assertEquals("https://chatgpt.com/", steps.link.toUrl("https://mcp.receptor.sh/mcp"))
@@ -97,12 +96,6 @@ class ConnectClientTest {
             listOf("Check this address in Claude, then choose Connect. Come back with the number.", "Come back here when you see a number."),
             ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().map { it.finish },
         )
-    }
-
-    @Test fun theAddressIsShownFirstOrStraightAfterTheStepThatPastesIt() {
-        ConnectClient.entries.map { it.steps }.filterIsInstance<ClientSteps.Walkthrough>().forEach {
-            assertTrue(it.beforeAddress.lastOrNull()?.endsWith("paste this address.") ?: true, it.beforeAddress.toString())
-        }
     }
 
     @Test fun theSignInIsOnAComputerOnlyWhenTheRouteSaysSo() {

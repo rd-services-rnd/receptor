@@ -128,7 +128,7 @@ private fun AddAgent(
         QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
         if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
     }
-    if (isReconnect) Page(title, nav, content = content) else DecisionPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    DecisionPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
 }
 
 @Composable
@@ -186,11 +186,7 @@ internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: S
 internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String, isOnComputer: Boolean) {
     when (steps) {
         is ClientSteps.Walkthrough -> {
-            if (!isOnComputer || !steps.opensOnPhone) {
-                OpenApp(steps.link, address)
-                Gap(Dimens.itemGap)
-            }
-            WalkthroughSteps(steps, address)
+            WalkthroughSteps(steps, address, opensHere = !isOnComputer || !steps.opensOnPhone)
         }
         is ClientSteps.Command -> CommandSteps(steps.intro, steps.toCommand(address), steps.signIn)
         is ClientSteps.Address -> {
@@ -202,20 +198,16 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String,
 }
 
 @Composable
-private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String) {
-    steps.beforeAddress.forEachIndexed { i, text ->
-        Numbered(i + 1, text)
-        Gap(if (i == steps.beforeAddress.lastIndex) Dimens.stackGap else Dimens.itemGap)
-    }
-    if (steps.beforeAddress.isEmpty()) {
-        SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
-        AddressToCopy(address)
-    } else {
-        ConnectCopy(address, showAddressCheck = false)
-    }
-    (steps.afterAddress + steps.finishOnComputer).forEachIndexed { i, text ->
+private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String, opensHere: Boolean) {
+    SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
+    AddressToCopy(address)
+    if (opensHere) {
         Gap(Dimens.itemGap)
-        Numbered(steps.beforeAddress.size + i + 1, text)
+        OpenApp(steps.link, address)
+    }
+    (steps.steps + steps.finishOnComputer).forEachIndexed { i, text ->
+        Gap(Dimens.itemGap)
+        Numbered(i + 1, text)
     }
 }
 
