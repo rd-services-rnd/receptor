@@ -94,6 +94,10 @@ final class AskOnSwitchFixture {
         VersionedFileStore(folder: temporary.folder, name: .setupProgress, unreadableName: .setupProgressUnreadable)
     }
 
+    func writeSetupFile(_ data: Data) throws {
+        try data.write(to: temporary.folder.fileUrl(.setupProgress))
+    }
+
     func buildRound() -> OpenAccessRound {
         OpenAccessRound(
             model: model,

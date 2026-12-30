@@ -1,3 +1,4 @@
+import Foundation
 import ReceptorCore
 import Testing
 @testable import Receptor
@@ -123,6 +124,40 @@ struct SetupFlowTests {
         #expect(fixture.model.firstQuestion != nil)
 
         record(fixture, "receptor calendar events", actor: agentId)
+
+        #expect(fixture.model.firstQuestion == nil)
+        #expect(fixture.buildSetupStore().find() == .empty)
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func doneEndsTheQuestionForGoodEvenIfItWasNeverAnswered(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        let agentId = try await connectAndRedeem(fixture, question: question, sharing: true)
+        record(fixture, "receptor calendar events", actor: agentId, outcome: CommandAskAnswer.declined.auditOutcome)
+        #expect(fixture.model.firstQuestion != nil)
+
+        fixture.model.finishQuestion()
+
+        #expect(fixture.model.firstQuestion == nil)
+        #expect(fixture.model.findWaitingQuestion(agentId) == nil)
+        fixture.model.setupStore = fixture.buildSetupStore()
+        fixture.model.refresh()
+        #expect(fixture.model.firstQuestion == nil)
+
+        _ = try await approve(fixture, askToSignIn(fixture), turningOn: nil)
+        fixture.model.refresh()
+        #expect(fixture.model.firstQuestion == nil)
+    }
+
+    @Test func aQuestionLeftByAnEarlierBuildGoesOnTheUpdateOnceSetUpIsOver() async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        _ = try await connectAndRedeem(fixture, question: try #require(SetupQuestion.all.first), sharing: true)
+        let earlier = #"{"content":{"app":"claude","isStarted":true,"questionId":"calendar-this-month"},"version":1}"#
+        try fixture.writeSetupFile(Data(earlier.utf8))
+
+        fixture.model.setupStore = fixture.buildSetupStore()
 
         #expect(fixture.model.firstQuestion == nil)
         #expect(fixture.buildSetupStore().find() == .empty)

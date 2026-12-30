@@ -5,11 +5,13 @@ public struct SetupProgress: VersionedFileContent {
     public let isStarted: Bool
     public let app: ConnectApp?
     private let questionId: String?
+    private let endsWhenDone: Bool?
 
     private init(isStarted: Bool, questionId: String?, app: ConnectApp?) {
         self.isStarted = isStarted
         self.questionId = questionId
         self.app = app
+        endsWhenDone = isStarted ? true : nil
     }
 
     public static func start(_ question: SetupQuestion?) -> SetupProgress {
@@ -18,6 +20,11 @@ public struct SetupProgress: VersionedFileContent {
 
     public func choosing(_ app: ConnectApp) -> SetupProgress {
         isStarted ? SetupProgress(isStarted: true, questionId: questionId, app: app) : self
+    }
+
+    public func upgrading(isSetUp: Bool) -> SetupProgress {
+        guard isStarted, endsWhenDone == nil else { return self }
+        return isSetUp ? .empty : SetupProgress(isStarted: true, questionId: questionId, app: app)
     }
 
     public var question: SetupQuestion? {

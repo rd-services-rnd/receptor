@@ -106,6 +106,28 @@ import Testing
         #expect(SetupProgress.start(SetupQuestion.all.last).app == nil)
     }
 
+    @Test(arguments: [
+        #"{"content":{"isStarted":true,"questionId":"calendar-this-month","app":"claude"},"version":1}"#,
+        #"{"content":{"isStarted":true},"version":1}"#
+    ])
+    func anUpdateDropsAnEarlierBuildsQuestionOnlyOnceSetUpIsOver(stored: String) throws {
+        let earlier = try VersionedFile.parse(Data(stored.utf8), as: SetupProgress.self)
+
+        #expect(earlier.upgrading(isSetUp: true) == .empty)
+
+        let kept = try Self.restore(earlier.upgrading(isSetUp: false))
+        #expect(kept.isStarted)
+        #expect(kept.question == earlier.question)
+        #expect(kept.app == earlier.app)
+        #expect(kept.upgrading(isSetUp: true) == kept)
+    }
+
+    @Test func anUpdateLeavesAQuestionFromThisBuildAndAnEmptyFileAlone() throws {
+        let progress = try Self.restore(.start(SetupQuestion.all.first))
+        #expect(progress.upgrading(isSetUp: true) == progress)
+        #expect(try Self.restore(.empty).upgrading(isSetUp: true) == .empty)
+    }
+
     @Test func aQuestionThisBuildDoesNotKnowIsNoQuestion() throws {
         let stored = Data(#"{"content":{"isStarted":true,"questionId":"gone"},"version":1}"#.utf8)
         let progress = try VersionedFile.parse(stored, as: SetupProgress.self)

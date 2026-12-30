@@ -62,7 +62,10 @@ final class OwnerModel {
     @ObservationIgnored var onAskStart: (@MainActor (String) -> Void)?
     @ObservationIgnored var onAskChange: (@MainActor (CommandAsk?) -> Void)?
     @ObservationIgnored var pairing: PairingWindow?
-    @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>?
+    var setup = SetupProgress.empty
+    @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>? {
+        didSet { loadSetup() }
+    }
     @ObservationIgnored var healthPermission: any HealthPermitting = SystemHealthPermission()
     @ObservationIgnored var accessAsker = IosAccessAsker.buildDefault()
     @ObservationIgnored var onAbilitiesTurnedOn: (@MainActor (Set<IosAbility>) -> Void)?

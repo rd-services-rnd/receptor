@@ -114,7 +114,7 @@ extension OwnerModel {
             approvedAtMs: clock.nowMs(),
             question: question,
             isStartedHere: pending.isStartedHere,
-            isNewAgent: !earlierAgents.contains(connection.id)
+            isQuestionWaiting: !earlierAgents.contains(connection.id)
         )
         checkSignInCompletion()
         return .proven

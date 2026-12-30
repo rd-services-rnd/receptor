@@ -2,10 +2,12 @@ import ReceptorCore
 
 extension OwnerModel {
     var setupProgress: SetupProgress {
-        guard !state.isSetUp else {
-            return .empty
-        }
-        return setupStore?.find() ?? .empty
+        state.isSetUp ? .empty : setup
+    }
+
+    func loadSetup() {
+        setup = setupStore?.find() ?? .empty
+        saveSetup(setup.upgrading(isSetUp: state.isSetUp))
     }
 
     func startSetup(_ question: SetupQuestion?) {
@@ -13,12 +15,18 @@ extension OwnerModel {
     }
 
     func chooseSetupApp(_ app: ConnectApp) {
-        saveSetup(setupProgress.choosing(app))
+        guard !state.isSetUp else { return }
+        saveSetup(setup.choosing(app))
+    }
+
+    func finishQuestion() {
+        saveSetup(.empty)
+        approvedSignIn?.isQuestionWaiting = false
     }
 
     func buildFirstQuestion(for app: ConnectApp) -> SignInResult? {
         agents.last { $0.signIn == .active && ConnectApp.find(clientName: $0.clientName) == app }
-            .flatMap { SignInResult(agent: $0, question: setupStore?.find().question) }
+            .flatMap { SignInResult(agent: $0, question: setup.question) }
     }
 
     var hasAnsweredAnAgent: Bool {
@@ -33,21 +41,22 @@ extension OwnerModel {
     }
 
     var waitingSetup: SetupProgress? {
-        guard state.isSetUp, !hasAnsweredAnAgent, let setup = setupStore?.find(), setup.isStarted else { return nil }
+        guard state.isSetUp, !hasAnsweredAnAgent, setup.isStarted else { return nil }
         return setup
     }
 
     func forgetSetupOnceAnswered() {
-        guard hasAnsweredAnAgent, setupStore?.find().isStarted == true else {
+        guard hasAnsweredAnAgent else {
             return
         }
-        _ = setupStore?.save(.empty)
+        saveSetup(.empty)
     }
 
     private func saveSetup(_ progress: SetupProgress) {
-        guard progress != setupProgress else {
+        guard progress != setup else {
             return
         }
+        setup = progress
         _ = setupStore?.save(progress)
     }
 }

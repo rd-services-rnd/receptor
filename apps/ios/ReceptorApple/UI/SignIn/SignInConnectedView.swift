@@ -75,7 +75,10 @@ struct SignInConnectedView: View {
         } else {
             CopyButton(value: prompt, identifier: ScreenIds.signInAsk, title: "Copy question", capsule: .ink)
         }
-        Button("Done") { onDone?() ?? dismiss() }
+        Button("Done") {
+            model.finishQuestion()
+            onDone?() ?? dismiss()
+        }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.signInDone)
     }
