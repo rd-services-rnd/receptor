@@ -46,14 +46,7 @@ export type GatewayReplyFrame =
 export type GatewayFrame = string | Uint8Array;
 
 export const CONNECTION_ENDED = "connection_ended";
-export const CONNECTION_AWAITED = "connection_awaited";
-
-export interface AwaitedApp {
-  ref: string;
-  isCardNeeded: boolean;
-}
-
-export type GatewayReplyInput = { kind: typeof CONNECTION_ENDED; ref: string } | { kind: typeof CONNECTION_AWAITED; app: AwaitedApp } | { kind: "not-gateway" } | { kind: "too-large" } | { kind: "reply"; frame: GatewayReplyFrame };
+export type GatewayReplyInput = { kind: typeof CONNECTION_ENDED; ref: string } | { kind: "not-gateway" } | { kind: "too-large" } | { kind: "reply"; frame: GatewayReplyFrame };
 
 export type GatewayRequestInput = { kind: "request"; frame: string | ArrayBuffer; approval?: boolean } | { kind: "credit"; bytes: number } | { kind: "too-large" } | { kind: "wrong" };
 
@@ -139,7 +132,6 @@ export function parseGatewayReply(raw: unknown): GatewayReplyInput {
   if (frame.t === CONNECTION_ENDED && typeof frame.ref === "string" && CONNECTION_REF.test(frame.ref)) {
     return { kind: CONNECTION_ENDED, ref: frame.ref };
   }
-  if (frame.t === CONNECTION_AWAITED) return parseAwaitedApp(frame);
   const id = parseRequestId(frame.id);
   if (id === null) return { kind: "not-gateway" };
   if (frame.t === "head" && isStatus(frame.status) && isJsonObject(frame.headers)) {
@@ -194,11 +186,6 @@ function pickReplyHeaders(headers: Record<string, unknown>): Record<string, stri
     if (FORWARDED_REPLY_HEADERS.includes(lower) && typeof value === "string") out[lower] = value;
   }
   return out;
-}
-
-function parseAwaitedApp({ ref, needsCard }: Record<string, unknown>): GatewayReplyInput {
-  if (typeof ref !== "string" || !CONNECTION_REF.test(ref) || typeof needsCard !== "boolean") return { kind: "not-gateway" };
-  return { kind: CONNECTION_AWAITED, app: { ref, isCardNeeded: needsCard } };
 }
 
 function parseEndFailure(value: unknown): boolean | null {

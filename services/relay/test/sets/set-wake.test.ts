@@ -5,7 +5,7 @@ import { SET_SUPPORT, SET_VERSION } from "../../src/sets/set-phone.ts";
 import { isJsonObject } from "../../src/shared/logic.ts";
 import { namespace } from "../support/gateway-world.ts";
 import { checkoutPhone } from "../support/agent-sign-in.ts";
-import { ids, OWNER, setWorld, signedIn } from "../support/set-world.ts";
+import { ids, OWNER, signedIn } from "../support/set-world.ts";
 import { setupWakeWorld } from "../support/wake-world.ts";
 
 async function sleepingMember(t: TestContext, expires = 900, hasIosToken = true) {

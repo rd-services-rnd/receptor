@@ -24,7 +24,7 @@ import { buildApkObjectName, buildRuntimeApkObjectName, buildSandboxApkObjectNam
 
 const { gateway, control, updates, narrowing, pushWake } = readProtocolRelay();
 const REQUEST_ID = "0123456789abcdef0123456789abcdef";
-const PHONE_FRAME_SAMPLES: Record<string, unknown> = { id: REQUEST_ID, status: 200, headers: {}, data: "x", ref: "agent", name: "Claude", needsCard: false };
+const PHONE_FRAME_SAMPLES: Record<string, unknown> = { id: REQUEST_ID, status: 200, headers: {}, data: "x", ref: "agent" };
 
 function toSorted(values: Iterable<string>): string[] {
   return [...values].sort();

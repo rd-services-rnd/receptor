@@ -94,7 +94,7 @@ sealed interface GatewayInput {
             GatewayFrameType.ROUTE -> parseRoute(fields)
             GatewayFrameType.OWNER -> parseOwner(fields)
             GatewayFrameType.CONNECTION_READY -> ConnectionRef.find(fields.findText("ref"))?.let(::ConnectionReady) ?: Invalid
-            GatewayFrameType.HEAD, GatewayFrameType.CHUNK, GatewayFrameType.END, GatewayFrameType.CONNECTION_ENDED, GatewayFrameType.CONNECTION_AWAITED, null -> Ignored
+            GatewayFrameType.HEAD, GatewayFrameType.CHUNK, GatewayFrameType.END, GatewayFrameType.CONNECTION_ENDED, null -> Ignored
         }
 
         private fun parseRequest(fields: JsonObject): GatewayInput {

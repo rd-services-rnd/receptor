@@ -158,7 +158,7 @@ public enum GatewayInput: Equatable, Sendable {
                 return .invalid
             }
             return .connectionReady(ref)
-        case .head, .chunk, .end, .connectionEnded, .connectionAwaited:
+        case .head, .chunk, .end, .connectionEnded:
             return .ignored
         }
     }

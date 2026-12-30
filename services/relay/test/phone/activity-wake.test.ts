@@ -1,6 +1,6 @@
 import { forwardToOwnedPhone } from "../../src/gateway/gateway-forward.ts";
 import { GatewayPurpose } from "../../src/gateway/gateway-frame.ts";
-import { type ApnsSendResult, buildApnsPayload, createApnsSender } from "../../src/phone/apns.ts";
+import { type ApnsSendResult, createApnsSender } from "../../src/phone/apns.ts";
 import { ApnsEnvironment, WakeKind } from "../../src/phone/push-token.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -195,17 +195,6 @@ test("the trusted topic, environment, deadline and complete activity payload rea
     const result = await sender.send({ deviceToken: registration.activityToken, apnsEnv, wakeId: "wake", phoneId, sentAtMs, wakeKind: WakeKind.LiveActivity });
     assert.equal(result.kind, "invalid-token");
   }
-});
-
-test("a ready card starts with its final words and never names the AI app", () => {
-  const sentAtMs = 1700000000123;
-  const deadlineMs = sentAtMs + 600000;
-  assert.deepEqual(buildApnsPayload("wake", WakeKind.LiveActivity, sentAtMs, deadlineMs, true), { aps: {
-    timestamp: 1700000000, event: "start", "attributes-type": "WakeAttributes",
-    attributes: { wakeId: "wake", sentAtMs, deadlineMs },
-    "content-state": { phase: "connected" }, "input-push-token": 1, "stale-date": 1700000600,
-    alert: { title: "Your AI app is connected", body: "Tap to ask your first question." },
-  } });
 });
 
 test("the activity start uses its own token and keeps the Apple receipt without a device token", async t => {

@@ -3,7 +3,6 @@ import { WakeKind } from "./push-token.ts";
 
 export const WAKE_DEBOUNCE_MS = 5_000;
 export const ACTIVITY_STARTS_PER_HOUR = 20;
-export const CARD_STARTS_PER_HOUR = 10;
 export const SILENT_PUSHES_PER_WINDOW = 60;
 export const SILENT_PUSH_WINDOW_MS = 60 * 60_000;
 export const ALERT_PUSH_INTERVAL_MS = 60 * 60_000;

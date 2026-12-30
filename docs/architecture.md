@@ -83,7 +83,7 @@ iOS doesn't let an app control other apps, read their notifications or run downl
 
 `ReceptorCore` holds the rules and `ReceptorProtocol` the shared definitions. Both are plain Swift and are tested on Linux as well as macOS. `ReceptorApple` has the screens and everything that touches iOS.
 
-iOS also stops apps in the background. When a request arrives for a sleeping iPhone, the relay asks Apple to start a Live Activity or deliver a silent push notification. Receptor wakes, connects, answers and goes back to sleep. The relay can also start a Live Activity to say that an AI app the owner just approved is connected. That's why an iPhone always needs the relay.
+iOS also stops apps in the background. When a request arrives for a sleeping iPhone, the relay asks Apple to start a Live Activity or deliver a silent push notification. Receptor wakes, connects, answers and goes back to sleep. That's why an iPhone always needs the relay.
 
 The owner can turn on subject search and text search separately in Photos. Each switch needs Face ID to turn on. Apple Vision classifies local previews with `ClassifyImageRequest` and reads text with `RecognizeTextRequest`. Only background text indexing can download images from iCloud, over unmetered Wi-Fi. Receptor registers a `BGProcessingTask` at launch so iOS can run the indexer while the phone charges.
 

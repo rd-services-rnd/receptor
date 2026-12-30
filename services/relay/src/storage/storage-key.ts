@@ -14,7 +14,6 @@ export enum StorageKey {
   ReplacedBy = "replacedBy",
   ActivityToken = "activityToken",
   ActivityLimit = "activityLimit",
-  AwaitedApp = "awaitedApp",
   PushToken = "pushToken",
   PushWake = "pushWake",
   ApnsToken = "apnsToken",
