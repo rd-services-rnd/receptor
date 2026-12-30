@@ -45,7 +45,7 @@ sealed interface GatewayInput {
 
     data class UsageLimit(val limit: GatewayUsageLimit) : GatewayInput
 
-    data class Route(val route: GatewayRoute) : GatewayInput
+    data class Route(val route: GatewayRoute, val reportsReady: Boolean = false) : GatewayInput
 
     data class Owner(val isLinked: Boolean, val account: GatewayAccount? = null) : GatewayInput
 
@@ -60,6 +60,7 @@ sealed interface GatewayInput {
         const val BODY_BYTES_FIELD = "bodyBytes"
         const val LINKED_FIELD = "linked"
         const val ACCOUNT_FIELD = "account"
+        const val ROUTE_READY_FIELD = "connectionReady"
         private val METHODS = setOf("GET", "POST", "PUT")
 
         fun parse(text: String, recordInputFailure: FailureRecorder): GatewayInput {
@@ -90,7 +91,7 @@ sealed interface GatewayInput {
             GatewayFrameType.CANCEL -> fields.findId()?.let(::Cancel) ?: Invalid
             GatewayFrameType.CREDIT -> parseCredit(fields)
             GatewayFrameType.LIMIT -> GatewayUsageLimit.parse(fields)?.let(::UsageLimit) ?: Invalid
-            GatewayFrameType.ROUTE -> fields.findText("prefix")?.let(GatewayRoute::parse)?.let(::Route) ?: Invalid
+            GatewayFrameType.ROUTE -> parseRoute(fields)
             GatewayFrameType.OWNER -> parseOwner(fields)
             GatewayFrameType.CONNECTION_READY -> ConnectionRef.find(fields.findText("ref"))?.let(::ConnectionReady) ?: Invalid
             GatewayFrameType.HEAD, GatewayFrameType.CHUNK, GatewayFrameType.END, GatewayFrameType.CONNECTION_ENDED, null -> Ignored
@@ -124,6 +125,11 @@ sealed interface GatewayInput {
             if (text.isNotEmpty()) return Invalid
             val count = (bodyBytes as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it in 1..MAX_BODY_BYTES } ?: return Invalid
             return AwaitsBody(Request(id, method, path, query, forwarded, GatewayBody.Text(""), call), count.toInt())
+        }
+
+        private fun parseRoute(fields: JsonObject): GatewayInput {
+            val route = fields.findText("prefix")?.let(GatewayRoute::parse) ?: return Invalid
+            return Route(route, reportsReady = fields.findTrueOrFalse(ROUTE_READY_FIELD) == true)
         }
 
         private fun parseOwner(fields: JsonObject): GatewayInput {
