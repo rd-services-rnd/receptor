@@ -10,7 +10,7 @@ data class ConnectedAgent(val id: String, val appHost: String, val isSignedIn: B
     val others: List<ConnectedPhone> get() {
         val others = phones.filterNot { it.isThisPhone }.sortedByDescending { it.mayBeReplaced }
         val repeated = others.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
-        return others.map { if (it.name in repeated) it.copy(name = "${it.name} (${it.device})") else it }
+        return others.map { it.copy(isRepeated = it.name in repeated) }
     }
 
     val hasThisPhone: Boolean get() = phones.any { it.isThisPhone && !it.isSignedOut }
@@ -46,7 +46,11 @@ data class ConnectedPhone(
     val isThisPhone: Boolean = false,
     val isSignedOut: Boolean = false,
     val mayBeReplaced: Boolean = false,
+    val isRepeated: Boolean = false,
 ) {
+    val shownName: String get() = name.filterNot(Char::isISOControl)
+    val handle: String get() = if (isRepeated) " ($device)" else ""
+    val label: String get() = (if (hasPlainName) name else "“$shownName”") + handle
     val hasPlainName: Boolean get() = PLAIN_NAME.matches(name)
 
     companion object {

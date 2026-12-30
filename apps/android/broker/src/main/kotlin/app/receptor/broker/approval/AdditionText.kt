@@ -16,7 +16,7 @@ import receptor.core.agents.PhoneAddition
 
 internal fun PhoneAddition.toTitle(getText: (Int, List<Any>) -> String): String {
     val phone = replaces ?: return getText(R.string.approval_add_phone, emptyList())
-    return if (phone.mayBeReplaced) getText(R.string.approval_replace_old, emptyList()) else getText(R.string.approval_replace_phone, listOf(phone.name))
+    return if (phone.mayBeReplaced) getText(R.string.approval_replace_old, emptyList()) else getText(R.string.approval_replace_phone, listOf(phone.label))
 }
 
 @Composable
@@ -25,8 +25,8 @@ internal fun PhoneAddition.toYes(): String = stringResource(if (replaces == null
 @Composable
 internal fun AdditionDetail(addition: PhoneAddition) {
     val phone = addition.replaces ?: return
-    Para("${phone.name} · ${toLastSeen(LocalContext.current, phone)}", quiet = true)
-    Para(stringResource(R.string.approval_replace_effect, addition.agentName, phone.name), top = Dimens.labelGap)
+    Para("${phone.label} · ${toLastSeen(LocalContext.current, phone)}", quiet = true)
+    Para(stringResource(R.string.approval_replace_effect, addition.agentName, phone.label), top = Dimens.labelGap)
     Gap(Dimens.inset)
 }
 

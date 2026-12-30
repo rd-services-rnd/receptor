@@ -53,7 +53,7 @@ internal fun OrAddPhone(
         }
     }
     if (listed == null || !isFresh && progress != AdditionProgress.Working) return CheckingPhones(client.agentName, onUp)
-    val step = AddPhoneStep.decide(listed, appHost)
+    val step = AddPhoneStep.decide(listed, appHost, saysAdded)
     val actions = AgentPhonesActions(
         agentName = client.agentName,
         progress = progress,
@@ -64,11 +64,12 @@ internal fun OrAddPhone(
     )
     when (step) {
         AddPhoneStep.AddAgent ->
-            if (saysAdded) LaunchedEffect(Unit) { onReconnect() }
-            else addAgent {
+            addAgent {
                 saysAdded = true
                 checkAgain()
             }
+        AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { saysAdded = false }
+        AddPhoneStep.AddInAgents -> AddInAgents(actions, onReconnect)
         AddPhoneStep.Reconnect -> LaunchedEffect(Unit) { onReconnect() }
         is AddPhoneStep.Resume -> findConnection(app, client)?.let { resume(it) } ?: CheckFailed(actions)
         AddPhoneStep.CheckFailed -> CheckFailed(actions)

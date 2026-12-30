@@ -35,7 +35,7 @@ class RestrictedStepsTest {
                     appInfoPackage = null,
                 ),
                 RestrictedStepSpec(
-                    "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
+                    "If you trust Receptor, open App info, tap the three dots and choose Allow restricted settings.",
                     "App info",
                     isDone = false,
                     appInfoPackage = "base",

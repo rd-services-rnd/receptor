@@ -8,14 +8,16 @@ sealed interface AddPhoneStep {
     data class SeveralPhones(val agent: ConnectedAgent, val replacesFirst: Boolean) : AddPhoneStep
     data object Reconnect : AddPhoneStep
     data object AddAgent : AddPhoneStep
+    data object NotOnAccount : AddPhoneStep
+    data object AddInAgents : AddPhoneStep
     data object ChooseInAgents : AddPhoneStep
     data object CheckFailed : AddPhoneStep
 
     companion object {
-        fun decide(reply: AgentPhonesReply<List<ConnectedAgent>>, appHost: String): AddPhoneStep = when (reply) {
-            is AgentPhonesReply.Answered -> decide(reply.value.filter { it.appHost == appHost })
-            is AgentPhonesReply.Refused -> if (reply.reason == AgentPhonesRefusal.NOT_LINKED) AddAgent else CheckFailed
-            AgentPhonesReply.Unsupported -> AddAgent
+        fun decide(reply: AgentPhonesReply<List<ConnectedAgent>>, appHost: String, saysAdded: Boolean = false): AddPhoneStep = when (reply) {
+            is AgentPhonesReply.Answered -> reply.value.filter { it.appHost == appHost }.let { if (it.isEmpty() && saysAdded) NotOnAccount else decide(it) }
+            is AgentPhonesReply.Refused -> if (reply.reason == AgentPhonesRefusal.NOT_LINKED && !saysAdded) AddAgent else CheckFailed
+            AgentPhonesReply.Unsupported -> if (saysAdded) AddInAgents else AddAgent
             AgentPhonesReply.Unclear -> CheckFailed
         }
 

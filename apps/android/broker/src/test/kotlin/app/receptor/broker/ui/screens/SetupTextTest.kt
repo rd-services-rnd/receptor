@@ -76,7 +76,7 @@ class SetupTextTest {
             R.string.setup_connected_example to "What notifications do I have?",
             R.string.setup_abilities_on to "%1\$d on",
             R.string.abilities_step_open_page to "Open %1\$s and tap %2\$s. If Android says \"Restricted setting\", tap OK.",
-            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
+            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap the three dots and choose Allow restricted settings.",
             R.string.abilities_step_go_back to "Go back to %1\$s and turn %2\$s on.",
         )
         copy.forEach { (id, text) -> assertEquals(text, StringsXml.getText(id), StringsXml.getNameOf(id)) }

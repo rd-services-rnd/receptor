@@ -14,18 +14,14 @@ sealed interface PhoneToAsk {
             return when {
                 phones.isEmpty() || own != null && phones.size == 1 -> OnlyPhone
                 own == null -> NotIdentified
-                else -> name(own, isRepeated = phones.count { it.name == own.name } > 1)
+                else -> name(own.copy(isRepeated = phones.count { it.name == own.name } > 1))
             }
         }
 
-        private fun name(phone: ConnectedPhone, isRepeated: Boolean): Named {
-            val handle = if (isRepeated) " (${phone.device})" else ""
-            val name = phone.name.filterNot(Char::isISOControl)
-            return when {
-                !phone.hasPlainName -> Named("On “$name”$handle", "on the phone called '$name'$handle")
-                isRepeated -> Named("On $name$handle", "on my $name$handle")
-                else -> Named("On my $name", "on my $name")
-            }
+        private fun name(phone: ConnectedPhone): Named = when {
+            !phone.hasPlainName -> Named("On ${phone.label}", "on the phone called '${phone.shownName}'${phone.handle}")
+            phone.isRepeated -> Named("On ${phone.label}", "on my ${phone.label}")
+            else -> Named("On my ${phone.label}", "on my ${phone.label}")
         }
     }
 }

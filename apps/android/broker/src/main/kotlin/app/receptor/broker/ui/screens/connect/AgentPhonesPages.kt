@@ -54,7 +54,7 @@ private class PhoneChoice(val title: String, val line: String?, val onChoose: ()
 
 @Composable
 internal fun CheckingPhones(agent: String, onUp: () -> Unit) =
-    DecisionPage(stringResource(R.string.connect_add_to, agent), onUp, actions = {}) { WorkingRow(stringResource(R.string.agent_phones_checking, agent)) }
+    DecisionPage(stringResource(R.string.approval_connect, agent), onUp, actions = {}) { WorkingRow(stringResource(R.string.agent_phones_checking, agent)) }
 
 @Composable
 internal fun CheckFailed(actions: AgentPhonesActions) =
@@ -73,6 +73,24 @@ internal fun ChooseInAgents(actions: AgentPhonesActions) =
     }
 
 @Composable
+internal fun NotOnAccount(actions: AgentPhonesActions, onAddAgent: () -> Unit) =
+    ShortPage(stringResource(R.string.agent_phones_not_on_account, actions.agentName), actions.onUp, actions = {
+        FilledButton(stringResource(R.string.connect_add_to, actions.agentName), onAddAgent, Modifier.fillMaxWidth())
+        QuietButton(stringResource(KitR.string.common_try_again), actions.onCheckAgain, edge = QuietEdge.START)
+    }) {
+        Para(stringResource(R.string.agent_phones_not_on_account_line))
+    }
+
+@Composable
+internal fun AddInAgents(actions: AgentPhonesActions, onReconnect: () -> Unit) =
+    ShortPage(stringResource(R.string.agent_phones_add_in_agents), actions.onUp, actions = {
+        FilledButton(stringResource(R.string.agent_phones_open_agents), actions.onOpenAgents, Modifier.fillMaxWidth())
+        QuietButton(stringResource(R.string.agent_reconnect_title, actions.agentName), onReconnect, edge = QuietEdge.START)
+    }) {
+        Para(stringResource(R.string.agent_phones_add_in_agents_line, actions.agentName))
+    }
+
+@Composable
 internal fun WaitingForPhone(agent: ConnectedAgent, actions: AgentPhonesActions) =
     DecisionPage(stringResource(R.string.connect_is_connected, actions.agentName), actions.onUp, actions = {
         FilledButton(stringResource(R.string.agent_phones_add), { actions.onAdd(agent, null) }, Modifier.fillMaxWidth(), enabled = actions.isIdle)
@@ -88,7 +106,7 @@ internal fun MaybeSamePhone(agent: ConnectedAgent, phone: ConnectedPhone, ownNam
         PhoneChoice(stringResource(R.string.agent_phones_replace_old), stringResource(R.string.agent_phones_replace_old_line)) { actions.onAdd(agent, phone) },
         PhoneChoice(stringResource(R.string.agent_phones_add_another), stringResource(R.string.agent_phones_keep_both)) { actions.onAdd(agent, null) },
     ) {
-        Text(stringResource(R.string.agent_phones_linked, phone.name, actions.agentName), style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
+        Text(stringResource(R.string.agent_phones_linked, phone.label, actions.agentName), style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Text(toLastSeen(LocalContext.current, phone), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
     }
 }
@@ -102,7 +120,7 @@ internal fun AnotherPhone(agent: ConnectedAgent, phone: ConnectedPhone, ownName:
         Scenes.twoPhones, actions,
         PhoneChoice(stringResource(R.string.agent_phones_add), stringResource(R.string.agent_phones_keep_both)) { actions.onAdd(agent, null) },
         if (isClear) PhoneChoice(stringResource(R.string.agent_phones_replace_yours, phone.name), lastSeen) { actions.onAdd(agent, phone) }
-        else PhoneChoice(stringResource(R.string.agent_phones_replace_old), "${phone.name} · $lastSeen") { actions.onAdd(agent, phone) },
+        else PhoneChoice(stringResource(R.string.agent_phones_replace_old), "${phone.label} · $lastSeen") { actions.onAdd(agent, phone) },
     )
 }
 
@@ -127,7 +145,7 @@ internal fun WhichPhone(agent: ConnectedAgent, actions: AgentPhonesActions, onCa
         QuietButton(stringResource(R.string.agent_phones_review), actions.onOpenAgents, edge = QuietEdge.START)
     }) {
         Progress(actions)
-        Choices(actions, agent.others.map { phone -> PhoneChoice(phone.name, toLastSeen(context, phone)) { actions.onAdd(agent, phone) } })
+        Choices(actions, agent.others.map { phone -> PhoneChoice(phone.label, toLastSeen(context, phone)) { actions.onAdd(agent, phone) } })
     }
 }
 
@@ -156,7 +174,10 @@ private fun Progress(actions: AgentPhonesActions) {
     when (val progress = actions.progress) {
         AdditionProgress.Idle -> return
         AdditionProgress.Working -> WorkingRow(stringResource(R.string.agent_phones_adding))
-        is AdditionProgress.Failed -> Para(stringResource(toProblemText(progress.problem), actions.agentName))
+        is AdditionProgress.Failed -> {
+            Para(stringResource(toProblemText(progress.problem), actions.agentName))
+            if (progress.problem == Problem.FULL) QuietButton(stringResource(R.string.connections_manage_phones), actions.onOpenAgents, edge = QuietEdge.START)
+        }
     }
     Gap(Dimens.inset)
 }

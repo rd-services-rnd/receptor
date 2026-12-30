@@ -55,8 +55,23 @@ class AddPhoneStepTest {
     }
 
     @Test fun `phones that share a name are told apart wherever they are named`() {
-        assertEquals(listOf("Pixel (pixel)", "Pixel (pixel-3)", "iPhone"), claude(here, pixel, pixel.copy(device = "pixel-3"), iphone).others.map { it.name })
-        assertEquals(listOf("Pixel"), claude(here, pixel).others.map { it.name })
+        assertEquals(listOf("Pixel (pixel)", "Pixel (pixel-3)", "iPhone"), claude(here, pixel, pixel.copy(device = "pixel-3"), iphone).others.map { it.label })
+        assertEquals(listOf("Pixel"), claude(here, pixel).others.map { it.label })
+    }
+
+    @Test fun `a name the owner chose is quoted wherever it is shown`() {
+        val work = pixel.copy(name = "Work phone")
+        assertEquals(listOf("“Work phone”"), claude(work).others.map { it.label })
+        assertEquals(listOf("“Work phone” (pixel)", "“Work phone” (pixel-3)"), claude(work, work.copy(device = "pixel-3")).others.map { it.label })
+    }
+
+    @Test fun `saying the app is already added never leads to connecting it again on a guess`() {
+        fun recheck(reply: AgentPhonesReply<List<ConnectedAgent>>) = AddPhoneStep.decide(reply, CLAUDE, saysAdded = true)
+        assertEquals(AddPhoneStep.NotOnAccount, recheck(AgentPhonesReply.Answered(emptyList())))
+        assertEquals(AddPhoneStep.CheckFailed, recheck(AgentPhonesReply.Refused(AgentPhonesRefusal.NOT_LINKED)))
+        assertEquals(AddPhoneStep.AddInAgents, recheck(AgentPhonesReply.Unsupported))
+        assertEquals(AddPhoneStep.AnotherPhone(claude(pixel), pixel), recheck(AgentPhonesReply.Answered(listOf(claude(pixel)))))
+        assertEquals(AddPhoneStep.Reconnect, recheck(AgentPhonesReply.Answered(listOf(claude(pixel, isSignedIn = false)))))
     }
 
     @Test fun `only a broken connection asks to connect again`() {

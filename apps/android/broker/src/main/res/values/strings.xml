@@ -192,7 +192,7 @@
     <string name="common_missed_requests_other">You missed %1$d requests</string>
     <string name="common_missed_request">%1$s asked to %2$s at %3$s. Nothing was done.</string>
     <string name="home_missed_most_recently">Most recently, %1$s</string>
-    <string name="home_abilities_none">None on</string>
+    <string name="home_abilities_none">No abilities turned on</string>
     <string name="home_abilities_more">and %1$d more on</string>
     <string name="common_today_heading">Today</string>
     <string name="common_yesterday_heading">Yesterday</string>
@@ -357,6 +357,10 @@
     <string name="setup_ask_copy">Copy question</string>
     <string name="agent_phones_checking">Checking your %1$s connection…</string>
     <string name="agent_phones_check_failed">We couldn\'t check your %1$s connection.</string>
+    <string name="agent_phones_not_on_account">%1$s isn\'t connected to this Receptor account</string>
+    <string name="agent_phones_not_on_account_line">You may have added it with another Receptor account.</string>
+    <string name="agent_phones_add_in_agents">Add this phone in Agents</string>
+    <string name="agent_phones_add_in_agents_line">Choose %1$s there, then add this phone.</string>
     <string name="agent_phones_choose_in_agents">Choose %1$s in Agents</string>
     <string name="agent_phones_choose_in_agents_line">You have more than one %1$s connection.</string>
     <string name="agent_phones_open_agents">Open Agents</string>
@@ -478,7 +482,7 @@
     <string name="abilities_part_nearby_devices">Nearby devices</string>
     <string name="abilities_sensors_reads">Sensor readings, the step counter and Bluetooth events</string>
     <string name="abilities_sensors_shares">read steps, motion, heart rate and Bluetooth events</string>
-    <string name="abilities_restricted_setting">If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.</string>
+    <string name="abilities_restricted_setting">If you trust Receptor, open App info, tap the three dots and choose Allow restricted settings.</string>
     <string name="abilities_group_apps">Apps and messages</string>
     <string name="abilities_group_personal">Personal data</string>
     <string name="abilities_group_other">Other</string>
