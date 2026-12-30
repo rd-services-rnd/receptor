@@ -35,6 +35,7 @@ export enum GatewayClose {
   FrameTooLarge = 4005,
   OverLimit = 4006,
   WakeRefused = 4007,
+  NotSent = 4008,
 }
 
 export type GatewayReplyFrame =

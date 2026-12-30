@@ -3,7 +3,7 @@
     {
       "name": "list_phones",
       "title": "List connected phones",
-      "description": "Lists the phones the owner has connected, with whether each one can be reached now. Use it first to get the `phone` value every other tool needs.",
+      "description": "Lists the phones the owner has connected, with whether each one can be reached now. Use it first to get the `phone` value every other tool needs. A phone listed as asleep wakes when you call it. If a phone doesn't answer, ask the owner to open Receptor on it or tap its notification, then try the same phone again. Never use another phone instead unless the owner says so.",
       "inputSchema": {
         "type": "object",
         "properties": {},

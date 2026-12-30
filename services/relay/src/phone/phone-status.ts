@@ -40,6 +40,7 @@ export interface PhoneSeen extends PhonePlatform {
 export interface PhoneStatus extends PhonePlatform {
   hidden?: boolean;
   isConnected: boolean;
+  isAsleep?: boolean;
   lastSeenMs: number | null;
   appVersion: string | null;
   deviceName: string | null;

@@ -7,7 +7,7 @@ The [command list on the website](https://docs.receptor.sh) is also made from `c
 | File | What it pins | Android tests that check it | Relay test that checks it |
 | --- | --- | --- | --- |
 | `relay-mcp-tools.json` | The two tools for sets of several devices. Each requires an explicit handle, and its description is pinned too. | none | `protocol-device-sets.test.ts`, `set-routing.test.ts` |
-| `device-sets.json` | Device listing, failures, cross-device reads, file transfers and the phone's approval reply in JSON. | `DeviceSetTest`, `ProtocolApprovalReplyTest` (core) | `protocol-device-sets.test.ts` |
+| `device-sets.json` | Device listing (an iPhone that a push can wake is `asleep`, not `offline`), failures and the field with their advice, cross-device reads, file transfers and the phone's approval reply in JSON. | `DeviceSetTest`, `ProtocolApprovalReplyTest` (core) | `protocol-device-sets.test.ts` |
 | `mcp-skills.json` | MCP skills extension, methods, media type and guide topic URIs. | `McpServerTest` (core), `ModuleGuidesTest` (broker) | none |
 | `mcp-tools.json` | The phone's MCP tool list, exactly `exec` and `view`: titles, input schemas and annotations. Descriptions and the prose inside a schema are not pinned. | `ProtocolToolNamesTest` (core), `ProtocolToolSchemasTest` (server) | none |
 | `exit-codes.json` | Each exit code the broker returns (`Exit`), by name and number. The `receptor` command's own codes, such as 137 for a killed job, are not pinned yet. | `ProtocolExitCodesTest` (core) | none |

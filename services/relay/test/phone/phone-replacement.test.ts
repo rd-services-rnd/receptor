@@ -33,7 +33,7 @@ for (const started of [false, true]) {
     }
     const res = await pending;
     assert.equal(res.status, 503);
-    assert.match(await res.text(), /disconnected before answering\. It may already have acted/);
+    assert.match(await res.text(), started ? /disconnected before answering\. It may already have acted/ : /^The phone is offline/);
     for (const deliver of delayed) await deliver();
     await world.clock.settle();
     assert.equal(next.received.some(frame => (frame as { t: string }).t === "req"), false);

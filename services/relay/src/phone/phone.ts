@@ -440,6 +440,7 @@ export class PhoneDO extends DurableObject<Env> {
     const isConnected = this.sockets.hasOpen();
     return {
       isConnected,
+      ...(!isConnected && this.canWake() && { isAsleep: true }),
       ...(seen?.platform && { platform: seen.platform }),
       lastSeenMs: isConnected ? this.nowMs() : seen?.lastSeenMs ?? null,
       appVersion: seen?.appVersion ?? null,
