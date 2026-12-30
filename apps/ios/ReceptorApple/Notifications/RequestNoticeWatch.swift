@@ -25,8 +25,8 @@ final class RequestNoticeWatch {
         self.presentGraceMs = presentGraceMs
     }
 
-    func watchLeaving() {
-        NotificationCenter.default.addObserver(
+    func watchLeaving(centre: NotificationCenter = .default) {
+        centre.addObserver(
             forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor in await self?.announce() }

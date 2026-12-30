@@ -84,6 +84,53 @@ struct BackgroundGraceTests {
         #expect(system.ended.count == 1)
     }
 
+    @Test func aWakeThatRunsOutLeavesTheConnectionToTheLongerLeavingHold() async {
+        let system = System()
+        let leaving = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        let wake = system.grace()
+        let waiters = PushWakeWaiters()
+        var canClose: [Bool] = []
+        leaving.begin { canClose.append(waiters.canClose(isForeground: false, leaving: leaving)) }
+        wake.begin {
+            waiters.expire(ObjectIdentifier(wake)) { canClose.append(waiters.canClose(isForeground: false, leaving: leaving)) }
+        }
+        _ = await waiters.wait(for: "w", grace: wake) { system.expiries[1]() }
+        #expect(canClose == [false])
+
+        system.expiries[0]()
+        #expect(canClose == [false, true])
+    }
+
+    @Test func aLeavingHoldThatRunsOutLeavesTheConnectionToTheWake() async {
+        let system = System()
+        let leaving = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        let wake = system.grace()
+        let waiters = PushWakeWaiters()
+        leaving.begin { #expect(!waiters.canClose(isForeground: false, leaving: leaving)) }
+        wake.begin {}
+        _ = await waiters.wait(for: "w", grace: wake) {
+            system.expiries[0]()
+            waiters.finish("w", outcome: .served)
+        }
+        #expect(waiters.canClose(isForeground: false, leaving: leaving))
+        #expect(!waiters.canClose(isForeground: true, leaving: leaving))
+        wake.end()
+    }
+
+    @Test func aHoldSaysHowMuchTimeIsLeftOnlyWhileItHolds() {
+        let system = System()
+        let hold = system.grace(budgetMs: nil, timeLeftMs: 29_500)
+        #expect(hold.timeLeftMs == 0)
+        hold.begin {}
+        #expect((29_000...29_500).contains(hold.timeLeftMs))
+        hold.end()
+        #expect(hold.timeLeftMs == 0)
+        let refused = system.grace(refused: true)
+        refused.begin {}
+        #expect(refused.timeLeftMs == 0)
+        refused.end()
+    }
+
     @Test func expiryBeforeRegistrationReturnsStillReleasesExactlyOnce() {
         let system = System()
         let hold = BackgroundGrace(

@@ -18,7 +18,11 @@ final class BackgroundGrace {
     private var taskId: UIBackgroundTaskIdentifier = .invalid
     private var ending: Task<Void, Never>?
     private var generation = 0
+    private var endsAt: ContinuousClock.Instant?
     private(set) var expired = false
+
+    var isHolding: Bool { taskId != .invalid && !expired }
+    var timeLeftMs: Int64 { isHolding ? max(0, endsAt.map { -$0.elapsedMs } ?? 0) : 0 }
 
     init(
         budgetMs: Int64? = nil,
@@ -64,6 +68,7 @@ final class BackgroundGrace {
             return 0
         }
         let stayMs = budgetMs ?? timeLeftMs ?? PushWake.wakeBudgetMs
+        endsAt = startedAt + .milliseconds(stayMs)
         let deadline = startedAt + .milliseconds(budgetMs ?? max(0, stayMs - endMarginMs))
         ending = Task {
             do {

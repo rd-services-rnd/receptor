@@ -197,7 +197,7 @@ final class PushWake {
                     waiters.finish(signal.wakeId, outcome: .noData)
                     return
                 }
-                let remainingMs = max(0, budgetMs - receivedAt.elapsedMs)
+                let remainingMs = max(grace.timeLeftMs, budgetMs - receivedAt.elapsedMs)
                 await address.driver.handleReceivedPush(signal, budgetMs: remainingMs, receivedAt: receivedAt)
             }
         }
@@ -275,10 +275,10 @@ final class PushWake {
     }
 
     private func expireBackgroundBudget() {
-        guard !isForeground, waiters.isEmpty, let address else { return }
+        guard waiters.canClose(isForeground: isForeground, leaving: grace), let address else { return }
         address.socket.closeDuringExpiry()
         Task {
-            guard !isForeground, waiters.isEmpty, self.address === address else { return }
+            guard waiters.canClose(isForeground: isForeground, leaving: grace), self.address === address else { return }
             await address.driver.handle(.backgroundBudgetExpiring)
         }
     }

@@ -71,13 +71,14 @@ struct RequestNoticeWatchTests {
         notices.isInFront = true
         notices.shownAskId = "left"
         let watch = notices.buildWatch()
-        watch.watchLeaving()
+        let centre = NotificationCenter()
+        watch.watchLeaving(centre: centre)
         watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "left"))
         try await Task.sleep(for: .milliseconds(60))
         #expect(notices.posted.isEmpty)
 
         for _ in 0..<2 {
-            NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            centre.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
             try await notices.waitForPost()
         }
         try await Task.sleep(for: .milliseconds(60))
