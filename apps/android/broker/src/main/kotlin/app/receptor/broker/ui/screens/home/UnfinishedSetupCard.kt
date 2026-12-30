@@ -31,8 +31,7 @@ internal fun buildUnfinishedSetupCard(
         need = Need.SET_UP,
     )
     is UnfinishedSetup.Finish -> NeedsYou(
-        getText(R.string.home_finish_connecting, listOf(unfinished.connection.name)),
-        getText(R.string.home_finish_on_computer, emptyList()).takeIf { isOnComputer },
+        getText(if (isOnComputer) R.string.home_finish_on_computer else R.string.home_finish_connecting, listOf(unfinished.connection.name)),
         actions = if (isOnComputer) emptyList() else listOf(BannerAction(getText(R.string.connect_finish_open, emptyList()), openBrowser)),
         need = Need.SET_UP,
     )

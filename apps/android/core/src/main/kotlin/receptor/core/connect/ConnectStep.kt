@@ -25,7 +25,12 @@ sealed interface ConnectStep {
     data object ManageAddress : ConnectStep
 
     @Serializable @SerialName("add_client")
-    data class AddClient(val client: ConnectClient, val isReconnect: Boolean = false, val isOnComputer: Boolean = false) : ConnectStep
+    data class AddClient(val client: ConnectClient, val isReconnect: Boolean = false, val isOnComputer: Boolean = false) : ConnectStep {
+        fun toTryAgain(turnedDownName: String): AddClient {
+            val turnedDown = ConnectClient.fromClientName(turnedDownName).takeIf { it != ConnectClient.OTHER }
+            return copy(client = turnedDown ?: client, isReconnect = true)
+        }
+    }
 
     @Serializable @SerialName("choose_gateway_client")
     data object GatewayClient : ConnectStep

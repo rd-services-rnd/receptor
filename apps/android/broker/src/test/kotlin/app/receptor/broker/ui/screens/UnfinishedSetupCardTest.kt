@@ -40,8 +40,8 @@ class UnfinishedSetupCardTest {
 
     @Test fun `a sign-in under way on a computer is finished there, not in this phone's browser`() {
         val card = checkNotNull(build(UnfinishedSetup.Finish(connection), isOnComputer = true))
-        assertEquals("Finish connecting Claude", card.title)
-        assertEquals("Finish on your computer.", card.text)
+        assertEquals("Finish connecting Claude on your computer", card.title)
+        assertNull(card.text)
         assertEquals(emptyList(), card.actions)
     }
 

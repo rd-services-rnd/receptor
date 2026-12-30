@@ -34,7 +34,7 @@ class SetupTextTest {
     @Test
     fun `signing in and connecting without an account say who receives what, who decides and how to stop`() {
         assertEquals("Signing in shares no phone data with Claude. You choose what it can see and use on this phone.", StringsXml.getText(R.string.setup_sign_in_shares).format("Claude"))
-        assertEquals("Only what you allow goes to Claude through Receptor’s servers.", StringsXml.getText(R.string.setup_sign_in_servers).format("Claude"))
+        assertEquals("Only what you allow goes to Claude through Receptor's servers.", StringsXml.getText(R.string.setup_sign_in_servers).format("Claude"))
         assertEquals("Only what you allow goes to Claude.", StringsXml.getText(R.string.setup_sign_in_own_server).format("Claude"))
         assertEquals(
             "You choose what your AI app can see and use on this phone. It receives only what you allow. To stop access, tap Pause on Home.",

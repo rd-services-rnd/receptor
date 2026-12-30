@@ -36,7 +36,7 @@ internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConne
     val isWrongNumber = declined.outcome == Approvals.Ended.Outcome.WRONG_NUMBER
     val tryAgain = {
         seenId = null
-        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.copy(isReconnect = true)))
+        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.toTryAgain(declined.who)))
     }
     val again = stringResource(KitR.string.common_try_again) to tryAgain
     val home = stringResource(R.string.connect_go_home) to nav::leaveConnect

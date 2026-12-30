@@ -150,8 +150,10 @@ private fun toRequestedUse(ability: Abilities.Ability, record: AgentRecord): Str
 
 @Composable
 private fun AndroidAccess(step: GrantStep, chosen: Set<AbilityId>, isBlocked: Boolean, agent: String) {
-    disclosureLines(step, chosen).forEach { Para(stringResource(it), top = Dimens.labelGap) }
+    val disclosed = disclosureLines(step, chosen)
+    disclosed.forEach { Para(stringResource(it), top = Dimens.labelGap) }
     val text = GrantStepText.toText(step, isBlocked)
-    if (step.kind != GrantKind.ACCESSIBILITY) Para(text.buildLine(LocalContext.current::getStringWithArgs), top = Dimens.labelGap)
+    val asksNext = step.kind == GrantKind.RUNTIME_PERMISSIONS && !isBlocked && disclosed.isNotEmpty()
+    if (step.kind != GrantKind.ACCESSIBILITY && !asksNext) Para(text.buildLine(LocalContext.current::getStringWithArgs), top = Dimens.labelGap)
     Para(stringResource(R.string.abilities_request_separately, agent), top = Dimens.labelGap)
 }
