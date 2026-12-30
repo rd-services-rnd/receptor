@@ -138,7 +138,7 @@ private fun RequestedAbilities(abilities: List<Abilities.Ability>, agent: OwnerP
 private fun UsageDisclosure(usage: AskedAccess, agent: String) {
     Para(stringResource(usage.disclosure), top = Dimens.itemGap)
     Para(stringResource(usage.how), top = Dimens.labelGap)
-    Para(stringResource(R.string.abilities_request_separately, agent), top = Dimens.labelGap)
+    Para(stringResource(R.string.abilities_request_next_line, agent), top = Dimens.labelGap)
 }
 
 @Composable
@@ -155,5 +155,5 @@ private fun AndroidAccess(step: GrantStep, chosen: Set<AbilityId>, isBlocked: Bo
     val text = GrantStepText.toText(step, isBlocked)
     val asksNext = step.kind == GrantKind.RUNTIME_PERMISSIONS && !isBlocked && disclosed.isNotEmpty()
     if (step.kind != GrantKind.ACCESSIBILITY && !asksNext) Para(text.buildLine(LocalContext.current::getStringWithArgs), top = Dimens.labelGap)
-    Para(stringResource(R.string.abilities_request_separately, agent), top = Dimens.labelGap)
+    Para(stringResource(R.string.abilities_request_next_line, agent), top = Dimens.labelGap)
 }

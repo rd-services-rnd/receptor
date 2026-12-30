@@ -404,7 +404,7 @@
     <string name="approval_replace">Replace</string>
     <string name="setup_notify_sign_in">Receptor can notify you when it\'s time to match a number or review a request.</string>
     <string name="setup_notify_ask">Get alerts when %1$s asks for access.</string>
-    <string name="setup_notify_off">Open Receptor to check for requests.</string>
+    <string name="setup_notify_off">Come back to Receptor to check for requests.</string>
 
     <string name="playback_title">Playback</string>
     <string name="playback_line">See what\'s playing and control it</string>
@@ -513,6 +513,7 @@
     <string name="abilities_request_let_do">Let Receptor %1$s?</string>
     <string name="abilities_request_let_use">Let Receptor use %1$s?</string>
     <string name="abilities_request_separately">You decide separately what %1$s can see.</string>
+    <string name="abilities_request_next_line">Next, you choose whether to share this with %1$s.</string>
     <string name="abilities_request_share_title">Share %1$s with %2$s?</string>
     <string name="abilities_request_reads">Can read without asking again</string>
     <string name="abilities_request_turn_off">Turn off in Home → %1$s</string>
@@ -711,7 +712,7 @@
     <string name="connect_which_app">Which app?</string>
     <string name="connect_first_time">Add Receptor for the first time</string>
     <string name="connect_out_of_reach">Can\'t reach Receptor\'s servers</string>
-    <string name="connect_out_of_reach_line">This page carries on once you\'re back online.</string>
+    <string name="connect_out_of_reach_line">This page carries on by itself once it can connect.</string>
     <string name="connect_already_added">I\'ve already added Receptor</string>
     <string name="connect_need_address">Need the address?</string>
     <string name="connect_waiting">Waiting for %1$s to sign in</string>

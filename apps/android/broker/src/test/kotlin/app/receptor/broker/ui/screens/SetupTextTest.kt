@@ -49,6 +49,7 @@ class SetupTextTest {
         assertEquals("Unlock times, apps you open and time spent in each.", StringsXml.getText(R.string.setup_usage_disclosure))
         assertEquals("Turn on usage access for Receptor, then come back.", StringsXml.getText(R.string.setup_usage_how))
         assertEquals("You decide separately what Claude can see.", StringsXml.getText(R.string.abilities_request_separately).format("Claude"))
+        assertEquals("Next, you choose whether to share this with Claude.", StringsXml.getText(R.string.abilities_request_next_line).format("Claude"))
         assertEquals("In Health Connect, open App permissions → Receptor and turn on Steps.", StringsXml.getText(R.string.setup_health_off_how))
         assertEquals("Can read without asking again. Can't make changes.", StringsXml.getText(R.string.approval_read_only))
     }
