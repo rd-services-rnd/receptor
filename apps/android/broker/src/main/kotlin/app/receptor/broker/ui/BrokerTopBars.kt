@@ -60,14 +60,14 @@ fun RequestTopBar(
 }
 
 @Composable
-internal fun SetupTopBar(onUp: (() -> Unit)?, action: BarAction, isScrolled: Boolean) {
+internal fun SetupTopBar(onUp: (() -> Unit)?, action: BarAction?, isScrolled: Boolean) {
     BarFrame(isScrolled, Modifier, start = if (onUp == null) Dimens.margin else Dimens.unit) {
         if (onUp == null) BrandName(ReceptorTheme.type.title, Modifier.weight(1f))
         else {
             IconButton(Glyphs.back, stringResource(KitR.string.common_back), onUp)
             Spacer(Modifier.weight(1f))
         }
-        QuietButton(action.label, action.onClick)
+        action?.let { QuietButton(it.label, it.onClick) }
     }
 }
 

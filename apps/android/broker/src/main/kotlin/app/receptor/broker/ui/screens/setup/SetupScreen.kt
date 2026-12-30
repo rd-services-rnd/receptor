@@ -25,7 +25,8 @@ private val placeSaver = Saver<SetupPlace, String>(save = { it.toJson() }, resto
 @Composable
 fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var reached by rememberSaveable(stateSaver = placeSaver) { mutableStateOf(SetupPlace.resume(app.prefs.firstQuestion, app.prefs.connectingClient)) }
-    val place = reached.skipSignIn(remember(tick) { hasSignedIn(app) })
+    val isSignedIn = remember(tick) { hasSignedIn(app) }
+    val place = reached.skipSignIn(isSignedIn)
     val pages = rememberSaveableStateHolder()
     val previous = place.previous()
     val up: (() -> Unit)? = when {
@@ -53,10 +54,10 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
             SetupPlace.Question -> QuestionPage(
                 app, tick, up, onAsk = ::ask,
                 onSeeEverything = { reached = SetupPlace.EverythingItCanDo },
-                onSignIn = {
+                onSignIn = if (isSignedIn) null else ({
                     app.prefs.firstQuestion = null
                     leaveSetup(app, nav, ConnectStep.Choose)
-                },
+                }),
             )
             SetupPlace.EverythingItCanDo -> EverythingItCanDoPage(app, tick, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
             SetupPlace.WhichApp, SetupPlace.WhereItRuns -> WhichAppPage(up, onChoose = ::choose) { reached = SetupPlace.WhereItRuns }

@@ -43,14 +43,14 @@ import receptor.core.cli.health.HealthDayNotes
 import receptor.core.connect.FirstQuestion
 
 @Composable
-internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk: (FirstQuestion) -> Unit, onSeeEverything: () -> Unit, onSignIn: () -> Unit) {
+internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk: (FirstQuestion) -> Unit, onSeeEverything: () -> Unit, onSignIn: (() -> Unit)?) {
     val resumed = rememberResumeCount()
     val questions = remember(tick, resumed) { FirstQuestion.listOffered(Abilities.listAvailable(app)) }
     val pager = rememberPagerState(initialPage = questions.indexOf(app.prefs.firstQuestion).coerceAtLeast(0)) { questions.size }
     val shown = questions.getOrNull(pager.currentPage)
     DecisionPage(
         stringResource(R.string.setup_question_title),
-        bar = { isScrolled -> SetupTopBar(onUp, BarAction(label = stringResource(R.string.setup_sign_in), onClick = onSignIn), isScrolled) },
+        bar = { isScrolled -> SetupTopBar(onUp, onSignIn?.let { BarAction(label = stringResource(R.string.setup_sign_in), onClick = it) }, isScrolled) },
         actions = {
             shown?.let { FilledButton(stringResource(R.string.setup_question_start), { onAsk(it) }, Modifier.fillMaxWidth()) }
             HelpMeChoose(isMain = shown == null) { onAsk(FirstQuestion.HELP_ME_CHOOSE) }
