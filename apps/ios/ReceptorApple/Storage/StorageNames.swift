@@ -42,5 +42,7 @@ enum StorageFileName: String, Sendable {
     case setupProgressUnreadable = "setup-progress.unreadable.json"
     case permissionRequests = "permission-requests.json"
     case permissionRequestsUnreadable = "permission-requests.unreadable.json"
+    case usePopUps = "use-pop-ups.json"
+    case usePopUpsUnreadable = "use-pop-ups.unreadable.json"
     case relayStub = "relay-stub.json"
 }

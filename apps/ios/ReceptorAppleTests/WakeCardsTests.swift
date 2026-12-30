@@ -95,6 +95,24 @@ struct WakeCardsTests {
         ])
     }
 
+    @Test func aPopUpGoesToTheCardThatIsShownAndNowhereElse() async {
+        let holder = CardsHolder()
+        let wake = buildWake {
+            #expect(holder.cards?.isShown == true)
+            await holder.cards?.showUse(agentName: "Sample", ability: .calendar, isPopUp: true)
+        }
+        let cards = buildCards(wake)
+        holder.cards = cards
+        await cards.showUse(agentName: "Sample", ability: .calendar, isPopUp: true)
+        #expect(await screen.actions.isEmpty)
+        await cards.handleStart(buildCard("one"))
+
+        #expect(!cards.isShown)
+        #expect(await screen.actions.contains(
+            .show(cardId: "one", state: .using(agentName: "Sample", ability: .calendar), staleAtMs: nowMs + 27_500, isPopUp: true)
+        ))
+    }
+
     @Test func aPausedReceptorStillAnswersButShowsNoCard() async {
         await buildCards(buildWake(), isPaused: true).handleStart(buildCard("one"))
 

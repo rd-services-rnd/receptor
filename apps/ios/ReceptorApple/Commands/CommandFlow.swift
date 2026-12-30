@@ -8,7 +8,7 @@ struct ReadyCommand: Sendable {
     let run: @Sendable () async -> CommandOutcome
 }
 
-typealias AbilityUseHandler = @Sendable (_ ability: IosAbility, _ connectionId: String) -> Void
+typealias AgentUseHandler = @Sendable (AgentUse) -> Void
 
 struct CommandFlow: Sendable {
     let ownerStore: FileOwnerStore
@@ -19,7 +19,7 @@ struct CommandFlow: Sendable {
     let changes: any ChangeProviding
     let asker: any OwnerAsking
     let deviceNoun: String
-    var onUse: AbilityUseHandler = { _, _ in }
+    var onUse: AgentUseHandler = { _ in }
 
     func decideAndRun(_ call: IosCommandCall, line: String, caller: CommandCaller) async -> CommandResult {
         let decision = decide(call, caller: caller)
@@ -69,8 +69,8 @@ struct CommandFlow: Sendable {
     }
 
     private func handleUse(_ call: IosCommandCall, caller: CommandCaller) {
-        if let ability = call.ability {
-            onUse(ability, caller.connectionId)
+        if let use = AgentUse.command(call, connectionId: caller.connectionId) {
+            onUse(use)
         }
     }
 

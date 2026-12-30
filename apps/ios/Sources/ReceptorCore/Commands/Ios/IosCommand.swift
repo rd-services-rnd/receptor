@@ -166,6 +166,10 @@ public enum IosCommand: String, CaseIterable, Sendable, Equatable, Hashable {
         tier == .outbound || self == .filesShare || self == .batch
     }
 
+    public var asksThroughNotice: Bool {
+        self == .filesRequest
+    }
+
     public var leavesDevice: Bool {
         self == .filesShare || self == .shortcutsRun
     }

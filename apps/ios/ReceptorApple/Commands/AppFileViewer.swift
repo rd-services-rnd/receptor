@@ -11,7 +11,7 @@ struct AppFileViewer: ReceptorFileViewer {
     let references: ActivityReferences
     let clock: any Clock
     let asker: any OwnerAsking
-    var onUse: AbilityUseHandler = { _, _ in }
+    var onUse: AgentUseHandler = { _ in }
 
     func view(input: ViewInput, arguments: [String: JsonValue], context: ToolContext) async throws -> ToolResult {
         let principal = context.principal
@@ -104,7 +104,7 @@ struct AppFileViewer: ReceptorFileViewer {
                 return ShownFile(.missing(path: location.agentPath))
             }
             if let ability = AppFileRoots.findAbility(input.path) {
-                onUse(ability, connectionId)
+                onUse(.view(ability, connectionId: connectionId))
             }
             if LocalFile.isFile(url), let item = location.buildActivityItem(readingFrom: url) {
                 references.add(ActivitySubject(item: item), to: entry)
