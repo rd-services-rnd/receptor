@@ -11,6 +11,10 @@ struct StorageFolder: Sendable {
         url.appending(path: name.rawValue, directoryHint: .notDirectory)
     }
 
+    func isEmpty(fileManager: FileManager = .default) throws -> Bool {
+        try fileManager.contentsOfDirectory(atPath: url.path(percentEncoded: false)).isEmpty
+    }
+
     static func createDefault(fileManager: FileManager = .default) throws -> StorageFolder {
         let root = fileManager.containerURL(forSecurityApplicationGroupIdentifier: StorageNames.appGroup)
             ?? URL.applicationSupportDirectory

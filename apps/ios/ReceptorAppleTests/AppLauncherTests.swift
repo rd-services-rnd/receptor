@@ -1,5 +1,6 @@
 import Foundation
 import ReceptorCore
+import Security
 import Testing
 import UIKit
 @testable import Receptor
@@ -10,13 +11,16 @@ struct AppLauncherTests {
 
     private final class Builds {
         var count = 0
+        var hasCleared = false
     }
 
     private func buildLauncher(_ folder: StorageFolder, isUnlocked: Bool, builds: Builds) -> AppLauncher {
         AppLauncher(
             createFolder: { folder },
             isProtectedDataAvailable: { isUnlocked },
+            clearEarlierInstall: { _ in builds.hasCleared = true },
             buildAssembly: { _ in
+                #expect(builds.hasCleared)
                 builds.count += 1
                 throw NotBuilt()
             }
@@ -44,6 +48,7 @@ struct AppLauncherTests {
         launcher.startIfReady()
         centre.post(name: UIApplication.willEnterForegroundNotification, object: nil)
         #expect(builds.count == 0)
+        #expect(!builds.hasCleared)
         #expect(launcher.assembly == nil)
 
         try setReadable(true, url)
@@ -68,5 +73,28 @@ struct AppLauncherTests {
         let builds = Builds()
         buildLauncher(temporary.folder, isUnlocked: isUnlocked, builds: builds).startIfReady()
         #expect(builds.count == 1)
+    }
+
+    @Test func nothingIsBuiltWhenAnEarlierInstallCannotBeCleared() throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let builds = Builds()
+        let launcher = AppLauncher(
+            createFolder: { temporary.folder },
+            isProtectedDataAvailable: { true },
+            clearEarlierInstall: { _ in throw KeychainError(status: errSecInteractionNotAllowed) },
+            buildAssembly: { _ in
+                builds.count += 1
+                throw NotBuilt()
+            }
+        )
+
+        launcher.startIfReady()
+
+        #expect(builds.count == 0)
+        guard case .failed = launcher.startup else {
+            Issue.record("The app started")
+            return
+        }
     }
 }
