@@ -11,6 +11,7 @@ class SetupStepTest {
                 SetupStep.LOCK_SCREEN to "fullscreen",
                 SetupStep.BACKGROUND to "battery",
                 SetupStep.TILE to "tile",
+                SetupStep.BACKGROUND_CARD to "background_card",
             ),
             SetupStep.entries.associateWith { it.key },
         )

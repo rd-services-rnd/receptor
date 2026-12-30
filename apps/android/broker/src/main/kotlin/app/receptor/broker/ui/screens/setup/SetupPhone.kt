@@ -65,7 +65,7 @@ internal fun notificationsOn(app: BrokerApp) = app.getSystemService(Notification
 internal fun batteryFree(app: BrokerApp, pkg: String = app.packageName) =
     app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(pkg)
 
-private fun listIncompleteReadiness(app: BrokerApp): Set<SetupReadiness> =
+internal fun listIncompleteReadiness(app: BrokerApp): Set<SetupReadiness> =
     SetupReadiness.entries.filterNot { it.isReady(app) }.toSet()
 
 internal fun setupStepsLeft(app: BrokerApp) = listIncompleteReadiness(app).count { !app.prefs.isStepSkipped(it.step) }
@@ -76,10 +76,31 @@ internal fun downloadShell(context: Context) {
 
 @Composable
 internal fun SetupPhone(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onNext: () -> Unit) {
-    val context = LocalContext.current
     val resumed = rememberResumeCount()
     val incomplete = remember(tick, resumed) { listIncompleteReadiness(app) }
     val remaining = SetupFlow.toSkip(incomplete, SetupReadiness.entries.filter { app.prefs.isStepSkipped(it.step) }.toSet())
+
+    SetupPage(
+        stringResource(R.string.setup_phone_ready), SetupPart.THIS_PHONE, onUp,
+        buttons = {
+            if (remaining.isEmpty()) {
+                FilledButton(stringResource(R.string.setup_continue), onNext, Modifier.fillMaxWidth())
+            } else {
+                OutlinedButton(stringResource(R.string.setup_skip_for_now), {
+                    remaining.forEach { app.prefs.skipStep(it.step) }
+                    onNext()
+                }, Modifier.fillMaxWidth())
+            }
+        },
+    ) {
+        Gap(Dimens.labelGap)
+        ReadinessRows(app, SetupReadiness.entries, incomplete)
+    }
+}
+
+@Composable
+internal fun ReadinessRows(app: BrokerApp, rows: List<SetupReadiness>, incomplete: Set<SetupReadiness>) {
+    val context = LocalContext.current
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
     val actions = rememberGrantActions(app)
 
@@ -113,30 +134,15 @@ internal fun SetupPhone(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onNext:
         }
     }
 
-    SetupPage(
-        stringResource(R.string.setup_phone_ready), SetupPart.THIS_PHONE, onUp,
-        buttons = {
-            if (remaining.isEmpty()) {
-                FilledButton(stringResource(R.string.setup_continue), onNext, Modifier.fillMaxWidth())
-            } else {
-                OutlinedButton(stringResource(R.string.setup_skip_for_now), {
-                    remaining.forEach { app.prefs.skipStep(it.step) }
-                    onNext()
-                }, Modifier.fillMaxWidth())
-            }
-        },
-    ) {
-        Gap(Dimens.labelGap)
-        Group {
-            SetupReadiness.entries.forEach { row ->
-                item {
-                    SetupActionRow(stringResource(row.title), stringResource(row.subtitle), row !in incomplete,
-                        action = stringResource(row.button), onAction = { act(row) })
-                }
+    Group {
+        rows.forEach { row ->
+            item {
+                SetupActionRow(stringResource(row.title), stringResource(row.subtitle), row !in incomplete,
+                    action = stringResource(row.button), onAction = { act(row) })
             }
         }
-        error?.let { Para(stringResource(it), quiet = true, top = Dimens.labelGap) }
     }
+    error?.let { Para(stringResource(it), quiet = true, top = Dimens.labelGap) }
 }
 
 @Composable

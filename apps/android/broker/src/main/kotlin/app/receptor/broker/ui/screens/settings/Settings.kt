@@ -11,6 +11,10 @@ import app.receptor.uikit.page.Trailing
 import app.receptor.uikit.sheet.Sheet
 import app.receptor.uikit.sheet.SheetTitle
 import app.receptor.uikit.theme.Dimens
+import app.receptor.broker.ui.screens.setup.ReadinessRows
+import app.receptor.broker.ui.screens.setup.SetupReadiness
+import app.receptor.broker.ui.screens.setup.listIncompleteReadiness
+import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.broker.ui.*
 import receptor.core.prefs.OwnerName
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +40,8 @@ fun SettingsScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val context = LocalContext.current
     val owner = remember(tick) { app.prefs.ownerName }
     val version = remember { BuildInfo.findInstalled(context, context.packageName)?.version ?: "?" }
+    val resumed = rememberResumeCount()
+    val incomplete = remember(tick, resumed) { listIncompleteReadiness(app) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var wakeAsk by remember(tick) { mutableStateOf(Unlock.shouldWakeAndAsk(app)) }
 
@@ -54,6 +60,8 @@ fun SettingsScreen(app: BrokerApp, nav: Nav, tick: Long) {
             }
             item { ListRow(stringResource(R.string.settings_version), subtitle = version, onClick = { nav.push(Route.Updates) }) }
         }
+        Gap(Dimens.stackGap)
+        ReadinessRows(app, listOf(SetupReadiness.LOCK_SCREEN, SetupReadiness.TILE), incomplete)
         ModuleSettings(app, nav, tick)
         SectionLabel(stringResource(R.string.settings_section_help))
         Group {

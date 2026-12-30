@@ -5,4 +5,5 @@ enum class SetupStep(val key: String) {
     LOCK_SCREEN("fullscreen"),
     BACKGROUND("battery"),
     TILE("tile"),
+    BACKGROUND_CARD("background_card"),
 }

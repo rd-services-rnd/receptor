@@ -171,7 +171,8 @@
     <string name="home_restart">Restart</string>
     <string name="home_notifications_off">Notifications are off, so requests can\'t reach you.</string>
     <string name="home_add_fingerprint">Add a fingerprint to approve sign-ins and sends.</string>
-    <string name="home_battery_limited">Android may stop Receptor in the background.</string>
+    <string name="home_keep_running">Keep Receptor running</string>
+    <string name="home_keep_running_line">Android may pause it, and then agents can\'t reach this phone.</string>
     <string name="home_ability_needs_access">Android access is off for %1$s</string>
     <string name="common_missed_requests_one">You missed a request</string>
     <string name="common_missed_requests_other">You missed %1$d requests</string>

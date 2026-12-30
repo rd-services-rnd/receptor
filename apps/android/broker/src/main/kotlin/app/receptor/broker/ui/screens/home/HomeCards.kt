@@ -6,6 +6,7 @@ import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
 import receptor.core.prefs.NoticeKind
+import receptor.core.prefs.SetupStep
 import app.receptor.broker.ui.*
 import android.content.Context
 import app.receptor.broker.abilities.Abilities
@@ -103,7 +104,16 @@ internal fun needsYou(
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {
         out += NeedsYou(context.getString(R.string.home_add_fingerprint), actions = listOf(BannerAction(context.getString(KitR.string.common_open_security)) { openSecurity(context) }))
     }
-    buildBatteryBanner(batteryFree(app), context::getString) { openBatteryDialog(context) }?.let { out += it }
+    if (!batteryFree(app) && !app.prefs.isStepSkipped(SetupStep.BACKGROUND_CARD)) {
+        out += buildBatteryCard(
+            context::getString,
+            allow = { openBatteryDialog(context) },
+            notNow = {
+                app.prefs.skipStep(SetupStep.BACKGROUND_CARD)
+                app.changed()
+            },
+        )
+    }
     conns.filter { it.id in signedOutIds }.forEach { conn ->
         out += buildSignedOutBanner(conn, nav, { getReconnectFacts(app) }, context::getStringWithArgs) { disconnect(conn) }
     }
@@ -192,6 +202,8 @@ internal fun buildSignedOutBanner(
     )
 }
 
-internal fun buildBatteryBanner(isUnrestricted: Boolean, getText: (Int) -> String, fix: () -> Unit): NeedsYou? =
-    if (isUnrestricted) null
-    else NeedsYou(getText(R.string.home_battery_limited), actions = listOf(BannerAction(getText(R.string.common_fix), fix)))
+internal fun buildBatteryCard(getText: (Int) -> String, allow: () -> Unit, notNow: () -> Unit) = NeedsYou(
+    getText(R.string.home_keep_running),
+    getText(R.string.home_keep_running_line),
+    actions = listOf(BannerAction(getText(R.string.abilities_allow), allow), BannerAction(getText(R.string.common_not_now), notNow)),
+)
