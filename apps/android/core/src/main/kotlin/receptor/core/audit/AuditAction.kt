@@ -10,6 +10,7 @@ enum class AuditAction(val key: String) {
     FILES_FETCH("files.fetch"),
     FILES_REQUEST("files.request"),
     PERMS_REQUEST("perms.request"),
+    FILES_SHARE_APPROVED("files.share_approved"),
     FILES_SHARE_ON("files.share_on"),
     FILES_SHARE_OFF("files.share_off"),
     PHOTOS_SHARE_ON("photos.share_on"),

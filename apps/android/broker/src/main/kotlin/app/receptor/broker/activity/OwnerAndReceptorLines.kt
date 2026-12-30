@@ -87,6 +87,7 @@ class OwnerAndReceptorLines(private val app: BrokerApp) {
             }
             AuditAction.FILES_REQUEST -> app.getString(R.string.feed_declined_file_request, e.detail)
             AuditAction.PERMS_REQUEST -> AgentAuditDetail.find(e.detail)?.let { app.getString(R.string.feed_declined_permission_request, it.subject, it.agentName) } ?: e.detail
+            AuditAction.FILES_SHARE_APPROVED -> SharedFileLines.toApprovedLine(e.detail, app::getStringWithArgs)
             AuditAction.FILES_SHARE_ON -> SharedFileLines.toItemLine(isOn = true, e.detail, app::getStringWithArgs)
             AuditAction.FILES_SHARE_OFF -> SharedFileLines.toItemLine(isOn = false, e.detail, app::getStringWithArgs)
             AuditAction.PHOTOS_SHARE_ON -> app.resources.getCountedString(R.string.feed_photos_added_one, R.string.feed_photos_added_other, e.detail.toIntOrNull() ?: 0, e.detail)

@@ -1499,8 +1499,14 @@
     <string name="feed_declined_file_request">Didn\'t share a folder or file with %1$s</string>
     <string name="feed_file_added">Added %1$s</string>
     <string name="feed_file_removed">Removed %1$s</string>
+    <string name="feed_file_approved">Approved sharing %1$s with %2$s</string>
     <string name="feed_file_shared">Shared %1$s with %2$s</string>
     <string name="feed_file_unshared">Stopped sharing %1$s with %2$s</string>
+    <string name="feed_folder_added">Added the %1$s folder</string>
+    <string name="feed_folder_removed">Removed the %1$s folder</string>
+    <string name="feed_folder_approved">Approved sharing the %1$s folder with %2$s</string>
+    <string name="feed_folder_shared">Shared the %1$s folder with %2$s</string>
+    <string name="feed_folder_unshared">Stopped sharing the %1$s folder with %2$s</string>
     <string name="feed_photos_added_one">Shared %1$s photo</string>
     <string name="feed_photos_added_other">Shared %1$s photos</string>
     <string name="feed_photos_removed_one">Stopped sharing %1$s photo</string>
