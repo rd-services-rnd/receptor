@@ -16,7 +16,7 @@ import { StorageKey } from "../storage/storage-key.ts";
 import { hasStoredAuth, matchesStoredAuth } from "../storage/stored-auth.ts";
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
-import { CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
+import { CONNECTION_AWAITED, CONNECTION_ENDED, buildOwnerFrame, buildRouteFrame, GATEWAY_ACCOUNT_PARAM, GATEWAY_POLL_PARAM, GATEWAY_PURPOSE_PARAM, GATEWAY_SOCKET_PATH, GatewayPurpose, parseGatewayReply, parseRequestId } from "../gateway/gateway-frame.ts";
 import { buildRoutedValue, isGatewayConfigured } from "../gateway/gateway-route.ts";
 import { NOT_LINKED } from "../gateway/retry-reply.ts";
 import { decideRequestAdmission, parsePurpose } from "./request-admission.ts";
@@ -29,8 +29,9 @@ import { REQUEST_ID_BYTES } from "../gateway/gateway-binary.ts";
 import { isJsonObject, ID_RE, parseBearer, randomHex, sha256Hex } from "../shared/logic.ts";
 import { parseDeviceName, buildPhoneSeen, parseStoredPhoneSeen, type PhoneStatus, RelayRefusalKind } from "./phone-status.ts";
 import type { ApnsSender } from "./apns.ts";
+import { saveAwaitedApp } from "./awaited-app.ts";
 import { PhoneWakeQueue, resolveApnsSender } from "./phone-wake.ts";
-import type { PushTokenRegistration } from "./push-token.ts";
+import { type ActivityTokenRegistration, type PushTokenRegistration } from "./push-token.ts";
 
 interface Auth {
   secretHash: string;
@@ -64,11 +65,11 @@ export class PhoneDO extends DurableObject<Env> {
       findOwner: () => this.findOwner(), getOwnerStub: (accountId) => this.getOwnerStub(accountId), sendToPhone: (line) => this.sockets.send(line), cutOverLimit: (requestId) => this.gateway.cutOverLimit(requestId), nowMs,
       recordUnsentCall: (...call) => this.log.recordUnsentCall(...call),
     });
+    this.answerCheck = new PhoneAnswerCheck((frame) => this.sockets.send(frame, this.sockets.listOpen()));
     this.wakeQueue = new PhoneWakeQueue(ctx, {
       storage: ctx.storage, apns: resolveApnsSender(env, nowMs, apnsSender), gateway: this.gateway, nowMs,
       hasPhoneSockets: () => this.sockets.hasOpen(), findPhoneId: () => this.findPhoneId(),
     });
-    this.answerCheck = new PhoneAnswerCheck((frame) => this.sockets.send(frame, this.sockets.listOpen()));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -89,17 +90,16 @@ export class PhoneDO extends DurableObject<Env> {
     return true;
   }
 
-  async savePushToken(secret: string, token: PushTokenRegistration): Promise<boolean> {
-    if (!await this.isEnrolled(secret)) return false;
-    if (this.ctx.storage.kv.get(StorageKey.Retired)) return false;
-    this.ctx.storage.kv.put(StorageKey.PushToken, token);
-    await this.wakeQueue.allowNextSilentPush();
+  async savePushToken(secret: string, token: PushTokenRegistration | ActivityTokenRegistration): Promise<boolean> {
+    if (!await this.isEnrolled(secret) || this.ctx.storage.kv.get(StorageKey.Retired)) return false;
+    if ("activityToken" in token) this.ctx.storage.kv.put(StorageKey.ActivityToken, token);
+    else await this.wakeQueue.saveDeviceToken(token);
     return true;
   }
 
-  async clearPushToken(secret: string): Promise<boolean> {
+  async clearPushToken(secret: string, activity = false): Promise<boolean> {
     if (!await this.isEnrolled(secret)) return false;
-    await this.ctx.storage.delete([StorageKey.PushToken, StorageKey.PushWake]);
+    await this.ctx.storage.delete(activity ? [StorageKey.ActivityToken] : [StorageKey.PushToken, StorageKey.PushWake]);
     return true;
   }
 
@@ -180,7 +180,7 @@ export class PhoneDO extends DurableObject<Env> {
   private async endAccess(owner: string | null): Promise<void> {
     const ended = this.gateway.cancelAllForReleasedPhone();
     if (owner !== null) this.ctx.waitUntil(this.billing.billReleasedOwner(owner, ended));
-    await this.ctx.storage.delete([StorageKey.Owner, StorageKey.Picker, StorageKey.ConnectionRecords, StorageKey.RelayRefusals]);
+    await this.ctx.storage.delete([StorageKey.Owner, StorageKey.Picker, StorageKey.ConnectionRecords, StorageKey.RelayRefusals, StorageKey.ActivityToken, StorageKey.AwaitedApp]);
   }
 
   async restoreOwnerReleasedTo(accountId: string, replacementId: string): Promise<void> {
@@ -329,6 +329,7 @@ export class PhoneDO extends DurableObject<Env> {
     this.answerCheck.finishAsAnswered();
     const reply = parseGatewayReply(raw);
     if (reply.kind === CONNECTION_ENDED && this.sockets.listAll().includes(ws)) return this.check.dropEnded(reply.ref);
+    if (reply.kind === CONNECTION_AWAITED) return saveAwaitedApp(this.ctx.storage, reply.app, this.nowMs());
     if (reply.kind !== "reply") return;
     if (await this.check.accept(ws, reply.frame)) return;
     if (await this.revokes.accept(ws, reply.frame)) {
@@ -340,9 +341,9 @@ export class PhoneDO extends DurableObject<Env> {
     return this.billing.bill(forwarded.flushes);
   }
 
-  async tellSignInCollected(): Promise<void> {
+  async tellAppReady(ref?: string): Promise<void> {
     await this.askForConnections();
-    await this.wakeQueue.wakeSilently(randomHex(REQUEST_ID_BYTES));
+    if (ref !== undefined) await this.wakeQueue.tellAppReady(ref);
   }
 
   async askForConnections(): Promise<void> {

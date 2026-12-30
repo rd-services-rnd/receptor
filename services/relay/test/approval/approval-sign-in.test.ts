@@ -106,9 +106,7 @@ test("a phone that refuses can be asked again without losing the first approval"
   assert.doesNotMatch(page, /Connect an agent/);
   state.pairingClosed = false;
   const again = (await press(refused, "ask")).headers.get("location")!;
-  const done = await check(again);
-  assert.equal(done.kind, "approved");
-  assert.equal((await exchange(readCode(done.callback))).status, 200);
+  assert.equal((await exchange(readCode(await moveOn(again)))).status, 200);
 });
 
 test("a phone the relay can't use is shown but can't be chosen", async () => {
@@ -223,10 +221,10 @@ test("a phone that drops offline while the owner answers keeps its request", asy
 });
 
 test("an oversized approval answer from a phone doesn't approve it, and its code is never redeemed", async () => {
-  const { state, frames, begin, check } = await setWorld();
+  const { state, frames, begin, get, moveOn } = await setWorld();
   state.isJson = true;
   const step = await begin(ids.slice(0, 1));
   state.padding = " ".repeat(PHONE_ANSWER_MAX_BYTES);
-  assert.notEqual((await check(step)).kind, "approved");
+  assert.match(await (await get(await moveOn(step))).text(), /Couldn't connect/);
   assert.ok(frames.every(({ frame }) => frame.path !== "/token"));
 });

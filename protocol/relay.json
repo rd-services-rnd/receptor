@@ -15,6 +15,7 @@
       "owner": { "from": "relay", "fields": ["linked"], "optionalFields": ["account"] },
       "connection_ready": { "from": "relay", "fields": ["ref"] },
       "connection_ended": { "from": "phone", "fields": ["ref"] },
+      "connection_awaited": { "from": "phone", "fields": ["ref", "name", "needsCard"] },
       "head": { "from": "phone", "fields": ["id", "status", "headers"] },
       "chunk": { "from": "phone", "fields": ["id", "data"] },
       "end": { "from": "phone", "fields": ["id"], "optionalFields": ["failed"], "optionalFieldValues": { "failed": true } }
@@ -87,11 +88,14 @@
   "pushWake": {
     "phoneCalls": [
       { "method": "PUT", "path": "/v1/phone/push-token" },
-      { "method": "DELETE", "path": "/v1/phone/push-token" }
+      { "method": "DELETE", "path": "/v1/phone/push-token" },
+      { "method": "PUT", "path": "/v1/phone/activity-token" },
+      { "method": "DELETE", "path": "/v1/phone/activity-token" }
     ],
     "platformHeader": "receptor-platform",
     "platforms": ["android", "ios"],
     "tokenFields": ["platform", "apnsToken", "apnsEnv", "bundleId"],
+    "activityTokenFields": ["platform", "activityToken", "apnsEnv", "bundleId"],
     "apnsEnvironments": ["production", "sandbox"],
     "payloadFields": {
       "aps": "aps",
@@ -100,8 +104,9 @@
       "wakeKind": "wakeKind",
       "sentAtMs": "sentAtMs"
     },
-    "wakeKinds": ["background", "alert"],
+    "wakeKinds": ["background", "alert", "liveactivity"],
     "wakeTimeoutMs": 20000,
+    "activityGraceMs": 8000,
     "silentGraceMs": 6000,
     "wakeDebounceMs": 5000
   }

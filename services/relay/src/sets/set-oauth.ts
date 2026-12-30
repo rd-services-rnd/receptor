@@ -81,13 +81,13 @@ export async function exchangeSetGrant(env: Env, secret: string, origin: string,
   const generation = await sha256Hex(input.grant.key);
   const result = await set.rotate(hash, next, sealed ? { sealed, accessHash: await sha256Hex(access) } : null, generation);
   if (!result) return invalid();
-  if (field === "code") await tellPhonesSignInCollected(env, roster.members.map(({ phoneId }) => phoneId));
+  if (field === "code") await tellPhonesAppReady(env, roster.members);
   const reply = result === true ? pair : replayKey && await openSeal(replayKey, context, result.sealed);
   if (!reply || typeof reply.access_token !== "string" || typeof reply.refresh_token !== "string") return invalid();
   const elapsedSeconds = result === true ? 0 : Math.ceil(result.ageMs / 1000);
   return buildJsonReply({ ...reply, token_type: "Bearer", expires_in: ACCESS_SECONDS - elapsedSeconds }, 200, NO_STORE);
 }
 
-async function tellPhonesSignInCollected(env: Env, phones: string[]): Promise<void> {
-  await Promise.all(phones.map((id) => env.PHONE.get(env.PHONE.idFromName(id)).tellSignInCollected()));
+async function tellPhonesAppReady(env: Env, members: { phoneId: string; connectionRef?: string }[]): Promise<void> {
+  await Promise.all(members.map(({ phoneId, connectionRef }) => env.PHONE.get(env.PHONE.idFromName(phoneId)).tellAppReady(connectionRef)));
 }

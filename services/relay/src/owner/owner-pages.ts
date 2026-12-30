@@ -57,6 +57,8 @@ export function buildClerkScriptTag(signIn: OwnerSignIn, nonce: string): string 
   return `<script nonce="${nonce}" async crossorigin="anonymous" data-clerk-publishable-key="${escapeHtml(signIn.publishableKey)}" src="${escapeHtml(toClerkOrigin(signIn))}/npm/@clerk/clerk-js@${CLERK_JS_VERSION}/dist/clerk.browser.js"></script>`;
 }
 
+const SIGN_IN_TITLE = "Sign in or sign up";
+
 export function buildSignInPage(signIn: OwnerSignIn, next: string, nonce: string): Response {
   const script = `window.addEventListener("load", async () => {
   const clerk = window.Clerk;
@@ -65,6 +67,7 @@ export function buildSignInPage(signIn: OwnerSignIn, next: string, nonce: string
   const loadFailure = document.getElementById("sign-in-load-failure");
   const statusText = document.getElementById("sign-in-status-text");
   const mount = document.getElementById("sign-in");
+  const returnUrl = location.pathname + location.search;
   let isContinuing = false;
   const go = async () => {
     if (isContinuing) return;
@@ -93,13 +96,13 @@ export function buildSignInPage(signIn: OwnerSignIn, next: string, nonce: string
     mount.hidden = true;
     try {
       if (!clerk) throw new Error("Sign-in unavailable");
-      await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+      await clerk.load({ signInUrl: returnUrl, ui: { ClerkUI: window.__internal_ClerkUICtor } });
       if (document.cookie.includes(${toScriptString(SIGNED_OUT_COOKIE)})) {
         if (clerk.user) await clerk.signOut({ redirectUrl: location.href });
         document.cookie = "${SIGNED_OUT_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax";
       }
       if (clerk.user) return go();
-      clerk.mountSignIn(mount, { forceRedirectUrl: location.href, signUpForceRedirectUrl: location.href, appearance: ${toScriptString(CLERK_APPEARANCE)} });
+      clerk.mountSignIn(mount, { forceRedirectUrl: returnUrl, signUpForceRedirectUrl: returnUrl, appearance: ${toScriptString(CLERK_APPEARANCE)} });
       clerk.addListener(({ user }) => { if (user) go(); });
       status.hidden = true;
       mount.hidden = false;
@@ -113,7 +116,7 @@ export function buildSignInPage(signIn: OwnerSignIn, next: string, nonce: string
   document.getElementById("sign-in-load-retry").addEventListener("click", () => location.reload());
   await loadSignIn();
 });`;
-  const body = `<h1>Sign in</h1>
+  const body = `<h1>${SIGN_IN_TITLE}</h1>
 <div id="sign-in-status" class="status-row" role="status"><span class="spinner" aria-hidden="true"></span><span id="sign-in-status-text">Loading sign-in…</span></div>
 <div id="sign-in-load-failure" role="alert" hidden><p class="lead">Couldn't load sign-in.</p><div class="actions"><button id="sign-in-load-retry" class="btn primary" type="button">Try again</button></div></div>
 <div id="sign-in-failure" role="alert" hidden><p class="lead">Couldn't continue.</p><div class="actions"><button id="sign-in-retry" class="btn primary" type="button">Try again</button></div></div>
@@ -122,7 +125,7 @@ export function buildSignInPage(signIn: OwnerSignIn, next: string, nonce: string
 <script nonce="${nonce}">${script}</script>
 ${buildClerkUiScriptTag(signIn, nonce)}
 ${buildClerkScriptTag(signIn, nonce)}`;
-  return buildAuthPage(200, "Sign in", body, { ...AUTH_FRAME, policy: buildClerkPagePolicy(signIn, nonce) });
+  return buildAuthPage(200, SIGN_IN_TITLE, body, { ...AUTH_FRAME, policy: buildClerkPagePolicy(signIn, nonce) });
 }
 
 export function buildClerkPagePolicy(signIn: OwnerSignIn, nonce: string): string {

@@ -39,6 +39,8 @@ export interface ProtocolRelay {
     platformHeader: string;
     platforms: string[];
     tokenFields: string[];
+    activityTokenFields: string[];
+    activityGraceMs: number;
     apnsEnvironments: string[];
     payloadFields: Record<string, string>;
     wakeKinds: string[];

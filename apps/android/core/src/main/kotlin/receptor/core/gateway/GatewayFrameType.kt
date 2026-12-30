@@ -12,6 +12,7 @@ enum class GatewayFrameType(val wireName: String) {
     OWNER("owner"),
     CONNECTION_READY("connection_ready"),
     CONNECTION_ENDED("connection_ended"),
+    CONNECTION_AWAITED("connection_awaited"),
     ;
 
     companion object {

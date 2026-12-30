@@ -2,6 +2,7 @@ import { CONNECTION_REF } from "../owner/connection-ref.ts";
 import { APPROVAL_HEADER, REFUSAL_HEADER } from "../approval/approval-reason.ts";
 import { BinaryKind, buildBinaryFrame, parseBinaryFrame, REQUEST_ID_HEX_CHARS } from "./gateway-binary.ts";
 import { GatewayPurpose } from "./gateway-purpose.ts";
+import { parseClientName } from "../shared/client-name.ts";
 import { isJsonObject } from "../shared/logic.ts";
 export const GATEWAY_FRAME_MAX_BYTES = 8 * 1024 * 1024;
 export const GATEWAY_SOCKET_PATH = "/gateway";
@@ -46,7 +47,15 @@ export type GatewayReplyFrame =
 export type GatewayFrame = string | Uint8Array;
 
 export const CONNECTION_ENDED = "connection_ended";
-export type GatewayReplyInput = { kind: typeof CONNECTION_ENDED; ref: string } | { kind: "not-gateway" } | { kind: "too-large" } | { kind: "reply"; frame: GatewayReplyFrame };
+export const CONNECTION_AWAITED = "connection_awaited";
+
+export interface AwaitedApp {
+  ref: string;
+  name: string;
+  isCardNeeded: boolean;
+}
+
+export type GatewayReplyInput = { kind: typeof CONNECTION_ENDED; ref: string } | { kind: typeof CONNECTION_AWAITED; app: AwaitedApp } | { kind: "not-gateway" } | { kind: "too-large" } | { kind: "reply"; frame: GatewayReplyFrame };
 
 export type GatewayRequestInput = { kind: "request"; frame: string | ArrayBuffer; approval?: boolean } | { kind: "credit"; bytes: number } | { kind: "too-large" } | { kind: "wrong" };
 
@@ -132,6 +141,7 @@ export function parseGatewayReply(raw: unknown): GatewayReplyInput {
   if (frame.t === CONNECTION_ENDED && typeof frame.ref === "string" && CONNECTION_REF.test(frame.ref)) {
     return { kind: CONNECTION_ENDED, ref: frame.ref };
   }
+  if (frame.t === CONNECTION_AWAITED) return parseAwaitedApp(frame);
   const id = parseRequestId(frame.id);
   if (id === null) return { kind: "not-gateway" };
   if (frame.t === "head" && isStatus(frame.status) && isJsonObject(frame.headers)) {
@@ -186,6 +196,12 @@ function pickReplyHeaders(headers: Record<string, unknown>): Record<string, stri
     if (FORWARDED_REPLY_HEADERS.includes(lower) && typeof value === "string") out[lower] = value;
   }
   return out;
+}
+
+function parseAwaitedApp({ ref, name, needsCard }: Record<string, unknown>): GatewayReplyInput {
+  const appName = typeof name === "string" ? parseClientName(name) : null;
+  if (typeof ref !== "string" || !CONNECTION_REF.test(ref) || appName === null || typeof needsCard !== "boolean") return { kind: "not-gateway" };
+  return { kind: CONNECTION_AWAITED, app: { ref, name: appName, isCardNeeded: needsCard } };
 }
 
 function parseEndFailure(value: unknown): boolean | null {

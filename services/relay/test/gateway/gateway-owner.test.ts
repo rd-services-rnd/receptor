@@ -77,7 +77,7 @@ test("the sign-in page loads Clerk's UI bundle with its nonce and hands it to Cl
   const nonce = /'nonce-([0-9a-f]{32})'/.exec(res.headers.get("content-security-policy")!)![1];
   const html = await res.text();
   assert.match(html, new RegExp(`<script nonce="${nonce}" async crossorigin="anonymous" src="${ISSUER}/npm/@clerk/ui@1\\.43\\.0/dist/ui\\.browser\\.js"></script>`));
-  assert.ok(html.includes("await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });"));
+  assert.ok(html.includes("await clerk.load({ signInUrl: returnUrl, ui: { ClerkUI: window.__internal_ClerkUICtor } });"));
 });
 
 test("the sign-in page loads Clerk from the configured instance and returns only to a gateway page", async () => {

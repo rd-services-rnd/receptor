@@ -16,6 +16,7 @@ export interface WakePushRecord {
 }
 
 export interface CallWakePushes {
+  liveactivity?: WakePushRecord;
   background: WakePushRecord | null;
   alert: WakePushRecord | null;
 }
@@ -28,7 +29,8 @@ export function buildWakePushRecord(outcome: WakePushOutcome, atMs: number): Wak
 
 export function parseCallWakePushes(value: unknown): CallWakePushes {
   const stored = isJsonObject(value) ? value : {};
-  return { background: parseWakePushRecord(stored.background), alert: parseWakePushRecord(stored.alert) };
+  const liveactivity = parseWakePushRecord(stored.liveactivity);
+  return { ...(liveactivity && { liveactivity }), background: parseWakePushRecord(stored.background), alert: parseWakePushRecord(stored.alert) };
 }
 
 function parseWakePushRecord(value: unknown): WakePushRecord | null {

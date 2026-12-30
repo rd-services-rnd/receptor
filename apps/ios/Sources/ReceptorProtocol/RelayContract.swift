@@ -17,6 +17,7 @@ public enum GatewayFrameType: String, CaseIterable, Codable, Sendable, Equatable
     case chunk = "chunk"
     case end = "end"
     case connectionEnded = "connection_ended"
+    case connectionAwaited = "connection_awaited"
 
     public var wireName: String {
         rawValue
@@ -26,7 +27,7 @@ public enum GatewayFrameType: String, CaseIterable, Codable, Sendable, Equatable
         switch self {
         case .request, .cancel, .credit, .limit, .route, .owner, .connectionReady:
             .relay
-        case .head, .chunk, .end, .connectionEnded:
+        case .head, .chunk, .end, .connectionEnded, .connectionAwaited:
             .phone
         }
     }
