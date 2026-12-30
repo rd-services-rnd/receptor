@@ -147,6 +147,8 @@ class ShellControl(private val app: BrokerApp) {
 
     fun findPublicAddress(): PublicAddress? = PublicAddress.find(getAddressSources())
 
+    fun isAddressOutOfReach(): Boolean = PublicAddress.isOutOfReach(getAddressSources())
+
     fun publicAddress(): String? = findPublicAddress()?.url
 
     fun findFileLinkAddress(): FileLinkAddress? {

@@ -62,6 +62,7 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         return
     }
     var isReconnect by rememberSaveable(client, step.isReconnect) { mutableStateOf(step.isReconnect) }
+    if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav)
     if (address == null) {
         if (!LocalIsPreviewBeneath.current) {
             LaunchedEffect(Unit) { nav.replace(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = false, isReconnect))) }
@@ -73,6 +74,13 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     OrAddPhone(app, client, tick, onUp = { nav.pop() }, onReconnect = { isReconnect = true }, resume = { Connected(app, nav, it, client, tick) }) { alreadyAdded ->
         AddAgent(app, nav, step, tick, address.url, isReconnect = false, isOnComputer, { isOnComputer = it }, alreadyAdded)
     }
+}
+
+@Composable
+private fun OutOfReach(nav: Nav) = DecisionPage(stringResource(R.string.connect_out_of_reach), onUp = { nav.pop() }, actions = {
+    QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+}) {
+    Para(stringResource(R.string.connect_out_of_reach_line))
 }
 
 @Composable
