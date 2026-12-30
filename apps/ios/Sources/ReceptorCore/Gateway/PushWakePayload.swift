@@ -3,10 +3,12 @@ import Foundation
 public struct PushWakeSignal: Equatable, Hashable, Sendable {
     public let wakeId: String
     public let kind: PushWakeOpenWireNames.ProvisionalWakeKind
+    public let deadlineMs: Int64?
 
-    public init(wakeId: String, kind: PushWakeOpenWireNames.ProvisionalWakeKind) {
+    public init(wakeId: String, kind: PushWakeOpenWireNames.ProvisionalWakeKind, deadlineMs: Int64? = nil) {
         self.wakeId = wakeId
         self.kind = kind
+        self.deadlineMs = deadlineMs
     }
 
     public var requestId: ConnectionEvent.RequestId? {

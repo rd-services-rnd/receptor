@@ -11,7 +11,7 @@ public struct LinkFailure: Equatable, Sendable {
 
     public static func find(after previous: LinkFailure?, state: HostedLinkState, nowMs: Int64) -> LinkFailure? {
         switch state {
-        case .failed(let message): LinkFailure(message: message, sinceMs: previous?.sinceMs ?? nowMs)
+        case .failed(let message, _): LinkFailure(message: message, sinceMs: previous?.sinceMs ?? nowMs)
         case .off, .connecting: previous
         case .asleep, .givenUp: nil
         }

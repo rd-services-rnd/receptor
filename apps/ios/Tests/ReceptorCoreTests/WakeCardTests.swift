@@ -24,7 +24,7 @@ struct WakeCardTests {
 
     @Test func aStartIsReadOnlyWithAUsableIdAndTimes() throws {
         let start = try buildStart()
-        #expect(start.signal == PushWakeSignal(wakeId: "a1", kind: .activity))
+        #expect(start.signal == PushWakeSignal(wakeId: "a1", kind: .activity, deadlineMs: Self.sentAtMs + 20_000))
         #expect(!start.isLate(atMs: Self.sentAtMs + 20_000))
         #expect(start.isLate(atMs: Self.sentAtMs + 20_001))
         #expect(WakeStart.parse(wakeId: "a b", sentAtMs: 1, deadlineMs: 2) == nil)

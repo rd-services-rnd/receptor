@@ -67,7 +67,7 @@ extension HostedLink {
                 }
                 isAttemptingConnectOrEnrol = false
                 recordFailure("Hosted enrolment sign-in refused")
-                setState(.failed(message: HostedEnrolmentReply.signInAgainText))
+                setState(.failed(message: HostedEnrolmentReply.signInAgainText, isSignInRefused: true))
                 loopTask = nil
                 return
             } catch {

@@ -59,7 +59,7 @@ struct WakeCardsTests {
 
     private func listReceipts(_ wakeId: String) async -> [PushReceipt] {
         await ConnectionLog.shared.journal.snapshot().compactMap { line in
-            guard case .wakeChanged(.pushReceived, _, let push?) = line.event, push.wakeId?.value == wakeId else { return nil }
+            guard case .wakeChanged(.pushReceived, _, _, let push?) = line.event, push.wakeId?.value == wakeId else { return nil }
             return push
         }
     }

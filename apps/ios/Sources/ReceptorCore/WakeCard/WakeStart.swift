@@ -9,7 +9,8 @@ public struct WakeStart: Equatable, Hashable, Sendable {
         guard let wakeId = PushWakePayloadParser.parseWakeId(wakeId), sentAtMs > 0, deadlineMs > sentAtMs else {
             return nil
         }
-        return WakeStart(signal: PushWakeSignal(wakeId: wakeId, kind: .activity), sentAtMs: sentAtMs, deadlineMs: deadlineMs)
+        let signal = PushWakeSignal(wakeId: wakeId, kind: .activity, deadlineMs: deadlineMs)
+        return WakeStart(signal: signal, sentAtMs: sentAtMs, deadlineMs: deadlineMs)
     }
 
     public func isLate(atMs nowMs: Int64) -> Bool {

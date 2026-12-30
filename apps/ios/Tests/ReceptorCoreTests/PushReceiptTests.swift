@@ -64,6 +64,15 @@ struct PushReceiptTests {
         #expect(PushReceipt.wasAppRunning(launchedAgoMs: 10_001))
     }
 
+    @Test func theNumberOfTriesIsStoredAndHistoryWithoutItStillOpens() throws {
+        let line = #"{"afterMs":5200,"atMs":10,"event":"wake_changed","tries":4,"wake":"connected"}"#
+        let event = ConnectionEvent(atMs: 10, event: .wakeChanged(wake: .connected, afterMs: 5_200, tries: 4))
+        #expect(try decode(line) == event)
+        #expect(try DiagnosticsText.line(event) == line)
+        let build14 = #"{"event":"wake_changed","atMs":10,"wake":"connected","afterMs":5200}"#
+        #expect(try decode(build14) == ConnectionEvent(atMs: 10, event: .wakeChanged(wake: .connected, afterMs: 5_200)))
+    }
+
     @Test func aFactThatCouldNotBeReadIsLeftOut() throws {
         let line = #"{"event":"wake_changed","atMs":10,"wake":"push_received","afterMs":0,"pushKind":"alert","isLowPowerOn":false,"backgroundRefresh":"off"}"#
         let push = PushReceipt(pushKind: .alert, pushDelayMs: nil, isCharging: nil, batteryPercent: nil, isLowPowerOn: false, backgroundRefresh: .off)
