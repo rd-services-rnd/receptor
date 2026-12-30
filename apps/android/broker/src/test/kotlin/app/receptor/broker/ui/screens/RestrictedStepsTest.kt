@@ -1,34 +1,13 @@
 package app.receptor.broker.ui.screens
 
-import app.receptor.broker.abilities.Abilities
-import app.receptor.broker.abilities.GrantFacts
-import app.receptor.broker.GrantFactsFixtures
 import app.receptor.broker.StringsXml
-import receptor.core.abilities.AbilityId
 import receptor.core.abilities.GrantKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class SetupShareStateTest {
-    private fun statusTextOf(id: AbilityId, facts: GrantFacts): String =
-        StringsXml.getText(toSharedStatusText(Abilities.toStatus(facts, true, Abilities.get(id, GrantFactsFixtures.withCode))))
-
-    @Test
-    fun `a shared ability says whether Android allows it`() {
-        val nothing = GrantFactsFixtures.nothingGranted
-        val notificationsOn = GrantFactsFixtures.facts(specialAccessOn = setOf(Abilities.Special.NOTIFICATION_ACCESS))
-        val noReport = GrantFactsFixtures.facts(shell = GrantFacts.ShellFacts.NoReportYet)
-        val withoutAllFiles = GrantFactsFixtures.facts(shell = GrantFacts.ShellFacts.Reported(hasMedia = true, hasAudio = true, hasAllFiles = false))
-        assertEquals("Allowed", statusTextOf(AbilityId.NOTIFICATIONS, notificationsOn))
-        assertEquals("Not allowed", statusTextOf(AbilityId.NOTIFICATIONS, nothing))
-        assertEquals("Not allowed", statusTextOf(AbilityId.HEALTH, nothing))
-        assertEquals("Checking access", statusTextOf(AbilityId.FILES, noReport))
-        assertEquals("Allowed", statusTextOf(AbilityId.FILES, withoutAllFiles))
-        assertEquals("Not on this phone", statusTextOf(AbilityId.HEALTH, GrantFactsFixtures.facts(health = GrantFactsFixtures.healthMissing)))
-    }
-
+class RestrictedStepsTest {
     @Test
     fun `accessibility opens only the active provider and notification access always opens the broker`() {
         val broker = AccessApp("base", "Receptor")
@@ -56,7 +35,7 @@ class SetupShareStateTest {
                     appInfoPackage = null,
                 ),
                 RestrictedStepSpec(
-                    "In App info, tap ⋮, then Allow restricted settings.",
+                    "If you trust Receptor, open App info, tap ⋮ and choose Allow restricted settings.",
                     "App info",
                     isDone = false,
                     appInfoPackage = "base",
@@ -76,5 +55,13 @@ class SetupShareStateTest {
         assertEquals("Go back to Accessibility and turn Receptor Screen on.", granted.last().text)
         assertTrue(granted[2].isDone)
         assertNull(granted[2].action)
+    }
+
+    @Test
+    fun `the guide shows one step at a time and starts at App info once the switch was tried`() {
+        assertEquals(RestrictedPlace.WARNING, RestrictedPlace.start(wasTried = false))
+        assertEquals(RestrictedPlace.APP_INFO, RestrictedPlace.start(wasTried = true))
+        assertEquals(RestrictedPlace.entries, generateSequence(RestrictedPlace.WARNING) { it.next() }.toList())
+        assertEquals(RestrictedPlace.entries.reversed(), generateSequence(RestrictedPlace.TURN_ON) { it.previous() }.toList())
     }
 }

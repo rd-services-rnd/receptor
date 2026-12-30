@@ -104,6 +104,7 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var clock by remember { mutableIntStateOf(0) }
     RepeatWhileResumed(SILENT_CARD_RECHECK_MS) { clock++ }
     val conns = remember(tick, resumed, clock) { app.auth.connections() }
+    ForgetAnsweredQuestion(app, conns)
     val modes = remember(tick, resumed) { listModeTitles(app) }
     val pausedIds = remember(tick, resumed, conns) { listPausedAgentIds(app, conns) }
     val signedOutIds = remember(tick, resumed, clock, conns) { listSignedOutAgentIds(app, conns) }

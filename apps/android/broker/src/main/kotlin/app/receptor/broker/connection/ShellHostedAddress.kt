@@ -178,6 +178,7 @@ internal class ShellHostedAddress(
         val confirming = app.prefs.gatewaySignIn as? GatewaySignIn.Confirming ?: return
         app.audit.record(AuditActor.OWNER, AuditAction.GATEWAY_SIGN_IN, confirming.account.value, GatewaySignIn.DECLINED_OUTCOME)
         app.prefs.gatewaySignIn = GatewaySignIn.None
+        gatewaySignInNotice = R.string.connect_gateway_declined
         app.changed()
     }
 

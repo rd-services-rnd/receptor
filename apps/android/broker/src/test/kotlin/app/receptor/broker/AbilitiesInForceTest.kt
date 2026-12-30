@@ -3,7 +3,6 @@ package app.receptor.broker
 import app.receptor.broker.GrantFactsFixtures.facts
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.AbilityGroup
-import app.receptor.broker.ui.screens.SetupAbility
 import app.receptor.broker.ui.screens.listSharedAbilities
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.AbilityStatus
@@ -117,9 +116,8 @@ class AbilitiesInForceTest {
 
     @Test
     fun `setup and sign-in list the screen ability only while it is in force`() {
-        val shown = SetupAbility.listShown(withScreen, showsMore = true).map { it.id }
-        assertEquals(screenOrder, shown)
-        assertEquals(baseOrder, SetupAbility.listShown(Features.BASE, showsMore = true).map { it.id })
+        assertEquals(screenOrder, Abilities.listOwnerOrder(withScreen).map { it.id })
+        assertEquals(baseOrder, Abilities.listOwnerOrder(Features.BASE).map { it.id })
         val shared = setOf(AbilityId.SCREEN, AbilityId.CONTACTS)
         assertEquals(listOf(AbilityId.CONTACTS), listSharedAbilities(Features.BASE, shared).map { it.id })
         assertEquals(listOf(AbilityId.SCREEN, AbilityId.CONTACTS), listSharedAbilities(withScreen, shared).map { it.id })

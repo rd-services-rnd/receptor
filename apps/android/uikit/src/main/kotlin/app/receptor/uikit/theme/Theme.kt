@@ -61,13 +61,14 @@ object Dimens {
     val pageColumn = 640.dp
     val pinnedButtonsMinHeight = 480.dp
     val sideRailMinWidth = 600.dp
-    val consentMark = 176.dp
     val pillInset = 16.dp
     val chip = 32.dp
     val icon = 24.dp
     val fieldLabel = 104.dp
     val photoMinWidth = 104.dp
     val itemPicture = 300.dp
+    val questionCard = 160.dp
+    val pageDot = 8.dp
     val divider = 1.dp
     val switchDivider = 32.dp
 }

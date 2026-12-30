@@ -49,7 +49,6 @@ import receptor.core.gateway.GatewayProgress
 import receptor.core.gateway.GatewaySignIn
 import receptor.core.wire.RuntimeHeartbeat
 import app.receptor.broker.ui.screens.SetupPage
-import app.receptor.broker.ui.screens.SetupPart
 import app.receptor.broker.ui.screens.abilities.ReportedByShellCode
 
 internal fun isGatewayAddressChosen(app: BrokerApp) = app.prefs.parseHostedKind() is HostedKind.Gateway
@@ -156,7 +155,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         Gap(Dimens.inset)
         if (chosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
         if (confirming != null) {
-            GatewayConfirm(app, confirming)
+            GatewayConfirm(app, nav, confirming)
         } else if (isReady) {
             val action = ConnectFlow.toAddressAction(step, nav.hasClientStep(), isReady)
             val linkCode = layout.linkCode
@@ -189,7 +188,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         }
     }
     if (first && nav.isInSetup()) {
-        SetupPage(title, SetupPart.FIRST_AGENT, onUp = { nav.pop() },
+        SetupPage(title, onUp = { nav.pop() },
             buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
     } else Page(title, nav, content = content)
 }

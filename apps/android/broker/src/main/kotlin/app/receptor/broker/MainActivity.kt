@@ -12,6 +12,8 @@ import app.receptor.broker.ui.AskStepDown
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.BrokerTheme
 import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.setup.finishSetup
+import receptor.core.setup.SetupLaunch
 import app.receptor.broker.ui.screens.module.findModulesToCheckRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -32,7 +34,14 @@ class MainActivity : androidx.activity.ComponentActivity() {
         BrokerService.start(this)
         val app = BrokerApp.of(this)
         val restored = nav.restoreState(savedInstanceState)
-        if (!restored && !app.prefs.setupDone) nav.reset(Route.Setup)
+        when (SetupLaunch.decide(restored, app.prefs.setupDone, hasAgent = app.auth.connections().isNotEmpty())) {
+            SetupLaunch.OPEN_SETUP -> nav.reset(Route.Setup)
+            SetupLaunch.FINISH_SETUP -> {
+                finishSetup(app)
+                nav.reset(Route.Home)
+            }
+            SetupLaunch.KEEP_PAGE -> Unit
+        }
         handle(intent, isRecreated = savedInstanceState != null)
         setContent {
             BrokerTheme {
@@ -73,7 +82,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 val destination = app.prefs.signInReturn
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
-                nav.returnFromSignIn(destination)
+                nav.returnFromSignIn(destination, isRefused = app.prefs.gatewaySignIn !is GatewaySignIn.Confirming)
             }
             is BrokerLaunchAction.StepDown -> {
                 nav.pushOrReturnTo(Route.Connection(action.connectionId))

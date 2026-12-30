@@ -187,7 +187,14 @@ class Nav private constructor(
         else replace(picker)
     }
 
-    fun returnFromSignIn(destination: ConnectStep?) {
+    internal fun returnToSetupSignIn() {
+        val under = stack.dropLast(1).lastOrNull()
+        val step = (current as? Route.Connect)?.step
+        if (under == Route.Setup && step is ConnectStep.SetUpAddress) pop()
+    }
+
+    fun returnFromSignIn(destination: ConnectStep?, isRefused: Boolean = false) {
+        if (isRefused && current == Route.Setup) return
         if (destination == null || !destination.isSignInDestination) pushAddress()
         else pushOrReturnTo(Route.Connect(destination))
     }

@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 class SandboxStatusScreensTest {
     @Test fun everyAgentModeAndCustomScreenShowsSandboxSetupStatus() {
-        val required = listOf("ModeScreen.kt", "CustomScreen.kt", "ConnectionScreen.kt", "Connect.kt")
+        val required = listOf("ModeScreen.kt", "CustomScreen.kt", "ConnectionScreen.kt", "Connected.kt")
         val missing = required.filter { name ->
             val file = BrokerSourceTree.get(name)
             assertTrue(file.isFile, name)

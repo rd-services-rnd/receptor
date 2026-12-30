@@ -9,7 +9,6 @@ import app.receptor.uikit.page.Band
 import app.receptor.uikit.page.Banner
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
-import app.receptor.uikit.page.Card
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.EmptyState
 import app.receptor.uikit.control.FilledButton
@@ -34,7 +33,6 @@ import app.receptor.uikit.page.Step
 import app.receptor.uikit.page.Steps
 import app.receptor.uikit.page.Tone
 import app.receptor.broker.ui.screens.SetupPage
-import app.receptor.broker.ui.screens.SetupPart
 
 internal fun listStatePages(): List<GalleryPage> = listOf(
     GalleryPage("kit-banners") { BannerParts() },
@@ -102,7 +100,6 @@ private fun ScreenSetupParts() = Board {
 @Composable
 private fun TaskPageParts() = SetupPage(
     "Task page",
-    progress = SetupPart.THIS_PHONE,
     onUp = {},
     buttons = {
         FilledButton("Continue", {}, Modifier.fillMaxWidth())

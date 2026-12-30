@@ -133,6 +133,6 @@ private fun ApprovalActivity.Replace(r: Approvals.Request) = Column {
 
 @Composable
 private fun Mode() = Board {
-    Column { SignInMode(Features.BASE, SignInDraft.build(hasReplaceable = false).withAbility(AbilityId.CONTACTS, isOn = false),
+    Column { SignInMode(Features.BASE, "Example Agent", SignInDraft.build(hasReplaceable = false).withAbility(AbilityId.CONTACTS, isOn = false),
         setOf(AbilityId.NOTIFICATIONS, AbilityId.CONTACTS), { null }) {} }
 }

@@ -1,5 +1,8 @@
 package app.receptor.broker.ui.screens
 
+import app.receptor.broker.StringsXml
+import receptor.core.connect.FirstQuestion
+import app.receptor.broker.ui.screens.connect.AskedAccess
 import android.Manifest.permission
 import app.receptor.broker.R
 import receptor.core.abilities.AbilityId
@@ -65,5 +68,23 @@ class GrantDisclosureTest {
         assertEquals(listOf(R.string.disclosure_photos), linesFor(photos))
         assertEquals(listOf(R.string.disclosure_photos_audio), linesFor(photos.copy(permissions = photos.permissions + permission.READ_MEDIA_AUDIO)))
         assertEquals(listOf(R.string.disclosure_audio), linesFor(photos.copy(permissions = listOf(permission.READ_MEDIA_AUDIO))))
+    }
+
+    @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
+        assertEquals(
+            listOf("Receptor needs to read your step counts. It won't change them.", "We never sell health data or use it for ads."),
+            AskedAccess.STEPS.disclosure.map(StringsXml::getText),
+        )
+        assertEquals(
+            listOf("Receptor can see when you unlock your phone, which apps you open and how long you use them."),
+            AskedAccess.SCREEN_TIME.disclosure.map(StringsXml::getText),
+        )
+        assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
+        assertEquals("Next, you decide whether Claude can use this for your answer.", StringsXml.getText(R.string.setup_share_next).format("Claude"))
+    }
+
+    @Test fun `the steps page asks Health Connect for steps and nothing else`() {
+        assertEquals(GrantStep(GrantKind.HEALTH_CONNECT, listOf("android.permission.health.READ_STEPS")), AskedAccess.STEPS.toStep(FirstQuestion.RECENT_STEPS))
+        assertEquals(GrantStep(GrantKind.USAGE_ACCESS), AskedAccess.SCREEN_TIME.toStep(FirstQuestion.SCREEN_TIME))
     }
 }

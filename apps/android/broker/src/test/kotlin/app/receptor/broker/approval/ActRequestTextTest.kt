@@ -18,6 +18,7 @@ class ActRequestTextTest {
     fun `the sign-in request asks the owner to choose a mode for the agent and connects it by name`() {
         assertEquals("Choose a mode for Claude", shownFor(R.string.approval_choose_mode, "Claude"))
         assertEquals("Connect Claude", shownFor(R.string.approval_connect, "Claude"))
+        assertEquals("Connect Claude?", shownFor(R.string.approval_connect_title, "Claude"))
         assertEquals("More modes", StringsXml.getText(R.string.mode_more))
     }
 

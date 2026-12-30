@@ -34,22 +34,14 @@ import receptor.core.abilities.GrantKind
 import receptor.core.abilities.GrantWalk
 import app.receptor.broker.ui.screens.AskShellToReportWhileChecking
 import app.receptor.broker.ui.screens.SetupPage
-import app.receptor.broker.ui.screens.SetupPart
 import app.receptor.broker.ui.screens.RestrictedAccessGuide
 import app.receptor.broker.ui.screens.findAccessApp
 import app.receptor.broker.ui.screens.rememberGrantActions
 
 @Composable
 fun GrantWalkScreen(app: BrokerApp, nav: Nav, tick: Long) {
-    GrantWalkPages(app, tick, progress = null, onUp = { nav.pop() }, onEnd = { nav.pop() }) { isAllSet ->
+    GrantWalkPages(app, tick, onUp = { nav.pop() }, onEnd = { nav.pop() }) { isAllSet ->
         WalkDone(isAllSet, onUp = { nav.pop() }, onDone = { nav.pop() })
-    }
-}
-
-@Composable
-internal fun GrantWalkSetup(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onEnd: () -> Unit) {
-    GrantWalkPages(app, tick, SetupPart.THIS_PHONE, onUp, onEnd) {
-        LaunchedEffect(Unit) { onEnd() }
     }
 }
 
@@ -57,7 +49,6 @@ internal fun GrantWalkSetup(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onE
 private fun GrantWalkPages(
     app: BrokerApp,
     tick: Long,
-    progress: SetupPart?,
     onUp: (() -> Unit)?,
     onEnd: () -> Unit,
     done: @Composable (isAllSet: Boolean) -> Unit,
@@ -77,10 +68,9 @@ private fun GrantWalkPages(
     AskShellToReportWhileChecking(app, walk is GrantWalk.Checking, resumed)
     when (walk) {
         is GrantWalk.Done -> done(isAllSet)
-        is GrantWalk.Checking -> WalkChecking(progress, onUp, onCheck = actions::checkShell, onSkip = onEnd)
+        is GrantWalk.Checking -> WalkChecking(onUp, onCheck = actions::checkShell, onSkip = onEnd)
         is GrantWalk.AtStep -> WalkStep(
             walk,
-            progress,
             onUp,
             accessApp = walk.step.kind.takeIf { it.canBeRestricted }?.let(actions::findAccessApp)?.label,
             isBlocked = actions.isBlocked(walk.step),
@@ -98,7 +88,6 @@ private fun toKinds(names: List<String>): Set<GrantKind> = names.mapNotNull(Gran
 @Composable
 private fun WalkStep(
     walk: GrantWalk.AtStep,
-    progress: SetupPart?,
     onUp: (() -> Unit)?,
     accessApp: String?,
     isBlocked: Boolean,
@@ -109,7 +98,7 @@ private fun WalkStep(
     val text = GrantStepText.toText(walk.step, isBlocked)
     val line = if (walk.step.kind == GrantKind.ACCESSIBILITY) accessApp?.let { stringResource(text.line, it) }
         else text.buildLine(context::getStringWithArgs)
-    WalkPage(progress, onUp, buttons = {
+    WalkPage(onUp, buttons = {
         FilledButton(stringResource(text.button), onAllow, Modifier.fillMaxWidth())
         QuietButton(stringResource(R.string.grants_skip), onSkip, Modifier.fillMaxWidth())
     }) {
@@ -121,8 +110,8 @@ private fun WalkStep(
 }
 
 @Composable
-private fun WalkChecking(progress: SetupPart?, onUp: (() -> Unit)?, onCheck: () -> Unit, onSkip: () -> Unit) {
-    WalkPage(progress, onUp, buttons = {
+private fun WalkChecking(onUp: (() -> Unit)?, onCheck: () -> Unit, onSkip: () -> Unit) {
+    WalkPage(onUp, buttons = {
         FilledButton(stringResource(R.string.grants_check_again), onCheck, Modifier.fillMaxWidth())
         QuietButton(stringResource(R.string.grants_skip), onSkip, Modifier.fillMaxWidth())
     }) { WalkHeading(stringResource(R.string.grants_checking_title)) }
@@ -130,15 +119,15 @@ private fun WalkChecking(progress: SetupPart?, onUp: (() -> Unit)?, onCheck: () 
 
 @Composable
 private fun WalkDone(isAllSet: Boolean, onUp: () -> Unit, onDone: () -> Unit) {
-    WalkPage(progress = null, onUp, buttons = { FilledButton(stringResource(KitR.string.common_done), onDone, Modifier.fillMaxWidth()) }) {
+    WalkPage(onUp, buttons = { FilledButton(stringResource(KitR.string.common_done), onDone, Modifier.fillMaxWidth()) }) {
         WalkHeading(stringResource(if (isAllSet) R.string.grants_done_title else R.string.grants_left_title))
         if (!isAllSet) Para(stringResource(R.string.grants_left_line, stringResource(R.string.common_abilities)), top = Dimens.labelGap)
     }
 }
 
 @Composable
-private fun WalkPage(progress: SetupPart?, onUp: (() -> Unit)?, buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    SetupPage(stringResource(R.string.mode_finish), progress, onUp, buttons) {
+private fun WalkPage(onUp: (() -> Unit)?, buttons: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    SetupPage(stringResource(R.string.mode_finish), onUp, buttons = buttons) {
         Gap(Dimens.labelGap)
         content()
     }

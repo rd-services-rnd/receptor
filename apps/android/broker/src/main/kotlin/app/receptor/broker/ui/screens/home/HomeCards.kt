@@ -5,6 +5,7 @@ import app.receptor.uikit.fingerprint.findFingerprintProblem
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
+import receptor.core.connection.findLastUsedAt
 import receptor.core.prefs.NoticeKind
 import receptor.core.prefs.SetupStep
 import app.receptor.broker.ui.*
@@ -20,9 +21,8 @@ import app.receptor.broker.connection.ShellControl
 import receptor.core.auth.Connection
 import receptor.core.activity.Fix
 import receptor.core.activity.findAbilityFix
-import receptor.core.toAndList
+import app.receptor.broker.ui.screens.abilities.toRequestTitle
 import app.receptor.broker.ui.screens.agent.EndedAccess
-import app.receptor.broker.ui.screens.SetupFlow
 import app.receptor.broker.ui.screens.activity.FixActions
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
 import app.receptor.broker.ui.screens.connect.getReconnectFacts
@@ -33,7 +33,6 @@ import app.receptor.broker.ui.screens.module.findModuleUpdatesRoute
 import app.receptor.broker.ui.screens.module.listModuleUpdates
 import app.receptor.broker.ui.screens.setup.batteryFree
 import app.receptor.broker.ui.screens.setup.notificationsOn
-import app.receptor.broker.ui.screens.setup.setupStepsLeft
 
 internal data class NeedsYou(
     val title: String,
@@ -74,19 +73,19 @@ internal fun needsYou(
         )
     }
     app.permissionRequests.listOpen().mapTo(out) { request ->
-        val titles = request.abilities.mapNotNull { Abilities.find(it, app.features) }.map { context.getString(it.title) }
         NeedsYou(
-            context.getString(R.string.home_permission_request, name(request.connectionId), titles.toAndList()), request.words.quoted,
+            toRequestTitle(name(request.connectionId), request.abilities.mapNotNull { Abilities.find(it, app.features) }, context::getStringWithArgs), request.words.quoted,
             actions = listOf(BannerAction(context.getString(R.string.common_review)) { nav.push(Route.PermissionRequest(request.id)) }),
         )
+    }
+    val unfinished = findUnfinishedSetupCard(app, nav, context, conns, context::getStringWithArgs)
+    if (unfinished != null) out += unfinished
+    else if (!app.prefs.setupDone) {
+        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)
-    }
-    if (!app.prefs.setupDone) {
-        val left = setupStepsLeft(app)
-        out += NeedsYou(SetupFlow.toBannerTitle(left, { context.getString(R.string.home_setup_finish) }, { context.resources.getCountedString(R.string.home_setup_steps_left_one, R.string.home_setup_steps_left_other, it, it) }), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }))
     }
     out += listConnectionNeedsYou(app, nav, context, s)
     app.listModuleUpdates().takeIf { it.isNotEmpty() }?.let { updates ->
@@ -98,7 +97,7 @@ internal fun needsYou(
         )
     }
     out += listProblemCards(app, nav, context)
-    if (!notificationsOn(app)) {
+    if (!notificationsOn(app) && conns.any { it.findLastUsedAt() != null }) {
         out += NeedsYou(context.getString(R.string.home_notifications_off), actions = listOf(BannerAction(context.getString(R.string.common_fix)) { requestNotifications() }))
     }
     if (findFingerprintProblem(context) == FingerprintProblem.NoneEnrolled) {

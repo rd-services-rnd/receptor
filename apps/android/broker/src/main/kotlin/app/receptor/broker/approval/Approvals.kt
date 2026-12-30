@@ -128,7 +128,18 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
     )
 
     class Ended(val title: String, val who: String, val at: Long, val outcome: Outcome, val act: String = title) {
-        enum class Outcome { RAN_OUT, APPROVED, DECLINED }
+        enum class Outcome {
+            RAN_OUT, APPROVED, WRONG_NUMBER, DECLINED;
+
+            companion object {
+                fun of(reply: Reply, isTimedOut: Boolean): Outcome = when {
+                    isTimedOut -> RAN_OUT
+                    reply.approved -> APPROVED
+                    reply.pickedNumber != null -> WRONG_NUMBER
+                    else -> DECLINED
+                }
+            }
+        }
     }
 
     private val pool = ApprovalPool<Request, Reply, Ended>()
@@ -335,11 +346,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                     request.title,
                     request.who,
                     request.createdAt,
-                    when {
-                        finished.isTimedOut -> Ended.Outcome.RAN_OUT
-                        finished.reply.approved -> Ended.Outcome.APPROVED
-                        else -> Ended.Outcome.DECLINED
-                    },
+                    Ended.Outcome.of(finished.reply, finished.isTimedOut),
                     request.act,
                 )
             }

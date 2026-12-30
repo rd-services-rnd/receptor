@@ -1,7 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
 import receptor.core.auth.SignInPath
-import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.Banner
 import app.receptor.uikit.page.BannerAction
@@ -10,13 +9,11 @@ import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
-import app.receptor.uikit.page.QuoteBlock
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.StatusLine
 import app.receptor.uikit.page.Tone
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
-import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.approval.openRequest
 import app.receptor.broker.ui.*
 
@@ -34,17 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.approval.Approvals
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
 import kotlinx.coroutines.delay
-import receptor.core.abilities.AbilityId
 import receptor.core.auth.Connection
-import receptor.core.policy.ModeText
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectSignIns
@@ -52,15 +47,19 @@ import receptor.core.connect.ConnectStep
 import receptor.core.connect.SignInWait
 import receptor.core.connect.WaitState
 import receptor.core.gateway.GatewayProgress
-import app.receptor.broker.ui.screens.SetupPage
-import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
-import app.receptor.broker.ui.screens.toSharedAbilityNames
 
 internal fun toTryItLine(template: String, connection: Connection, chosen: ConnectClient): String =
     template.format(chosen.toAskedName(connection.clientName))
 
 internal fun toWaitingLine(template: String, generic: String, client: ConnectClient): String =
     if (client == ConnectClient.OTHER) generic else template.format(client.agentName)
+
+internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean): Int? = when {
+    client.appLink != null && hasLeft -> R.string.connect_still_waiting
+    client.appLink != null && !client.opensOnPhone -> R.string.connect_open_in_browser
+    asksToKeepOpen -> R.string.connect_keep_open
+    else -> null
+}
 
 internal class ReconnectFacts(val hasAddress: Boolean)
 
@@ -125,6 +124,7 @@ internal fun Waiting(
     tick: Long,
     listenState: ShellListenState,
     asksToKeepOpen: Boolean = client != ConnectClient.OTHER,
+    startsNow: Boolean = !client.opensOnPhone,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -134,6 +134,8 @@ internal fun Waiting(
     val pendingSignIn = remember(tick, resumed) {
         SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
     }
+    var hasLeft by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (context.activity()?.isChangingConfigurations != true) hasLeft = true }
     var openedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
     val pendingId = pendingSignIn?.id
     if (!isPreviewBeneath && pendingId != null) {
@@ -186,71 +188,35 @@ internal fun Waiting(
                 StatusLine(stringResource(R.string.connect_unfinished, unfinished.name), Tone.Ask, Modifier.padding(start = Dimens.unit))
                 Gap(Dimens.itemGap)
             }
-            WaitingLines(client, asksToKeepOpen)
+            if (startsNow || hasLeft) WaitingLines(client, asksToKeepOpen, hasLeft)
         }
     }
 }
 
 @Composable
-private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean) {
+private fun WaitingLines(client: ConnectClient, asksToKeepOpen: Boolean, hasLeft: Boolean) {
     Para(toWaitingLine(stringResource(R.string.connect_waiting), stringResource(R.string.connect_waiting_generic), client))
-    if (asksToKeepOpen) Para(stringResource(R.string.connect_keep_open), quiet = true)
-}
-
-internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (String) -> Boolean) {
-    nav.leaveConnect()
-    val showing = nav.current as? Route.Connection
-    if (showing != null && !hasConnection(showing.connectionId)) {
-        nav.replace(Route.Connection(newConnectionId))
-    }
-}
-
-@Composable
-internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long) {
-    val c = ReceptorTheme.colors
-    val record = remember(conn.id, tick) { OwnerPermissions.findAgent(app, conn.id) }
-    val shared = remember(conn.id, tick) { Abilities.listChosenForAgent(app, conn.id) }
-    val canReadNotifications = remember(conn.id, tick) {
-        Abilities.listUsable(Abilities.getGrantFacts(app), shared).any { it.id == AbilityId.NOTIFICATIONS }
-    }
-    SetupPage(
-        stringResource(R.string.connect_is_connected, conn.name),
-        buttons = {
-            FilledButton(
-                stringResource(R.string.connect_done),
-                { finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } } },
-                Modifier.fillMaxWidth(),
-            )
-        },
-    ) {
-        Gap(Dimens.inset)
-        Group {
-            record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }
-            item {
-                val subtitle = toSharedAbilityNames(app.features, shared)
-                val count = stringResource(R.string.setup_abilities_on, shared.size)
-                ListRow(stringResource(R.string.common_abilities), subtitle = subtitle.ifEmpty { null }, value = count)
-            }
-        }
-        record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
-        SectionLabel(toTryItLine(stringResource(R.string.connect_try_it), conn, client))
-        QuoteBlock(stringResource(if (canReadNotifications) R.string.setup_connected_example else R.string.connect_sample_prompt))
-    }
+    findWaitingHint(client, asksToKeepOpen, hasLeft)?.let { Para(stringResource(it, client.agentName), quiet = true) }
 }
 
 @Composable
 fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
     val signedIn = rememberSignedInConnection(app, step, tick)
     HoldPairingWindow(app, step, isConnected = signedIn != null)
+    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) { ConnectPage(app, nav, step, signedIn, tick) }
+}
+
+@Composable
+private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long) {
     when (step) {
         ConnectStep.Choose -> Gateway(app, nav, tick, step)
         ConnectStep.OtherWays -> OtherWays(app, nav)
-        ConnectStep.LocalAddress -> TerminalApp(app, nav, signedIn, tick)
+        ConnectStep.LocalAddress -> QuestionAccess(app, nav, step, tick) { TerminalApp(app, nav, signedIn, tick) }
         ConnectStep.GatewayClient -> ChooseClient(app, nav)
-        ConnectStep.WebAddress -> WebAddress(app, nav, signedIn, tick)
+        ConnectStep.WebAddress -> QuestionAccess(app, nav, step, tick) { WebAddress(app, nav, signedIn, tick) }
         is ConnectStep.SetUpAddress, ConnectStep.ManageAddress -> Gateway(app, nav, tick, step)
-        is ConnectStep.AddClient -> AddClient(app, nav, signedIn, tick, step)
-        ConnectStep.Tailscale -> TailscaleSteps(app, nav, signedIn, tick)
+        is ConnectStep.AddClient -> QuestionAccess(app, nav, step, tick) { AddClient(app, nav, signedIn, tick, step) }
+        ConnectStep.Tailscale -> QuestionAccess(app, nav, step, tick) { TailscaleSteps(app, nav, signedIn, tick) }
     }
 }
 
@@ -267,6 +233,7 @@ private fun ChooseClient(app: BrokerApp, nav: Nav) {
                 item {
                     ListRow(
                         client.displayName,
+                        subtitle = client.planNote,
                         onClick = { nav.push(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = app.shell.findPublicAddress() != null, isReconnect = false))) },
                     )
                 }

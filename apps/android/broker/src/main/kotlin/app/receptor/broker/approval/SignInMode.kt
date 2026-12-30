@@ -1,10 +1,15 @@
 package app.receptor.broker.approval
 
+import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Banner
+import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
+import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.Trailing
+import androidx.compose.ui.unit.dp
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import androidx.compose.foundation.layout.padding
@@ -13,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
@@ -25,9 +31,12 @@ import receptor.core.policy.AgentMode
 import receptor.core.policy.CodeAccess
 import receptor.core.sandbox.SandboxPlan
 
+internal fun asksOnlyToConnect(offer: SignInOffer?, shared: Set<AbilityId>): Boolean = shared.isEmpty() || offer?.isAllOf(shared) == true
+
 @Composable
 internal fun SignInMode(
     features: Features,
+    who: String,
     draft: SignInDraft,
     shared: Set<AbilityId>,
     findRefusal: (AgentMode) -> CodeAccess?,
@@ -35,26 +44,46 @@ internal fun SignInMode(
     onChange: (SignInDraft) -> Unit,
 ) {
     var refusedCode by remember { mutableStateOf<CodeAccess?>(null) }
+    var isChangingAccess by rememberSaveable { mutableStateOf(draft.mode != AgentMode.AT_SIGN_IN) }
+    val isShort = asksOnlyToConnect(offer, shared)
+    if (shared.isEmpty()) {
+        Para(stringResource(R.string.approval_shares_nothing))
+        Para(stringResource(R.string.approval_can_suggest, who), top = Dimens.labelGap)
+    } else {
+        val hasAll = shared.none { it in draft.excluded }
+        if (!isShort) {
+            SectionLabel(
+                stringResource(R.string.approval_shared_abilities), top = 0.dp,
+                action = stringResource(if (hasAll) R.string.clear_all else R.string.select_all).takeIf { shared.size > 1 },
+            ) { onChange(draft.withAbilities(shared, isOn = !hasAll)) }
+        }
+        SharedAbilityRows(features, shared, offer) { Trailing.Switch(it !in draft.excluded) { isOn -> onChange(draft.withAbility(it, isOn)) } }
+    }
+    Gap(Dimens.itemGap)
+    if (isShort && !isChangingAccess) {
+        Group { item { ListRow(draft.mode.label, subtitle = features.toSubtitle(draft.mode)) } }
+        QuietButton(stringResource(R.string.approval_change_access), { isChangingAccess = true }, edge = QuietEdge.START)
+        if (shared.isNotEmpty()) Para(stringResource(R.string.approval_rest_off))
+        return
+    }
     ModeRows(isSelected = { it == draft.mode }, onChoose = { chosen ->
         refusedCode = findRefusal(chosen)
         if (refusedCode == null) onChange(draft.copy(mode = chosen))
     })
     refusedCode?.let { Banner(title = stringResource(toNoSandboxText(it)), modifier = Modifier.padding(top = Dimens.labelGap), icon = Glyphs.warning) }
-    val hasAll = shared.none { it in draft.excluded }
-    SectionLabel(
-        stringResource(R.string.approval_shared_abilities),
-        action = stringResource(if (hasAll) R.string.clear_all else R.string.select_all).takeIf { shared.isNotEmpty() },
-    ) { onChange(draft.withAbilities(shared, isOn = !hasAll)) }
+}
+
+@Composable
+internal fun SharedAbilityRows(features: Features, shared: Set<AbilityId>, offer: SignInOffer?, toTrailing: (AbilityId) -> Trailing?) {
     Group {
-        if (shared.isEmpty()) item { ListRow(stringResource(R.string.approval_shared_none)) }
         listSharedAbilities(features, shared).forEach { ability ->
             item {
-                val details = offer?.takeIf { it.ability == ability.id }?.details.orEmpty()
+                val offered = offer?.takeIf { it.ability == ability.id }
                 ListRow(
-                    stringResource(ability.title),
-                    subtitle = details.joinToString(", ").replaceFirstChar(Char::uppercase).ifEmpty { null },
+                    stringResource(offered?.title ?: ability.title),
+                    subtitle = offered?.details.orEmpty().joinToString(", ").replaceFirstChar(Char::uppercase).ifEmpty { null },
                     icon = ability.icon,
-                    trailing = Trailing.Switch(ability.id !in draft.excluded) { onChange(draft.withAbility(ability.id, it)) },
+                    trailing = toTrailing(ability.id),
                 )
             }
         }
