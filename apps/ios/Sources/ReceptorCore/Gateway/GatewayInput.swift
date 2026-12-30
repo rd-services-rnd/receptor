@@ -79,6 +79,7 @@ public enum GatewayInput: Equatable, Sendable {
     case usageLimit(GatewayUsageLimit)
     case route(GatewayRoute)
     case owner(GatewayOwner)
+    case connectionReady(ConnectionRef)
 
     public static let maxFrameBytes = 8 * 1024 * 1024
     public static let maxBodyBytes = Int64(maxFrameBytes - GatewayBinaryFrame.headerBytes)
@@ -152,6 +153,11 @@ public enum GatewayInput: Equatable, Sendable {
             guard let field = fields[GatewaySignIn.accountKey] else { return .owner(.linked(nil)) }
             guard let account = GatewayAccount.find(field.stringValue) else { return .owner(.invalidLabel) }
             return .owner(.linked(account))
+        case .connectionReady:
+            guard let ref = try? ConnectionRef.parse(fields["ref"]?.stringValue) else {
+                return .invalid
+            }
+            return .connectionReady(ref)
         case .head, .chunk, .end, .connectionEnded:
             return .ignored
         }

@@ -76,6 +76,10 @@ export function buildRouteFrame(prefix: string): string {
   return JSON.stringify({ t: "route", prefix });
 }
 
+export function buildConnectionReadyFrame(ref: string): string {
+  return JSON.stringify({ t: "connection_ready", ref });
+}
+
 export const OWNER_ACCOUNT_FIELD = "account";
 
 export type PhoneOwner = { isLinked: false } | { isLinked: true; accountEmail: string | null };

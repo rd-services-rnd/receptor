@@ -181,7 +181,7 @@ class ProtocolGatewayFramesTest {
     }
 
     @Test fun theFramesThePhoneReadsAreExactlyTheFramesTheProtocolFileSaysTheRelaySendsWithTheirFields() {
-        val handled = setOf<KClass<out GatewayInput>>(GatewayInput.Request::class, GatewayInput.Cancel::class, GatewayInput.Credit::class, GatewayInput.UsageLimit::class, GatewayInput.Route::class, GatewayInput.Owner::class)
+        val handled = setOf<KClass<out GatewayInput>>(GatewayInput.Request::class, GatewayInput.Cancel::class, GatewayInput.Credit::class, GatewayInput.UsageLimit::class, GatewayInput.Route::class, GatewayInput.Owner::class, GatewayInput.ConnectionReady::class)
         listFrameTypesFrom("relay").forEach { type ->
             assertTrue(parseFrame(buildFrameWithout(type, missing = null))::class in handled, "the $type frame is not handled by the phone")
             listFields(type).forEach { field ->

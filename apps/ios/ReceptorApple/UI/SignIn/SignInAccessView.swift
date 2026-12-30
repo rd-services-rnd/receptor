@@ -32,7 +32,10 @@ struct SignInAccessView: View {
                     .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
                 }
             } header: {
-                SectionTitle(title: "Shared abilities")
+                SectionTitle(
+                    title: "Shared abilities",
+                    link: sharedOnPhone.isEmpty ? nil : .selectAll(sharedOnPhone, in: $abilities)
+                )
             } footer: {
                 if let offLine {
                     Text(offLine)
