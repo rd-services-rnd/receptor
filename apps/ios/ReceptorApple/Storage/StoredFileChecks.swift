@@ -4,7 +4,7 @@ import ReceptorCore
 extension StorageFolder {
     static let namesReadAtStart: [StorageFileName] = [
         .owner, .oauth, .sharing, .sharedFiles, .fileLinks, .activityReferences, .shortcuts, .healthOwners, .problems,
-        .accessAsks, .photoSearchSettings,
+        .accessAsks, .photoSearchSettings, .permissionRequests,
     ]
 
     func checkFilesReadAtStart() -> [StoredFileCheck] {

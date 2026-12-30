@@ -1,0 +1,6 @@
+{
+  "system": "ios",
+  "about": "iOS keeps the last 7 days, so there are 6 complete days, 12 to 17 June. They average 9,920, just under 10,000. 5 of the 6 passed 10,000. Leaving out 12 June gives a wrong answer over 10,000.",
+  "setup": "steps_on",
+  "steps": {"2026-06-12": 6480, "2026-06-13": 10610, "2026-06-14": 10420, "2026-06-15": 10890, "2026-06-16": 10540, "2026-06-17": 10580, "2026-06-18": 3120}
+}

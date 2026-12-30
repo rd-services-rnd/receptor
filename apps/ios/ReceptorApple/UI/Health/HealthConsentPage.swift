@@ -16,24 +16,9 @@ struct HealthConsentPage<AgentChoice: View, Answers: View>: View {
                     Text(HealthCopy.consentIntro)
                         .font(ReceptorType.body)
                 }
-                ForEach(HealthCopy.points) { point in
-                    IconBeside(symbolName: point.symbolName, alignment: .top) {
-                        VStack(alignment: .leading, spacing: Dimens.unit) {
-                            Text(point.title)
-                                .font(ReceptorType.rowTitle)
-                            Text(point.text)
-                                .font(ReceptorType.body)
-                                .foregroundStyle(ReceptorPalette.text2)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                HealthPoints()
                 agentChoice()
-                VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                    Text(HealthCopy.care)
-                    Text(nextLine)
-                }
-                .font(ReceptorType.body)
+                HealthCare(nextLine: nextLine)
                 if let message {
                     ProofErrorRow(message: message)
                 }
@@ -48,5 +33,34 @@ struct HealthConsentPage<AgentChoice: View, Answers: View>: View {
         .background(ReceptorPalette.bg)
         .moreBelow()
         .actionsAtStandardText { answers() }
+    }
+}
+
+struct HealthPoints: View {
+    var body: some View {
+        ForEach(HealthCopy.points) { point in
+            IconBeside(symbolName: point.symbolName, alignment: .top) {
+                VStack(alignment: .leading, spacing: Dimens.unit) {
+                    Text(point.title)
+                        .font(ReceptorType.rowTitle)
+                    Text(point.text)
+                        .font(ReceptorType.body)
+                        .foregroundStyle(ReceptorPalette.text2)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+struct HealthCare: View {
+    let nextLine: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Dimens.labelGap) {
+            Text(HealthCopy.care)
+            Text(nextLine)
+        }
+        .font(ReceptorType.body)
     }
 }

@@ -56,12 +56,15 @@ private struct ActionsAtStandardText<Actions: View>: ViewModifier {
 
 private struct ListActionsAtStandardText<Actions: View>: ViewModifier {
     @Environment(\.dynamicTypeSize) private var textSize
+    let isShown: Bool
     @ViewBuilder let actions: () -> Actions
 
     func body(content: Content) -> some View {
         content
-            .moreBelow(isShown: ActionPlace.find(textSize) == .pageEnd)
-            .modifier(ActionsAtStandardText(background: ReceptorPalette.bg, page: .list, spacingPt: nil, actions: actions))
+            .moreBelow(isShown: isShown && ActionPlace.find(textSize) == .pageEnd)
+            .modifier(ActionsAtStandardText(
+                background: ReceptorPalette.bg, page: .list, spacingPt: nil, isShown: isShown, actions: actions
+            ))
     }
 }
 
@@ -75,7 +78,7 @@ extension View {
         modifier(ActionsAtStandardText(background: background, page: page, spacingPt: 0, isShown: isShown, actions: actions))
     }
 
-    func listActionsAtStandardText(@ViewBuilder actions: @escaping () -> some View) -> some View {
-        modifier(ListActionsAtStandardText(actions: actions))
+    func listActionsAtStandardText(isShown: Bool = true, @ViewBuilder actions: @escaping () -> some View) -> some View {
+        modifier(ListActionsAtStandardText(isShown: isShown, actions: actions))
     }
 }

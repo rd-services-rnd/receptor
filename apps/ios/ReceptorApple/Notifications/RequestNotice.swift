@@ -1,12 +1,17 @@
 import ReceptorCore
 
-struct RequestNotice: Equatable, Sendable {
+struct RequestNotice: Equatable, OwnerNotice {
+    static let failure = AppLogEvent.requestNoticeNotPosted
     static let threadId = "requests"
     static let presentGraceMs: Int64 = 1500
 
     let id: String
     let title: String
     let body: String
+
+    var threadId: String {
+        Self.threadId
+    }
 
     static func build(_ request: CommandAsk, deviceNoun: String) -> RequestNotice {
         RequestNotice(

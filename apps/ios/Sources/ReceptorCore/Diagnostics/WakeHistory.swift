@@ -7,6 +7,7 @@ struct WakeHistory {
     mutating func observe(
         _ event: PushWakeEvent,
         phase: PushWakePhase,
+        tries: Int? = nil,
         receivedAt: ContinuousClock.Instant? = nil,
         now: ContinuousClock.Instant = .now,
         record: ConnectionRecorder
@@ -20,7 +21,7 @@ struct WakeHistory {
             if phase == .serving { record(.wakeChanged(wake: .connected, afterMs: 0)) }
         case .webSocketConnected where phase == .connecting:
             if let push {
-                record(.wakeChanged(wake: .connected, afterMs: push.elapsedMs(until: now)))
+                record(.wakeChanged(wake: .connected, afterMs: push.elapsedMs(until: now), tries: tries))
                 self.push = nil
             }
         case .backgroundEntered:
@@ -31,14 +32,33 @@ struct WakeHistory {
             push = nil
         case .backgroundBudgetExpiring, .timerFired(.backgroundBudget):
             if let start = budgetStart {
-                record(.wakeChanged(wake: .backgroundTimeEnded, afterMs: start.elapsedMs(until: now)))
+                let unconnectedTries = push == nil ? nil : tries
+                record(.wakeChanged(wake: .backgroundTimeEnded, afterMs: start.elapsedMs(until: now), tries: unconnectedTries))
             }
             budgetStart = nil
             push = nil
-        case .ownerPaused, .enrolmentChanged, .timerFired(.idleTimeout):
+        case .ownerPaused, .enrolmentChanged:
             push = nil
         default:
             break
         }
+    }
+
+    mutating func observe(
+        _ actions: [PushWakeAction],
+        tries: Int,
+        now: ContinuousClock.Instant = .now,
+        record: ConnectionRecorder
+    ) {
+        guard let push, actions.contains(where: \.isFailedWake) else { return }
+        record(.wakeChanged(wake: .notConnected, afterMs: push.elapsedMs(until: now), tries: tries))
+        self.push = nil
+    }
+}
+
+private extension PushWakeAction {
+    var isFailedWake: Bool {
+        guard case .finishBackgroundWake(_, .failed) = self else { return false }
+        return true
     }
 }

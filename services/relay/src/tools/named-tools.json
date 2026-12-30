@@ -1073,7 +1073,7 @@
     {
       "name": "find_photos",
       "title": "Find photos",
-      "description": "Finds photos among the ones the owner chose to share. It can search by what is in the picture or by words visible in it. Use view_photo to look at a result.",
+      "description": "Finds photos among the ones the owner chose to share. It can search by what is in the picture or by words visible in it. Use view_photo to look at a result. If subject search is off or unfinished, look through recent photos instead: ask for 48, open them with view_photo_sheet, then use the last photo's time as `to` for the next 48. Stop once you've found some, or after three sheets, and say how many photos you looked at. If you find none, say so. The one next step to offer is searching older ones, which needs the owner to turn on subject search under Photos and files, or under Photos on an iPhone.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3348,7 +3348,7 @@
     {
       "name": "view_photo_sheet",
       "title": "View photos together",
-      "description": "Shows several photos as one numbered picture, so you can pick between them.",
+      "description": "Shows several photos as one numbered picture, so you can look through up to 48 at once.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3362,8 +3362,8 @@
             "items": {
               "type": "string"
             },
-            "minItems": 1,
-            "maxItems": 30
+            "minItems": 2,
+            "maxItems": 48
           }
         },
         "required": [
@@ -3804,6 +3804,12 @@
               "fastest"
             ],
             "default": "normal"
+          },
+          "days": {
+            "type": "integer",
+            "description": "Use only when an iPhone's reply suggests it, with pedometer: total steps for each of this many recent complete days. Leave out seconds and rate.",
+            "minimum": 1,
+            "maximum": 7
           }
         },
         "required": [
@@ -3827,7 +3833,8 @@
             "flag": "duration",
             "unit": "s"
           },
-          "rate": "rate"
+          "rate": "rate",
+          "days": "days"
         },
         "waits": "seconds"
       }

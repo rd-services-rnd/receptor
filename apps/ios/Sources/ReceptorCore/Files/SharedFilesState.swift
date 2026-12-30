@@ -33,7 +33,7 @@ public struct SharedFilesState: VersionedFileContent {
     }
 
     public func listOpenRequests(nowMs: Int64) -> [FileRequest] {
-        requests.filter { $0.isOpen(nowMs: nowMs) }
+        requests.listOpen(nowMs: nowMs)
     }
 
     public func decideRequest(_ words: RequestWords, connectionId: String, nowMs: Int64) -> FileRequestDecision {
@@ -53,8 +53,7 @@ public struct SharedFilesState: VersionedFileContent {
     }
 
     public func adding(_ request: FileRequest, nowMs: Int64) -> SharedFilesState {
-        let kept = requests.filter { nowMs < $0.expiresAtMs || $0.isQuieting(nowMs: nowMs) }
-        return SharedFilesState(items: items, requests: kept + [request])
+        SharedFilesState(items: items, requests: requests.adding(request, nowMs: nowMs))
     }
 
     public func declining(requestId: String, atMs: Int64) -> SharedFilesState {

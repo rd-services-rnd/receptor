@@ -18,7 +18,7 @@ final class PushTokenDelivery {
             await previous?.value
             guard !isDeleting, !onlyIfNeeded || registeredToken != token else { return }
             registeredToken = nil
-            if await registrar.send(deviceToken: token) == .registered {
+            if await registrar.send(token) == .registered {
                 registeredToken = token
             }
         }

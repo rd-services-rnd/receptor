@@ -22,7 +22,7 @@ public struct OpenAccessAsks: VersionedFileContent {
         isBusy: Bool,
         accesses: [IosAbility: IosAccess]
     ) -> IosAbility? {
-        guard state.hasFinishedWelcome, !state.pause.isPaused, !isBusy else {
+        guard state.isSetUp, !state.pause.isPaused, !isBusy else {
             return nil
         }
         return order.first { ability in

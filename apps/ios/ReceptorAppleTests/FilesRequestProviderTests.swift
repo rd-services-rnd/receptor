@@ -39,7 +39,7 @@ struct FilesRequestProviderTests {
 
         #expect(first == .ok("{\"state\":\"waiting\"}\n"))
         #expect(second == first)
-        #expect(other == .refused(FileReachText.buildBusy()))
+        #expect(other == .refused(OwnerRequestRefusals.buildBusy()))
         #expect(log.all == ["Claude: this year's invoices"])
         #expect(fixture.audit.recent(limit: 5).map { "\($0.actor) \($0.action) \($0.detail)" } == ["c1 files.request this year's invoices"])
     }

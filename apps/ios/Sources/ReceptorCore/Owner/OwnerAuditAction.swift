@@ -31,6 +31,7 @@ public enum OwnerAuditAction: String, CaseIterable, Sendable, Equatable, Hashabl
     case filesEnded = "files.ended"
     case filesDownloadHeld = "files.download_held"
     case filesRequest = "files.request"
+    case permsRequest = "perms.request"
     case filesShareOn = "files.share_on"
     case filesShareOff = "files.share_off"
     case contactsAdd = "contacts.add"

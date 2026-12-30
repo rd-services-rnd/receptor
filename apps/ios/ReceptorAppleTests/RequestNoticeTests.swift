@@ -24,7 +24,7 @@ struct RequestNoticeTests {
     @Test func aNoticeNamesTheAgentAndWhatItWants() {
         let notice = RequestNotice.build(buildAsk(), deviceNoun: "phone")
 
-        #expect(notice == RequestNotice(id: "r1", title: "Claude", body: "Wants to search contacts. Answer within a minute."))
+        #expect(notice == RequestNotice(id: "r1", title: "Claude", body: "Wants to search contacts."))
     }
 
     @Test func aNoticeShowsHiddenCharactersInTheAgentsName() {
@@ -37,7 +37,7 @@ struct RequestNoticeTests {
     func aSendNoticeSaysItLeavesTheDevice(deviceNoun: String, lead: String) {
         let notice = RequestNotice.build(buildAsk(command: .filesShare), deviceNoun: deviceNoun)
 
-        #expect(notice.body == "Wants to send a file. \(lead) Answer within a minute.")
+        #expect(notice.body == "Wants to send a file. \(lead)")
     }
 
     @Test(arguments: [
@@ -57,7 +57,7 @@ struct RequestNoticeTests {
     @Test func aChangeOnTheDeviceDoesNotSayItLeavesIt() {
         let change = ChangePreview(kind: .add, item: "Sam Lee", rows: [])
         #expect(RequestNotice.build(buildAsk(change: change), deviceNoun: "phone").body
-            == "Wants to search contacts. Answer within a minute.")
+            == "Wants to search contacts.")
     }
 
     @Test(arguments: [
@@ -71,7 +71,7 @@ struct RequestNoticeTests {
         let change = ChangePreview(kind: kind, item: "weight", rows: [], count: count)
         let notice = RequestNotice.build(buildAsk(command: command, change: change), deviceNoun: "phone")
         #expect(notice.title == "Claude")
-        #expect(notice.body == "\(ask). Answer within a minute.")
+        #expect(notice.body == "\(ask).")
     }
 
     @Test(arguments: [

@@ -97,14 +97,18 @@ final class AddressModel {
         return returnApp
     }
 
+    func returnToConnect(_ app: ConnectApp?) {
+        returnApp = app
+        returnRoute = .connect
+    }
+
     func openCallback(_ url: URL) {
         let stored = signInStore.find()
         guard GatewaySignIn.isAppAddress(url.absoluteString), case .started = stored else { return }
         let context = keychain.findAddressValue(.addressContext, as: AddressContext.self)
         finishSignIn(url)
         if let context, context.matches(stored), case .connect(let app) = context.destination {
-            returnApp = app
-            returnRoute = .connect
+            returnToConnect(app)
         } else {
             returnRoute = .address
         }

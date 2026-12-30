@@ -4,8 +4,20 @@ import ReceptorProtocol
 import Testing
 @testable import Receptor
 
+final class UsedAbilities: @unchecked Sendable {
+    private let lock = NSLock()
+    private var used: [IosAbility] = []
+
+    var all: [IosAbility] { lock.withLock { used } }
+
+    func append(_ ability: IosAbility) {
+        lock.withLock { used.append(ability) }
+    }
+}
+
 @MainActor
 final class RequestFixture {
+    let uses = UsedAbilities()
     let sharing: FileSendFixture
     let calendar: FakeCalendarSource
     let health: HealthFake
@@ -76,7 +88,8 @@ final class RequestFixture {
                 model: model,
                 asker: asker,
                 readMarks: readMarks,
-                deviceNoun: "iPhone"
+                deviceNoun: "iPhone",
+                onUse: { [uses] ability, _ in uses.append(ability) }
             ),
             fileViewer: AppFileViewer(
                 roots: sharing.fixture.roots,
@@ -84,7 +97,8 @@ final class RequestFixture {
                 audit: sharing.fixture.audit,
                 references: sharing.references,
                 clock: clock,
-                asker: asker
+                asker: asker,
+                onUse: { [uses] ability, _ in uses.append(ability) }
             ),
             readMarks: readMarks
         )

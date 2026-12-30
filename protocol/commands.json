@@ -39,8 +39,7 @@
       "flags": { "fields": true, "json": false, "help": false }
     },
     {
-      "name": "perms request", "tier": "METADATA", "asks": false, "platforms": ["android"],
-      "onlyBecause": "The iPhone app has no page for answering one.",
+      "name": "perms request", "tier": "METADATA", "asks": false, "platforms": ["android", "ios"],
       "outputFields": ["ability", "state", "expires"],
       "outputFieldValues": { "state": ["on", "waiting", "declined"] },
       "flags": { "why": true, "fields": true, "json": false, "help": false }
@@ -169,8 +168,13 @@
       "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
     },
     {
-      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["android"],
       "flags": { "duration": true, "rate": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "flagsOnlyBecause": { "days": "Android's step counter starts again when the phone restarts and keeps no past days." },
+      "flags": { "duration": true, "rate": true, "days": true, "out": true, "fields": true, "json": false, "help": false }
     },
     {
       "name": "usage stats", "tier": "READ", "asks": false, "platforms": ["android"],

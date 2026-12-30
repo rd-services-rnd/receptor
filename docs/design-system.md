@@ -25,7 +25,7 @@ Nothing outside `theme` picks a colour, a size or a typeface.
 2. **Surfaces follow the phone; meanings never do.** Surfaces and the accent come from the wallpaper. State colours are fixed.
 3. **Android's own parts first.** A Material part is used before one is drawn here, experimental parts included. At most one filled button per screen.
 4. **Calm where consent happens.** The request screen uses few colours so the band, the warning and the one filled button are all that speak.
-5. **If it can be removed without loss, it goes.** No gradients, shadows, illustrations, mascots or celebration.
+5. **If it can be removed without loss, it goes.** No gradients, shadows, illustrations, mascots or celebration. The one exception is the first page of set-up, where each example question has its own drawing.
 
 ## Colour
 

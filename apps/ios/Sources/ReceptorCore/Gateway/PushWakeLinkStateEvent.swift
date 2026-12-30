@@ -7,6 +7,8 @@ extension PushWakeEvent {
             return nil
         case .asleep:
             return .webSocketConnected
+        case .failed(_, isSignInRefused: true):
+            return .signInRefused
         case .failed:
             return .webSocketDisconnected(closeCode: nil, isUnauthorized: false)
         case .givenUp:

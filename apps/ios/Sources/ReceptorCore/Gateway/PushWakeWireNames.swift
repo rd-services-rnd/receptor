@@ -6,11 +6,13 @@ public enum PushWakeOpenWireNames {
         public static let registerPushTokenMethod = "PUT"
         public static let unregisterPushTokenMethod = "DELETE"
         public static let pushTokenPath = "/v1/phone/push-token"
+        public static let activityTokenPath = "/v1/phone/activity-token"
     }
 
     public enum ProvisionalPushTokenBodyField {
         public static let platform = "platform"
         public static let apnsToken = "apnsToken"
+        public static let activityToken = "activityToken"
         public static let apnsEnv = "apnsEnv"
         public static let bundleId = "bundleId"
     }
@@ -35,6 +37,15 @@ public enum PushWakeOpenWireNames {
     public enum ProvisionalWakeKind: String, CaseIterable, Codable, Sendable, Equatable, Hashable {
         case background = "background"
         case alert = "alert"
+        case activity = "liveactivity"
+    }
+
+    public enum ActivityStart {
+        public static let attributesType = "WakeAttributes"
+        public static let wakeId = "wakeId"
+        public static let sentAtMs = "sentAtMs"
+        public static let deadlineMs = "deadlineMs"
+        public static let phase = "phase"
     }
 
     public enum ProvisionalSocketHeader {

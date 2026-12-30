@@ -3,10 +3,8 @@ import SwiftUI
 struct PauseChooserSheet: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.rootLayout) private var layout
     @State private var agentId: String?
     @State private var message: String?
-    @State private var contentPt: CGFloat?
 
     var body: some View {
         CardScreen {
@@ -42,12 +40,7 @@ struct PauseChooserSheet: View {
         }
         .foregroundStyle(ReceptorPalette.text)
         .actionsAtStandardText { actions }
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
-        } action: { _, heightPt in
-            contentPt = heightPt
-        }
-        .presentationDetents(layout == .sidebar ? [.large] : [contentPt.map { .height($0) } ?? .medium])
+        .sheetAsTallAsContent()
         .sheetFitsContent()
         .screenId(ScreenIds.pauseChooser)
     }

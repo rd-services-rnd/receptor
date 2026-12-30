@@ -112,35 +112,4 @@ struct AskOnSwitchTests {
     @Test func everyAbilityHasAnAccessSource() {
         #expect(Set(CapabilityProviders.buildAccessSources().keys) == Set(IosAbility.allCases))
     }
-
-    @Test func welcomeAsksInTheListsOrderAndLeavesOutARefusal() async throws {
-        let fixture = try AskOnSwitchFixture(exceptions: [.calendar: FakeAccess(.notAsked, afterAsk: .denied), .files: FakeAccess(.granted)])
-        defer { fixture.temporary.delete() }
-
-        #expect(await fixture.model.finishWelcome(abilities: [.location, .calendar, .files, .contacts]) == .proven)
-        #expect(fixture.askedInOrder == [.contacts, .calendar, .location])
-        #expect(fixture.biometric.askCount == 1)
-        #expect(fixture.model.state.hasFinishedWelcome)
-        #expect(fixture.model.state.usableDeviceAbilities == [.contacts, .files, .location])
-    }
-
-    @Test func welcomeFinishesWhenIosRefusesEverything() async throws {
-        let fixture = try AskOnSwitchFixture(afterAsk: .denied)
-        defer { fixture.temporary.delete() }
-
-        #expect(await fixture.model.finishWelcome(abilities: [.contacts, .camera]) == .proven)
-        #expect(fixture.biometric.askCount == 0)
-        #expect(fixture.model.state.hasFinishedWelcome)
-        #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
-    }
-
-    @Test func aCancelledFaceCheckKeepsTheWelcomeOpenAndAsksIosNothingAgain() async throws {
-        let fixture = try AskOnSwitchFixture(biometric: .cancelled)
-        defer { fixture.temporary.delete() }
-
-        #expect(await fixture.model.finishWelcome(abilities: [.contacts]) == .notProven(.cancelled))
-        #expect(await fixture.model.finishWelcome(abilities: [.contacts]) == .notProven(.cancelled))
-        #expect(!fixture.model.state.hasFinishedWelcome)
-        #expect(fixture.countAsks(.contacts) == 1)
-    }
 }

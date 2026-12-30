@@ -73,6 +73,10 @@ public struct Connection: Codable, Sendable, Equatable, Hashable {
         self.path = path
     }
 
+    public var usedAt: Int64? {
+        lastUsedAt > createdAt ? lastUsedAt : nil
+    }
+
     public func principal(execMode: ExecMode) -> Principal {
         Principal(
             connectionId: id,
@@ -204,6 +208,7 @@ public struct PendingAuthorization: Codable, Sendable, Equatable, Hashable {
     public let match: MatchNumber
     public let issuer: String
     public let path: SignInPath
+    public let isStartedHere: Bool
 
     public init(
         id: String,
@@ -215,7 +220,8 @@ public struct PendingAuthorization: Codable, Sendable, Equatable, Hashable {
         issuer: String = "",
         path: SignInPath = .unknown,
         phoneName: String? = nil,
-        expiresAtMs: Int64? = nil
+        expiresAtMs: Int64? = nil,
+        isStartedHere: Bool = false
     ) {
         self.phoneName = phoneName
         self.expiresAtMs = expiresAtMs
@@ -227,6 +233,7 @@ public struct PendingAuthorization: Codable, Sendable, Equatable, Hashable {
         self.match = match
         self.issuer = issuer
         self.path = path
+        self.isStartedHere = isStartedHere
     }
 }
 

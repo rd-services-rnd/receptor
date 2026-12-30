@@ -52,16 +52,16 @@ struct PhotoSearchProviderTests {
             let call = try IosCommandCall.parse(argv: ["photos", "search"] + args)
             let result = await fixture.provider.runSearch(call, caller: CapabilityFixture.caller)
             #expect(result.problem == .refused(Reasons.fail(
-                .abilityOff, "Photo \(problem) off on this phone.", hint: "Owner can turn photo \(action) on in Receptor."
+                .abilityOff, "Photo \(problem) off on this phone.", hint: "\(PhotoSearchCopy.lookThroughSheets) To search all of them, Owner can turn photo \(action) on in Receptor."
             )))
         }
         #expect(fixture.library.snapshot.lists == 0)
         let dates = try await fixture.search("--fields", "id")
         #expect(dates.output == "id\np0\nNote: subject and text search are off on this phone, so these are filtered by date only. "
-            + "Checking what's in them means opening each one, which takes longer and uses more tokens. The owner can turn search on in Receptor.\n")
+            + "\(PhotoSearchCopy.lookThroughSheets) To search all of them, the owner can turn search on in Receptor.\n")
         let albumDates = try await fixture.search("--album", "album", "--fields", "id")
         #expect(albumDates.output == "id\np0\nNote: subject and text search are off on this phone, so these are filtered by date and album only. "
-            + "Checking what's in them means opening each one, which takes longer and uses more tokens. The owner can turn search on in Receptor.\n")
+            + "\(PhotoSearchCopy.lookThroughSheets) To search all of them, the owner can turn search on in Receptor.\n")
         #expect(fixture.storage.snapshot.reads == 0)
     }
 
@@ -157,11 +157,11 @@ struct PhotoSearchProviderTests {
     @Test func partialCoverageDistinguishesNoSearchFromNoMatches() async throws {
         let fixture = PhotoSearchFixture(count: 3, stepMs: 8000)
         let result = try await fixture.search("--subject", "cat", "--fields", "id")
-        #expect(result.output == "id\np2\nNote: 1 of 3 photos searched so far.\n")
+        #expect(result.output == "id\np2\nNote: 1 of 3 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\n")
         let absent = try await PhotoSearchFixture(count: 3, stepMs: 8000).search("--subject", "dog")
-        #expect(absent.output == "(no matches in the photos searched so far)\nNote: 1 of 3 photos searched so far.\n")
+        #expect(absent.output == "(no matches in the photos searched so far)\nNote: 1 of 3 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\n")
         let none = try await PhotoSearchFixture(count: 3, stepMs: 15000).search("--text", "sale")
-        #expect(none.output == "Note: 0 of 3 photos searched so far.\n")
+        #expect(none.output == "Note: 0 of 3 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\n")
     }
 
     @Test func unavailablePreviewsAndTemporaryFailuresRetryWithoutCloudOrUnreadableNotes() async throws {
@@ -169,7 +169,7 @@ struct PhotoSearchProviderTests {
             let fixture = PhotoSearchFixture()
             fixture.analyzer.state.withLock { $0.skip = reason }
             let first = try await fixture.search("--subject", "cat")
-            #expect(first.output == "Note: 0 of 1 photos searched so far.\n")
+            #expect(first.output == "Note: 0 of 1 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\n")
             #expect(fixture.storage.findRow(id: "p0") == nil)
             fixture.analyzer.state.withLock { $0.skip = nil }
             let second = try await fixture.search("--subject", "cat", "--fields", "id")
@@ -222,7 +222,7 @@ struct PhotoSearchProviderTests {
         let fixture = PhotoSearchFixture()
         fixture.analyzer.state.withLock { $0.cloud = true }
         let result = try await fixture.search("--text", "sale")
-        #expect(result.output == "Note: 0 of 1 photos searched so far.\nNote: 1 photo is in iCloud and wasn't searched yet.\n")
+        #expect(result.output == "Note: 0 of 1 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\nNote: 1 photo is in iCloud and wasn't searched yet.\n")
         #expect(fixture.storage.findRow(id: "p0") == nil)
         await fixture.update(background: false)
         #expect(fixture.storage.findRow(id: "p0")?.labels?.first?.text == "Cat")
@@ -249,12 +249,14 @@ struct PhotoSearchProviderTests {
         await fixture.update()
         #expect(fixture.analyzer.snapshot.ids == ["p1"])
         let found = try await fixture.search("--text", "sale", "--fields", "id")
-        #expect(found.output == "id\np1\n")
+        #expect(found.output == "id\np1\n\(PhotosProvider.limitedNote)\n")
         fixture.library.state.withLock { $0.allowed = [] }
         await fixture.update()
         #expect(fixture.storage.findRow(id: "p1") == nil)
         let empty = try await fixture.search("--text", "sale")
         #expect(empty.output == PhotosProvider.limitedEmptyText + "\n")
+        let emptyJson = try await fixture.search("--subject", "Dog", "--fields", "id", "--json")
+        #expect(emptyJson.output == CommandRecord(["note": .string(PhotosProvider.limitedEmptyNote)]).toJsonLine() + "\n")
     }
 
     @Test func lockedIndexRetriesWithoutLosingDataAndDenialClearsIt() async throws {
@@ -295,7 +297,7 @@ struct PhotoSearchProviderTests {
             }
         }
         let result = try await fixture.search("--text", "sale")
-        #expect(result.output == "Note: 0 of 1 photos searched so far.\n")
+        #expect(result.output == "Note: 0 of 1 photos searched so far. \(PhotoSearchCopy.lookThroughSheets)\n")
         #expect(fixture.storage.findRow(id: "p0") == nil)
     }
 

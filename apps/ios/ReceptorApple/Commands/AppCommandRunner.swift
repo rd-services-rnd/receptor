@@ -22,7 +22,8 @@ final class AppCommandRunner: ReceptorCommandRunner, @unchecked Sendable {
         model: OwnerModel,
         asker: any OwnerAsking,
         readMarks: ReadMarks,
-        deviceNoun: String
+        deviceNoun: String,
+        onUse: @escaping AbilityUseHandler = { _, _ in }
     ) {
         self.clock = clock
         self.model = model
@@ -42,7 +43,8 @@ final class AppCommandRunner: ReceptorCommandRunner, @unchecked Sendable {
             providers: byCommand,
             changes: changes,
             asker: asker,
-            deviceNoun: deviceNoun
+            deviceNoun: deviceNoun,
+            onUse: onUse
         )
     }
 

@@ -43,6 +43,12 @@ import Testing
         #expect(try VersionedFile.parse(VersionedFile.build(file), as: ProblemsFile.self) == file)
     }
 
+    @Test func theAnswerAboutNotificationsIsKeptThroughLaterChanges() throws {
+        let answered = Self.file.with(noticesAnsweredAtMs: 4_000)
+        #expect(try VersionedFile.parse(VersionedFile.build(answered), as: ProblemsFile.self) == answered)
+        #expect(answered.with(record: .empty).with(usagePause: UsagePause(limit: .requestsPerDay, resetAtMs: 1)).noticesAnsweredAtMs == 4_000)
+    }
+
     @Test func anEmptyFileReadsBack() throws {
         #expect(try VersionedFile.parse(VersionedFile.build(ProblemsFile.empty), as: ProblemsFile.self) == .empty)
     }

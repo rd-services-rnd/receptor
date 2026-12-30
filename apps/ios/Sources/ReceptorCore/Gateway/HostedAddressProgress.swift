@@ -22,7 +22,7 @@ public enum HostedAddressProgress: Equatable, Sendable {
         case .confirming(let confirming) where confirming.isCurrent(at: nowMs):
             return .confirming(confirming)
         case .granted:
-            if case .failed(let message) = linkState {
+            if case .failed(let message, _) = linkState {
                 return .failed(message: message)
             }
             return .gettingAddress
@@ -44,7 +44,7 @@ public enum HostedAddressProgress: Equatable, Sendable {
         switch linkState {
         case .asleep(_, let isLinked):
             return .ready(url: url, isLinked: isLinked, problem: nil)
-        case .failed(let message):
+        case .failed(let message, _):
             return .ready(url: url, isLinked: true, problem: message)
         case .off, .connecting, .givenUp:
             return .ready(url: url, isLinked: true, problem: nil)

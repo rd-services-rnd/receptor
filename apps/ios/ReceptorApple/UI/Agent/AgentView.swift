@@ -83,7 +83,7 @@ struct AgentView: View {
                 }
             }
             if !refused.isEmpty {
-                Section { AccessOffCard(abilities: refused).bareRow() }
+                Section { AccessOffCard(words: .buildAccessOff(refused)).bareRow() }
             }
             if !offPhone.isEmpty {
                 Section {
@@ -197,7 +197,7 @@ struct AgentView: View {
         if agent.access.pause.isPaused {
             return "\(connected) · Paused"
         }
-        return "\(connected) · Used \(TimeText.buildAgo(agent.lastUsedAtMs, nowMs: TimeText.nowMs()))"
+        return "\(connected) · \(agent.lastUsedAtMs == nil ? "Not used yet" : agent.buildLatest(nowMs: TimeText.nowMs()))"
     }
 
     private func change(_ ability: IosAbility, isOn: Bool, agent: AgentSummary) {

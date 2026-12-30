@@ -5,48 +5,81 @@ import SwiftUI
 struct AddressView: View {
     @Environment(OwnerModel.self) private var owner
     @Environment(AddressModel.self) private var address
+    @Environment(SharingConsent.self) private var consent
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var textSize
     var isConnecting = false
     var selected: ConnectApp?
     @State private var message: String?
     @State private var isAsking = false
+    @State private var hasComeBack = false
     @State private var isAskingToGiveUp = false
 
     var body: some View {
         List {
             content
-            if let message {
-                Section {
-                    ProofErrorRow(message: message)
-                }
-            }
-            if address.isPaused {
-                Section {
-                    Text(AddressText.paused)
-                        .font(ReceptorType.second)
-                        .foregroundStyle(ReceptorPalette.text2)
-                }
-            }
-            if hasNotNow {
-                ListActionsAtLargeText { notNow }
+            if isStartingConnect {
+                ListActionsAtLargeText { signInActions }
+            } else {
+                problems
             }
         }
         .receptorList(startsWith: start)
-        .navigationTitle(isConnecting ? "Connect an agent" : AddressText.title)
-        .moreBelow(isShown: hasNotNow && ActionPlace.find(textSize) == .pageEnd)
-        .actionsAtStandardText(page: .list, isShown: hasNotNow) { notNow }
+        .navigationTitle(isConnecting ? ConnectView.title : AddressText.title)
+        .listActionsAtStandardText(isShown: isStartingConnect) { signInActions }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
         .screenId(ScreenIds.address)
     }
 
-    private var hasNotNow: Bool {
-        if isConnecting, case .signedOut = address.progress { true } else { false }
+    private var isStartingConnect: Bool {
+        guard isConnecting else {
+            return false
+        }
+        return switch address.progress {
+        case .signedOut, .failed: true
+        case .confirming, .gettingAddress, .ready: false
+        }
     }
 
-    private var notNow: some View {
+    private var startingProblem: String? {
+        if consent.saveFailed {
+            return SharingConsentCopy.saveFailure
+        }
+        if address.isPaused {
+            return AddressText.paused
+        }
+        return switch address.progress {
+        case .signedOut(let refusal?): AddressText.signInRefused(refusal)
+        case .failed(let failure): failure
+        default: message
+        }
+    }
+
+    @ViewBuilder
+    private var problems: some View {
+        if let message {
+            Section {
+                ProofErrorRow(message: message)
+            }
+        }
+        if address.isPaused {
+            Section {
+                Text(AddressText.paused)
+                    .font(ReceptorType.second)
+                    .foregroundStyle(ReceptorPalette.text2)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var signInActions: some View {
+        ConnectSignInAction(
+            problem: startingProblem,
+            hasComeBack: hasComeBack,
+            isDisabled: isAsking || address.isPaused,
+            onContinue: signIn
+        )
         Button("Not now") { dismiss() }
             .buttonStyle(QuietButtonStyle())
     }
@@ -62,8 +95,10 @@ struct AddressView: View {
             progressSection(AddressText.gettingAddress)
         case .failed(let failure):
             signInSection(refusal: nil)
-            Section {
-                ProofErrorRow(message: failure)
+            if !isConnecting {
+                Section {
+                    ProofErrorRow(message: failure)
+                }
             }
         case .ready(let url, let isLinked, let problem):
             if !isConnecting {
@@ -84,19 +119,22 @@ struct AddressView: View {
         }
     }
 
+    @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
+        if isConnecting {
+            ConnectSignInSections(app: selected, hasProblem: startingProblem != nil)
+        } else {
+            getAddressSection(refusal: refusal)
+        }
+    }
+
+    private func getAddressSection(refusal: SignInRefusal?) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Dimens.itemGap) {
                 Text("Get a Receptor address")
                     .font(ReceptorType.title)
                 Text(AddressText.about)
-                DisclosureGroup("Learn more") {
-                    Text(AddressText.disclosure)
-                        .font(ReceptorType.second)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(ReceptorPalette.text)
-                .disclosureGroupStyle(.openingRow)
+                AddressDisclosure()
                 if let refusal {
                     ProofErrorRow(message: AddressText.signInRefused(refusal))
                 }
@@ -125,14 +163,14 @@ struct AddressView: View {
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
                 .disabled(isAsking || address.isPaused)
                 .accessibilityIdentifier(ScreenIds.addressLink)
-                Button(AddressText.decline) { address.decline(confirming) }
+                Button(AddressText.decline) { decline(confirming) }
                     .buttonStyle(CapsuleButtonStyle(kind: .outline))
                     .disabled(isAsking)
                     .accessibilityIdentifier(ScreenIds.addressDecline)
             }
             .padding(.vertical, Dimens.labelGap)
         } footer: {
-            passesThrough
+            if !isConnecting { passesThrough }
         }
     }
 
@@ -147,7 +185,7 @@ struct AddressView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(ScreenIds.addressProgress)
         } footer: {
-            passesThrough
+            if !isConnecting { passesThrough }
         }
     }
 
@@ -237,11 +275,17 @@ struct AddressView: View {
                 )
             } catch {
                 address.cancelSignIn()
+                hasComeBack = true
                 AppLog.record(.signInSessionFailed)
                 return
             }
             address.finishSignIn(callback)
         }
+    }
+
+    private func decline(_ confirming: GatewaySignIn.Confirming) {
+        address.decline(confirming)
+        message = AddressText.declined
     }
 
     private func confirm(_ confirming: GatewaySignIn.Confirming) {

@@ -96,6 +96,11 @@
     "tokenFields": ["platform", "apnsToken", "apnsEnv", "bundleId"],
     "activityTokenFields": ["platform", "activityToken", "apnsEnv", "bundleId"],
     "apnsEnvironments": ["production", "sandbox"],
+    "activityStart": {
+      "attributesType": "WakeAttributes",
+      "attributeFields": ["wakeId", "sentAtMs", "deadlineMs"],
+      "contentState": { "phase": "connecting" }
+    },
     "payloadFields": {
       "aps": "aps",
       "contentAvailable": "content-available",

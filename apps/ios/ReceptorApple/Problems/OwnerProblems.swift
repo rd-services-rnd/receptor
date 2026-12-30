@@ -18,7 +18,7 @@ final class OwnerProblems {
     }
 
     private(set) var facts = ProblemFacts.none
-    private(set) var areNoticesRefused = false
+    private(set) var noticePermission: NoticePermission?
     private(set) var homeOpenings = 0
     private var file: ProblemsFile
     @ObservationIgnored var readDevice: (@MainActor () async -> DeviceReading)?
@@ -52,8 +52,23 @@ final class OwnerProblems {
             return
         }
         await post(update(reading))
-        areNoticesRefused = await notifier.isRefused()
+        noticePermission = await notifier.findPermission()
         startActivityCheckIfDue()
+    }
+
+    func turnOnNotices(with notifier: RequestNotifier?) async {
+        await notifier?.askPermissionIfUndecided()
+        await check()
+        answerNoticesOffer()
+    }
+
+    var isNoticesOfferDue: Bool {
+        guard let noticePermission else { return false }
+        return noticePermission != .allowed && file.noticesAnsweredAtMs == nil
+    }
+
+    func answerNoticesOffer() {
+        _ = save(file.with(noticesAnsweredAtMs: clock.nowMs()))
     }
 
     func checkSoon() {

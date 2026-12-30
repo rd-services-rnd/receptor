@@ -2,38 +2,37 @@ import Foundation
 
 public struct PushWakeConfig: Equatable, Hashable, Sendable {
     public var connectTimeoutMs: Int64
-    public var initialWakeIdleMs: Int64
-    public var postRequestIdleMs: Int64
     public var defaultBackgroundBudgetMs: Int64
     public var closeSafetyMarginMs: Int64
     public var initialBackoffMs: Int64
     public var maxBackoffMs: Int64
-    public var maxBackgroundConnectAttempts: Int
+
+    private static let backgroundRetryWaitsMs: [Int64] = [500, 1_000]
+    private static let longestBackgroundRetryWaitMs: Int64 = 2_000
 
     public init(
         connectTimeoutMs: Int64 = 15_000,
-        initialWakeIdleMs: Int64 = 5_000,
-        postRequestIdleMs: Int64 = 10_000,
         defaultBackgroundBudgetMs: Int64 = 25_000,
         closeSafetyMarginMs: Int64 = 3_000,
         initialBackoffMs: Int64 = 2_000,
-        maxBackoffMs: Int64 = 300_000,
-        maxBackgroundConnectAttempts: Int = 2
+        maxBackoffMs: Int64 = 300_000
     ) {
         self.connectTimeoutMs = connectTimeoutMs
-        self.initialWakeIdleMs = initialWakeIdleMs
-        self.postRequestIdleMs = postRequestIdleMs
         self.defaultBackgroundBudgetMs = defaultBackgroundBudgetMs
         self.closeSafetyMarginMs = closeSafetyMarginMs
         self.initialBackoffMs = initialBackoffMs
         self.maxBackoffMs = maxBackoffMs
-        self.maxBackgroundConnectAttempts = maxBackgroundConnectAttempts
+    }
+
+    public static func getBackgroundRetryWaitMs(afterFailures failures: Int) -> Int64 {
+        backgroundRetryWaitsMs.indices.contains(failures) ? backgroundRetryWaitsMs[failures] : longestBackgroundRetryWaitMs
     }
 }
 
 public enum PushWakePhase: Equatable, Hashable, Sendable {
     case sleeping
     case connecting
+    case retrying
     case serving
     case closing
     case paused
@@ -42,7 +41,6 @@ public enum PushWakePhase: Equatable, Hashable, Sendable {
 
 public enum PushWakeTimerKind: CaseIterable, Equatable, Hashable, Sendable {
     case connectTimeout
-    case idleTimeout
     case backgroundBudget
     case reconnectBackoff
 }
@@ -69,6 +67,7 @@ public enum PushWakeEvent: Equatable, Sendable {
     case backgroundEntered(budgetMs: Int64?)
     case webSocketConnected
     case webSocketDisconnected(closeCode: Int?, isUnauthorized: Bool)
+    case signInRefused
     case requestStarted(id: String)
     case requestFinished(id: String)
     case approvalRequired(requestId: String)

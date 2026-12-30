@@ -225,7 +225,7 @@ struct ConnectionHistoryTests {
         return (sink, session, link, gateway)
     }
 
-    enum BackgroundClose: CaseIterable { case immediate, idle, budget }
+    enum BackgroundClose: CaseIterable { case immediate, budget }
 
     @Test(arguments: BackgroundClose.allCases)
     func backgroundClosesAreDistinctFromOtherStops(scenario: BackgroundClose) async throws {
@@ -240,7 +240,7 @@ struct ConnectionHistoryTests {
         await driver.handle(.backgroundEntered(budgetMs: scenario == .immediate ? 0 : 25_000))
         if scenario != .immediate {
             #expect(sink.all.count == 1)
-            await driver.handle(scenario == .idle ? .timerFired(.idleTimeout) : .backgroundBudgetExpiring)
+            await driver.handle(.backgroundBudgetExpiring)
         }
         let events = sink.all
         try #require(events.count == 2)
@@ -251,7 +251,7 @@ struct ConnectionHistoryTests {
         #expect(reason == .backgrounded)
     }
 
-    @Test func backgroundExpiryUsesLatestPushEvenAfterIdleOrBackgroundEntryWithoutPush() {
+    @Test func backgroundExpiryUsesLatestPushEvenAfterBackgroundEntryWithoutPush() {
         let sink = HistorySink()
         let start = ContinuousClock.now
         var history = WakeHistory()
@@ -264,7 +264,6 @@ struct ConnectionHistoryTests {
             history.observe(.pushReceived(signal, budgetMs: 100), phase: .serving,
                             now: start + .milliseconds(delay), record: sink.record)
         }
-        history.observe(.timerFired(.idleTimeout), phase: .serving, now: start + .milliseconds(40), record: sink.record)
         history.observe(.backgroundBudgetExpiring, phase: .sleeping, now: start + .milliseconds(90), record: sink.record)
         #expect(sink.all.last == .wakeChanged(wake: .backgroundTimeEnded, afterMs: 60))
     }

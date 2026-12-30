@@ -12,6 +12,10 @@ struct SkillProvider: CapabilityProvider {
         What you can reach depends on what the owner shared with you. `receptor status` says what that is,
         and `receptor perms` says whether iOS has given Receptor access. access is unknown for Apple Health, because iOS
         doesn't say what the owner allowed. A refusal names the reason.
+        If something you need is off, ask with `receptor perms request calendar --why "to see what's on this week"`, up to
+        3 at once. Don't send the owner to look for a setting. The owner decides on the phone, and it answers at once: run the
+        same command later to see if it's on. Ask once. If the answer is declined, don't ask again for an hour.
+        In your answer, use dates and names, not ids or photo file names, and offer at most one next step.
         If requests arrive late or not at all, `receptor doctor` says what stops Receptor and how the owner can fix it.
 
         Files: paths start with files/ (the owner's Receptor folder), shared/ (folders and files the owner chose for you)
@@ -31,12 +35,18 @@ struct SkillProvider: CapabilityProvider {
 
         \(PhotoSearchCopy.skillDraft)
         \(PhotoSearchCopy.sheetSkillDraft)
+        \(PhotoSearchCopy.recentSkillDraft)
         `receptor photos get <id>` saves a photo under out/photos/. Look at it with the view tool.
         `receptor photos save out/<file>` adds an image or video to Photos with the owner’s approval.
         `receptor cam photo` takes one photo with the back camera and prints its path. Add --lens front for the other one.
         The owner approves each photo, and Receptor counts down on the phone where they can cancel. Say why with --why.
         `receptor notif post --text "Your report is ready"` posts one quiet line on the phone, with your name. Up to 3 a minute.
         view shows text by line range and images, only under files/, shared/ and out/.
+
+        `receptor calendar events --from 2026-10-01 --to 2026-11-01` lists a month. A date in --to stops at the start of that day.
+        `receptor sensor read pedometer --days 7` gives the iPhone's own steps for each complete day it still has, usually six.
+        Say how many days an average used. With fewer than three, say there isn't enough yet.
+        If a list is empty, say so plainly and offer one other thing you could look at.
 
         Changes: contacts add, edit and delete; calendar add, edit and delete; reminders add, edit, complete and delete.
         `receptor status` shows changes: on when the owner lets you ask. The owner approves each one on the phone.

@@ -2,15 +2,6 @@ import Foundation
 import ReceptorProtocol
 
 extension OwnerState {
-    public func planFinishWelcome(abilities: Set<IosAbility>, healthConsent: HealthConsent? = nil) -> OwnerChange {
-        let withoutHealth = with(hasFinishedWelcome: true, deviceAbilities: abilities.subtracting([.health]))
-        let after = healthConsent.map(withoutHealth.withHealth(consent:)) ?? withoutHealth
-        let notes = after.usableDeviceAbilities.sorted { $0.key < $1.key }.map {
-            OwnerAuditNote(action: .abilityOn, detail: "This phone: \($0.label)")
-        }
-        return OwnerChange(before: self, after: after, needsBiometric: !after.usableDeviceAbilities.isEmpty, notes: notes)
-    }
-
     public func planShare(_ ability: IosAbility, with shares: [AgentShare]) -> OwnerChange {
         guard ability != .health else {
             return .none(self)
@@ -28,7 +19,7 @@ extension OwnerState {
     private func planShare(_ ability: IosAbility, to turnedOn: OwnerState, shares: [AgentShare]) -> OwnerChange {
         let phoneNotes = usableDeviceAbilities.contains(ability)
             ? []
-            : [OwnerAuditNote(action: .abilityOn, detail: "This phone: \(ability.label)")]
+            : [buildTurnedOnNote(ability)]
         let start = OwnerChange(before: self, after: turnedOn, needsBiometric: true, notes: phoneNotes)
         return shares.reduce(start) { change, share in
             let next = change.after.planAgentAbility(
@@ -135,7 +126,15 @@ extension OwnerState {
         )
     }
 
-    public func planSignIn(connectionId: String, name: String, access: AgentAccess) -> OwnerChange {
+    public func planSignIn(
+        connectionId: String,
+        name: String,
+        access: AgentAccess,
+        turningOn requested: Set<IosAbility> = []
+    ) -> OwnerChange {
+        let turnedOn = requested.subtracting(deviceAbilities).subtracting([.health])
+        let phoneNotes = turnedOn.sorted { $0.key < $1.key }.map(buildTurnedOnNote)
+        let ready = with(hasFinishedWelcome: true, deviceAbilities: deviceAbilities.union(turnedOn))
         let access = access.with(pause: findAgent(connectionId)?.pause)
         let modeNote = OwnerAuditNote(action: .modeSet, detail: "\(name): \(access.record.view.label)")
         let abilityNotes = access.abilities.sorted { $0.key < $1.key }.map {
@@ -143,10 +142,14 @@ extension OwnerState {
         }
         return OwnerChange(
             before: self,
-            after: withAgent(connectionId, access),
+            after: ready.withAgent(connectionId, access),
             needsBiometric: true,
-            notes: [modeNote] + abilityNotes
+            notes: phoneNotes + [modeNote] + abilityNotes
         )
+    }
+
+    private func buildTurnedOnNote(_ ability: IosAbility) -> OwnerAuditNote {
+        OwnerAuditNote(action: .abilityOn, detail: "This phone: \(ability.label)")
     }
 
     public func planDisconnect(connectionId: String, name: String) -> OwnerChange {
@@ -171,5 +174,39 @@ extension OwnerState {
         var updated = agents
         updated[connectionId] = access
         return with(agents: updated)
+    }
+}
+
+extension OwnerState {
+    public func planPermissionRequest(
+        _ abilities: [IosAbility],
+        connectionId: String,
+        agentNames: [String: String],
+        atMs: Int64
+    ) -> OwnerChange {
+        abilities.reduce(.none(self)) { change, ability in
+            let next = change.after.planRequested(ability, connectionId: connectionId, agentNames: agentNames, atMs: atMs)
+            return OwnerChange(
+                before: self,
+                after: next.after,
+                needsBiometric: change.needsBiometric || next.needsBiometric,
+                notes: change.notes + next.notes
+            )
+        }
+    }
+
+    private func planRequested(
+        _ ability: IosAbility,
+        connectionId: String,
+        agentNames: [String: String],
+        atMs: Int64
+    ) -> OwnerChange {
+        guard !usableDeviceAbilities.contains(ability) else {
+            return planAgentAbility(ability, isOn: true, connectionId: connectionId, name: agentNames[connectionId] ?? "")
+        }
+        let shares = agentNames.sorted { $0.key < $1.key }.map {
+            AgentShare(connectionId: $0.key, name: $0.value, isOn: $0.key == connectionId)
+        }
+        return ability == .health ? planHealthConsent(atMs: atMs, shares: shares) : planShare(ability, with: shares)
     }
 }

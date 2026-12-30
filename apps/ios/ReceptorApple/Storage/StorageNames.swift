@@ -13,6 +13,7 @@ enum StorageNames {
 }
 
 enum StorageFileName: String, Sendable {
+    case installed = "installed.txt"
     case connectionHistory = "connection-history.json"
     case audit = "audit.jsonl"
     case oauth = "oauth.json"
@@ -37,5 +38,9 @@ enum StorageFileName: String, Sendable {
     case problemsUnreadable = "problems.unreadable.json"
     case accessAsks = "access-asks.json"
     case accessAsksUnreadable = "access-asks.unreadable.json"
+    case setupProgress = "setup-progress.json"
+    case setupProgressUnreadable = "setup-progress.unreadable.json"
+    case permissionRequests = "permission-requests.json"
+    case permissionRequestsUnreadable = "permission-requests.unreadable.json"
     case relayStub = "relay-stub.json"
 }

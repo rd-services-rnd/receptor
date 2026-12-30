@@ -38,6 +38,7 @@ public actor HostedLink {
     let socketHeaders: PhoneSocketHeaders
     let reconnect: HostedLinkReconnect
     let onStateChange: (@Sendable (HostedLinkState, LinkedAccount.Change) -> Void)?
+    let onConnectionReady: (@Sendable (ConnectionRef) -> Void)?
 
     public private(set) var state: HostedLinkState = .off
     public private(set) var route: GatewayRoute?
@@ -81,7 +82,8 @@ public actor HostedLink {
         pingIntervalMs: Int64 = HostedLink.pingIntervalMs,
         socketHeaders: PhoneSocketHeaders = PhoneSocketHeaders(appVersion: nil, deviceName: nil),
         reconnect: HostedLinkReconnect = .automatic,
-        onStateChange: (@Sendable (HostedLinkState, LinkedAccount.Change) -> Void)? = nil
+        onStateChange: (@Sendable (HostedLinkState, LinkedAccount.Change) -> Void)? = nil,
+        onConnectionReady: (@Sendable (ConnectionRef) -> Void)? = nil
     ) {
         let normalizedControl = Self.normalizeControl(control)
         self.control = normalizedControl
@@ -100,6 +102,7 @@ public actor HostedLink {
         self.socketHeaders = socketHeaders
         self.reconnect = reconnect
         self.onStateChange = onStateChange
+        self.onConnectionReady = onConnectionReady
         self.backoffMs = initialBackoffMs
     }
 

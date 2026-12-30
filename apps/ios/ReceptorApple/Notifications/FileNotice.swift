@@ -1,11 +1,12 @@
 import ReceptorCore
 
-struct FileNotice: Equatable, Sendable {
+struct FileNotice: Equatable, OwnerNotice {
     enum Subject: Equatable, Sendable {
         case request
         case send
     }
 
+    static let failure = AppLogEvent.fileNoticeNotPosted
     static let requestThreadId = "file-requests"
     static let sendThreadId = "file-sends"
     private static let sendIdPrefix = "send."
@@ -26,8 +27,8 @@ struct FileNotice: Equatable, Sendable {
         FileNotice(
             id: request.id,
             subject: .request,
-            title: RequestText.toVisibleLine(agentName),
-            body: NoticeText.buildFileRequest(request.words)
+            title: NoticeText.buildAccessTitle(agentName: agentName),
+            body: NoticeText.accessLine
         )
     }
 

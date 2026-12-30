@@ -66,6 +66,19 @@ import Testing
         #expect(ActivityEntries.listShown([command, fetch]) == [command, fetch])
     }
 
+    @Test(arguments: [
+        ("receptor calendar events --days 31", AuditLog.okOutcome, true), ("receptor photos search cats", AuditLog.okOutcome, true),
+        ("receptor skill", AuditLog.okOutcome, false), ("receptor status", AuditLog.okOutcome, false),
+        ("receptor perms", AuditLog.okOutcome, false), ("receptor calendar events", "error", false),
+    ])
+    func anAgentHasAnAnswerOnlyOnceSomethingWasRead(line: String, outcome: String, isAnswer: Bool) {
+        #expect(ActivityEntries.isAnswer(Self.entry(1, action: .cmd, detail: line, outcome: outcome)) == isAnswer)
+    }
+
+    @Test func aSignInOrARequestIsNoAnswer() {
+        #expect(!ActivityEntries.isAnswer(Self.entry(1, action: .confirm, detail: "receptor calendar events")))
+    }
+
     @Test func aCommandLineNamesItsCommandWithOrWithoutThePrefix() {
         #expect(IosCommand.find(line: Self.line) == .filesFetch)
         #expect(IosCommand.find(line: "files fetch x") == .filesFetch)

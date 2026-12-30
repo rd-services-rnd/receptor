@@ -45,16 +45,6 @@ struct HealthStorageTests {
         #expect(!isThere("out/c1/health"))
     }
 
-    private struct EmptyHost: ToolHost {
-        func tools(principal: Principal) -> [ToolDef] {
-            []
-        }
-
-        func call(name: String, arguments: [String: JsonValue], context: ToolContext) async throws -> ToolResult {
-            ToolResult(content: [])
-        }
-    }
-
     private func buildOldFile(_ fixture: FileRootsFixture) throws -> (sweep: HealthFileSweep, url: URL) {
         _ = try fixture.roots.scopedRoots(to: "c1").writeHealth(Data("1".utf8), named: "old.tsv")
         let laterMs = SystemClock().nowMs() + HealthFiles.keepMs + 60_000
@@ -84,7 +74,7 @@ struct HealthStorageTests {
         let fixture = try FileRootsFixture()
         defer { fixture.delete() }
         let (sweep, url) = try buildOldFile(fixture)
-        let host = HealthSweepingHost(host: EmptyHost(), sweep: sweep)
+        let host = HealthSweepingHost(host: EmptyToolHost(), sweep: sweep)
 
         _ = try await host.call(name: tool.rawValue, arguments: [:], context: OwnerFixture.buildContext())
         #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))

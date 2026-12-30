@@ -11,7 +11,9 @@ public struct PushWakeMachine: Equatable, Sendable {
     public internal(set) var backgroundDeadlineMs: Int64?
     public internal(set) var servedRequestsInSession: Int
     public internal(set) var backoffMs: Int64
-    public internal(set) var backgroundConnectAttempts: Int
+    public internal(set) var connectTries: Int
+    var failuresSinceNetworkChange: Int
+    var connectDeadlineMs: Int64?
     public internal(set) var closeTarget: PushWakeCloseTarget?
     var activeTimers: Set<PushWakeTimerKind>
 
@@ -31,7 +33,9 @@ public struct PushWakeMachine: Equatable, Sendable {
         self.backgroundDeadlineMs = nil
         self.servedRequestsInSession = 0
         self.backoffMs = config.initialBackoffMs
-        self.backgroundConnectAttempts = 0
+        self.connectTries = 0
+        self.failuresSinceNetworkChange = 0
+        self.connectDeadlineMs = nil
         self.closeTarget = nil
         self.activeTimers = []
     }
@@ -54,6 +58,8 @@ public struct PushWakeMachine: Equatable, Sendable {
                 nowMs: nowMs,
                 into: &actions
             )
+        case .signInRefused:
+            handleSignInRefused(nowMs: nowMs, into: &actions)
         case .requestStarted(let id):
             handleRequestStarted(id: id, into: &actions)
         case .requestFinished(let id):
@@ -80,23 +86,19 @@ public struct PushWakeMachine: Equatable, Sendable {
         cancelTimerIfActive(.reconnectBackoff, into: &actions)
         phase = .connecting
         closeTarget = nil
+        connectTries += 1
         actions.append(.connectWebSocket(wakeId: wakeId))
-        scheduleTimer(.connectTimeout, deadlineMs: nowMs + config.connectTimeoutMs, into: &actions)
+        let timeoutAtMs = nowMs + config.connectTimeoutMs
+        scheduleTimer(.connectTimeout, deadlineMs: min(timeoutAtMs, connectDeadlineMs ?? timeoutAtMs), into: &actions)
     }
 
-    mutating func armIdleTimer(nowMs: Int64, into actions: inout [PushWakeAction]) {
-        let idleWindow = servedRequestsInSession > 0 ? config.postRequestIdleMs : config.initialWakeIdleMs
-        let cutoff = backgroundDeadlineMs ?? (nowMs + idleWindow)
-        if nowMs >= cutoff {
-            closeForBackground(reason: PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget, into: &actions)
-            return
-        }
-        scheduleTimer(.idleTimeout, deadlineMs: min(nowMs + idleWindow, cutoff), into: &actions)
+    mutating func closeIfOutOfTime(nowMs: Int64, into actions: inout [PushWakeAction]) {
+        guard !isForeground, activeRequestIds.isEmpty, nowMs >= backgroundDeadlineMs ?? nowMs else { return }
+        closeForBackground(reason: PushWakeOpenWireNames.ProvisionalCloseReason.backgroundBudget, into: &actions)
     }
 
     mutating func closeForBackground(reason: String, into actions: inout [PushWakeAction]) {
         cancelTimerIfActive(.connectTimeout, into: &actions)
-        cancelTimerIfActive(.idleTimeout, into: &actions)
         cancelActiveRequestsIfNeeded(into: &actions)
         phase = .closing
         closeTarget = .sleeping
@@ -136,6 +138,7 @@ public struct PushWakeMachine: Equatable, Sendable {
             actions.append(.finishBackgroundWake(wakeId: wakeId, outcome: outcome))
         }
         pendingWakeIds.removeAll()
+        connectDeadlineMs = nil
     }
 
     mutating func cancelActiveRequestsIfNeeded(into actions: inout [PushWakeAction]) {

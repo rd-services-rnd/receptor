@@ -58,7 +58,7 @@ struct BatchRequestTests {
         #expect(RequestMarks.listTexts(request, deviceNoun: "iPhone") == ["Leaves this iPhone", "Can’t be undone"])
         #expect(request.steps.map { RequestMarks.listTexts($0, deviceNoun: "iPhone") } == [[], ["Can’t be undone"], ["Leaves this iPhone"]])
         #expect(RequestNotice.build(request, deviceNoun: "iPhone").body
-            == "Wants to do 3 things. This leaves the iPhone. Answer within a minute.")
+            == "Wants to do 3 things. This leaves the iPhone.")
     }
 
     @Test func stepsOfOneKindAreNamedAndCounted() async throws {

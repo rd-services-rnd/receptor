@@ -3,7 +3,6 @@ import ReceptorCore
 import ReceptorProtocol
 
 enum OwnerReasons {
-    static let shareAbilities = "Share these abilities with agents you connect."
     static let pause = "Pause access."
     static let resume = "Turn access back on for your agents."
     static let approveRequest = "Approve this request."
@@ -14,8 +13,8 @@ enum OwnerReasons {
         "Share \(ability.label) on this \(DeviceWord.noun)."
     }
 
-    static func share(_ ability: IosAbility, with name: String) -> String {
-        "Share \(ability.label) with \(RequestText.toVisibleLine(name))."
+    static func share(_ abilities: [IosAbility], with name: String) -> String {
+        "Share \(NameList.build(abilities.map(\.label))) with \(RequestText.toVisibleLine(name))."
     }
 
     static func share(itemNamed item: String, with name: String) -> String {

@@ -13,7 +13,11 @@ struct HostedLinkOnDemandTests {
         )
     }
 
-    private func makeLink(webSocket: FakeWebSocketPort, sleeper: FakeSleeper) -> HostedLink {
+    private func makeLink(
+        webSocket: FakeWebSocketPort,
+        sleeper: FakeSleeper,
+        onConnectionReady: (@Sendable (ConnectionRef) -> Void)? = nil
+    ) -> HostedLink {
         HostedLink(
             control: "https://relay.example.test/",
             pass: .none,
@@ -24,7 +28,8 @@ struct HostedLinkOnDemandTests {
             sleeper: sleeper,
             clock: TestClock(),
             recordFailure: { _ in },
-            reconnect: .onDemand
+            reconnect: .onDemand,
+            onConnectionReady: onConnectionReady
         )
     }
 
@@ -63,6 +68,20 @@ struct HostedLinkOnDemandTests {
             .connecting,
             .asleep(host: makeEnrolment().host, isLinked: true),
         ])
+        await link.stop()
+    }
+
+    @Test("A connection the relay says is ready reaches the owner, and a broken one doesn't")
+    func readyConnectionIsPassedOn() async throws {
+        let ref = try ConnectionRef.parse(String(repeating: "a", count: 32))
+        let session = FakeWebSocketSession()
+        let (refs, sink) = AsyncStream.makeStream(of: ConnectionRef.self)
+        let link = makeLink(webSocket: FakeWebSocketPort { _, _ in session }, sleeper: FakeSleeper()) { sink.yield($0) }
+        await link.start()
+        await session.push(.frame(.text(#"{"t":"connection_ready"}"#)))
+        await session.push(.frame(.text(#"{"t":"connection_ready","ref":"\#(ref.value)"}"#)))
+
+        #expect(await refs.first { _ in true } == ref)
         await link.stop()
     }
 

@@ -10,6 +10,10 @@ final class PushWakeWaiters {
     private var pending: [ObjectIdentifier: Waiter] = [:]
     var isEmpty: Bool { pending.isEmpty }
 
+    func canClose(isForeground: Bool, leaving: BackgroundGrace) -> Bool {
+        !isForeground && isEmpty && !leaving.isHolding
+    }
+
     func isPending(_ wakeId: String, startedBy grace: BackgroundGrace) -> Bool {
         pending[ObjectIdentifier(grace)]?.wakeId == wakeId
     }

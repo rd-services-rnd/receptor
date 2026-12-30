@@ -44,16 +44,6 @@ extension PhoneHttpRouter {
         } else {
             approval = nil
         }
-        let authorize = { (clientMetadata: [String: JsonValue]?) in
-            await self.authority.authorize(
-                params: params,
-                clientMetadata: clientMetadata,
-                issuer: base,
-                resource: Self.buildResource(base: base),
-                source: request.source,
-                approval: approval
-            )
-        }
         func response(_ reply: AuthorizeReply) -> PhoneHttpResponse {
             if let approval, let message = reply.message {
                 if !approval.isCurrent { return refuse(.approvalExpired, message) }
@@ -61,18 +51,48 @@ extension PhoneHttpRouter {
             }
             return Self.buildAuthorizeResponse(reply)
         }
-        let initial = await authorize(nil)
+        return response(await authorize(params: params, base: base, source: request.source, approval: approval))
+    }
+
+    public func authorizeOwnPhone(query: String, base: String) async -> AuthorizeReply {
+        guard let params = GatewayInput.parseQuery(query) else {
+            return AuthServer.pageError(AuthServer.incompleteLink)
+        }
+        return await authorize(params: params, base: base, source: .ownPhone, approval: nil)
+    }
+
+    func waitForOwner(pendingId: String) async -> AuthorizeReply {
+        await authority.poll(pendingId: pendingId)
+    }
+
+    private func authorize(
+        params: [String: String],
+        base: String,
+        source: SignInSource,
+        approval: NamedApproval?
+    ) async -> AuthorizeReply {
+        let ask = { (clientMetadata: [String: JsonValue]?) in
+            await self.authority.authorize(
+                params: params,
+                clientMetadata: clientMetadata,
+                issuer: base,
+                resource: Self.buildResource(base: base),
+                source: source,
+                approval: approval
+            )
+        }
+        let initial = await ask(nil)
         guard case .metadataUrl(let url) = ClientIdInput.parse(params["client_id"]),
               initial == AuthServer.pageError(AuthServer.appNotSetUp) else {
-            return response(initial)
+            return initial
         }
         guard await authority.available() else {
-            return Self.buildAuthorizeResponse(AuthServer.pageError(AuthServer.pairingClosed))
+            return AuthServer.pageError(AuthServer.pairingClosed)
         }
         guard let fetched = await metadata.fetch(url) else {
-            return response(initial)
+            return initial
         }
-        return response(await authorize(fetched))
+        return await ask(fetched)
     }
 
     func answerAuthorizeWait(_ request: PhoneHttpRequest) async -> PhoneHttpResponse {

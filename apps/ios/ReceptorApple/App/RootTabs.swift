@@ -6,32 +6,29 @@ struct RootTabs: View {
     @Environment(AddressModel.self) private var address
     @Environment(OwnerModel.self) private var model
     @Environment(SharedFilesModel.self) private var sharedFiles
+    @Environment(PermissionRequestsModel.self) private var permissionRequests
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     let notifier: RequestNotifier
     let openAccess: OpenAccessRound
+    @State var isWelcomeDeferred: Bool
     @State private var tab: AppTab = .home
-    @State private var isWelcomeDeferred = false
     @State private var reviewedAsk: CommandAsk?
     @State private var signIn: SignInPresentation?
 
     var body: some View {
-        layout
+        content
         .environment(\.rootLayout, rootLayout)
         .environment(\.openAccess, openAccess)
         .tint(ReceptorPalette.text)
-        .onOpenURL { url in
-            address.openCallback(url)
-            if address.returnRoute != nil {
-                isWelcomeDeferred = true
-                tab = .home
-            }
+        .onOpenURL { address.openCallback($0) }
+        .onChange(of: address.returnRoute, initial: true) { _, route in
+            guard route != nil else { return }
+            isWelcomeDeferred = true
+            tab = .home
         }
         .onHomeOpening {
             tab = .home
-        }
-        .fullScreenCover(isPresented: welcomeBinding, onDismiss: openAccess.runSoon) {
-            WelcomeFlow { isWelcomeDeferred = true }
         }
         .sheet(item: $signIn) { presentation in
             SignInSheet(pending: presentation.pending) { signIn = nil }
@@ -39,8 +36,11 @@ struct RootTabs: View {
         .sheet(item: $reviewedAsk) { request in
             RequestSheet(request: request)
         }
-        .sheet(item: fileRequestBinding) { shown in
+        .sheet(item: buildBinding(sharedFiles, \.shownRequestId)) { shown in
             FileRequestSheet(requestId: shown.id)
+        }
+        .sheet(item: buildBinding(permissionRequests, \.shownRequestId)) { shown in
+            PermissionRequestSheet(requestId: shown.id)
         }
         .onChange(of: model.pendingSignIn, initial: true) { _, pending in
             if let pending {
@@ -61,15 +61,13 @@ struct RootTabs: View {
         .task(id: model.approvedSignIn?.pendingId) {
             await model.waitForSignInCompletion()
         }
-        .task(id: model.pendingAsk?.id) {
-            await noticeUnseenRequest()
-        }
         .onChange(of: scenePhase) { _, phase in
             handleScenePhase(phase)
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             openAccess.runSoon()
+            await permissionRequests.refresh()
             await model.recheckRefusals()
             while !Task.isCancelled {
                 model.refreshAgents()
@@ -77,15 +75,22 @@ struct RootTabs: View {
             }
         }
         .environment(\.requestNotifier, notifier)
-        .task(id: isWelcomeShown) {
-            if RequestNotifier.shouldAskOnOpening(hasAgents: !model.agents.isEmpty, isWelcomeShown: isWelcomeShown) {
-                await notifier.askPermissionIfUndecided()
-            }
-        }
     }
 
     private var rootLayout: RootLayout {
         RootLayout.find(idiom: UIDevice.current.userInterfaceIdiom, sizeClass: sizeClass)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isWelcomeShown {
+            WelcomeFlow(
+                onStart: { startSetup($0, at: .connect) },
+                onSignIn: { startSetup(nil, at: .signIn) }
+            )
+        } else {
+            layout
+        }
     }
 
     @ViewBuilder
@@ -109,41 +114,15 @@ struct RootTabs: View {
         }
     }
 
-    private func noticeUnseenRequest() async {
-        guard let request = model.pendingAsk else {
-            notifier.removeRequestNotices()
-            return
-        }
-        guard await hasWaitedUnlessReplaced(ms: RequestNotice.presentGraceMs), model.pendingAsk?.id == request.id else {
-            return
-        }
-        if RequestNotice.shouldPost(isActive: scenePhase == .active, shownAskId: model.shownAskId, requestId: request.id) {
-            await notifier.post(RequestNotice.build(request, deviceNoun: DeviceWord.noun))
-        }
-    }
-
-    private func hasWaitedUnlessReplaced(ms: Int64) async -> Bool {
-        do {
-            try await Task.sleep(for: .milliseconds(ms))
-            return true
-        } catch {
-            return false
-        }
-    }
-
     private func handleScenePhase(_ phase: ScenePhase) {
-        if phase == .active {
-            model.expireSignInIfNeeded()
-            model.checkSignInCompletion()
-            sharedFiles.refresh()
-        }
-        guard let request = model.pendingAsk else {
+        guard phase == .active else {
             return
         }
-        if phase == .active {
+        model.expireSignInIfNeeded()
+        model.checkSignInCompletion()
+        sharedFiles.refresh()
+        if let request = model.pendingAsk {
             reviewedAsk = request
-        } else if phase == .background {
-            Task { await notifier.post(RequestNotice.build(request, deviceNoun: DeviceWord.noun)) }
         }
     }
 
@@ -151,36 +130,35 @@ struct RootTabs: View {
         HomeActions(
             showRequest: { reviewedAsk = model.pendingAsk },
             showFileRequest: { sharedFiles.shownRequestId = $0 },
+            showPermissionRequest: { permissionRequests.shownRequestId = $0 },
             showAbilities: { tab = .abilities },
             showActivity: { tab = .activity },
-            showWelcome: { isWelcomeDeferred = false }
+            showWelcome: { isWelcomeDeferred = false },
+            continueSetup: { address.returnToConnect(model.setupProgress.app) }
         )
     }
 
-    private var fileRequestBinding: Binding<ShownFileRequest?> {
+    private func startSetup(_ question: SetupQuestion?, at route: HomeRoute) {
+        model.startSetup(question)
+        address.returnRoute = route
+    }
+
+    private func buildBinding<Model: AnyObject>(
+        _ model: Model,
+        _ shownId: ReferenceWritableKeyPath<Model, String?>
+    ) -> Binding<ShownOwnerRequest?> {
         Binding(
-            get: { sharedFiles.shownRequestId.map(ShownFileRequest.init(id:)) },
-            set: { sharedFiles.shownRequestId = $0?.id }
+            get: { model[keyPath: shownId].map(ShownOwnerRequest.init(id:)) },
+            set: { model[keyPath: shownId] = $0?.id }
         )
     }
 
     private var isWelcomeShown: Bool {
-        !model.state.hasFinishedWelcome && !isWelcomeDeferred
-    }
-
-    private var welcomeBinding: Binding<Bool> {
-        Binding(
-            get: { isWelcomeShown },
-            set: { isShown in
-                if !isShown {
-                    isWelcomeDeferred = true
-                }
-            }
-        )
+        !model.state.isSetUp && !isWelcomeDeferred
     }
 }
 
-struct ShownFileRequest: Identifiable {
+struct ShownOwnerRequest: Identifiable {
     let id: String
 }
 

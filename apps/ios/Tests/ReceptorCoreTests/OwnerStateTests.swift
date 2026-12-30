@@ -18,6 +18,13 @@ struct OwnerStateTests {
         try IosCommandCall.parse(argv: argv)
     }
 
+    @Test func anOwnerIsSetUpOnceTheWelcomeEndsOrAnAgentConnects() {
+        let agent = AgentAccess(record: .build(.careful), abilities: [], pause: .on)
+        #expect(!OwnerState.initial.isSetUp)
+        #expect(OwnerState.initial.with(hasFinishedWelcome: true).isSetUp)
+        #expect(OwnerState.initial.with(agents: ["a": agent]).isSetUp)
+    }
+
     @Test func turningADeviceAbilityOnNeedsBiometricAndOffDoesNot() {
         let state = stateWithAgent()
         #expect(state.planShare(.photos, with: []).needsBiometric)
@@ -81,6 +88,42 @@ struct OwnerStateTests {
         let choice = AgentAccess.buildAtSignIn(mode: .careful, abilities: [.calendar])
         let updated = paused.planSignIn(connectionId: agentId, name: "Claude", access: choice).after
         #expect(updated.findAgent(agentId) == choice.with(pause: .paused(atMs: 9)))
+    }
+
+    @Test func connectingTurnsOnOnlyWhatWasAskedForAndFinishesSetUp() {
+        let started = OwnerState.initial.with(deviceAbilities: [.contacts])
+        let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [.photos])
+        let change = started.planSignIn(connectionId: agentId, name: "Claude", access: access, turningOn: [.photos])
+        #expect(change.needsBiometric)
+        #expect(change.after.hasFinishedWelcome)
+        #expect(change.after.deviceAbilities == [.contacts, .photos])
+        #expect(change.after.findAgent(agentId) == access)
+        #expect(change.notes == [
+            OwnerAuditNote(action: .abilityOn, detail: "This phone: Photos"),
+            OwnerAuditNote(action: .modeSet, detail: "Claude: Read only"),
+            OwnerAuditNote(action: .abilityOn, detail: "Claude: Photos"),
+        ])
+    }
+
+    @Test func connectingWithNothingSharedFinishesSetUpAndTurnsNothingOn() {
+        let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [])
+        let change = OwnerState.initial.planSignIn(connectionId: agentId, name: "Claude", access: access)
+        #expect(change.after.hasFinishedWelcome)
+        #expect(change.after.deviceAbilities.isEmpty)
+        #expect(change.notes.map(\.action) == [.modeSet])
+    }
+
+    @Test func connectingRecordsNothingForAnAbilityThatWasAlreadyOn() {
+        let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [.contacts])
+        let change = stateWithAgent().planSignIn(connectionId: "c2", name: "Claude", access: access, turningOn: [.contacts])
+        #expect(change.notes.map(\.detail) == ["Claude: Read only", "Claude: Contacts"])
+    }
+
+    @Test func connectingCanNotTurnOnAppleHealthWithoutItsAgreement() {
+        let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [])
+        let change = OwnerState.initial.planSignIn(connectionId: agentId, name: "Claude", access: access, turningOn: [.health])
+        #expect(change.after.deviceAbilities.isEmpty)
+        #expect(change.after.healthConsent == nil)
     }
 
     @Test func aRepeatedChangeIsNoChange() {
