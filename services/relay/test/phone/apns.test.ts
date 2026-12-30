@@ -263,3 +263,15 @@ test("Apple's unique id is read from an accepted push when Apple gives one", asy
   assert.deepEqual(await sender.send(req), { kind: "sent", uniqueId: "0a1b2c3d-0000-4000-8000-000000000001" });
   assert.deepEqual(await sender.send(req), { kind: "sent", uniqueId: null });
 });
+
+test("an unexpected Apple reason cannot put a phone id or token in logs or history", async () => {
+  for (const reason of [PHONE_ID, DEVICE_TOKEN, "failure " + PHONE_ID]) {
+    const sender = createApnsSender({ topic: TOPIC }, signTestToken, { fetch: async () => Response.json({ reason }, { status: 500 }) });
+    const warnings = await captureWarnings(async () => {
+      const result = await sender.send({ deviceToken: DEVICE_TOKEN, apnsEnv: ApnsEnvironment.Sandbox, wakeId: "wake",
+        wakeKind: WakeKind.LiveActivity, phoneId: PHONE_ID, sentAtMs: SENT_AT_MS });
+      assert.deepEqual(result, { kind: "failed", status: 500, reason: null });
+    });
+    assert.deepEqual(warnings, ["APNs push failed: status=500 reason=unknown"]);
+  }
+});

@@ -2,6 +2,7 @@ import { isJsonObject, toCount } from "../shared/logic.ts";
 import { WakeKind } from "./push-token.ts";
 
 export const WAKE_DEBOUNCE_MS = 5_000;
+export const ACTIVITY_STARTS_PER_HOUR = 20;
 export const SILENT_PUSHES_PER_WINDOW = 60;
 export const SILENT_PUSH_WINDOW_MS = 60 * 60_000;
 export const ALERT_PUSH_INTERVAL_MS = 60 * 60_000;
@@ -32,7 +33,7 @@ export function parseStoredPushWake(value: unknown): PushWakeState {
   };
 }
 
-export function decideWakePush(state: PushWakeState, kind: WakeKind, nowMs: number): WakePushDecision {
+export function decideWakePush(state: PushWakeState, kind: WakeKind.Background | WakeKind.Alert, nowMs: number): WakePushDecision {
   if (state.blockedUntilMs !== null && nowMs < state.blockedUntilMs) return WakePushDecision.Limited;
   if (kind === WakeKind.Alert) {
     return isWithin(state.lastAlertMs, ALERT_PUSH_INTERVAL_MS, nowMs) ? WakePushDecision.Limited : WakePushDecision.Send;
@@ -42,7 +43,7 @@ export function decideWakePush(state: PushWakeState, kind: WakeKind, nowMs: numb
   return isWindowFull ? WakePushDecision.Limited : WakePushDecision.Send;
 }
 
-export function recordWakePushSent(state: PushWakeState, kind: WakeKind, nowMs: number): PushWakeState {
+export function recordWakePushSent(state: PushWakeState, kind: WakeKind.Background | WakeKind.Alert, nowMs: number): PushWakeState {
   if (kind === WakeKind.Alert) return { ...state, lastAlertMs: nowMs };
   const isOpen = isSilentWindowOpen(state, nowMs);
   return {
@@ -67,4 +68,13 @@ function isSilentWindowOpen(state: PushWakeState, nowMs: number): boolean {
 
 function isWithin(sinceMs: number | null, durationMs: number, nowMs: number): boolean {
   return sinceMs !== null && nowMs - sinceMs < durationMs;
+}
+
+export function parseActivityLimit(value: unknown, nowMs: number) {
+  const stored = isJsonObject(value) ? value : {};
+  const starts: number[] = Array.isArray(stored.starts)
+    ? stored.starts.filter(at => typeof at === "number" && isWithin(at, SILENT_PUSH_WINDOW_MS, nowMs))
+    : [];
+  const blockedUntilMs = toCount(stored.blockedUntilMs) ?? 0;
+  return { starts, blockedUntilMs };
 }

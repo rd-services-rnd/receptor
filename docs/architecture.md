@@ -83,7 +83,7 @@ iOS doesn't let an app control other apps, read their notifications or run downl
 
 `ReceptorCore` holds the rules and `ReceptorProtocol` the shared definitions. Both are plain Swift and are tested on Linux as well as macOS. `ReceptorApple` has the screens and everything that touches iOS.
 
-iOS also stops apps in the background. When a request arrives for a sleeping iPhone, the relay sends a silent push notification through Apple. Receptor wakes, connects, answers and goes back to sleep. That's why an iPhone always needs the relay.
+iOS also stops apps in the background. When a request arrives for a sleeping iPhone, the relay asks Apple to start a Live Activity or deliver a silent push notification. Receptor wakes, connects, answers and goes back to sleep. That's why an iPhone always needs the relay.
 
 Receptor can also be woken by starting a Live Activity, a card on the Lock Screen. iOS gives Receptor a separate token for this, and Receptor registers it with the relay. The card says that an AI app is waiting, then names the app and the ability it uses. It never shows the question, the command or a result. A start goes through the same steps as any other wake and grants nothing. The card goes when the connection closes, when Receptor opens or when the owner pauses it. If the start arrives after the relay has given up, Receptor removes the card and doesn't connect.
 
