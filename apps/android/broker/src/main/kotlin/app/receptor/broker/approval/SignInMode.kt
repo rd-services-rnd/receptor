@@ -31,6 +31,7 @@ internal fun SignInMode(
     draft: SignInDraft,
     shared: Set<AbilityId>,
     findRefusal: (AgentMode) -> CodeAccess?,
+    offer: SignInOffer? = null,
     onChange: (SignInDraft) -> Unit,
 ) {
     var refusedCode by remember { mutableStateOf<CodeAccess?>(null) }
@@ -48,9 +49,13 @@ internal fun SignInMode(
         if (shared.isEmpty()) item { ListRow(stringResource(R.string.approval_shared_none)) }
         listSharedAbilities(features, shared).forEach { ability ->
             item {
-                ListRow(stringResource(ability.title), icon = ability.icon, trailing = Trailing.Switch(ability.id !in draft.excluded) {
-                    onChange(draft.withAbility(ability.id, it))
-                })
+                val details = offer?.takeIf { it.ability == ability.id }?.details.orEmpty()
+                ListRow(
+                    stringResource(ability.title),
+                    subtitle = details.joinToString(", ").replaceFirstChar(Char::uppercase).ifEmpty { null },
+                    icon = ability.icon,
+                    trailing = Trailing.Switch(ability.id !in draft.excluded) { onChange(draft.withAbility(ability.id, it)) },
+                )
             }
         }
     }

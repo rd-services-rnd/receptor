@@ -83,6 +83,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         val clientName: String = "",
         val isReconnect: Boolean = false,
         val replaceable: List<OwnerPermissions.Agent> = emptyList(),
+        val offer: SignInOffer? = null,
         val createdAt: Long = System.currentTimeMillis(),
         val answer: CompletableDeferred<Reply> = CompletableDeferred(),
     ) {
@@ -106,7 +107,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                 else -> d.title
             }
         }
-        fun signedText() = if (isReconnect) "$title ${replaceable.single().connection.hostedRef()}" else action.ifEmpty { "$kind $who" }
+        fun signedText() = if (isReconnect) "$title ${replaceable.single().connection.hostedRef()}" else action.ifEmpty { listOfNotNull("$kind $who", offer?.signedText).joinToString("\n") }
         val hasPrivateTitle get() = steps.isNotEmpty() || kind == Kind.STEP || kind == Kind.MESSAGING_ACT
         fun toPublicTitle(context: Context): String =
             if (hasPrivateTitle) context.getString(R.string.approval_title_private, who) else title

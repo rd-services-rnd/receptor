@@ -26,6 +26,7 @@ import receptor.core.policy.CodeAccess
 import receptor.core.sandbox.SandboxLimit
 import receptor.core.sandbox.SandboxPlan
 import receptor.core.sandbox.SandboxStops
+import receptor.core.shared.SharedItem
 import receptor.core.policy.AgentRecord
 import receptor.core.policy.PhoneSwitchChange
 import receptor.core.policy.RiskyAbilityId
@@ -66,6 +67,13 @@ object OwnerPermissions {
             AbilitySwitches.recordAgentChange(connection.name, AgentAbilityChange(ability, isOn = false), app.features) { action, detail ->
                 app.audit.record(AuditActor.OWNER, action, detail)
             }
+        }
+    }
+
+    internal fun turnOnAtSignIn(app: BrokerApp, connection: Connection, ability: AbilityId, items: List<SharedItem>) {
+        val alreadyConfirmed = FingerprintConfirmation { then -> then() }
+        askPhoneSwitch(app, AbilitySwitches.Selection.ForAgent(setOf(ability), connection.id), alreadyConfirmed) {
+            items.forEach { app.sharedFiles.owner.setAccess(it, connection, isShared = true) }
         }
     }
 
@@ -336,7 +344,7 @@ object OwnerPermissions {
     internal fun askPhoneSwitch(
         app: BrokerApp,
         selection: AbilitySwitches.Selection,
-        owner: OwnerConfirmation,
+        owner: FingerprintConfirmation,
         onApplied: () -> Unit,
     ) {
         buildAbilitySwitches(app).askToEnable(

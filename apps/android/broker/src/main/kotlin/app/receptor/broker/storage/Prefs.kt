@@ -5,6 +5,7 @@ import app.receptor.broker.BuildConfig
 import receptor.core.gateway.GatewayAccount
 import receptor.core.gateway.GatewaySignIn
 import receptor.core.connect.ConnectStep
+import receptor.core.connect.FirstQuestion
 import receptor.core.connection.HostedKind
 import receptor.core.wire.HostedGiveUpAsk
 import receptor.core.prefs.OwnerName
@@ -186,6 +187,10 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_DONE)).isOn
         set(v) = db.save(Fixed.SETUP_DONE, if (v) "1" else "0")
 
+
+    var firstQuestion: FirstQuestion?
+        get() = FirstQuestion.parse(db.find(Fixed.FIRST_QUESTION), BrokerLog::recordFailure)
+        set(question) = if (question == null) db.delete(Fixed.FIRST_QUESTION) else db.save(Fixed.FIRST_QUESTION, question.key)
 
     var setupTileAdded: Boolean
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_TILE_ADDED)).isOn

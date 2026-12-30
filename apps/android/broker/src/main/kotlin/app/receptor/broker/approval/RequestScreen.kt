@@ -125,7 +125,8 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 if (!hideDetail) {
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
-                        SignInMode(app.features, draft, Abilities.listChosen(app).filterNot { it.needsAgentOptIn }.toSet(), { findSignInSandboxRefusal(app, it) }) { draft = it }
+                        val shared = Abilities.listChosen(app).filterNot { it.needsAgentOptIn }.toSet() + setOfNotNull(r.offer?.ability)
+                        SignInMode(app.features, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer) { draft = it }
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {

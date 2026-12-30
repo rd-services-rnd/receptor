@@ -60,6 +60,7 @@ internal object ApprovalFlows {
             clientName = p.clientName,
             replaceable = choices,
             isReconnect = reconnect != null,
+            offer = hooks.findSignInOffer(),
             createdAt = hooks.nowMs(),
         )
         if (p.phoneName != null) {
@@ -96,7 +97,9 @@ internal object ApprovalFlows {
         }
         val detail = SignInDetail.build(request.who, p.clientId, ModeView.Named(reply.mode))
         hooks.auditRecord(AuditActor.OWNER, AuditAction.SIGNIN, detail, toOutcome(connection != null))
-        connection?.let { hooks.startSignInSandbox(it, reply.mode) }
+        if (connection == null) return
+        request.offer?.takeIf { it.ability !in reply.excludedAbilities }?.let { hooks.turnOnAtSignIn(connection, it) }
+        hooks.startSignInSandbox(connection, reply.mode)
     }
 
     private fun reconnectAgent(

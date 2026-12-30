@@ -13,6 +13,7 @@ sealed interface StoredKey {
         CONTROL("control"),
         DENY_LIST("deny_list"),
         DIRECT_ORIGIN("direct_origin"),
+        FIRST_QUESTION("first_question"),
         GIVE_UP("give_up"),
         GATEWAY_ACCOUNT("gateway_account"),
         GATEWAY_SIGN_IN("gateway_sign_in"),
