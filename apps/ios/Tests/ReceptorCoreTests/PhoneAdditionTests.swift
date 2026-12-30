@@ -126,7 +126,7 @@ private struct NoWaitSleeper: GatewaySleeper {
 
     @Test func aPausedPhoneRefusesItsOwnRequestToo() async {
         harness.state.setGate("Paused")
-        #expect(await run(FakePhoneAgents(), deciding: nil) == .cancelled)
+        #expect(await run(FakePhoneAgents(), deciding: nil) == .refused(.notApproved))
         #expect(harness.state.listPendings().isEmpty)
     }
 

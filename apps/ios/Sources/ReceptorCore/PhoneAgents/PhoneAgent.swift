@@ -55,6 +55,11 @@ struct PhoneAgentList: Decodable {
 public struct PhoneAdditionTicket: Decodable, Equatable, Sendable {
     public let ticket: String
     public let authorizeQuery: String
+
+    public init(ticket: String, authorizeQuery: String) {
+        self.ticket = ticket
+        self.authorizeQuery = authorizeQuery
+    }
 }
 
 struct AddedPhone: Decodable {

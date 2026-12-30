@@ -6,7 +6,7 @@ import Testing
 
 @MainActor
 final class SignInFixture {
-    static let verifier = String(repeating: "a", count: 50)
+    nonisolated static let verifier = String(repeating: "a", count: 50)
 
     private let model: OwnerModel
     private let authority: AuthServer
