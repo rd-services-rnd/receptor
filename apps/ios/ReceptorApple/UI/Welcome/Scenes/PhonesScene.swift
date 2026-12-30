@@ -37,10 +37,6 @@ struct PhonesDrawing: View {
     let count: Int
 
     var body: some View {
-        Canvas { context, canvas in
-            PhonesScene.draw(count, with: ScenePen(context, canvas: canvas))
-        }
-        .aspectRatio(ScenePen.sizePt, contentMode: .fit)
-        .accessibilityHidden(true)
+        SceneDrawing { PhonesScene.draw(count, with: $0) }
     }
 }
