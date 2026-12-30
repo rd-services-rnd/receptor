@@ -55,7 +55,7 @@ private fun TurnOnNotifications(app: BrokerApp, client: ConnectClient, resumed: 
         ButtonStack {
             FilledButton(stringResource(R.string.setup_notify_turn_on), {
                 wasAsked = true
-                actions.requestNotifications()
+                actions.requestNotifications(isDisclosed = true)
             }, Modifier.fillMaxWidth())
             OutlinedButton(stringResource(R.string.common_not_now), finish, Modifier.fillMaxWidth())
         }
