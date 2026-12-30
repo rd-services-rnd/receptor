@@ -197,14 +197,14 @@ test("the trusted topic, environment, deadline and complete activity payload rea
   }
 });
 
-test("a ready card starts with its final words in the alert and on the card", () => {
+test("a ready card starts with its final words and never names the AI app", () => {
   const sentAtMs = 1700000000123;
   const deadlineMs = sentAtMs + 600000;
-  assert.deepEqual(buildApnsPayload("wake", WakeKind.LiveActivity, sentAtMs, deadlineMs, "Claude"), { aps: {
+  assert.deepEqual(buildApnsPayload("wake", WakeKind.LiveActivity, sentAtMs, deadlineMs, true), { aps: {
     timestamp: 1700000000, event: "start", "attributes-type": "WakeAttributes",
     attributes: { wakeId: "wake", sentAtMs, deadlineMs },
-    "content-state": { phase: "connected", agentName: "Claude" }, "input-push-token": 1, "stale-date": 1700000600,
-    alert: { title: "Claude is connected", body: "Tap to ask your first question." },
+    "content-state": { phase: "connected" }, "input-push-token": 1, "stale-date": 1700000600,
+    alert: { title: "Your AI app is connected", body: "Tap to ask your first question." },
   } });
 });
 

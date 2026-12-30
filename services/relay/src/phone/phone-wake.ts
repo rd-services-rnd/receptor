@@ -43,7 +43,7 @@ interface WakeDispatchInput {
   stillWaiting: () => boolean;
 }
 
-interface StartPush extends Pick<ApnsPushRequest, "phoneId" | "sentAtMs" | "deadlineMs" | "readyApp"> {
+interface StartPush extends Pick<ApnsPushRequest, "phoneId" | "sentAtMs" | "deadlineMs" | "isAppReady"> {
   apns: ApnsSender;
   requestId: string;
 }
@@ -121,7 +121,7 @@ export class PhoneWakeQueue {
     const start = app && !gateway.findWaitingActivity(sentAtMs) ? this.findStart(sentAtMs, CARD_STARTS_PER_HOUR) : null;
     if (!app || !start) return this.dispatchInBackground(silent);
     this.countStart(start, sentAtMs);
-    const sending = this.sendStart(start.token, { apns, phoneId, requestId, sentAtMs, deadlineMs: sentAtMs + AWAITED_MS, readyApp: app.name })
+    const sending = this.sendStart(start.token, { apns, phoneId, requestId, sentAtMs, deadlineMs: sentAtMs + AWAITED_MS, isAppReady: true })
       .then((result) => result.kind === "sent" ? undefined : this.dispatch(silent));
     this.ctx.waitUntil?.(sending.catch(() => { console.warn("Ready card dispatch failed"); }));
   }

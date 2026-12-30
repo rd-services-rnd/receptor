@@ -17,7 +17,7 @@ const ref = "agent" + ids[1];
 interface Scene {
   isConnected?: boolean;
   hasIosToken?: boolean;
-  awaited?: { ref?: string; name?: string; needsCard?: boolean };
+  awaited?: { ref?: string; needsCard?: boolean };
   starts?: number;
   waitMs?: number;
   apnsResult?: ApnsSendResult;
@@ -37,7 +37,7 @@ async function collectSignIn(t: TestContext, { isConnected = false, hasIosToken 
   wake.phoneRows.rows.set(StorageKey.ActivityLimit, { starts: Array<number>(starts).fill(wake.clock.nowMs), blockedUntilMs: 0 });
   const connect = () => wake.connectPhone({ connections: [{ ref }] } as never, { [SET_SUPPORT]: SET_VERSION });
   const connected = isConnected || awaited ? await connect() : null;
-  if (awaited) connected?.phoneClient.send(JSON.stringify({ t: "connection_awaited", ref, name: "Claude", needsCard: false, ...awaited }));
+  if (awaited) connected?.phoneClient.send(JSON.stringify({ t: "connection_awaited", ref, needsCard: false, ...awaited }));
   await wake.clock.settle();
   if (connected && !isConnected) {
     connected.serverSocket.readyState = WebSocket.CLOSED;
@@ -56,15 +56,15 @@ function listReady(received: unknown[] = []) {
 
 test("a sleeping iPhone that awaits an app is shown one card with the final words, and no other push", async t => {
   const { pushes, kinds, clock, mcpRequest } = await collectSignIn(t, { awaited: {} });
-  const [{ sentAtMs, deadlineMs, readyApp, deviceToken }] = pushes;
-  assert.deepEqual({ readyApp, deviceToken, lastsMs: deadlineMs! - sentAtMs }, { readyApp: "Claude", deviceToken: startToken.activityToken, lastsMs: AWAITED_MS });
+  const [{ sentAtMs, deadlineMs, isAppReady, deviceToken }] = pushes;
+  assert.deepEqual({ isAppReady, deviceToken, lastsMs: deadlineMs! - sentAtMs }, { isAppReady: true, deviceToken: startToken.activityToken, lastsMs: AWAITED_MS });
   await clock.advanceBy(WAKE_TIMEOUT_MS);
   assert.deepEqual(kinds(), [WakeKind.LiveActivity]);
   const call = mcpRequest();
   await clock.advanceBy(WAKE_TIMEOUT_MS);
   await call;
   assert.equal(pushes[1].wakeKind, WakeKind.LiveActivity);
-  assert.equal(pushes[1].readyApp, undefined);
+  assert.equal(pushes[1].isAppReady, undefined);
 });
 
 test("a connected iPhone hears that an app is ready and is shown a card only when it can't show a notification", async t => {

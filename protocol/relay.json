@@ -15,7 +15,7 @@
       "owner": { "from": "relay", "fields": ["linked"], "optionalFields": ["account"] },
       "connection_ready": { "from": "relay", "fields": ["ref"] },
       "connection_ended": { "from": "phone", "fields": ["ref"] },
-      "connection_awaited": { "from": "phone", "fields": ["ref", "name", "needsCard"] },
+      "connection_awaited": { "from": "phone", "fields": ["ref", "needsCard"] },
       "head": { "from": "phone", "fields": ["id", "status", "headers"] },
       "chunk": { "from": "phone", "fields": ["id", "data"] },
       "end": { "from": "phone", "fields": ["id"], "optionalFields": ["failed"], "optionalFieldValues": { "failed": true } }

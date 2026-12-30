@@ -89,5 +89,6 @@ export async function exchangeSetGrant(env: Env, secret: string, origin: string,
 }
 
 async function tellPhonesAppReady(env: Env, members: { phoneId: string; connectionRef?: string }[]): Promise<void> {
-  await Promise.all(members.map(({ phoneId, connectionRef }) => env.PHONE.get(env.PHONE.idFromName(phoneId)).tellAppReady(connectionRef)));
+  await Promise.all(members.map(({ phoneId, connectionRef }) => env.PHONE.get(env.PHONE.idFromName(phoneId)).tellAppReady(connectionRef)
+    .catch(() => { console.warn("Phone not told about a finished sign-in; it is told when it next connects"); })));
 }

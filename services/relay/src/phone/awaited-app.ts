@@ -12,7 +12,7 @@ export function takeAwaitedApp(storage: DurableObjectStorage, ref: string, nowMs
   const stored: unknown = storage.kv.get(StorageKey.AwaitedApp);
   if (!isJsonObject(stored) || stored.ref !== ref) return null;
   storage.kv.delete(StorageKey.AwaitedApp);
-  const { name, isCardNeeded, untilMs } = stored;
-  if (typeof name !== "string" || typeof untilMs !== "number" || untilMs <= nowMs) return null;
-  return { ref, name, isCardNeeded: isCardNeeded === true };
+  const { isCardNeeded, untilMs } = stored;
+  if (typeof untilMs !== "number" || untilMs <= nowMs) return null;
+  return { ref, isCardNeeded: isCardNeeded === true };
 }

@@ -2,7 +2,6 @@ import { CONNECTION_REF } from "../owner/connection-ref.ts";
 import { APPROVAL_HEADER, REFUSAL_HEADER } from "../approval/approval-reason.ts";
 import { BinaryKind, buildBinaryFrame, parseBinaryFrame, REQUEST_ID_HEX_CHARS } from "./gateway-binary.ts";
 import { GatewayPurpose } from "./gateway-purpose.ts";
-import { parseClientName } from "../shared/client-name.ts";
 import { isJsonObject } from "../shared/logic.ts";
 export const GATEWAY_FRAME_MAX_BYTES = 8 * 1024 * 1024;
 export const GATEWAY_SOCKET_PATH = "/gateway";
@@ -51,7 +50,6 @@ export const CONNECTION_AWAITED = "connection_awaited";
 
 export interface AwaitedApp {
   ref: string;
-  name: string;
   isCardNeeded: boolean;
 }
 
@@ -198,10 +196,9 @@ function pickReplyHeaders(headers: Record<string, unknown>): Record<string, stri
   return out;
 }
 
-function parseAwaitedApp({ ref, name, needsCard }: Record<string, unknown>): GatewayReplyInput {
-  const appName = typeof name === "string" ? parseClientName(name) : null;
-  if (typeof ref !== "string" || !CONNECTION_REF.test(ref) || appName === null || typeof needsCard !== "boolean") return { kind: "not-gateway" };
-  return { kind: CONNECTION_AWAITED, app: { ref, name: appName, isCardNeeded: needsCard } };
+function parseAwaitedApp({ ref, needsCard }: Record<string, unknown>): GatewayReplyInput {
+  if (typeof ref !== "string" || !CONNECTION_REF.test(ref) || typeof needsCard !== "boolean") return { kind: "not-gateway" };
+  return { kind: CONNECTION_AWAITED, app: { ref, isCardNeeded: needsCard } };
 }
 
 function parseEndFailure(value: unknown): boolean | null {

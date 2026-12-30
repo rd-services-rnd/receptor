@@ -43,6 +43,8 @@ const WAKE_ALERT = {
   body: "An AI app is waiting to reach your iPhone. Open Receptor to connect.",
 } as const;
 
+const READY_ALERT = { title: "Your AI app is connected", body: "Tap to ask your first question." } as const;
+
 export type ApnsSendResult =
   | { kind: "sent"; uniqueId: string | null }
   | { kind: "throttled"; reason: string | null }
@@ -57,7 +59,7 @@ export interface ApnsPushRequest {
   phoneId: string;
   sentAtMs: number;
   deadlineMs?: number;
-  readyApp?: string;
+  isAppReady?: boolean;
 }
 
 export interface ApnsSender {
@@ -102,15 +104,15 @@ export function parseApnsConfig(env: ApnsEnv): ApnsConfigState {
   };
 }
 
-export function buildApnsPayload(wakeId: string, wakeKind: WakeKind, sentAtMs: number, deadlineMs = sentAtMs + WAKE_TIMEOUT_MS, readyApp?: string): Record<string, unknown> {
+export function buildApnsPayload(wakeId: string, wakeKind: WakeKind, sentAtMs: number, deadlineMs = sentAtMs + WAKE_TIMEOUT_MS, isAppReady = false): Record<string, unknown> {
   if (wakeKind === WakeKind.LiveActivity) {
     return { aps: {
       timestamp: Math.floor(sentAtMs / 1000),
       event: "start",
       "attributes-type": "WakeAttributes",
       attributes: { wakeId, sentAtMs, deadlineMs },
-      "content-state": readyApp === undefined ? { phase: "connecting" } : { phase: "connected", agentName: readyApp },
-      alert: readyApp === undefined ? WAKE_ALERT : { title: `${readyApp} is connected`, body: "Tap to ask your first question." },
+      "content-state": { phase: isAppReady ? "connected" : "connecting" },
+      alert: isAppReady ? READY_ALERT : WAKE_ALERT,
       "input-push-token": 1,
       "stale-date": Math.floor(deadlineMs / 1000),
     } };
@@ -196,7 +198,7 @@ export function createApnsSender(
         response = await doFetch(`${APNS_HOSTS[request.apnsEnv]}/3/device/${request.deviceToken}`, {
           method: "POST",
           headers,
-          body: JSON.stringify(buildApnsPayload(request.wakeId, request.wakeKind, request.sentAtMs, request.deadlineMs, request.readyApp)),
+          body: JSON.stringify(buildApnsPayload(request.wakeId, request.wakeKind, request.sentAtMs, request.deadlineMs, request.isAppReady)),
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch {
