@@ -111,6 +111,7 @@ test("signing in names the address the agent used", async () => {
 const OLD_PHONE_REPLIES = [
   { tool: "request_phone_access", args: { abilities: ["usage"], reason: "to see which apps you've stopped using" }, output: "receptor perms: unknown option --why\nRun 'receptor perms --help'.\n", instead: "This phone can't be asked from here. Ask the owner to turn it on in Receptor." },
   { tool: "get_app_usage_summary", args: {}, output: "receptor: unknown command 'usage summary'\n\nreceptor usage: Screen time and app use\n", instead: "This phone has no daily summary. On Android, use get_app_usage instead. An iPhone doesn't share screen time." },
+  { tool: "get_app_usage_summary", args: {}, output: "receptor: unknown command 'usage'. Run 'receptor help'.\n", instead: "This phone has no daily summary. On Android, use get_app_usage instead. An iPhone doesn't share screen time." },
 ];
 
 function usageReply(output: string) {
