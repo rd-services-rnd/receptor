@@ -8,7 +8,9 @@ export function replaceUnknownCommand(reply: Response, command: string, buildAns
 
 export function isUnknownCommand(message: string, command: string): boolean {
   const reply = findCommandReply(message);
-  if (reply === null || reply.exit_code !== USAGE_EXIT || typeof reply.output !== "string") return false;
+  const output = reply?.exit_code === USAGE_EXIT ? reply.output : null;
+  if (typeof output !== "string") return false;
   const parent = command.slice(0, command.lastIndexOf(" "));
-  return reply.output.startsWith(`receptor: unknown command '${command}'`) || reply.output.startsWith(`receptor ${parent}: unknown option`);
+  const refusals = [`receptor: unknown command '${command}'`, `receptor: unknown command '${parent}'`, `receptor ${parent}: unknown option`];
+  return refusals.some((refusal) => output.startsWith(refusal));
 }
