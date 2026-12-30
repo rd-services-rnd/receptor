@@ -97,6 +97,7 @@ final class AppAssembly {
             isInFront: { UIApplication.shared.applicationState == .active },
             findShownAskId: { model.shownAskId }
         )
+        requestNotices.watchLeaving()
         requestNotices.handleAskChange(nil)
         model.onAskChange = { requestNotices.handleAskChange($0) }
         let sharedFiles = SharedFilesModel(

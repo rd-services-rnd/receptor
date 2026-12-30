@@ -1,4 +1,5 @@
 import ReceptorCore
+import UIKit
 
 @MainActor
 final class RequestNoticeWatch {
@@ -7,6 +8,7 @@ final class RequestNoticeWatch {
     private let isInFront: @MainActor () -> Bool
     private let findShownAskId: @MainActor () -> String?
     private let presentGraceMs: Int64
+    private var unannounced: CommandAsk?
     private var waiting: Task<Void, Never>?
 
     init(
@@ -23,8 +25,17 @@ final class RequestNoticeWatch {
         self.presentGraceMs = presentGraceMs
     }
 
+    func watchLeaving() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in await self?.announce() }
+        }
+    }
+
     func handleAskChange(_ request: CommandAsk?) {
         waiting?.cancel()
+        unannounced = request
         guard let request else {
             removeAll()
             return
@@ -32,9 +43,15 @@ final class RequestNoticeWatch {
         waiting = Task {
             guard await hasWaitedUnlessReplaced() else { return }
             if RequestNotice.shouldPost(isActive: isInFront(), shownAskId: findShownAskId(), requestId: request.id) {
-                await post(RequestNotice.build(request, deviceNoun: DeviceWord.noun))
+                await announce()
             }
         }
+    }
+
+    func announce() async {
+        guard let request = unannounced else { return }
+        unannounced = nil
+        await post(RequestNotice.build(request, deviceNoun: DeviceWord.noun))
     }
 
     private func hasWaitedUnlessReplaced() async -> Bool {

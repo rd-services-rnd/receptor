@@ -116,18 +116,14 @@ struct RootTabs: View {
     }
 
     private func handleScenePhase(_ phase: ScenePhase) {
-        if phase == .active {
-            model.expireSignInIfNeeded()
-            model.checkSignInCompletion()
-            sharedFiles.refresh()
-        }
-        guard let request = model.pendingAsk else {
+        guard phase == .active else {
             return
         }
-        if phase == .active {
+        model.expireSignInIfNeeded()
+        model.checkSignInCompletion()
+        sharedFiles.refresh()
+        if let request = model.pendingAsk {
             reviewedAsk = request
-        } else if phase == .background {
-            Task { await notifier.post(RequestNotice.build(request, deviceNoun: DeviceWord.noun)) }
         }
     }
 

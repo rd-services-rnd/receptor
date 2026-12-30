@@ -1,5 +1,6 @@
 import ReceptorCore
 import Testing
+import UIKit
 @testable import Receptor
 
 @MainActor
@@ -63,5 +64,53 @@ struct RequestNoticeWatchTests {
         try await Task.sleep(for: .milliseconds(120))
         #expect(notices.posted.isEmpty)
         #expect(notices.removals == 1)
+    }
+
+    @Test func leavingWhileARequestIsShownAnnouncesItOnce() async throws {
+        let notices = Notices()
+        notices.isInFront = true
+        notices.shownAskId = "left"
+        let watch = notices.buildWatch()
+        watch.watchLeaving()
+        watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "left"))
+        try await Task.sleep(for: .milliseconds(60))
+        #expect(notices.posted.isEmpty)
+
+        for _ in 0..<2 {
+            NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            try await notices.waitForPost()
+        }
+        try await Task.sleep(for: .milliseconds(60))
+        #expect(notices.posted == ["left"])
+    }
+
+    @Test func leavingBeforeTheWaitEndsAnnouncesItOnce() async throws {
+        let notices = Notices()
+        let watch = notices.buildWatch(presentGraceMs: 40)
+        watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "early"))
+        await watch.announce()
+
+        try await Task.sleep(for: .milliseconds(120))
+        #expect(notices.posted == ["early"])
+    }
+
+    @Test func aRequestAnnouncedWhileUnseenIsNotAnnouncedAgainOnLeaving() async throws {
+        let notices = Notices()
+        notices.isInFront = true
+        let watch = notices.buildWatch()
+        watch.handleAskChange(OwnerModelAskTests.buildAsk(id: "unseen"))
+        try await notices.waitForPost()
+
+        await watch.announce()
+        #expect(notices.posted == ["unseen"])
+    }
+
+    @Test func leavingWithNothingWaitingAnnouncesNothing() async {
+        let notices = Notices()
+        let watch = notices.buildWatch()
+        watch.handleAskChange(nil)
+
+        await watch.announce()
+        #expect(notices.posted.isEmpty)
     }
 }
