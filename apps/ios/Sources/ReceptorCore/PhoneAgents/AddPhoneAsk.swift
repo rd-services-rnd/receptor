@@ -20,7 +20,7 @@ public struct AddPhoneAsk: Equatable, Sendable {
         let row = AddPhoneText(app: choice.app, model: model).buildPick(phone, among: choice.others, lastSeen: lastSeen ?? "")
         title = "Replace the old connection?"
         replacing = Replacing(
-            phone: [row.title, row.detail].filter { !$0.isEmpty }.joined(separator: " · "),
+            phone: [row.title, row.detail].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " · "),
             line: "\(choice.app.label) will use this \(model) instead. Your other AI apps won’t change."
         )
         verb = "Replace"

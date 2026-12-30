@@ -14,9 +14,11 @@ struct AddPhoneRow: View {
                     Text(row.title)
                         .font(ReceptorType.sectionTitle)
                         .foregroundStyle(ReceptorPalette.text)
-                    Text(row.detail)
-                        .font(ReceptorType.second)
-                        .foregroundStyle(ReceptorPalette.text2)
+                    if let detail = row.detail {
+                        Text(detail)
+                            .font(ReceptorType.second)
+                            .foregroundStyle(ReceptorPalette.text2)
+                    }
                 }
             }
         }

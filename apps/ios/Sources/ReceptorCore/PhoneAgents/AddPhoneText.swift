@@ -4,7 +4,7 @@ import ReceptorProtocol
 public struct AddPhoneText: Sendable {
     public struct Row: Equatable, Sendable {
         public let title: String
-        public let detail: String
+        public let detail: String?
     }
 
     private static let modelWords: Set<String> = ["iphone", "ipad", "pixel", "galaxy", "samsung", "tablet", "phone"]
@@ -48,7 +48,7 @@ public struct AddPhoneText: Sendable {
             return nil
         }
         guard choice.others.count == 1 else {
-            return Row(title: "Replace a phone", detail: "Choose which phone to replace")
+            return Row(title: "Replace a phone", detail: nil)
         }
         if choice.isReplaceFirst {
             return Row(title: "Replace the old connection", detail: "If you reset this phone or reinstalled Receptor")

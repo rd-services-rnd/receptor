@@ -110,7 +110,7 @@ import Testing
         let twins = [Fixture.buildPhone("iphone", name: "iPhone"), Fixture.buildPhone("iphone-2", name: "iPhone")]
         #expect(Self.read(twins) == [
             "Claude already uses 2 phones", "Add this iPhone", "Keep your other phones connected",
-            "Replace a phone", "Choose which phone to replace",
+            "Replace a phone", nil,
         ])
         #expect(twins.map { Self.text.buildPick($0, among: twins, lastSeen: Self.seen).title } == ["iPhone (iphone)", "iPhone (iphone-2)"])
         #expect(Self.text.buildPick(Self.pixel, among: twins + [Self.pixel], lastSeen: Self.seen).title == "Pixel")
