@@ -7,6 +7,7 @@ export const GRANT_LIFETIME_MS = 30 * DAY_MS;
 export enum SetPhase {
   SigningIn = "signing_in",
   SignedIn = "signed_in",
+  Waiting = "waiting",
   SignedOut = "signed_out",
   Ending = "ending",
 }
@@ -14,6 +15,7 @@ export enum SetPhase {
 const PHASE_LIMIT_MS: Record<SetPhase, number> = {
   [SetPhase.SigningIn]: 20 * MINUTE_MS,
   [SetPhase.SignedIn]: GRANT_LIFETIME_MS,
+  [SetPhase.Waiting]: DAY_MS,
   [SetPhase.SignedOut]: 30 * DAY_MS,
   [SetPhase.Ending]: MINUTE_MS,
 };

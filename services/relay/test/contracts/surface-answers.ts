@@ -179,7 +179,7 @@ export function expectedAnswer(setup: Record<string, string>, method: string, ho
   if (host === "api.receptorrelay.com") {
     if (path === "/" || path === "/?x=1") return answers.home;
     if (path === "/v1/version" && method === "GET") return answers.version;
-    if (path === "/v1/phone" || (path === "/v1/phone/link-code" && method === "POST")) return answers.unknownPhone;
+    if (path === "/v1/phone" || (path === "/v1/phone/link-code" && method === "POST") || (path === "/v1/phone/agents" && method === "GET")) return answers.unknownPhone;
     if (path === "/v1/enrol" && method === "POST" && hasKey) return answers.badEnrolment;
     return answers.notFound;
   }

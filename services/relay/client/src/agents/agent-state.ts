@@ -6,8 +6,13 @@ import { findPhoneNameById } from "./agent-names.ts";
 
 const ENDS_SOON_MS = 3 * DAY_MS;
 
-export function isEndingSoon({ state, signInEndsAtMs }: Agent, nowMs: number): boolean {
-  return state === AgentState.SignedIn && signInEndsAtMs !== null && signInEndsAtMs - nowMs < ENDS_SOON_MS;
+export function isWaitingForPhone({ state, phones }: Agent): boolean {
+  return state === AgentState.SignedIn && phones.length === 0;
+}
+
+export function isEndingSoon(agent: Agent, nowMs: number): boolean {
+  const { state, signInEndsAtMs } = agent;
+  return state === AgentState.SignedIn && !isWaitingForPhone(agent) && signInEndsAtMs !== null && signInEndsAtMs - nowMs < ENDS_SOON_MS;
 }
 
 export function listSignedOutPhoneNames(agent: Agent, overview: Pick<Overview, "phones">): string[] {
@@ -20,6 +25,7 @@ export function toAgentStateText(agent: Agent, overview: Pick<Overview, "phones"
     case AgentState.SigningIn: return { tone: Tone.Quiet, word: "Sign-in not finished" };
     case AgentState.SignedOut: return { tone: Tone.Problem, word: "Signed out" };
     case AgentState.SignedIn: {
+      if (isWaitingForPhone(agent)) return { tone: Tone.Attention, word: "Waiting for a phone" };
       const signedOut = listSignedOutPhoneNames(agent, overview);
       if (signedOut.length > 0) return { tone: Tone.Attention, word: `Signed out on ${toListText(signedOut, "and")}` };
       return isEndingSoon(agent, nowMs) ? { tone: Tone.Attention, word: "Sign-in ends soon" } : { tone: Tone.Good, word: "Signed in" };

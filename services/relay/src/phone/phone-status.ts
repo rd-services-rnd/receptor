@@ -37,6 +37,11 @@ export interface PhoneSeen extends PhonePlatform {
   deviceName: string | null;
 }
 
+export interface EnrolledPhone extends PhonePlatform {
+  accountId: string | null;
+  addedAtMs: number;
+}
+
 export interface PhoneStatus extends PhonePlatform {
   hidden?: boolean;
   isConnected: boolean;
@@ -64,6 +69,19 @@ export function parseDeviceName(value: string | null): string | null {
   const name = value?.trim() ?? "";
   if (name === "" || UNSEEN.test(name) || [...name].length > DEVICE_NAME_MAX_CHARS) return null;
   return name;
+}
+
+export function buildPhoneStatus(seen: PhoneSeen | null, choice: unknown, isConnected: boolean, nowMs: number): Omit<PhoneStatus, "refusals" | "agentsToDrop"> {
+  const picked = isJsonObject(choice) ? choice : {};
+  const alias = typeof picked.name === "string" ? parseDeviceName(picked.name) : null;
+  return {
+    isConnected,
+    ...(seen?.platform && { platform: seen.platform }),
+    lastSeenMs: isConnected ? nowMs : seen?.lastSeenMs ?? null,
+    appVersion: seen?.appVersion ?? null,
+    deviceName: alias ?? seen?.deviceName ?? null,
+    ...(picked.hidden === true && { hidden: true }),
+  };
 }
 
 export function buildPhoneSeen(headers: Headers, nowMs: number): PhoneSeen {

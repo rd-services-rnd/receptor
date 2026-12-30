@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { Env } from "../env.ts";
 import { toTime } from "../shared/logic.ts";
 import { type PhoneEnding, SetEndings } from "./set-endings.ts";
-import { type SetEntry, SetEntryStore, SetKey } from "./set-entry.ts";
+import { hasLivePhone, type SetEntry, SetEntryStore, SetKey } from "./set-entry.ts";
 import { SetQuestions } from "./set-questions.ts";
 import { parseSetRecord, SetPhase, type SetRecord, toPhase } from "./set-record.ts";
 import { isComplete, type SignIn, type Profile } from "./set-sign-ins.ts";
@@ -14,6 +14,10 @@ export interface SignInTarget {
 
 const RETRY_ENDINGS_MS = 30_000;
 const FLOW_LIMIT_MS = 15 * 60_000;
+
+export function canSignInAgain(phase: SetPhase): boolean {
+  return phase === SetPhase.SignedIn || phase === SetPhase.Waiting || phase === SetPhase.SignedOut;
+}
 
 export class StoredSet extends DurableObject<Env> {
   protected readonly endings: SetEndings;
@@ -59,6 +63,14 @@ export class StoredSet extends DurableObject<Env> {
     this.saveRecord(toPhase(this.getRecord(), phase, Date.now()));
   }
 
+  protected isWaiting(): boolean {
+    return this.getRecord().phase === SetPhase.Waiting;
+  }
+
+  protected isInUse(entry: SetEntry, signIn: SignIn): boolean {
+    return hasLivePhone(entry, signIn) || (this.isWaiting() && isComplete(signIn) && signIn.grant !== null);
+  }
+
   findFlow(account: string): string | null {
     const flow = this.ctx.storage.kv.get<unknown>(SetKey.Flow);
     return this.findEntry()?.account === account && typeof flow === "string" ? flow : null;
@@ -87,7 +99,7 @@ export class StoredSet extends DurableObject<Env> {
   async findSignInTarget(account: string): Promise<SignInTarget | null> {
     if (!this.findProfile(account)) return null;
     const { phase, lastUsedAtMs } = this.getRecord();
-    if (phase !== SetPhase.SignedIn && phase !== SetPhase.SignedOut) return null;
+    if (!canSignInAgain(phase)) return null;
     return { isSignedIn: phase === SetPhase.SignedIn, lastUsedAtMs: lastUsedAtMs ?? 0 };
   }
 

@@ -167,6 +167,18 @@ test("only a signed-in agent offers to add the phone after an empty read", async
   }
 });
 
+test("an agent whose only phone was replaced says when the wait ends and still offers to add a phone", async () => {
+  const waiting = buildAgent({ phones: [], signInEndsAtMs: NOW_MS + 20 * 3_600_000 });
+  await onDashboard(browser, { path: `/agents/${CLAUDE}`, overview: buildOverview({ agents: [waiting] }) }, async ({ page }) => {
+    await page.getByRole("heading", { name: "Waiting for a phone" }).waitFor();
+    const text = await page.getByRole("main").innerText();
+    assert.match(text, /Add a phone before the wait ends, or it disconnects\./);
+    assert.match(text, /Wait ends/);
+    assert.doesNotMatch(text, /Sign-in ends|unless it's used/);
+    await page.getByRole("button", { name: "Add a phone" }).first().waitFor();
+  });
+});
+
 test("new phones sign in without a code and account transfers explain the move", async () => {
   await onDashboard(browser, { path: "/link-phone" }, async ({ page }) => {
     await page.getByRole("heading", { name: "Link a phone" }).waitFor();
