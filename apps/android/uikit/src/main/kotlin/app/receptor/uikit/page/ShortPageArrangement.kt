@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.unit.Density
 import kotlin.math.roundToInt
 
-private const val MOST_ABOVE = 0.18f
+private const val SPARE_SHARE_ABOVE = 0.45f
 
-object DecisionArrangement : Arrangement.Vertical {
+object ShortPageArrangement : Arrangement.Vertical {
     override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
         var top = toSpaceAbove(totalSize, sizes.sum())
         sizes.forEachIndexed { index, size ->
@@ -16,7 +16,5 @@ object DecisionArrangement : Arrangement.Vertical {
     }
 }
 
-internal fun toSpaceAbove(room: Int, content: Int): Int {
-    val centred = (room - content).coerceAtLeast(0) / 2
-    return minOf(centred, (room * MOST_ABOVE).roundToInt())
-}
+internal fun toSpaceAbove(room: Int, content: Int): Int =
+    ((room - content).coerceAtLeast(0) * SPARE_SHARE_ABOVE).roundToInt()

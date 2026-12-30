@@ -1,6 +1,6 @@
 package app.receptor.broker.approval
 
-import app.receptor.uikit.page.DecisionArrangement
+import app.receptor.uikit.page.ShortPageArrangement
 import app.receptor.uikit.page.pageColumn
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -187,7 +187,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                 }
             } else {
                 val isDecision = signIn != null && !hideDetail
-                Column(Modifier.weight(1f), verticalArrangement = DecisionArrangement) {
+                Column(Modifier.weight(1f), verticalArrangement = ShortPageArrangement) {
                     Content(Modifier.weight(1f, fill = !isDecision), Modifier.pageColumn())
                     if (scroll.canScrollForward) androidx.compose.material3.HorizontalDivider(thickness = Dimens.divider, color = c.divider)
                     AnswerColumn(Modifier.pageColumn())

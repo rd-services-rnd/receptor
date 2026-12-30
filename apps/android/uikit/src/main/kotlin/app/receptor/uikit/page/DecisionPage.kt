@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -25,10 +24,6 @@ import app.receptor.uikit.R
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
-
-private const val SHORT_PAGE_BIAS = -0.1f
-
-private val ShortPageArrangement = Arrangement.aligned(BiasAlignment.Vertical(SHORT_PAGE_BIAS))
 
 @Composable
 fun DecisionPage(
