@@ -89,5 +89,6 @@ export async function exchangeSetGrant(env: Env, secret: string, origin: string,
 }
 
 async function askPhonesForConnections(env: Env, phones: string[]): Promise<void> {
-  await Promise.all(phones.map((id) => env.PHONE.get(env.PHONE.idFromName(id)).askForConnections()));
+  await Promise.all(phones.map((id) => env.PHONE.get(env.PHONE.idFromName(id)).askForConnections()
+    .catch(() => { console.warn("Phone not asked about a finished sign-in; it is asked when it next connects"); })));
 }

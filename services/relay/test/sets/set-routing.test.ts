@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ApiPath } from "../../src/api/owner-api.ts";
-import { ids, OWNER, signedIn } from "../support/set-world.ts";
+import { ids, OWNER, setWorld, signedIn } from "../support/set-world.ts";
 
 test("authenticated set requests respect the body limit before dispatch", async () => {
   const { mcp, frames } = await signedIn(1);
@@ -157,6 +157,15 @@ test("a phone is told an agent is ready only once the agent has collected its si
   assert.deepEqual(await listConnections(), []);
   store.rows.set("sign_ins", [signIn]);
   assert.deepEqual(await listConnections(), [{ t: "connection_ready", ref }]);
+});
+
+test("an agent still gets its sign-in when its phone can't be told", async () => {
+  const { approveAll, exchange, state } = await setWorld();
+  const code = await approveAll();
+  state.offline.add(ids[0]);
+  const response = await exchange(code);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).token_type, "Bearer");
 });
 
 test("opening the sign-in page or reading the dashboard ends nothing", async () => {
