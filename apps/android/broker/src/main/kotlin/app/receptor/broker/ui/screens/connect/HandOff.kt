@@ -23,6 +23,7 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.activity
 import app.receptor.broker.ui.screens.setup.notificationsOn
+import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
@@ -52,7 +53,9 @@ internal class HandOff(
 
 @Composable
 internal fun SignInHandOffLine(handOff: HandOff) {
-    if (handOff.offer == NotificationOffer.OFFER) Para(stringResource(R.string.setup_notify_sign_in), quiet = true)
+    if (handOff.offer != NotificationOffer.OFFER) return
+    Para(stringResource(R.string.setup_notify_sign_in), quiet = true)
+    Gap(Dimens.labelGap)
 }
 
 @Composable
