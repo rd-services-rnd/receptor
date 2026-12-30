@@ -67,7 +67,7 @@ class PermsRequest(
             requests.showToOwner(it, call.caller.clientName)
         }
         is PermissionRequestDecision.Waiting -> decision.request
-        is PermissionRequestDecision.Declined -> throw PermissionRequestText.buildDeclined(requests.ownerName, decision.notAsked)
+        is PermissionRequestDecision.Declined -> throw PermissionRequestText.buildDeclined(requests.ownerName, decision)
         PermissionRequestDecision.Busy -> throw OwnerRequestRefusals.buildBusy()
     }
 

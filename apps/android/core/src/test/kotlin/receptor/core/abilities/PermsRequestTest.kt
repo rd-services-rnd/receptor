@@ -66,8 +66,8 @@ class PermsRequestTest {
         requests.log = requests.log.withAnswer("r1", setOf(AbilityId.USAGE), NOW_MS)
         assertEquals(Exit.DENIED, ask("location"))
         assertEquals(
-            """{"error":"declined","message":"Your last request was turned down, so requests are paused for up to an hour. Sam wasn't asked about location.",""" +
-                """"hint":"Carry on without it, and don't ask again for an hour. Sam can turn it on in Receptor, under Abilities or on this agent's page.","exit":77}""",
+            """{"error":"declined","message":"Sam wasn't asked about location. An earlier request, for usage, was turned down, so asking for abilities is paused for up to an hour.",""" +
+                """"hint":"Carry on without it, and don't ask for another ability for an hour. Sam can turn it on in Receptor, under Abilities or on this agent's page.","exit":77}""",
             phone.error.trim(),
         )
         assertEquals(listOf("Agent usage “to see which apps you've stopped using”"), requests.shown)
