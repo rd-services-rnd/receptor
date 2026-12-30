@@ -18,7 +18,7 @@ object PermissionRequestText {
         else Reasons.fail(
             Reason.DECLINED,
             "$owner wasn't asked about ${toKeys(declined.notAsked)}. An earlier request, for ${toKeys(declined.turnedDown)}, was turned down, so asking for abilities is paused for up to an hour.",
-            "Carry on without it, and don't ask for another ability for an hour. $owner can turn it on in Receptor, under Abilities or on this agent's page.",
+            "Carry on without it, and don't ask for another ability for an hour. In Receptor, $owner can turn it on under Abilities or on this agent's page.",
         )
 
     private fun toKeys(abilities: Set<AbilityId>) = abilities.joinToString(", ") { it.key }
