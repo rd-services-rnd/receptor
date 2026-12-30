@@ -142,6 +142,11 @@ class PhoneAddingTest : GatewayLinkFixture() {
         assertEquals(emptyList(), pendings)
     }
 
+    @Test fun `a relay that lists phones but cannot add one is told apart from a failure`() = relay { adding ->
+        startAnswer = Answer(404, "")
+        assertEquals(Outcome.Unsupported, adding.add(agent, PhoneAddition("Claude")))
+    }
+
     @Test fun `a ticket for another address is not opened`() = relay { adding ->
         startAnswer = Answer(200, buildTicket(resource = "https://elsewhere.example/mcp"))
         assertIs<Outcome.Failed>(adding.add(agent, PhoneAddition("Claude")))

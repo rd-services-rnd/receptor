@@ -25,12 +25,14 @@ class PhoneAdding(
     sealed interface Outcome {
         data class Added(val connection: Connection?) : Outcome
         data object Declined : Outcome
+        data object Unsupported : Outcome
         data class Failed(val problem: Problem, val unfinished: Connection? = null) : Outcome
     }
 
     suspend fun add(agent: ConnectedAgent, addition: PhoneAddition): Outcome {
         val ticket = when (val started = client.start(agent.id, addition.replaces?.device)) {
             is AgentPhonesReply.Answered -> started.value
+            AgentPhonesReply.Unsupported -> return Outcome.Unsupported
             else -> return Outcome.Failed(Problem.find(started))
         }
         val asked = auth.authorizeWithMetadata(ticket.authorizeParams, ticket.base, SignInSource.ofOwner(addition), fetchClientMetadata)

@@ -42,6 +42,7 @@ class AdditionTicket private constructor(val ticket: String, val authorizeParams
 
 object AgentPhonesCalls {
     const val LIST_PATH = "/v1/phone/agents"
+    const val JOINS_AGENTS = "joinsAgents"
 
     fun toStartPath(agentId: String) = "$LIST_PATH/$agentId/addition"
 

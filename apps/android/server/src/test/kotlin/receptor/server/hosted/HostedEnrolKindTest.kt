@@ -51,9 +51,9 @@ class HostedEnrolKindTest : TemporaryHomes() {
         return body
     }
 
-    @Test fun `a phone enrols with its sign-in grant and verifier and nothing else`() {
+    @Test fun `a phone enrols with its sign-in grant and verifier and says it can join connected apps`() {
         assertEquals(
-            ReceptorJson.parseToJsonElement("""{"kind":"gateway","grant":"${granted.grant.value}","verifier":"${granted.verifier}"}"""),
+            ReceptorJson.parseToJsonElement("""{"kind":"gateway","grant":"${granted.grant.value}","verifier":"${granted.verifier}","joinsAgents":true}"""),
             firstEnrolBody(HostedEnrolPass.SignIn(granted)),
         )
     }

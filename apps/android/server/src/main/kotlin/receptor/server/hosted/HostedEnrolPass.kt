@@ -3,6 +3,7 @@ package receptor.server.hosted
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import receptor.core.agents.AgentPhonesCalls
 import receptor.core.connection.HostedKind
 import receptor.core.gateway.GatewaySignIn
 
@@ -14,6 +15,7 @@ sealed interface HostedEnrolPass {
             put(KIND, HostedKind.GATEWAY)
             put(GRANT, granted.grant.value)
             put(VERIFIER, granted.verifier)
+            put(AgentPhonesCalls.JOINS_AGENTS, true)
         }
     }
 

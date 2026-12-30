@@ -79,6 +79,10 @@ class AgentPhones internal constructor(private val app: BrokerApp, private val f
             is PhoneAdding.Outcome.Added -> outcome.connection?.let(::markCollected)
             is PhoneAdding.Outcome.Failed -> outcome.unfinished?.takeUnless(SignInCollection::hasEverCollected)?.let { app.disconnect(it.id) }
             PhoneAdding.Outcome.Declined -> return AdditionProgress.Idle
+            PhoneAdding.Outcome.Unsupported -> {
+                listed = AgentPhonesReply.Unsupported
+                return AdditionProgress.Idle
+            }
         }
         check()
         return if (outcome is PhoneAdding.Outcome.Failed) AdditionProgress.Failed(outcome.problem) else AdditionProgress.Idle
