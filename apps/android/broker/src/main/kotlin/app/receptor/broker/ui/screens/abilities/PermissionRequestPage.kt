@@ -109,7 +109,7 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
         }
         when {
             chosen.isEmpty() -> Unit
-            step == null -> Para(stringResource(R.string.abilities_request_turn_off, agent.connection.name), quiet = true, top = Dimens.itemGap)
+            step == null -> Para(stringResource(R.string.approval_stop_sharing, agent.connection.name), quiet = true, top = Dimens.itemGap)
             usage != null -> UsageDisclosure(usage, agent.connection.name)
             step.kind == GrantKind.RUNTIME_PERMISSIONS && !actions.isBlocked(step) && findOnlyRead(asked, canChange) != null ->
                 Para(toAccessThenShare(agent.connection.name, asked, context::getStringWithArgs), top = Dimens.labelGap)

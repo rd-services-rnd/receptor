@@ -203,7 +203,9 @@ private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: C
         ConnectStep.GatewayClient -> ChooseClient(app, nav)
         ConnectStep.WebAddress -> QuestionAccess(app, nav, step, tick) { WebAddress(app, nav, signedIn, tick) }
         is ConnectStep.SetUpAddress, ConnectStep.ManageAddress -> Gateway(app, nav, tick, step)
-        is ConnectStep.AddClient -> QuestionAccess(app, nav, step, tick) { AddClient(app, nav, signedIn, tick, step, tryAgain) }
+        is ConnectStep.AddClient -> QuestionAccess(app, nav, step, tick) {
+            OrTurnOnNotifications(app, nav, step.client, tick) { AddClient(app, nav, signedIn, tick, step, tryAgain) }
+        }
         ConnectStep.Tailscale -> QuestionAccess(app, nav, step, tick) { TailscaleSteps(app, nav, signedIn, tick) }
     }
 }

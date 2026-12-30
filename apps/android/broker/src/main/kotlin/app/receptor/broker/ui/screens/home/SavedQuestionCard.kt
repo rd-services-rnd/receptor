@@ -16,6 +16,8 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.approval.SignInOffer
+import app.receptor.broker.notify.BrokerNotifications
+import app.receptor.broker.notify.clearConnected
 import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.Route
@@ -52,6 +54,7 @@ internal fun findSavedQuestion(app: BrokerApp, unfinished: UnfinishedSetup?, unr
 @Composable
 internal fun SavedQuestionCard(app: BrokerApp, nav: Nav, saved: UnfinishedSetup.Ask) {
     val context = LocalContext.current
+    if (!LocalIsPreviewBeneath.current) LaunchedEffect(saved.connection.id) { BrokerNotifications.clearConnected(app, saved.connection.id) }
     Card {
         Text(saved.question.title, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)
         FlowRow(

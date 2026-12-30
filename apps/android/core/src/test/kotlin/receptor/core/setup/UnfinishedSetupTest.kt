@@ -58,4 +58,15 @@ class UnfinishedSetupTest {
         assertFalse(UnfinishedSetup.isAnswered(listOf(fresh)))
         assertTrue(UnfinishedSetup.isAnswered(listOf(fresh, used)))
     }
+
+    @Test fun `the owner is told once their app has its sign-in and a question is waiting`() {
+        val connected = hosted.copy(collectedAt = 12)
+        val waiting = UnfinishedSetup.Ask(question, connected)
+        assertEquals(waiting, UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = true))
+        assertNull(UnfinishedSetup.findToTell(emptyList(), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted.copy(id = "b")), waiting, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), null, isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), UnfinishedSetup.Finish(hosted), isReceptorOpen = false))
+    }
 }

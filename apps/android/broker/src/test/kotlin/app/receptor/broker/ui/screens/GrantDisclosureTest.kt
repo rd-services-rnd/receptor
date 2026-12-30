@@ -82,7 +82,6 @@ class GrantDisclosureTest {
             (AskedAccess.SCREEN_TIME.run { listOfNotNull(title, scope, disclosure) } + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
         )
         assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
-        assertEquals(R.string.abilities_request_separately, AskedAccess.SCREEN_TIME.separately)
     }
 
     @Test fun `the steps page asks Health Connect for steps and nothing else`() {

@@ -42,15 +42,25 @@ class SetupTextTest {
     }
 
     @Test
-    fun `each access page says what is read, how to turn it on and that sharing is decided separately`() {
+    fun `each access page says what is read, and how to turn it on`() {
         assertEquals("Read only.", StringsXml.getText(R.string.setup_health_disclosure))
         assertEquals("We never sell health data or use it for ads.", StringsXml.getText(R.string.privacy_health_use))
         assertEquals("Unlock times, apps you open and time spent in each.", StringsXml.getText(R.string.setup_usage_disclosure))
         assertEquals("Turn on Usage access for Receptor.", StringsXml.getText(R.string.setup_usage_how))
-        assertEquals("You decide separately what Claude can see.", StringsXml.getText(R.string.abilities_request_separately).format("Claude"))
         assertEquals("Next, you choose whether to share this with Claude.", StringsXml.getText(R.string.abilities_request_next_line).format("Claude"))
         assertEquals("In Health Connect, open App permissions → Receptor and turn on Steps.", StringsXml.getText(R.string.setup_health_off_how))
         assertEquals("Can read without asking again. Can't make changes.", StringsXml.getText(R.string.approval_read_only))
+    }
+
+    @Test
+    fun `notifications are explained before Android asks, and the owner is told when to come back`() {
+        assertEquals("Turn on notifications", StringsXml.getText(R.string.setup_notify_title))
+        assertEquals("Receptor will tell you when Claude is connected and when it needs your OK.", StringsXml.getText(R.string.setup_notify_body).format("Claude"))
+        assertEquals("Turn on", StringsXml.getText(R.string.setup_notify_turn_on))
+        assertEquals("Claude is connected", StringsXml.getText(R.string.connect_is_connected).format("Claude"))
+        assertEquals("Tap to ask your first question.", StringsXml.getText(R.string.notify_connected_text))
+        assertEquals("Finish in your browser, then come back to Receptor.", StringsXml.getText(R.string.connect_finish_return_line))
+        assertEquals("To disconnect, open Claude on Home.", StringsXml.getText(R.string.approval_disconnect_later).format("Claude"))
     }
 
     @Test

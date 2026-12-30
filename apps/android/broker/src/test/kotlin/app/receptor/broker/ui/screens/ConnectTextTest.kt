@@ -36,7 +36,7 @@ class ConnectTextTest {
 
     @Test fun theTryItLineNamesTheChosenAppWhenTheConnectionHasNoClientName() {
         assertEquals(
-            listOf("Try asking Claude", "Try asking ChatGPT", "Try asking Claude Code", "Try asking your agent"),
+            listOf("Try asking Claude", "Try asking ChatGPT", "Try asking Claude Code", "Try asking your AI app"),
             ConnectClient.entries.map { toTryItLine(tryItTemplate, connection(""), it) },
         )
     }

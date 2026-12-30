@@ -7,10 +7,10 @@ import receptor.core.connect.ConnectClient
 
 object BrowserPageChecks {
     fun verify(context: Context) {
-        val browser = checkNotNull(browserIntent().resolveActivity(context.packageManager)) { "No browser" }
+        val browser = checkNotNull(browserIntent(context).resolveActivity(context.packageManager)?.packageName) { "No browser" }
         val url = checkNotNull(ConnectClient.CLAUDE.askLink).toUrl("Hello")
-        val page = toBrowserPage(url)
+        val page = toBrowserPage(context, url)
         check(page.dataString == url)
-        check(page.resolveActivity(context.packageManager) == browser) { "The page opens outside the browser" }
+        check(page.resolveActivity(context.packageManager)?.packageName == browser) { "The page opens outside the browser" }
     }
 }

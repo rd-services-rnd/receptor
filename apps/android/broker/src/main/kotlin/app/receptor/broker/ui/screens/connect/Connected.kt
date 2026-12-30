@@ -17,8 +17,11 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.agents.OwnerPermissions
+import app.receptor.broker.notify.BrokerNotifications
+import app.receptor.broker.notify.clearConnected
 import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
+import app.receptor.broker.ui.screens.setup.notificationsOn
 import app.receptor.broker.ui.screens.toSharedAbilityNames
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
@@ -30,6 +33,7 @@ import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.QuoteBlock
 import app.receptor.uikit.page.SectionLabel
+import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import kotlinx.coroutines.launch
 import receptor.core.abilities.AbilityId
@@ -71,6 +75,8 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
     val phone = remember(tick) { app.shell.agentPhones.findPhoneToAsk(client) }
     if (client.appHost != null) LaunchedEffect(conn.id) { app.shell.agentPhones.check() }
+    val resumed = rememberResumeCount()
+    if (!LocalIsPreviewBeneath.current) LaunchedEffect(conn.id, resumed) { BrokerNotifications.clearConnected(app, conn.id) }
     val finish = {
         if (question == null || conn.findLastUsedAt() != null) app.prefs.forgetFirstQuestion()
         finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
@@ -124,8 +130,7 @@ private fun AskButton(app: BrokerApp, client: ConnectClient, prompt: String, pho
         return
     }
     client.askLink?.let { Para(listOfNotNull(stringResource(R.string.setup_ask_copied), it.note).joinToString(" "), quiet = true) }
-    val handOff = rememberHandOff { askInApp(context, client, prompt) }
-    if (client.askLink != null) AskHandOffLine(handOff)
-    val ask = if (client.askLink == null) { { askInApp(context, client, prompt) } } else handOff::start
-    FilledButton(toAskLabel(client, context::getString), ask, Modifier.fillMaxWidth())
+    val resumed = rememberResumeCount()
+    if (client.askLink != null && !remember(resumed) { notificationsOn(app) }) Para(stringResource(R.string.setup_notify_off), quiet = true)
+    FilledButton(toAskLabel(client, context::getString), { askInApp(context, client, prompt) }, Modifier.fillMaxWidth())
 }

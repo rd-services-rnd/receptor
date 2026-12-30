@@ -12,6 +12,7 @@ internal object Scenes {
     val picked = Scene(rowSize) { PhotoScenes.run { drawPicked() } }
     val handOver = Scene(questionSize) { HandOverScene.run { draw() } }
     val toBrowser = Scene(questionSize) { HandOverScene.run { drawOnSamePhone() } }
+    val alert = Scene(questionSize) { AlertScene.run { draw() } }
     val samePhone = Scene(questionSize) { PhonesScene.run { drawSame() } }
     val twoPhones = Scene(questionSize) { PhonesScene.run { drawTwo() } }
 

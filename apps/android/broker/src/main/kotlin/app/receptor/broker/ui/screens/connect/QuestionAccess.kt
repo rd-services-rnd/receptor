@@ -58,7 +58,6 @@ import app.receptor.uikit.theme.ReceptorTheme
 import receptor.core.abilities.AbilityId
 import receptor.core.abilities.GrantKind
 import receptor.core.cli.health.HealthDayNotes
-import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.DaysCheck
 import receptor.core.connect.FirstQuestion
@@ -74,7 +73,6 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
     val question = remember(tick, resumed) { findPendingQuestion(app) }
     val hasAccess = remember(tick, resumed, question) { SignInOffer.find(app) != null }
     var days by rememberSaveable(question, stateSaver = enoughDaysSaver) { mutableStateOf(null) }
-    val agent = (step as? ConnectStep.AddClient)?.client ?: ConnectClient.OTHER
     val stage = QuestionStep.decide(question, hasAccess, days, resumed)
     if (stage == QuestionStep.READY || question == null) return content()
 
@@ -87,8 +85,8 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
     when (stage) {
         QuestionStep.GIVE_ACCESS -> when (question.ability) {
             AbilityId.FILES -> ChoosePhotos(app, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, agent.agentName, up, ::ask)
-            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, agent.agentName, up, ::ask)
+            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, up, ::ask)
+            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, up, ::ask)
         }
         QuestionStep.CHECK_DAYS -> {
             if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
@@ -132,7 +130,7 @@ private fun PhotoChoice(@StringRes title: Int, @StringRes scope: Int?, scene: Sc
 }
 
 @Composable
-private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, question: FirstQuestion, agent: String, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
+private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, question: FirstQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
     val resumed = rememberResumeCount()
     val actions = rememberGrantActions(app)
     var isGuided by rememberSaveable { mutableStateOf(false) }
@@ -166,8 +164,7 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
             }
             Gap(Dimens.inset)
         }
-        val separately = access.separately?.takeUnless { isRefused }?.let { " " + stringResource(it, agent) }.orEmpty()
-        Para(stringResource(if (isRefused) access.offHow else access.how) + separately)
+        Para(stringResource(if (isRefused) access.offHow else access.how))
         if (isRefused && access.kind.canBeRestricted && actions.canGuideAgain(access.kind)) {
             QuietButton(stringResource(R.string.setup_usage_greyed), { isGuided = true }, edge = QuietEdge.START)
         }

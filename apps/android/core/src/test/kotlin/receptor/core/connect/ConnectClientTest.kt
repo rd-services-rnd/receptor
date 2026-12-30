@@ -25,9 +25,9 @@ class ConnectClientTest {
         kinds.forEach { (client, kind) -> assertEquals(kind, client.steps::class, client.name) }
     }
 
-    @Test fun theNamedClientsAreAskedByTheirOwnNameAndAnotherClientIsCalledYourAgent() {
+    @Test fun theNamedClientsAreAskedByTheirOwnNameAndAnotherClientIsCalledYourAiApp() {
         assertEquals(
-            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            listOf("Claude", "ChatGPT", "Claude Code", "your AI app"),
             ConnectClient.entries.map { it.agentName },
         )
     }
@@ -38,7 +38,7 @@ class ConnectClientTest {
             ConnectClient.entries.map { it.toAskedName("Claude Desktop") },
         )
         assertEquals(
-            listOf("Claude", "ChatGPT", "Claude Code", "your agent"),
+            listOf("Claude", "ChatGPT", "Claude Code", "your AI app"),
             ConnectClient.entries.map { it.toAskedName("") },
         )
     }

@@ -116,7 +116,6 @@ private fun AddAgent(
     }
     val content: @Composable ColumnScope.() -> Unit = {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null), hasLeft = hasLeft)
-        if (isOnComputer) OfferWhileWaiting()
         Gap(Dimens.itemGap)
         if (isReconnect) ReconnectInstructions(client.reconnectSteps, address, step.isOnComputer)
         else ClientInstructions(client.steps, address, isOnComputer)
@@ -223,8 +222,7 @@ private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address
 @Composable
 private fun ColumnScope.OpenApp(link: AppLink, address: String) {
     val context = LocalContext.current
-    val handOff = rememberHandOff { openInBrowser(context, link.toUrl(address)) }
-    FilledButton(link.label, handOff::start, Modifier.fillMaxWidth())
+    FilledButton(link.label, { openInBrowser(context, link.toUrl(address)) }, Modifier.fillMaxWidth())
     link.note?.let {
         Gap(Dimens.labelGap)
         Para(it, quiet = true)

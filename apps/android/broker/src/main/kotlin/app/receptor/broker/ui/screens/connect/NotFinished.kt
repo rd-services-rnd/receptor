@@ -10,10 +10,14 @@ import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
+import app.receptor.broker.ui.screens.setup.notificationsOn
+import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.broker.ui.openBrowser
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
@@ -35,7 +39,10 @@ private fun SignInPlace.toWords(): ReturnWords = when (this) {
 internal fun FinishConnecting(agent: String, place: SignInPlace, onUp: () -> Unit) {
     val context = LocalContext.current
     val words = place.toWords()
-    DecisionPage(stringResource(words.title, agent), onUp, actions = {
+    val resumed = rememberResumeCount()
+    val isTold = remember(resumed) { notificationsOn(BrokerApp.of(context)) }
+    val title = if (place == SignInPlace.THIS_PHONE && !isTold) R.string.connect_finish_return else words.title
+    DecisionPage(stringResource(title, agent), onUp, actions = {
         if (place == SignInPlace.THIS_PHONE) FilledButton(stringResource(R.string.connect_finish_open), { openBrowser(context) }, Modifier.fillMaxWidth())
     }) {
         Card(picture = { SceneDrawing(words.scene, Modifier.fillMaxWidth().height(Dimens.drawing)) }, content = null)

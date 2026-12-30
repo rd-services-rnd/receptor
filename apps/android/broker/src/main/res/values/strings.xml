@@ -30,6 +30,8 @@
     <string name="connect_terminal_not_for_line">This won\'t work in the Claude or ChatGPT apps.</string>
     <string name="connect_sign_in_again">Already added? Sign in again from your app.</string>
     <string name="connect_finish_title">Finish in your browser</string>
+    <string name="connect_finish_return">Finish in your browser, then come back to Receptor</string>
+    <string name="connect_finish_return_line">Finish in your browser, then come back to Receptor.</string>
     <string name="connect_finish_open">Open browser</string>
     <string name="connect_finish_elsewhere">Go back to %1$s</string>
     <string name="connect_finish_computer">Finish on your computer</string>
@@ -390,6 +392,9 @@
     <string name="approval_replace_effect">%1$s will lose access through the previous link to %2$s. Your other AI apps won\'t change.</string>
     <string name="approval_add">Add</string>
     <string name="approval_replace">Replace</string>
+    <string name="setup_notify_title">Turn on notifications</string>
+    <string name="setup_notify_body">Receptor will tell you when %1$s is connected and when it needs your OK.</string>
+    <string name="setup_notify_turn_on">Turn on</string>
     <string name="setup_notify_off">Check Receptor for requests.</string>
 
     <string name="playback_title">Playback</string>
@@ -498,14 +503,13 @@
     <string name="abilities_request_says">%1$s says</string>
     <string name="abilities_request_let_do">Let Receptor %1$s?</string>
     <string name="abilities_request_let_use">Let Receptor use %1$s?</string>
-    <string name="abilities_request_separately">You decide separately what %1$s can see.</string>
     <string name="abilities_request_access_then_share">First, give Receptor access on this phone. Then choose whether to share your %1$s with %2$s.</string>
     <string name="abilities_request_next_line">Next, you choose whether to share this with %1$s.</string>
     <string name="abilities_request_share_title">Share %1$s with %2$s?</string>
     <string name="abilities_request_reads">Can read without asking again</string>
-    <string name="abilities_request_turn_off">Turn off in Home → %1$s</string>
     <string name="abilities_request_share">Share with %1$s</string>
     <string name="abilities_request_other_agents">Nothing changes for your other agents.</string>
+    <string name="notify_connected_text">Tap to ask your first question.</string>
     <string name="notify_permission_request_usage">Wants to see your screen time</string>
     <string name="notify_permission_request_text">Wants to use %1$s</string>
     <string name="feed_declined_permission_request">Didn\'t turn on %1$s for %2$s</string>
@@ -787,7 +791,7 @@
     <string name="approval_reads_without_asking">%1$s can read without asking again.</string>
     <string name="approval_read_only">Can read without asking again. Can\'t make changes.</string>
     <string name="approval_stop_sharing">To stop sharing, tap %1$s in Receptor.</string>
-    <string name="approval_disconnect_later">Disconnect in Home → %1$s.</string>
+    <string name="approval_disconnect_later">To disconnect, open %1$s on Home.</string>
     <string name="approval_set_up_sandbox">Set up sandbox</string>
     <string name="approval_sandbox_offline_line">Runs code offline, apart from other agents.</string>
     <string name="approval_sandbox_online_line">Runs code with internet access, apart from other agents.</string>

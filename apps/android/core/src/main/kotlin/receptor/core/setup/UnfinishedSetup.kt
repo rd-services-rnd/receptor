@@ -24,6 +24,9 @@ sealed interface UnfinishedSetup {
     companion object {
         fun isAnswered(connections: List<Connection>): Boolean = connections.any { it.findLastUsedAt() != null }
 
+        fun findToTell(collected: List<Connection>, unfinished: UnfinishedSetup?, isReceptorOpen: Boolean): Ask? =
+            (unfinished as? Ask)?.takeIf { ask -> !isReceptorOpen && collected.any { it.id == ask.connection.id } }
+
         fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): UnfinishedSetup? {
             val latest = connections.maxByOrNull(SignInTargets::toLastSignInMs)
             return when {

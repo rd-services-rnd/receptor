@@ -78,7 +78,7 @@ enum class ConnectClient(
         ClientSteps.Address("Paste this address into your app."),
         ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
         registeredNames = emptyList(),
-        agentName = "your agent",
+        agentName = "your AI app",
     ),
     ;
 
