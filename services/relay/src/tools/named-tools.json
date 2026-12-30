@@ -51,7 +51,7 @@
     {
       "name": "request_phone_access",
       "title": "Ask the owner for access",
-      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour.",
+      "description": "Asks the owner, on their phone, to let you use up to three things. Use it when another tool says access is off, so the owner doesn't have to look for a setting. It returns at once and turns nothing on: the owner decides. Call it again to see if it's on. If they decline, don't ask again for an hour. Android only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -61,10 +61,10 @@
           },
           "abilities": {
             "type": "array",
-            "description": "What to ask for. Android and iPhone: `contacts`, `files`, `health`, `location`, `camera` and `agent_notifications` (posting an alert). Android only: `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, plus `notifications` and `screen`. iPhone only: `calendar`, `photos`, `reminders`, `motion` (steps and movement) and `shortcuts`.",
+            "description": "What to ask for. `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`.",
             "items": {
               "type": "string",
-              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback", "calendar", "photos", "reminders", "motion", "shortcuts"]
+              "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback"]
             },
             "minItems": 1,
             "maxItems": 3
@@ -92,7 +92,7 @@
       "run": {
         "kind": "command",
         "command": "perms request",
-        "mayNeedUpdate": true,
+        "whenMissing": "This phone can't be asked from here. Ask the owner to turn it on in Receptor.",
         "arguments": {
           "abilities": null,
           "reason": "why"
@@ -3905,7 +3905,7 @@
       "run": {
         "kind": "command",
         "command": "usage summary",
-        "mayNeedUpdate": true,
+        "whenMissing": "This phone has no daily summary. On Android, use get_app_usage instead. An iPhone doesn't share screen time.",
         "arguments": {
           "from": "since"
         }
