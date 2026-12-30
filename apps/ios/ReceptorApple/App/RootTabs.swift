@@ -17,7 +17,7 @@ struct RootTabs: View {
     @State private var signIn: SignInPresentation?
 
     var body: some View {
-        layout
+        content
         .environment(\.rootLayout, rootLayout)
         .environment(\.openAccess, openAccess)
         .tint(ReceptorPalette.text)
@@ -30,12 +30,6 @@ struct RootTabs: View {
         }
         .onHomeOpening {
             tab = .home
-        }
-        .fullScreenCover(isPresented: welcomeBinding) {
-            WelcomeFlow(
-                onStart: { startSetup($0, at: .connect) },
-                onSignIn: { startSetup(nil, at: .signIn) }
-            )
         }
         .sheet(item: $signIn) { presentation in
             SignInSheet(pending: presentation.pending) { signIn = nil }
@@ -89,6 +83,18 @@ struct RootTabs: View {
 
     private var rootLayout: RootLayout {
         RootLayout.find(idiom: UIDevice.current.userInterfaceIdiom, sizeClass: sizeClass)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isWelcomeShown {
+            WelcomeFlow(
+                onStart: { startSetup($0, at: .connect) },
+                onSignIn: { startSetup(nil, at: .signIn) }
+            )
+        } else {
+            layout
+        }
     }
 
     @ViewBuilder
@@ -181,17 +187,6 @@ struct RootTabs: View {
 
     private var isWelcomeShown: Bool {
         !model.state.isSetUp && !isWelcomeDeferred
-    }
-
-    private var welcomeBinding: Binding<Bool> {
-        Binding(
-            get: { isWelcomeShown },
-            set: { isShown in
-                if !isShown {
-                    isWelcomeDeferred = true
-                }
-            }
-        )
     }
 }
 
