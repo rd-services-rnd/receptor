@@ -38,9 +38,8 @@ public struct SetupQuestion: Hashable, Sendable, Identifiable {
         ),
     ]
 
-    public func buildSharing(agentName: String, isReadOnly: Bool) -> String {
-        let line = "\(agentName) can \(reads)."
-        return isReadOnly ? "\(line) It can’t change them." : line
+    public func buildSharing(agentName: String) -> String {
+        "\(agentName) can \(reads)."
     }
 
     public static func find(id: String?) -> SetupQuestion? {

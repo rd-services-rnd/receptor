@@ -16,6 +16,7 @@ enum ScreenIds {
     static let homeSettings = "home.settings"
     static let homeConnect = "home.connect"
     static let homeSetup = "home.setup"
+    static let homePickQuestion = "home.pickQuestion"
     static let homeFirstQuestion = "home.firstQuestion"
     static let homeAbilities = "home.abilities"
     static let homeActivity = "home.activity"
@@ -140,6 +141,8 @@ enum ScreenIds {
     static let cameraCancel = "camera.cancel"
 
     static let address = "screen.address"
+    static let addressNotSignedIn = "address.notSignedIn"
+    static let addressSharing = "address.sharing"
     static let addressSignIn = "address.signIn"
     static let addressProblem = "address.problem"
     static let addressAccount = "address.account"

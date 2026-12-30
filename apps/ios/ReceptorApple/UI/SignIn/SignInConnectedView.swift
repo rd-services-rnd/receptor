@@ -13,17 +13,7 @@ struct SignInConnectedView: View {
     var body: some View {
         List {
             Section {
-                ConnectedNote(result: result)
-            }
-            Section {
-                VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    if !SigningTeam.current.canReceivePush {
-                        Text("Open Receptor to let agents in")
-                            .font(ReceptorType.body)
-                    }
-                    ScreenHeading(title: result.heading)
-                }
-                .bareRow()
+                ConnectedNote(name: result.name)
             }
             Section {
                 Text("“\(result.prompt)”")
@@ -34,7 +24,12 @@ struct SignInConnectedView: View {
                     if photoAccess == .limited {
                         Text("\(result.name) can see only the photos you selected.")
                     }
-                    Text(footer)
+                    if result.abilities.isEmpty {
+                        Text("Nothing is shared yet. \(result.name) can suggest things, and only you can turn them on.")
+                    }
+                    if !SigningTeam.current.canReceivePush {
+                        Text("Open Receptor to let agents in")
+                    }
                 }
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
@@ -49,12 +44,6 @@ struct SignInConnectedView: View {
             }
         }
         .screenId(ScreenIds.signInConnected)
-    }
-
-    private var footer: String {
-        result.abilities.isEmpty
-            ? "\(result.name) can suggest things. Only you can turn them on."
-            : "Your \(DeviceWord.noun) may take a few seconds to answer the first time."
     }
 
     @ViewBuilder
@@ -84,7 +73,7 @@ struct SignInConnectedView: View {
 
 private struct ConnectedNote: View {
     @Environment(\.dynamicTypeSize) private var textSize
-    let result: SignInResult
+    let name: String
 
     var body: some View {
         Group {
@@ -96,26 +85,17 @@ private struct ConnectedNote: View {
                         .font(ReceptorType.bannerTitle)
                         .foregroundStyle(ReceptorPalette.ok)
                 } content: {
-                    VStack(alignment: .leading, spacing: Dimens.unit) {
-                        title
-                        Text(result.summary)
-                            .font(ReceptorType.body)
-                            .foregroundStyle(ReceptorPalette.text)
-                    }
+                    title
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(titleText). \(result.summary)")
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
         .listRowBackground(ReceptorPalette.okBg)
     }
 
-    private var titleText: String {
-        "\(result.name) is connected"
-    }
-
     private var title: some View {
-        Text(titleText)
+        Text("\(name) is connected")
             .font(ReceptorType.bannerTitle)
             .foregroundStyle(ReceptorPalette.ok)
     }

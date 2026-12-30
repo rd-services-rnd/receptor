@@ -7,7 +7,6 @@ struct AskedAbilitySections: View {
     let isRefused: Bool
     @Binding var abilities: Set<IosAbility>
     @Binding var mode: ModeOption
-    @State private var isChoosingMode = false
 
     var body: some View {
         Section {
@@ -19,7 +18,7 @@ struct AskedAbilitySections: View {
                         symbolName: question.ability.symbolName,
                         title: question.ability.label,
                         detail: abilities.contains(question.ability)
-                            ? question.buildSharing(agentName: agentName, isReadOnly: mode == .readOnly)
+                            ? question.buildSharing(agentName: agentName)
                             : "Off for \(agentName)"
                     )
                 }
@@ -30,6 +29,16 @@ struct AskedAbilitySections: View {
                 FullAccessNote(abilities: abilities, agentName: agentName, isReadOnly: mode == .readOnly)
             }
         }
+        ChangeAccessSection(line: "Everything else stays off. You can turn this off at any time.", mode: $mode)
+    }
+}
+
+struct ChangeAccessSection: View {
+    let line: String
+    @Binding var mode: ModeOption
+    @State private var isChoosingMode = false
+
+    var body: some View {
         Section {
             if isChoosingMode {
                 ModeChoiceRows(selected: mode) { mode = $0 }
@@ -43,7 +52,7 @@ struct AskedAbilitySections: View {
                 .accessibilityIdentifier(ScreenIds.signInChangeAccess)
             }
         } footer: {
-            Text("Everything else stays off.")
+            Text(line)
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text2)
         }

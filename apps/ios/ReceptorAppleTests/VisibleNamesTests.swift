@@ -27,7 +27,6 @@ struct VisibleNamesTests {
         #expect(pending.facts.clientName == Self.shownName)
         #expect(pending.facts.title == "Connect \(Self.shownName)")
         #expect(pending.facts.returnsTo == nil)
-        #expect(pending.facts.phoneName == nil)
     }
 
     @Test func aSignInShowsAnAppsSchemeInsteadOfTheHostItClaims() {
@@ -70,7 +69,6 @@ struct VisibleNamesTests {
         )
 
         #expect(pending.facts.title == "Add Pix⟨U+200B⟩el to Claude⟨U+2066⟩?")
-        #expect(pending.facts.phoneName == "Pix⟨U+200B⟩el")
         #expect(pending.facts.returnsTo == "example.org")
     }
 

@@ -34,9 +34,9 @@ import Testing
     @Test func claudeAddsACustomConnectorWithTheAddressFilledIn() throws {
         let link = try #require(ConnectApp.claude.buildAddLink(address: Self.url))
         #expect(link.title == "Open claude.ai")
-        #expect(link.note == "Claude’s website opens with the details filled in. Claude calls this a connector.")
+        #expect(link.note == nil)
         #expect(link.steps == ConnectSteps(
-            beforeValue: ["Check the address, then tap Continue and Add."],
+            beforeValue: ["On Claude’s website, check the address, then tap Continue and Add."],
             afterValue: ["Tap Connect.", Self.matchNumber]
         ))
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
@@ -75,10 +75,10 @@ import Testing
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.url.absoluteString == "https://claude.ai/new?q=" + encoded)
         #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.url.absoluteString == "https://chatgpt.com/?q=" + encoded)
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.title == "Ask in Claude")
-        let copied = "We’ll copy the question. If the chat opens blank, paste it and send it."
+        let copied = "We’ll copy the question too, in case the chat opens blank."
         #expect(ConnectApp.claude.buildAskLink(prompt: prompt)?.note == copied)
         #expect(ConnectApp.chatGpt.buildAskLink(prompt: prompt)?.note
-            == "Ask in ChatGPT, on its website if the app doesn’t offer Receptor. " + copied)
+            == "If ChatGPT’s app doesn’t offer Receptor, use its website. " + copied)
         #expect(ConnectApp.claudeCode.buildAskLink(prompt: prompt) == nil)
         #expect(ConnectApp.other.buildAskLink(prompt: prompt) == nil)
     }
@@ -108,7 +108,7 @@ import Testing
 
     @Test func chatGptSaysWhichPlanAndWhoCanAddReceptorBeforeTheSteps() {
         #expect(ConnectApp.chatGpt.planNote == "Needs a ChatGPT Business, Enterprise or Edu plan.")
-        #expect(ConnectApp.chatGpt.intro == "You add Receptor on ChatGPT’s website. On a Business plan, only an admin or owner can do it.")
+        #expect(ConnectApp.chatGpt.intro == "On a Business plan, only an admin or owner can add Receptor.")
         let others = ConnectApp.allCases.filter { $0 != .chatGpt }
         #expect(others.allSatisfy { $0.planNote == nil && $0.intro == nil })
     }

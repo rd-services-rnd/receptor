@@ -70,7 +70,7 @@ struct ScreenTour {
     func openWelcome() {
         if !element(ScreenIds.welcome).waitForExistence(timeout: Self.timeoutSeconds) {
             leaveConnect()
-            tap(ScreenIds.homeSetup)
+            tap(ScreenIds.homePickQuestion)
         }
         requireShown(ScreenIds.welcome)
     }

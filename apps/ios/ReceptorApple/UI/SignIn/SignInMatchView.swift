@@ -20,25 +20,18 @@ struct SignInMatchView: View {
             .foregroundStyle(ReceptorPalette.text)
             .cardTextInset()
             MatchChoices(choices: pending.match.choices, onChoose: choose)
-            VStack(alignment: .leading, spacing: Dimens.labelGap) {
-                SectionTitle(title: "Sign-in details").cardTextInset()
-                Card {
-                    if let phone = pending.facts.phoneName {
-                        LabeledContent(DeviceWord.label, value: phone).cardRow()
-                        Divider()
-                    }
-                    LabeledContent("App", value: pending.facts.clientName).cardRow()
-                    if let returnsTo = pending.facts.returnsTo {
-                        Divider()
-                        LabeledContent("Returns to", value: returnsTo).cardRow()
-                    }
-                    if let cameThrough {
-                        Divider()
-                        LabeledContent("Came through", value: cameThrough).cardRow()
-                    }
+            Card {
+                LabeledContent("App", value: pending.facts.clientName).cardRow()
+                if let returnsTo = pending.facts.returnsTo {
+                    Divider()
+                    LabeledContent("Returns to", value: returnsTo).cardRow()
                 }
-                .labeledContentStyle(CardFactStyle())
+                if let cameThrough {
+                    Divider()
+                    LabeledContent("Came through", value: cameThrough).cardRow()
+                }
             }
+            .labeledContentStyle(CardFactStyle())
             PageActionsAtLargeText { actions }
         }
         .navigationTitle(pending.facts.title)
@@ -54,10 +47,8 @@ struct SignInMatchView: View {
 
     private var cameThrough: String? {
         switch pending.path {
-        case .thisPhone: nil
-        case .receptorAddress: AddressText.title
         case .tailnet: "Your private network"
-        case .unknown: nil
+        case .thisPhone, .receptorAddress, .unknown: nil
         }
     }
 

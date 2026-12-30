@@ -5,4 +5,5 @@ struct HomeActions {
     let showAbilities: () -> Void
     let showActivity: () -> Void
     let showWelcome: () -> Void
+    let continueSetup: () -> Void
 }

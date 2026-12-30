@@ -19,7 +19,7 @@ public struct ConnectLink: Equatable, Sendable {
     static func buildAsk(app: String, page: String, prompt: String, placeNote: String? = nil) -> ConnectLink? {
         ConnectLink(
             title: "Ask in \(app)",
-            note: [placeNote, "We’ll copy the question. If the chat opens blank, paste it and send it."].compactMap { $0 }.joined(separator: " "),
+            note: [placeNote, "We’ll copy the question too, in case the chat opens blank."].compactMap { $0 }.joined(separator: " "),
             address: page + PathSegment.encode(prompt)
         )
     }
@@ -35,9 +35,8 @@ enum ClaudeConnectors {
     static func buildAddLink(address: String) -> ConnectLink? {
         ConnectLink(
             title: "Open claude.ai",
-            note: "Claude’s website opens with the details filled in. Claude calls this a connector.",
             steps: ConnectSteps(
-                beforeValue: ["Check the address, then tap Continue and Add."],
+                beforeValue: ["On Claude’s website, check the address, then tap Continue and Add."],
                 afterValue: ["Tap Connect.", ConnectSteps.matchNumber]
             ),
             address: page + "?modal=add-custom-connector&connectorName=Receptor&connectorUrl=\(PathSegment.encode(address))"

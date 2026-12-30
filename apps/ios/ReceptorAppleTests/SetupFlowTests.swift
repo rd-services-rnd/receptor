@@ -258,13 +258,4 @@ struct SetupFlowTests {
             id: pending.id, mode: ModeOption.atSignIn.mode, abilities: Set([ability].compactMap(\.self)), turningOn: ability
         )
     }
-
-    @Test func theConnectedNoteSaysWhatTheAgentCanUse() {
-        func build(_ abilities: [IosAbility]) -> String {
-            SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: nil).summary
-        }
-
-        #expect(build([.calendar]) == "\(ModeOption.atSignIn.label). It can use Calendar.")
-        #expect(build([]) == "It can’t see anything on this \(DeviceWord.noun) yet.")
-    }
 }

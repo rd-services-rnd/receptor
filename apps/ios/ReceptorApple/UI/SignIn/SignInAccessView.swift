@@ -24,6 +24,8 @@ struct SignInAccessView: View {
                     abilities: $abilities,
                     mode: $mode
                 )
+            } else if offered.isEmpty {
+                ChangeAccessSection(line: "Nothing is shared yet.", mode: $mode)
             } else {
                 everythingSections
             }
@@ -114,9 +116,6 @@ struct SignInAccessView: View {
     }
 
     private var offLine: String? {
-        guard !offered.isEmpty else {
-            return "Nothing is shared on this \(DeviceWord.noun) yet."
-        }
         let off = AbilityGroup.listMissing(from: Set(offered)).map(\.label)
         guard !off.isEmpty else {
             return nil

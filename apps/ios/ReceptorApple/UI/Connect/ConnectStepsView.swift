@@ -79,7 +79,7 @@ struct ConnectStepsView: View {
     }
 
     private var intro: String? {
-        isAlreadyAdded ? nil : shownLink?.note ?? app.intro
+        isAlreadyAdded ? nil : app.intro
     }
 
     @ViewBuilder
@@ -125,7 +125,9 @@ struct ConnectStepsView: View {
             MarkBeside {
                 ProgressView()
             } content: {
-                TwoLineText(title: app.waiting, detail: "Come back to Receptor when you’ve finished.")
+                Text(app.waiting)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(ScreenIds.connectWaiting)

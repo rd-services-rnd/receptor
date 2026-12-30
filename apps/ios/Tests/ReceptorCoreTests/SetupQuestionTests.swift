@@ -20,12 +20,11 @@ import Testing
     }
 
     @Test func eachQuestionSaysWhatItsAbilityLetsTheAppDo() {
-        #expect(SetupQuestion.all.map { $0.buildSharing(agentName: "Claude", isReadOnly: true) } == [
-            "Claude can read your calendars. It can’t change them.",
-            "Claude can look at the photos you allow. It can’t change them.",
-            "Claude can read your steps and motion data. It can’t change them.",
+        #expect(SetupQuestion.all.map { $0.buildSharing(agentName: "Claude") } == [
+            "Claude can read your calendars.",
+            "Claude can look at the photos you allow.",
+            "Claude can read your steps and motion data.",
         ])
-        #expect(SetupQuestion.all.first?.buildSharing(agentName: "Claude", isReadOnly: false) == "Claude can read your calendars.")
     }
 
     @Test func everyQuestionHasItsOwnStoredId() {
@@ -75,9 +74,9 @@ import Testing
             FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly, deviceNoun: "iPhone")
         }
         #expect(build(isReadOnly: true)
-            == "Your iPhone will ask for Full Access for Receptor. Claude stays on Read only and can’t change your events.")
+            == "Your iPhone will ask for Full Access. Claude still can’t change your events.")
         #expect(build(isReadOnly: false)
-            == "Your iPhone will ask for Full Access for Receptor. Claude gets only the access you allow in Receptor.")
+            == "Your iPhone will ask for Full Access. Claude gets only what you allow here.")
     }
 }
 

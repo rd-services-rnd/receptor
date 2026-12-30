@@ -57,7 +57,7 @@ struct PermissionRequestView: View {
             }
             AgentWordsSection(title: "\(agent.name) says", words: request.words)
             if !offered.isEmpty {
-                Text("Only \(agent.name) gets this, and what it reads is sent to \(agent.name). You can turn it off at any time.")
+                Text("What \(agent.name) reads goes to its AI service. You can turn it off at any time.")
                     .font(ReceptorType.second)
                     .foregroundStyle(ReceptorPalette.text2)
                     .cardTextInset()
@@ -136,7 +136,7 @@ struct PermissionRequestView: View {
         if !offered.isEmpty {
             Button(action: share) {
                 if chosen.isEmpty {
-                    Text("Turn on what you want first")
+                    Text("Choose what to share")
                 } else {
                     ProofLabel(verb: shareVerb, biometry: model.biometry)
                 }

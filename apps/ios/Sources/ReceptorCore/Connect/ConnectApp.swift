@@ -40,7 +40,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     public var intro: String? {
-        self == .chatGpt ? "You add Receptor on ChatGPT’s website. On a Business plan, only an admin or owner can do it." : nil
+        self == .chatGpt ? "On a Business plan, only an admin or owner can add Receptor." : nil
     }
 
     public func buildSteps() -> ConnectSteps {
@@ -100,7 +100,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
                 app: label,
                 page: "https://chatgpt.com/?q=",
                 prompt: prompt,
-                placeNote: "Ask in ChatGPT, on its website if the app doesn’t offer Receptor."
+                placeNote: "If ChatGPT’s app doesn’t offer Receptor, use its website."
             )
         case .claudeCode, .other: nil
         }

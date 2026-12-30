@@ -11,7 +11,7 @@ struct WelcomeAbilitiesView: View {
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     ScreenHeading(title: title)
-                    Text("You choose what to turn on, after you sign in.")
+                    Text("You choose what to turn on.")
                         .font(ReceptorType.body)
                         .foregroundStyle(ReceptorPalette.text2)
                 }

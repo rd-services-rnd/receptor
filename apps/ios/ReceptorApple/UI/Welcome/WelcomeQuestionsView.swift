@@ -14,11 +14,11 @@ struct WelcomeQuestionsView: View {
             if textSize.isAccessibilitySize {
                 ScreenHeading(title: "Pick a question")
                 cards
-                buildText(purpose)
+                purpose
             } else {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     ScreenHeading(title: "What would you like to ask first?")
-                    buildText("\(purpose) Swipe or tap a picture to pick one.")
+                    purpose
                 }
                 cards
             }
@@ -35,18 +35,14 @@ struct WelcomeQuestionsView: View {
         .screenId(ScreenIds.welcome)
     }
 
-    private var purpose: String {
-        "Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun)."
+    private var purpose: some View {
+        Text("Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun).")
+            .font(ReceptorType.body)
+            .foregroundStyle(ReceptorPalette.text2)
     }
 
     private var cards: some View {
         QuestionCards(questions: SetupQuestion.listOffered(isOnDevice: canAnswer), shownId: $shownId)
-    }
-
-    private func buildText(_ line: String) -> some View {
-        Text(line)
-            .font(ReceptorType.body)
-            .foregroundStyle(ReceptorPalette.text2)
     }
 
     private func canAnswer(from ability: IosAbility) -> Bool {
@@ -60,15 +56,11 @@ struct WelcomeQuestionsView: View {
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
                 .accessibilityIdentifier(ScreenIds.welcomeStart)
         }
-        Button("Help me choose with my AI app") { onStart(nil) }
+        Button("Help me choose") { onStart(nil) }
             .buttonStyle(QuietButtonStyle())
             .accessibilityIdentifier(ScreenIds.welcomeHelpMeChoose)
         Button("See everything it can do", action: onShowAbilities)
             .buttonStyle(QuietButtonStyle())
             .accessibilityIdentifier(ScreenIds.welcomeShowAbilities)
-        Text("You’ll need a Receptor account to connect your AI app.")
-            .font(ReceptorType.second)
-            .foregroundStyle(ReceptorPalette.text2)
-            .multilineTextAlignment(.center)
     }
 }

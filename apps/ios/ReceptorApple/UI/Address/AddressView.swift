@@ -12,6 +12,7 @@ struct AddressView: View {
     var selected: ConnectApp?
     @State private var message: String?
     @State private var isAsking = false
+    @State private var hasComeBack = false
     @State private var isAskingToGiveUp = false
 
     var body: some View {
@@ -73,7 +74,12 @@ struct AddressView: View {
 
     @ViewBuilder
     private var signInActions: some View {
-        ConnectSignInAction(problem: startingProblem, isDisabled: isAsking || address.isPaused, onContinue: signIn)
+        ConnectSignInAction(
+            problem: startingProblem,
+            hasComeBack: hasComeBack,
+            isDisabled: isAsking || address.isPaused,
+            onContinue: signIn
+        )
         Button("Not now") { dismiss() }
             .buttonStyle(QuietButtonStyle())
     }
@@ -164,7 +170,7 @@ struct AddressView: View {
             }
             .padding(.vertical, Dimens.labelGap)
         } footer: {
-            passesThrough
+            if !isConnecting { passesThrough }
         }
     }
 
@@ -179,7 +185,7 @@ struct AddressView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(ScreenIds.addressProgress)
         } footer: {
-            passesThrough
+            if !isConnecting { passesThrough }
         }
     }
 
@@ -269,6 +275,7 @@ struct AddressView: View {
                 )
             } catch {
                 address.cancelSignIn()
+                hasComeBack = true
                 AppLog.record(.signInSessionFailed)
                 return
             }
