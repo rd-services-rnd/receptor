@@ -5,6 +5,7 @@ export const ACTION_LABELS: Readonly<Record<string, string>> = {
   "files.upload": "Received a file",
   "files.request": "Asked for a folder or file",
   "perms.request": "Asked to use an ability",
+  "files.share_approved": "Approved sharing a folder or file",
   "files.share_on": "Shared a folder or file",
   "files.share_off": "Stopped sharing a folder or file",
   "photos.share_on": "Shared photos",
