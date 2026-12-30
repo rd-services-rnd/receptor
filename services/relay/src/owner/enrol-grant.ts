@@ -20,6 +20,7 @@ export interface EnrolGrant {
   accountId: string;
   secret: string;
   verifier: string;
+  joinsAgents: boolean;
 }
 
 export interface StoredEnrolGrant {
@@ -43,7 +44,7 @@ export function parseEnrolGrant(body: unknown): EnrolGrant | null {
   if (kind !== ENROL_KIND || typeof grant !== "string" || typeof verifier !== "string" || !VERIFIER.test(verifier)) return null;
   const [accountId, secret, ...rest] = grant.split(".");
   if (rest.length > 0 || secret === undefined || !ACCOUNT_ID.test(accountId) || !GRANT_SECRET.test(secret)) return null;
-  return { accountId, secret, verifier };
+  return { accountId, secret, verifier, joinsAgents: body.joinsAgents === true };
 }
 
 export function parseStoredEnrolGrant(value: unknown): StoredEnrolGrant | null {

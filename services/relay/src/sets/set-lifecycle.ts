@@ -54,6 +54,7 @@ export class SetLifecycle extends StoredSet {
   }
 
   protected signOutEveryPhone(entry: SetEntry): void {
+    if (this.isWaiting()) return this.beginEnding(entry, NarrowKind.SignOut);
     this.deleteFlow();
     this.endings.add(buildEndings(entry.members.filter((member) => !isSignedOut(member)), NarrowKind.SignOut));
     this.enterPhase(SetPhase.SignedOut);
@@ -105,6 +106,17 @@ export class SetLifecycle extends StoredSet {
     return endings.map((ending) => ({ ...ending, isQueued: !left.some(({ phoneId, ref }) => phoneId === ending.phoneId && ref === ending.ref) }));
   }
 
+  async removeReplacedPhone(account: string, phoneId: string): Promise<OrderedEnding[] | null> {
+    const entry = this.findEntry();
+    const isOnlyPhone = entry?.account === account && listUsable(entry).every((member) => member.phoneId === phoneId);
+    if (isOnlyPhone && this.getRecord().phase === SetPhase.SignedIn) this.enterPhase(SetPhase.Waiting);
+    return this.removePhone(account, phoneId);
+  }
+
+  private isLastPhone(entry: SetEntry, member: Member): boolean {
+    return !this.isWaiting() && listUsable(entry).every((each) => each === member);
+  }
+
   async removePhone(account: string, phoneId: string, connectionRef?: string): Promise<OrderedEnding[] | null> {
     const entry = this.findEntry();
     if (entry?.account !== account) return null;
@@ -114,7 +126,7 @@ export class SetLifecycle extends StoredSet {
       const unfinished = this.endings.list().filter((ending) => ending.phoneId === phoneId && (connectionRef === undefined || ending.ref === connectionRef));
       return unfinished.length === 0 ? null : this.order(unfinished);
     }
-    if (listUsable(entry).every((member) => member === removed)) return this.disconnect(account);
+    if (this.isLastPhone(entry, removed)) return this.disconnect(account);
     const endings = buildEndings([removed], NarrowKind.Revoke);
     this.endings.add(endings);
     this.dropMember(entry, phoneId);
@@ -126,7 +138,7 @@ export class SetLifecycle extends StoredSet {
     const ended = entry?.account === account ? entry.members.find((member) => member.phoneId === phoneId && member.connectionRef === ref) : undefined;
     if (!entry || ended === undefined || this.questions.isAsked(phoneId)) return false;
     this.dropMember(entry, phoneId);
-    if (listUsable(entry).every((member) => member === ended)) this.beginEnding({ ...entry, members: entry.members.filter((member) => member !== ended) }, NarrowKind.Revoke);
+    if (this.isLastPhone(entry, ended)) this.beginEnding({ ...entry, members: entry.members.filter((member) => member !== ended) }, NarrowKind.Revoke);
     await this.deliverEndings();
     return true;
   }

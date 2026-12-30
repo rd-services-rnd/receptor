@@ -6,8 +6,8 @@ export const ADDED_AT_MS = 1_800_000_000_000;
 
 export type World = Awaited<ReturnType<typeof phoneAgentsWorld>>;
 
-export async function phoneAgentsWorld(phones = ids) {
-  const world = await signedIn(2, 900, phones);
+export async function phoneAgentsWorld(phones = ids, approved = 2) {
+  const world = await signedIn(approved, 900, phones);
   const me = { accountId: OWNER as string | null, addedAtMs: ADDED_AT_MS, platform: "ios" as const };
   const { PHONE } = world.env;
   world.env.PHONE = {

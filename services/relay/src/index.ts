@@ -96,7 +96,7 @@ async function enrolGateway(url: URL, env: Env, grant: EnrolGrant): Promise<Resp
   if (linkChoice === null || isAccountFull(await owner.listPhones(), linkChoice)) return buildJsonReply({ error: EnrolRefusal.SignInAgain }, 403);
   const secret = randomHex(PHONE_SECRET_BYTES);
   const id = await createPhone(env, await sha256Hex(secret));
-  if ((await linkAccountPhone(env, grant.accountId, id, linkChoice)).kind !== "linked") {
+  if ((await linkAccountPhone(env, grant.accountId, id, linkChoice, grant.joinsAgents)).kind !== "linked") {
     await phone(env, id).retire();
     return buildJsonReply({ error: EnrolRefusal.SignInAgain }, 403);
   }
