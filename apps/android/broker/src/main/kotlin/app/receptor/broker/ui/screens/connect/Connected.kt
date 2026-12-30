@@ -48,7 +48,8 @@ import receptor.core.setup.UnfinishedSetup
 
 private const val COLLECTION_RECHECK_MS = 2_000L
 
-internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (String) -> Boolean) {
+internal fun finishConnect(nav: Nav, newConnectionId: String, forgetQuestion: () -> Unit, hasConnection: (String) -> Boolean) {
+    forgetQuestion()
     nav.leaveConnect()
     val showing = nav.current as? Route.Connection
     if (showing != null && !hasConnection(showing.connectionId)) {
@@ -78,8 +79,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     val resumed = rememberResumeCount()
     if (!LocalIsPreviewBeneath.current) LaunchedEffect(conn.id, resumed) { BrokerNotifications.clearConnected(app, conn.id) }
     val finish = {
-        if (question == null || conn.findLastUsedAt() != null) app.prefs.forgetFirstQuestion()
-        finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
+        finishConnect(nav, conn.id, app.prefs::forgetFirstQuestion) { id -> app.auth.connections().any { it.id == id } }
     }
     val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     DecisionPage(

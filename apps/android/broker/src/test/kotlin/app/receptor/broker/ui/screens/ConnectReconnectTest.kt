@@ -10,11 +10,14 @@ import receptor.core.auth.ConnectionKind
 import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
+import receptor.core.connect.FirstQuestion
+import receptor.core.setup.UnfinishedSetup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.agent.toAgentLine
@@ -219,7 +222,7 @@ class ConnectReconnectTest {
         nav.push(Route.Connect())
         nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
 
-        finishConnect(nav, "new-id") { id -> id == "new-id" }
+        finishConnect(nav, "new-id", {}) { id -> id == "new-id" }
 
         assertEquals(listOf(Route.Home, Route.Connections, Route.Connection("new-id")), nav.stack.toList())
     }
@@ -229,22 +232,33 @@ class ConnectReconnectTest {
         nav.push(Route.Connection("keep-id"))
         nav.push(Route.Connect())
 
-        finishConnect(nav, "new-id") { id -> id == "keep-id" || id == "new-id" }
+        finishConnect(nav, "new-id", {}) { id -> id == "keep-id" || id == "new-id" }
 
         assertEquals(listOf(Route.Home, Route.Connection("keep-id")), nav.stack.toList())
+    }
+
+    @Test fun `pressing Done ends the waiting question for good, even when the agent is used or signs in later`() {
+        for (chosen in FirstQuestion.entries) {
+            var question: FirstQuestion? = chosen
+            val connected = connection("Claude")
+            finishConnect(Nav(), connected.id, { question = null }) { true }
+            for (later in listOf(connected, connected.copy(lastUsedAt = 5), connected.copy(signedInAt = 9))) {
+                assertNull(UnfinishedSetup.find(question, ConnectClient.CLAUDE, listOf(later), ready = null, nowMs = 10))
+            }
+        }
     }
 
     @Test fun `finishing connect from setup or connections returns to its normal destination`() {
         val fromConnections = Nav()
         fromConnections.push(Route.Connections)
         fromConnections.push(Route.Connect())
-        finishConnect(fromConnections, "new-id") { false }
+        finishConnect(fromConnections, "new-id", {}) { false }
         assertEquals(listOf(Route.Home, Route.Connections), fromConnections.stack.toList())
 
         val fromSetup = Nav()
         fromSetup.push(Route.Setup)
         fromSetup.push(Route.Connect())
-        finishConnect(fromSetup, "new-id") { false }
+        finishConnect(fromSetup, "new-id", {}) { false }
         assertEquals(listOf(Route.Home), fromSetup.stack.toList())
     }
 }
