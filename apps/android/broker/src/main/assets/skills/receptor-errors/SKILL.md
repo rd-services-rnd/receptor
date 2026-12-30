@@ -7,4 +7,4 @@ Check the exit code. For usage errors (2), check the command's help. For a refus
 
 After a timeout (124) or an interrupted action, check the result before trying again. Never repeat a send or deletion on a guess.
 
-If this phone doesn't answer, ask the owner to open Receptor on it or tap its notification, then try it again. Never use another device instead unless the owner says so.
+If this phone doesn't answer, ask the owner to open Receptor on it, then try it again. Never use another device instead unless the owner says so.

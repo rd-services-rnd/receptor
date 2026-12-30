@@ -31,7 +31,7 @@ test("only exact listing commands run locally with an approved selector, even fo
   assert.equal(result.structuredContent.exit_code, 69);
   assert.equal(result.structuredContent.reason, "device-offline");
   const advice = result.structuredContent[contract.adviceField];
-  assert.equal(advice, "Nothing ran. Ask the owner to open Receptor on tablet or tap its notification, then ask tablet again. Don't use another device instead unless the owner says so.");
+  assert.equal(advice, "Nothing ran. Ask the owner to open Receptor on tablet, then ask tablet again. Don't use another device instead unless the owner says so.");
   assert.ok(result.content[0].text.includes(advice));
   assert.deepEqual(result.structuredContent.devices, devices);
   assert.equal(frames.length, 0);
@@ -44,7 +44,7 @@ test("only exact listing commands run locally with an approved selector, even fo
 
 test("an iPhone that refuses or signs out ran nothing, and never causes a fallback or a set-wide authentication error", async () => {
   const { frames, exec, state } = await signedIn();
-  for (const [status, reason, advice] of [[503, "wake_timeout", "Ask the owner to open Receptor on tablet or tap its notification, then ask tablet again."], [401, "device-signed-out", "Ask the owner to connect tablet again."]] as const) {
+  for (const [status, reason, advice] of [[503, "wake_timeout", "Ask the owner to open Receptor on tablet, then ask tablet again."], [401, "device-signed-out", "Ask the owner to connect tablet again."]] as const) {
     state.status = status;
     const reply = await exec("tablet");
     assert.equal(reply.status, 200);

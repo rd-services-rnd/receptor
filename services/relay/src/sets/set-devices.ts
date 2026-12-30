@@ -72,7 +72,7 @@ function isWokenByPush({ os, status }: Devices[number]): boolean {
 }
 
 function buildOpenAdvice(device: string): string {
-  return `Ask the owner to open Receptor on ${device} or tap its notification, then ask ${device} again. ${OTHER_DEVICE}`;
+  return `Ask the owner to open Receptor on ${device}, then ask ${device} again. ${OTHER_DEVICE}`;
 }
 
 function deviceError(call: Call, reason: UnansweredReason, advice: string, devices?: Devices) {

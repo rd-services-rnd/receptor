@@ -34,7 +34,7 @@ for (const expires of [900, 10]) {
     const result = (await (await pending).json()).result.structuredContent;
     assert.equal(result.reason, "wake_timeout");
     assert.equal(result.devices, undefined);
-    assert.match(result.advice, /^Nothing ran\. Ask the owner to open Receptor on tablet or tap its notification, then ask tablet again\. Don't use another device instead/);
+    assert.match(result.advice, /^Nothing ran\. Ask the owner to open Receptor on tablet, then ask tablet again\. Don't use another device instead/);
     const listed = (await (await exec("tablet", "receptor devices --json")).json()).result.structuredContent.devices;
     assert.equal(listed[1].status, "asleep");
     const [id] = stores.keys();
@@ -43,6 +43,21 @@ for (const expires of [900, 10]) {
     assert.deepEqual(frames, []);
   });
 }
+
+test("a second silent wake within the hour shows no alert and still says only to open Receptor", async t => {
+  const { exec, clock, pushes } = await sleepingMember(t);
+  const kinds: unknown[][] = [];
+  for (let turn = 0; turn < 2; turn++) {
+    const pending = exec("tablet");
+    await clock.waitForTimer(WAKE_TIMEOUT_MS);
+    await clock.advanceBy(WAKE_TIMEOUT_MS);
+    const { reason, advice } = (await (await pending).json()).result.structuredContent;
+    assert.equal(reason, "wake_timeout");
+    assert.equal(advice, "Nothing ran. Ask the owner to open Receptor on tablet, then ask tablet again. Don't use another device instead unless the owner says so.");
+    kinds.push(pushes.splice(0).map(p => p.wakeKind));
+  }
+  assert.deepEqual(kinds, [[WakeKind.Background, WakeKind.Alert], [WakeKind.Background]]);
+});
 
 test("an iPhone that takes the call and then goes may have run it, and it isn't sent again when the iPhone returns", async t => {
   const { exec, frames, clock, connectPhone, phoneObj } = await sleepingMember(t);
