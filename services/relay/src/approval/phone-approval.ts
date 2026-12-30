@@ -10,6 +10,7 @@ import type { ApprovalFlow } from "./approval-flow.ts";
 import { APPROVAL_HEADER, RECEIPT_TIMEOUT_MS } from "./approval-reason.ts";
 import type { PhoneAnswer } from "./phone-answer.ts";
 import { parsePhoneReply } from "./phone-reply.ts";
+import { dropSignInStart } from "./sign-in-start.ts";
 
 export interface ApprovalNotice {
   connectionRef?: string;
@@ -28,6 +29,7 @@ export async function askPhone(request: PhoneAsker, { query, nonce, verifier, ph
   const { origin } = request;
   const target = new URL(AUTHORIZE_PATH, origin);
   target.search = query;
+  dropSignInStart(target.searchParams);
   target.searchParams.set("code_challenge", await buildPkceChallenge(verifier));
   target.searchParams.set("state", nonce);
   target.searchParams.set("resource", origin + MCP_PATH);

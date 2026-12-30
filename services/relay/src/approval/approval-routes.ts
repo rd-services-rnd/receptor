@@ -18,6 +18,7 @@ import { type ApprovalRequest, ENDED_COOKIE, findOpenApproval, listApprovedIds, 
 import { canChoose, startAddition, type StartedApproval, startSignIn } from "./approval-start.ts";
 import { type AgentRequest, parseAuthorizeQuery } from "./authorize-query.ts";
 import { type ChoosablePhone, listChoosablePhones } from "./choosable-phones.ts";
+import { markSignInStart } from "./sign-in-start.ts";
 import { findApprovalScript } from "../shared/client-files.ts";
 
 const STEP_PARAM = "device_set";
@@ -56,7 +57,7 @@ async function findApp({ origin, routeKey }: SignedInRequest, { clientId, redire
 }
 
 export function serveSignInChoice(request: SignedInRequest): Promise<Response> {
-  return withPhones(request, (approvalRequest) => serveChoice(approvalRequest, 200, null));
+  return withPhones({ ...request, url: markSignInStart(request.req, request.url) }, (approvalRequest) => serveChoice(approvalRequest, 200, null));
 }
 
 async function serveChoice(request: ApprovalRequest, status: number, notice: string | null): Promise<Response> {
@@ -161,7 +162,7 @@ async function serveOutcome(request: ApprovalRequest, outcome: ApprovalOutcome, 
     case "left": return redirectTo(toAgentPath(outcome.agentId), ENDED_COOKIE);
     case "ended": return serveEnded(request);
     case "approved": {
-      const page = buildReturnPage((await findApp(request, outcome.agent)).appName, outcome.callback, await findApprovalScript(env, url));
+      const page = buildReturnPage((await findApp(request, outcome.agent)).appName, outcome.callback, outcome.agent.staysInBrowser, await findApprovalScript(env, url));
       page.headers.append("Set-Cookie", ENDED_COOKIE);
       return page;
     }
