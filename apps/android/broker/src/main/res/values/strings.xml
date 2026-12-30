@@ -268,12 +268,6 @@
     <string name="common_home">Home</string>
     <string name="common_abilities">Abilities</string>
     <string name="home_activity">Activity</string>
-    <string name="setup_this_phone">This phone</string>
-    <string name="setup_welcome_phone">Choose what this phone shares</string>
-    <string name="setup_each_agent">Each agent</string>
-    <string name="setup_welcome_agent">Pick a mode and narrow its abilities</string>
-    <string name="setup_activity_pause">Activity and Pause</string>
-    <string name="setup_welcome_activity">See what Receptor did, and pause in one tap</string>
     <string name="setup_welcome_more">Code in a sandbox can do things Activity doesn\'t show.</string>
     <string name="setup_notifications_title">Notifications</string>
     <string name="setup_notifications_body">For requests and alerts</string>
@@ -361,8 +355,8 @@
     <string name="setup_access_settings">Open settings</string>
     <string name="setup_days_checking_title">Your steps</string>
     <string name="setup_days_checking">Checking recent days…</string>
-    <string name="setup_days_title">Not enough days yet</string>
-    <string name="setup_days_line">An average needs at least %1$d full days of steps.</string>
+    <string name="setup_days_title">Too few days to average</string>
+    <string name="setup_days_line">An average needs at least %1$d full days of steps in Health Connect.</string>
     <string name="setup_ask_title">Your first question</string>
     <string name="setup_ask_copied">We\'ll copy the question. If the chat opens blank, paste it and send it.</string>
     <string name="setup_ask_copy">Copy question</string>
@@ -494,6 +488,8 @@
     <string name="abilities_open">Open</string>
     <string name="abilities_step_open_page">Open %1$s and tap %2$s. If Android says \"Restricted setting\", tap OK.</string>
     <string name="abilities_app_info">App info</string>
+    <string name="abilities_switch_blocked">Android blocked the switch</string>
+    <string name="abilities_switch_ready">Now turn it on</string>
     <string name="abilities_open_app_info">Open App info</string>
     <string name="abilities_open_named">Open %1$s</string>
     <string name="abilities_no_restricted_option">I don\'t see that option</string>
@@ -677,7 +673,7 @@
     <string name="connect_mismatch">The numbers didn\'t match</string>
     <string name="connect_keep_open">Keep Receptor open.</string>
     <string name="connect_open_in_browser">Open %1$s in your browser. Come back here when you see a number.</string>
-    <string name="connect_add_to">Add to %1$s</string>
+    <string name="connect_add_to">Add Receptor to %1$s</string>
     <string name="connect_add_address">Add an MCP address</string>
     <string name="connect_change_app">Change app</string>
     <string name="connect_copy_address">Copy address</string>

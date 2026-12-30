@@ -2,10 +2,14 @@ package app.receptor.broker.ui.screens
 
 import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,7 +22,6 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.LearnMore
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
-import app.receptor.uikit.page.Card
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.Icon
@@ -31,8 +34,9 @@ internal fun SetupConsent(onUp: (() -> Unit)?, onContinue: () -> Unit) {
         FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
     }) {
         ConsentStatements()
-        Gap(Dimens.inset)
-        OwnerControls()
+        Gap(Dimens.itemGap)
+        ConsentStatement(Glyphs.lock, stringResource(R.string.setup_nothing_shared))
+        LearnMore(stringResource(R.string.setup_welcome_more))
     }
 }
 
@@ -52,33 +56,15 @@ internal fun ConsentAgreement() {
         ),
         style = ReceptorTheme.type.small,
         color = ReceptorTheme.colors.text2,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.unit),
     )
-}
-
-@Composable
-private fun OwnerControls() {
-    val controls = listOf(
-        R.string.setup_this_phone to R.string.setup_welcome_phone,
-        R.string.setup_each_agent to R.string.setup_welcome_agent,
-        R.string.setup_activity_pause to R.string.setup_welcome_activity,
-    )
-    Card {
-        controls.forEachIndexed { index, (title, body) ->
-            if (index > 0) Gap(Dimens.itemGap)
-            Column {
-                Text(stringResource(title), style = ReceptorTheme.type.bodyMedium, color = ReceptorTheme.colors.text)
-                Text(stringResource(body), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
-            }
-        }
-    }
-    LearnMore(stringResource(R.string.setup_welcome_more))
 }
 
 @Composable
 internal fun ConsentStatement(icon: Int, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.itemGap)) {
-        Icon(icon)
+    Row(Modifier.padding(horizontal = Dimens.unit), horizontalArrangement = Arrangement.spacedBy(Dimens.itemGap)) {
+        val line = with(LocalDensity.current) { ReceptorTheme.type.body.lineHeight.toDp() }
+        Box(Modifier.height(line), Alignment.Center) { Icon(icon) }
         Text(text, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)
     }
 }

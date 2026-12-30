@@ -19,7 +19,7 @@ internal object ScreenTimeScene {
         box(68f, 21f, 10f, 3f, colours.mist, radius = 1.5f)
         box(68f, 50f, 6f, 16f, colours.moss, radius = 2f)
         box(77f, 32f, 6f, 34f, colours.clay, radius = 2f)
-        box(86f, 42f, 6f, 24f, colours.slate, radius = 2f)
+        box(86f, 42f, 6f, 24f, colours.bark, radius = 2f)
     }
 
     private fun ScenePen.drawClock() {

@@ -91,7 +91,10 @@ fun Banner(
 fun BannerActions(actions: List<BannerAction>, modifier: Modifier = Modifier) {
     if (actions.isEmpty()) return
     val shown = actions.take(2)
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.stackGap, Alignment.End)) {
+    FlowRow(
+        modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.stackGap, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(Dimens.stackGap),
+    ) {
         shown.drop(1).forEach { Pill(it.text, it.onClick, isFilled = false) }
         Pill(shown.first().text, shown.first().onClick, isFilled = true)
     }

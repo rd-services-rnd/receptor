@@ -121,7 +121,12 @@ internal fun RestrictedAccessGuide(kind: GrantKind, facts: GrantFacts, actions: 
     LaunchedEffect(isGranted) { if (isGranted) onDismiss() }
     val spec = buildRestrictedStepSpecs(partName, target, isGranted, context::getStringWithArgs)[place.ordinal]
     val isAppInfo = spec.appInfoPackage != null
-    ConfirmSheet(title = stringResource(restricted.ability.title), action = null, onDismiss = onDismiss, dismissText = stringResource(KitR.string.common_close)) {
+    val title = when (place) {
+        RestrictedPlace.WARNING -> restricted.ability.title
+        RestrictedPlace.APP_INFO -> R.string.abilities_switch_blocked
+        RestrictedPlace.TURN_ON -> R.string.abilities_switch_ready
+    }
+    ConfirmSheet(title = stringResource(title), action = null, onDismiss = onDismiss, dismissText = stringResource(KitR.string.common_close)) {
         SheetLead(spec.text)
         Gap(Dimens.itemGap)
         FilledButton(

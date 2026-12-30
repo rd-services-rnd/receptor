@@ -39,9 +39,6 @@ class SetupTextTest {
     @Test
     fun `setup resources use the wireframe copy and drop removed SetupAccess strings`() {
         val copy = mapOf(
-            R.string.setup_welcome_phone to "Choose what this phone shares",
-            R.string.setup_welcome_agent to "Pick a mode and narrow its abilities",
-            R.string.setup_welcome_activity to "See what Receptor did, and pause in one tap",
             R.string.setup_connection_service to "Receptor Code",
             R.string.setup_share_screen to "Read the screen and use apps",
             R.string.setup_connected_example to "What notifications do I have?",
