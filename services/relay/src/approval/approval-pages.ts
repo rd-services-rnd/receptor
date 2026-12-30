@@ -4,6 +4,7 @@ import { ApprovalAction, ApprovalField, ApprovalMark, toTimeLeftText } from "./a
 import type { ApprovalStep } from "./approval-flow.ts";
 import { toReasonText } from "./approval-reason.ts";
 import type { ChoosablePhone } from "./choosable-phones.ts";
+import { type ReturnForm, toReturnForm } from "./return-form.ts";
 
 const APPROVAL_STYLE = `
 .lead b{font-weight:500;color:var(--text)}
@@ -21,6 +22,8 @@ const APPROVAL_STYLE = `
 .warning{margin:0 0 18px;padding:11px 14px;border:1px solid var(--edge);border-radius:10px}`;
 
 const APPROVED_TITLE = "Approved";
+const OWN_FORMS = "form-action 'self'";
+const WEB_FORMS = "form-action https:";
 
 export interface ApprovalPhone {
   id: string;
@@ -51,9 +54,9 @@ function buildFrame(script: string | null): PageFrame {
   return { ...AUTH_FRAME, policy: script === null ? AUTH_FRAME.policy : `${AUTH_FRAME.policy}; script-src 'self'; connect-src 'self'`, style: AUTH_FRAME.style + APPROVAL_STYLE };
 }
 
-function buildApprovalPage(status: number, title: string, body: string, script: string | null): Response {
+function buildApprovalPage(status: number, title: string, body: string, script: string | null, frame = buildFrame(script)): Response {
   const tag = script === null ? "" : `<script src="${escapeHtml(script)}" type="module"></script>`;
-  return buildAuthPage(status, title, `<h1>${escapeHtml(title)}</h1>${body}${tag}`, buildFrame(script));
+  return buildAuthPage(status, title, `<h1>${escapeHtml(title)}</h1>${body}${tag}`, frame);
 }
 
 function buildAppText({ appName, appHost }: Pick<ApprovalView, "appName" | "appHost">): string {
@@ -61,8 +64,8 @@ function buildAppText({ appName, appHost }: Pick<ApprovalView, "appName" | "appH
   return `<b><bdi>${escapeHtml(appName)}</bdi></b>${host}`;
 }
 
-function buildHidden(name: ApprovalField, value: string): string {
-  return `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`;
+function buildHidden(name: string, value: string): string {
+  return `<input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(value)}">`;
 }
 
 function buildActionForm(nonce: string, action: ApprovalAction, label: string, look: "btn" | "btn primary", mark = ""): string {
@@ -164,9 +167,17 @@ function buildExit({ nonce, isAdding, approvedIds, step }: ApprovalView): string
   return `<div class="actions">${buildActionForm(nonce, ApprovalAction.Finish, `Finish with ${approvedIds.length === 1 ? "1 phone" : `${approvedIds.length} phones`}`, "btn")}</div>`;
 }
 
-export function buildReturnPage(appName: string, callback: string, script: string | null): Response {
+export function buildReturnPage(appName: string, callback: string, staysInBrowser: boolean, script: string | null): Response {
+  const form = staysInBrowser ? toReturnForm(callback) : null;
+  const way = form === null ? `<a class="btn primary" href="${escapeHtml(callback)}" ${ApprovalMark.Return}>Go back</a>` : buildReturnForm(form);
+  const frame = buildFrame(script);
   return buildApprovalPage(200, APPROVED_TITLE, `<p class="lead">Going back to ${escapeHtml(appName)}.</p>
-<div class="actions"><a class="btn primary" href="${escapeHtml(callback)}" ${ApprovalMark.Return}>Go back</a></div>`, script);
+<div class="actions">${way}</div>`, script, form === null ? frame : { ...frame, policy: frame.policy.replace(OWN_FORMS, WEB_FORMS) });
+}
+
+function buildReturnForm({ action, fields }: ReturnForm): string {
+  const inputs = fields.map(([name, value]) => buildHidden(name, value)).join("");
+  return `<form action="${escapeHtml(action)}" ${ApprovalMark.Return}>${inputs}<button class="btn primary">Go back</button></form>`;
 }
 
 export function buildEndedPage(dashboard: string | null): Response {

@@ -1,5 +1,6 @@
 import { isMcpResource } from "../gateway/gateway-path.ts";
 import { SET_KEY } from "../sets/set-oauth.ts";
+import { startedInAndroidBrowser } from "./sign-in-start.ts";
 
 const MAX_QUERY_CHARS = 16_384;
 const RELAY_PARAMS = ["code", "state", "iss", "error"];
@@ -11,6 +12,7 @@ export interface AgentRequest {
   codeChallenge: string | null;
   state: string | null;
   scope: string | null;
+  staysInBrowser: boolean;
 }
 
 export function parseAuthorizeQuery(query: URLSearchParams, origin: string): AgentRequest | null {
@@ -26,7 +28,7 @@ export function parseAgentRequest(query: URLSearchParams, origin: string): Agent
   if (!clientId || query.get("response_type") !== "code" || query.get("code_challenge_method") !== "S256") return null;
   if ((codeChallenge !== null && !SET_KEY.test(codeChallenge)) || redirect === null || !isUsableRedirect(redirect)) return null;
   if (query.has("resource") && !isMcpResource(query.get("resource"), origin)) return null;
-  return { clientId, redirect, codeChallenge, state: query.get("state"), scope: query.get("scope") };
+  return { clientId, redirect, codeChallenge, state: query.get("state"), scope: query.get("scope"), staysInBrowser: startedInAndroidBrowser(query) };
 }
 
 function isUsableRedirect(redirect: string): boolean {

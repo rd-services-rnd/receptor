@@ -1,4 +1,5 @@
 import type { Env } from "../env.ts";
+import { markSignInStart } from "../approval/sign-in-start.ts";
 import { PagePath } from "../api/owner-api.ts";
 import { buildTooLargeReply, readBodyText } from "../gateway/forward-input.ts";
 import { serveMissingDashboardPage } from "../dashboard/dashboard-page.ts";
@@ -36,7 +37,7 @@ export async function serveOwnerRequest(req: Request, url: URL, env: Env, { orig
   if (auth.kind === "none" && route.need === SessionNeed.Dashboard) return new Response("Not found", { status: 404 });
   const isSessionNeeded = needsSession(route.need, auth);
   const session = isSessionNeeded ? await findOwnerSession(req, origin, auth, env) : null;
-  if (isSessionNeeded && session === null) return route.answers === AnswerKind.Json ? buildJsonReply({ error: "sign_in_required" }, 401, NO_STORE) : buildSignInRedirect(req, url, toPageAfterSignIn(url, site));
+  if (isSessionNeeded && session === null) return route.answers === AnswerKind.Json ? buildJsonReply({ error: "sign_in_required" }, 401, NO_STORE) : buildSignInRedirect(req, url, toPageAfterSignIn(markSignInStart(req, url), site));
   const body = route.body === BodyKind.None ? "" : await readBodyText(req);
   if (body === null) return buildTooLargeReply();
   try {
