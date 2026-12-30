@@ -13,8 +13,6 @@ struct AddPhoneView: View {
                     ScreenHeading(title: text.buildHeading(choice))
                     if !textSize.isAccessibilitySize {
                         PhonesDrawing(count: drawnPhones)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: Dimens.phonesPicture)
                             .clipShape(RoundedRectangle(cornerRadius: Dimens.groupRadius))
                     }
                     if choice.isReplaceFirst, let phone = choice.onlyOther {
