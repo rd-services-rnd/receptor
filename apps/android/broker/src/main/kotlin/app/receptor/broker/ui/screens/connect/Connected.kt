@@ -4,6 +4,7 @@ import app.receptor.uikit.page.DecisionPage
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import app.receptor.broker.approval.SignInOffer
 import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
 import app.receptor.broker.ui.screens.toSharedAbilityNames
+import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
@@ -31,7 +33,9 @@ import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.QuoteBlock
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.theme.Dimens
+import kotlinx.coroutines.launch
 import receptor.core.abilities.AbilityId
+import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.SignInCollection
@@ -66,6 +70,8 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
     }
     val isFirstUse = rememberSaveable(conn.id) { conn.findLastUsedAt() == null }
     val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
+    val phone = remember(tick) { app.shell.agentPhones.findPhoneToAsk(client) }
+    if (client.appHost != null) LaunchedEffect(conn.id) { app.shell.agentPhones.check() }
     val finish = {
         if (question == null || conn.findLastUsedAt() != null) app.prefs.forgetFirstQuestion()
         finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
@@ -77,7 +83,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         actions = {
             if (question == null) FilledButton(stringResource(R.string.connect_done), finish, Modifier.fillMaxWidth())
             else {
-                AskButton(client, question.prompt)
+                AskButton(app, client, question.toPrompt(phone), phone)
                 QuietButton(stringResource(R.string.connect_done), finish, edge = QuietEdge.START)
             }
         },
@@ -90,7 +96,8 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             else SharedAbilityRows(app.features, shared, remember(tick, question) { SignInOffer.findShared(app, question, conn.id) }) { null }
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
             Gap(Dimens.itemGap)
-            QuoteBlock(question.prompt)
+            if (phone is PhoneToAsk.Named) Para(phone.label, quiet = true)
+            QuoteBlock(question.toPrompt(phone))
             return@DecisionPage
         }
         if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name))
@@ -113,8 +120,13 @@ internal fun askInApp(context: Context, client: ConnectClient, prompt: String) {
 }
 
 @Composable
-private fun AskButton(client: ConnectClient, prompt: String) {
+private fun AskButton(app: BrokerApp, client: ConnectClient, prompt: String, phone: PhoneToAsk) {
     val context = LocalContext.current
+    if (phone == PhoneToAsk.NotIdentified) {
+        Para(stringResource(R.string.agent_phones_not_identified))
+        FilledButton(stringResource(KitR.string.common_try_again), { app.scope.launch { app.shell.agentPhones.check() } }, Modifier.fillMaxWidth())
+        return
+    }
     client.askLink?.note?.let { Para(it) }
     if (client.askLink != null) Para(stringResource(R.string.setup_ask_copied), quiet = true)
     val handOff = rememberHandOff { askInApp(context, client, prompt) }

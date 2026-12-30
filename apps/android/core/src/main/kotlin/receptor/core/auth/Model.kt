@@ -1,6 +1,7 @@
 package receptor.core.auth
 
 import kotlinx.serialization.Serializable
+import receptor.core.agents.PhoneAddition
 import kotlinx.serialization.json.JsonObject
 import receptor.core.mcp.Principal
 import receptor.core.wire.ExecMode
@@ -75,7 +76,10 @@ data class PendingAuthorization(
     val approvalDeadlineMs: Long? = null,
     val issuer: String = "",
     val path: SignInPath = SignInPath.Unknown,
-)
+    @kotlinx.serialization.Transient val addition: PhoneAddition? = null,
+) {
+    val numberToMatch: MatchNumber? get() = match.takeIf { addition == null }
+}
 
 @Serializable
 data class AuthReply(

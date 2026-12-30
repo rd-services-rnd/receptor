@@ -11,6 +11,8 @@ internal object Scenes {
     val folder = Scene(rowSize) { PhotoScenes.run { drawFolder() } }
     val picked = Scene(rowSize) { PhotoScenes.run { drawPicked() } }
     val handOver = Scene(questionSize) { HandOverScene.run { draw() } }
+    val samePhone = Scene(questionSize) { PhonesScene.run { drawSame() } }
+    val twoPhones = Scene(questionSize) { PhonesScene.run { drawTwo() } }
 
     private val pets = Scene(questionSize) { PetsScene.run { draw() } }
     private val steps = Scene(questionSize) { StepsScene.run { draw() } }

@@ -24,6 +24,14 @@ class SignInDraftTest {
     }
 
     @Test
+    fun `a request made on this phone skips the number and keeps every later choice`() {
+        val draft = SignInDraft(needsNumber = false)
+        assertEquals(SignInDraft.Page.MODE, draft.page)
+        assertEquals(AgentMode.READ_ONLY, draft.mode)
+        assertEquals(SignInDraft.Page.MODE, draft.withPreviousPage().page)
+    }
+
+    @Test
     fun `a sign-in with signed-out agents of its app asks first and chooses none`() {
         val draft = SignInDraft.build(hasReplaceable = true)
 

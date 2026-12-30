@@ -115,11 +115,11 @@ class AuthServer(
 
     private fun authorize(input: AuthorizationInput, issuer: String, source: SignInSource, needsMetadata: Boolean): AuthorizeReply {
         val approval = source.approval
-        if (approval == null && (source == SignInSource.GATEWAY || !isPairingOpen(source))) return refuse(Authorization.PAIRING_CLOSED, pageError(PAIRING_CLOSED))
+        if (approval == null && !source.isFromOwner && (source == SignInSource.GATEWAY || !isPairingOpen(source))) return refuse(Authorization.PAIRING_CLOSED, pageError(PAIRING_CLOSED))
         if (source == SignInSource.PUBLIC && !acceptsPublicIssuer(issuer)) return refuse(Authorization.PAIRING_CLOSED, pageError(PAIRING_CLOSED))
         if (approval != null && input.state != approval.id) return refuse(Authorization.APPROVAL_MISMATCH, pageError(INCOMPLETE_LINK))
         if (approval != null && approval.ttlMs !in 1L..APPROVAL_TIMEOUT_MS) return refuse(Authorization.APPROVAL_EXPIRED, pageError(INCOMPLETE_LINK))
-        val route = if (approval == null) source else SignInSource.GATEWAY
+        val route = if (approval == null && !source.isFromOwner) source else SignInSource.GATEWAY
         val reference = input.client ?: return refuse(Authorization.CLIENT_UNREADABLE, pageError(INCOMPLETE_LINK))
         if (needsMetadata) {
             if (gate() != null) return refuse(Authorization.PAUSED, pageError(APP_NOT_SET_UP))
@@ -159,12 +159,13 @@ class AuthServer(
                 path = SignInPath.build(route),
                 phoneName = approval?.name,
                 approvalDeadlineMs = now + (approval?.ttlMs ?: APPROVAL_TIMEOUT_MS),
+                addition = source.addition,
             ).let { pending ->
                 pending.copy(reconnect = SignInTargets.resolve(pending, store.connections(), approval?.connectionRef))
             }.also { signIns.create(PendingSignIn(it, state, request.value, request.resource, issuer, route)) }
         }
         onPending(info)
-        return AuthorizeReply("pending", pendingId = info.id, clientName = info.clientName, matchNumber = info.match.answer)
+        return AuthorizeReply("pending", pendingId = info.id, clientName = info.clientName, matchNumber = info.numberToMatch?.answer)
     }
 
     override suspend fun poll(pendingId: String, issuer: String?): AuthorizeReply = signIns.poll(pendingId, issuer)
@@ -336,6 +337,8 @@ class AuthServer(
     override suspend fun available(): Boolean = gate() == null
 
     fun connection(id: String): Connection? = if (gate() != null) null else store.connection(id)
+
+    fun findApproved(pendingId: String): Connection? = signIns.find(pendingId)?.findDecision()?.approved
 
     fun connections(): List<Connection> = store.connections().sortedBy { it.createdAt }
 

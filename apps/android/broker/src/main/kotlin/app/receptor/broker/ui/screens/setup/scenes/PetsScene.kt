@@ -16,7 +16,7 @@ internal object PetsScene {
         box(84f, 63f, 56f, 15f, colours.paper, radius = 3f)
     }
 
-    private fun ScenePen.drawCat() {
+    fun ScenePen.drawCat() {
         oval(32f, 47f, 32f, 26f, colours.slate)
         shape(colours.slate, listOf(at(35f, 36f), at(35f, 18f), at(48f, 27f)))
         shape(colours.slate, listOf(at(61f, 36f), at(61f, 18f), at(48f, 27f)))
@@ -30,7 +30,7 @@ internal object PetsScene {
         curve(at(57f, 44f), at(61f, 43f), at(65f, 44f), 0.8f, colours.ink)
     }
 
-    private fun ScenePen.drawDog() {
+    fun ScenePen.drawDog() {
         oval(96f, 51f, 32f, 26f, colours.clay)
         oval(98f, 27f, 28f, 28f, colours.clay)
         oval(92f, 28f, 10f, 21f, colours.bark)

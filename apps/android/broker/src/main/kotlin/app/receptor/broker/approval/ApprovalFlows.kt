@@ -47,7 +47,7 @@ internal object ApprovalFlows {
             kind = Approvals.Kind.SIGN_IN,
             connectionId = "",
             who = name,
-            title = reconnect?.takeIf { retry == null }?.let { "Reconnect $name · ${receptor.core.policy.ModeText.toTitle(it.record.view)}" }
+            title = p.addition?.let { it.toTitle(hooks.getString) } ?: reconnect?.takeIf { retry == null }?.let { "Reconnect $name · ${receptor.core.policy.ModeText.toTitle(it.record.view)}" }
                 ?: SignInTitle.build(p.clientName, p.phoneName),
             band = null,
             description = null,
@@ -57,12 +57,13 @@ internal object ApprovalFlows {
             timeoutMs = p.approvalDeadlineMs?.let { (it - hooks.nowMs()).coerceIn(0L, hooks.signInTimeoutMs) } ?: hooks.signInTimeoutMs,
             via = via,
             returnsTo = hostOf(p.redirectUri).orEmpty(),
-            match = p.match,
+            match = p.numberToMatch,
             clientName = p.clientName,
             replaceable = choices,
             isReconnect = reconnect != null && retry == null,
             offer = if (retry == null) hooks.findSignInOffer() else retry.offer,
             retry = retry,
+            addition = p.addition,
             createdAt = hooks.nowMs(),
         )
         if (p.phoneName != null) {
@@ -71,7 +72,7 @@ internal object ApprovalFlows {
         val result = ask(request)
         val reply = result.reply
         val signed = reply.approved && reply.signature?.let { hooks.verifySignature(request.payload(), it) } == true
-        val answer = SignInAnswer.decide(reply.approved, signed, p.match, reply.pickedNumber)
+        val answer = SignInAnswer.decide(reply.approved, signed, p.numberToMatch, reply.pickedNumber)
         val kept = request.findReplaceable(reply.target)
         val isApproved = answer == SignInAnswer.Approved && (kept != null || (reconnect == null && reply.target == SignInTarget.NewAgent))
         val toOutcome = { isConnected: Boolean ->

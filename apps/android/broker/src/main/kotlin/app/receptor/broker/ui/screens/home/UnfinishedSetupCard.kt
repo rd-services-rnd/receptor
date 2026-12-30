@@ -13,11 +13,19 @@ import app.receptor.broker.ui.screens.connect.toAskLabel
 import app.receptor.broker.ui.screens.setup.isSignInNeeded
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
+import receptor.core.connect.ConnectStep
 import receptor.core.remote.ConnectionRef
 import receptor.core.setup.UnfinishedSetup
+
+private const val PHONE_CHECK_MS = 3_000L
 
 internal fun buildUnfinishedSetupCard(
     unfinished: UnfinishedSetup,
@@ -64,13 +72,25 @@ internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context,
         hasQuestion = question != null,
         connect = { nav.push(findConnectRoute(app)) },
         tryAgain = { if (unfinished is UnfinishedSetup.TryAgain) nav.push(Route.Connect(ConnectFlow.toNextStep(unfinished.client, app.shell.findPublicAddress() != null, isReconnect = true))) },
-        ask = { if (unfinished is UnfinishedSetup.Ask) askInApp(context, unfinished.client, unfinished.question.prompt) },
+        ask = { if (unfinished is UnfinishedSetup.Ask) askOnThisPhone(app, nav, context, unfinished) },
         dismiss = {
             app.prefs.forgetFirstQuestion()
             app.changed()
         },
         getText = getText,
     )
+}
+
+private fun askOnThisPhone(app: BrokerApp, nav: Nav, context: Context, unfinished: UnfinishedSetup.Ask) {
+    val phones = app.shell.agentPhones
+    app.scope.launch {
+        if (unfinished.client.appHost != null) withTimeoutOrNull(PHONE_CHECK_MS) { phones.check() }
+        val phone = phones.findPhoneToAsk(unfinished.client)
+        withContext(Dispatchers.Main) {
+            if (phone == PhoneToAsk.NotIdentified) nav.push(Route.Connect(ConnectStep.AddClient(unfinished.client)))
+            else askInApp(context, unfinished.client, unfinished.question.toPrompt(phone))
+        }
+    }
 }
 
 private fun findConnectRoute(app: BrokerApp): Route {

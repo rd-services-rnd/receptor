@@ -26,6 +26,7 @@ class ShellControl(private val app: BrokerApp) {
     private val control by lazy { ConnectionControl(app, app.connectionHost) }
     private val hosted = ShellHostedAddress(app) { control }
     val sandbox = ShellSandboxCalls(app)
+    val agentPhones = AgentPhones(app) { app.connectionHost.findAgentPhones() }
 
     data class Status(
         val isCodeInstalled: Boolean,

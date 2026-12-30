@@ -41,6 +41,9 @@ import receptor.core.policy.ModeText
 import app.receptor.broker.ui.screens.connect.pushReconnect
 
 private const val AGENT_PHONES_PATH = "/devices"
+private const val AGENTS_PATH = "/agents"
+
+internal fun toAgentsUrl(gateway: String): String = gateway + AGENTS_PATH
 
 internal fun findAgentPhonesUrl(conn: Connection, isSignedIn: Boolean, gateway: String): String? {
     if (!isSignedIn || conn.kind != ConnectionKind.OAuth || conn.path != SignInPath.ReceptorAddress) return null

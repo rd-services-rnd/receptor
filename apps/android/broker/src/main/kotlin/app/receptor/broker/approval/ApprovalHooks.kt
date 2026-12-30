@@ -93,8 +93,8 @@ internal class ApprovalHooks(
                 findRetry = { SignInRetry.find(app, it) },
                 turnOnAtSignIn = { conn, offer -> OwnerPermissions.turnOnAtSignIn(app, conn, offer.ability, offer.items) },
                 signInChoices = { pending ->
-                    val choices = pending.reconnect?.let(::listOf)
-                        ?: SignInTargets.list(pending.clientName, app.auth.connections(), app.auth::isSignedIn)
+                    val choices = pending.reconnect?.let(::listOf) ?: if (pending.addition != null) emptyList()
+                        else SignInTargets.list(pending.clientName, app.auth.connections(), app.auth::isSignedIn)
                     choices
                         .mapNotNull { c -> OwnerPermissions.findAgent(app, c.id)?.let { OwnerPermissions.Agent(c, it) } }
                 },

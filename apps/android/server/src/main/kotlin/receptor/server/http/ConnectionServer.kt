@@ -31,6 +31,7 @@ import receptor.server.broker.BrokerCalls
 import receptor.server.broker.BrokerTransport
 import receptor.server.broker.TriggerRunner
 import receptor.server.direct.HostStatus
+import receptor.server.hosted.AgentPhonesClient
 import receptor.server.hosted.HostedLink
 import receptor.server.hosted.HostedSettings
 import receptor.server.hosted.PublicAddressStarter
@@ -71,6 +72,8 @@ class ConnectionServer(
 
     val hosted: HostedLink? get() = publicAddress.hosted
     val hostedBase: String? get() = publicAddress.gatewayBase.takeIf { hosted?.host != null }
+
+    fun findAgentPhones(): AgentPhonesClient? = hosted?.let { link -> hostedBase?.let { AgentPhonesClient(link, it, recordFailure) } }
 
     fun start() {
         localServer.start()

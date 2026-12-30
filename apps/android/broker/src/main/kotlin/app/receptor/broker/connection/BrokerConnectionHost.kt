@@ -36,6 +36,7 @@ import receptor.server.broker.BrokerCalls
 import receptor.server.direct.HostStatus
 import receptor.server.direct.findTailnetAddress
 import receptor.server.direct.findTailnetName
+import receptor.server.hosted.AgentPhonesClient
 import receptor.server.hosted.HostedLink
 import receptor.server.hosted.HostedSettings
 import receptor.server.hosted.toHeartbeatState
@@ -195,6 +196,8 @@ class BrokerConnectionHost(private val app: BrokerApp) {
         current.server.report()
         return true
     }
+
+    fun findAgentPhones(): AgentPhonesClient? = active?.server?.findAgentPhones()
 
     fun createLinkCode(): Boolean {
         val current = active ?: return false

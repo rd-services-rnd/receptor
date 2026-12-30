@@ -11,6 +11,7 @@ enum class ConnectClient(
     val agentName: String = displayName,
     val askLink: AppLink? = null,
     val planNote: String? = null,
+    val appHost: String? = null,
 ) {
     CLAUDE(
         "Claude",
@@ -36,6 +37,7 @@ enum class ConnectClient(
         ),
         registeredNames = listOf("Claude"),
         askLink = AppLink("Ask in Claude", "https://claude.ai/new", parameter = "q"),
+        appHost = "claude.ai",
     ),
     CHATGPT(
         "ChatGPT",
@@ -60,6 +62,7 @@ enum class ConnectClient(
             note = "Ask in ChatGPT, on its website if the app doesn't offer Receptor.",
         ),
         planNote = "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT's website.",
+        appHost = "chatgpt.com",
     ),
     CLAUDE_CODE(
         "Claude Code",

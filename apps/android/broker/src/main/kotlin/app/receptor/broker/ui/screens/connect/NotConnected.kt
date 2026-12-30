@@ -27,7 +27,7 @@ import receptor.core.connect.SignInWait
 @Composable
 internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, content: @Composable () -> Unit) {
     var seenId by rememberSaveable(step) { mutableStateOf<String?>(null) }
-    val pendingId = remember(tick) { SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }?.id }
+    val pendingId = remember(tick) { SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN && it.addition == null }?.id }
     LaunchedEffect(pendingId) { if (pendingId != null) seenId = pendingId }
     val declined = remember(tick, seenId, pendingId) {
         seenId?.takeIf { pendingId == null && !isConnected }?.let(app.approvals::ended)?.takeIf { it.outcome in NOT_CONNECTED }

@@ -50,6 +50,8 @@ class ScenePen internal constructor(private val scope: DrawScope, private val vi
         colour,
     )
 
+    fun moved(x: Float, y: Float = 0f, draw: ScenePen.() -> Unit) = scope.withTransform({ translate(x, y) }) { ScenePen(this, visible, colours).draw() }
+
     fun footprint(x: Float, y: Float, turnedDegrees: Float, scale: Float, isLeft: Boolean, colour: Color) = scope.withTransform({
         translate(x, y)
         rotate(turnedDegrees, Offset.Zero)
