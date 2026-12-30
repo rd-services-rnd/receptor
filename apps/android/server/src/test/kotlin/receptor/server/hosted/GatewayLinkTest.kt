@@ -210,8 +210,8 @@ class GatewayLinkTest : GatewayLinkFixture() {
         val verifier = "v".repeat(64)
         val query = "response_type=code&client_id=$clientId&redirect_uri=http%3A%2F%2Flocalhost%3A5555%2Fcallback" +
             "&code_challenge=${sha256B64Url(verifier)}&code_challenge_method=S256&state=${"b".repeat(32)}&resource=${java.net.URLEncoder.encode("$gatewayBase/mcp", Charsets.UTF_8)}"
-        toPhone.send(frame(id(20), "GET", "/authorize?$query"))
-        assertEquals(400, awaitReply(id(20)).status)
+        toPhone.send(frame(id(19), "GET", "/authorize?$query"))
+        assertEquals(400, awaitReply(id(19)).status)
         val approval = mapOf("x-receptor-approval" to """{"id":"${"b".repeat(32)}","name":"Pixel","ttlMs":180000}""")
         toPhone.send(frame(id(20), "GET", "/authorize?$query", approval))
         val page = awaitReply(id(20))
