@@ -18,7 +18,7 @@ Small, clear fixes can go straight to a pull request. For a new feature, a new d
 4. Run the tests for the parts you touched, and the convention tests, which check the whole repository.
 5. Open a draft pull request that does one thing. Say what was wrong, what you changed and how you checked it. If the change is visible, add before and after screenshots with made-up data.
 
-Checks run on every pull request. A maintainer reviews it and merges it as a single commit.
+Checks run on every pull request. A maintainer reviews it and merges it as a single commit. GitHub's stacks need every branch in this repository, so from a fork, send one pull request at a time.
 
 ## Two rules that surprise people
 
