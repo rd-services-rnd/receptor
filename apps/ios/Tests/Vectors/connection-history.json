@@ -31,9 +31,9 @@
     "wake": ["push_received", "connected", "background_time_ended"]
   },
   "pushReceipt": {
-    "fields": ["pushKind", "pushDelayMs", "isCharging", "batteryPercent", "isLowPowerOn", "backgroundRefresh"],
+    "fields": ["pushKind", "pushDelayMs", "isCharging", "batteryPercent", "isLowPowerOn", "backgroundRefresh", "wakeId", "sentAtMs", "isProtectedDataAvailable", "wasAppRunning", "areLiveActivitiesOn"],
     "values": { "pushKind": ["background", "alert"], "backgroundRefresh": ["on", "off", "restricted"] },
-    "meaning": "In wake_changed for push_received only, each left out when unknown. pushDelayMs is the phone's receive time minus the push's sentAtMs, negative when the clocks differ. batteryPercent is rounded to 10. isCharging is also true for a full battery on power."
+    "meaning": "In wake_changed for push_received only, each left out when unknown. pushDelayMs is the phone's receive time minus the push's sentAtMs, negative when the clocks differ. batteryPercent is rounded to 10. isCharging is also true for a full battery on power. wakeId is the requestId of the call the push was sent for, and sentAtMs is when the relay sent it. isProtectedDataAvailable is false while the phone is locked. wasAppRunning is false when iOS started the app within the last 10 seconds."
   },
   "clockSkewMs": "Relay time minus phone time. Null when the handshake gave no time.",
   "wakeAfterMs": "In wake_changed, afterMs is 0 for push_received. For connected it is the time since the push. For background_time_ended it is the time since the latest push, or since going into the background when there was no push.",

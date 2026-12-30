@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        AppRunTime.recordLaunch()
         ConnectionLog.shared.record(.processStarted(lastStop: .unknown))
         Task.detached(priority: .utility) { SharedReports.deleteLeftovers() }
         launcher.onStart = {

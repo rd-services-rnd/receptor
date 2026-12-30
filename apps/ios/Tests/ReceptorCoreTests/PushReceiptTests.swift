@@ -13,7 +13,9 @@ struct PushReceiptTests {
     }
 
     private static let receipt = PushReceipt(
-        pushKind: .background, pushDelayMs: 1_240, isCharging: false, batteryPercent: 60, isLowPowerOn: true, backgroundRefresh: .on
+        pushKind: .background, pushDelayMs: 1_240, isCharging: false, batteryPercent: 60, isLowPowerOn: true, backgroundRefresh: .on,
+        wakeId: ConnectionEvent.RequestId(String(repeating: "a1", count: 16)), sentAtMs: 5, isProtectedDataAvailable: false,
+        wasAppRunning: true, areLiveActivitiesOn: false
     )
 
     private func received(_ push: PushReceipt?) -> ConnectionEvent {
@@ -28,7 +30,7 @@ struct PushReceiptTests {
         let event = received(Self.receipt)
         let saved = try ConnectionHistory.report([event])
         #expect(try JSONDecoder().decode([ConnectionEvent].self, from: saved) == [event])
-        #expect(try DiagnosticsText.line(event) == #"{"atMs":10,"backgroundRefresh":"on","batteryPercent":60,"event":"wake_changed","isCharging":false,"isLowPowerOn":true,"pushDelayMs":1240,"pushKind":"background","wake":"push_received"}"#)
+        #expect(try DiagnosticsText.line(event) == #"{"areLiveActivitiesOn":false,"atMs":10,"backgroundRefresh":"on","batteryPercent":60,"event":"wake_changed","isCharging":false,"isLowPowerOn":true,"isProtectedDataAvailable":false,"pushDelayMs":1240,"pushKind":"background","sentAtMs":5,"wake":"push_received","wakeId":"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1","wasAppRunning":true}"#)
         #expect(DiagnosticsText.label(event.event) == "Woken by push")
         #expect(DiagnosticsText.durationMs(event.event) == nil)
     }
@@ -46,6 +48,20 @@ struct PushReceiptTests {
 
     @Test func historyFromBeforeTheseFactsStillOpens() throws {
         #expect(try decode(#"{"event":"wake_changed","atMs":10,"wake":"push_received","afterMs":0}"#) == received(nil))
+    }
+
+    @Test func aReceivedPushFromBuild14StillOpens() throws {
+        let line = #"{"event":"wake_changed","atMs":10,"wake":"push_received","afterMs":0,"pushKind":"background","pushDelayMs":1240,"isCharging":false,"batteryPercent":60,"isLowPowerOn":true,"backgroundRefresh":"on"}"#
+        let push = PushReceipt(
+            pushKind: .background, pushDelayMs: 1_240, isCharging: false, batteryPercent: 60, isLowPowerOn: true, backgroundRefresh: .on
+        )
+        #expect(try decode(line) == received(push))
+    }
+
+    @Test func theAppCountsAsRunningOnlyOnceItsLaunchIsWellPast() {
+        #expect(!PushReceipt.wasAppRunning(launchedAgoMs: 0))
+        #expect(!PushReceipt.wasAppRunning(launchedAgoMs: 10_000))
+        #expect(PushReceipt.wasAppRunning(launchedAgoMs: 10_001))
     }
 
     @Test func aFactThatCouldNotBeReadIsLeftOut() throws {

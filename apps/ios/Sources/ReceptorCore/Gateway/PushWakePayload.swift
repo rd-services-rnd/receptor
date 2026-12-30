@@ -8,6 +8,10 @@ public struct PushWakeSignal: Equatable, Hashable, Sendable {
         self.wakeId = wakeId
         self.kind = kind
     }
+
+    public var requestId: ConnectionEvent.RequestId? {
+        ConnectionEvent.RequestId(wakeId)
+    }
 }
 
 public enum PushWakePayloadParser {

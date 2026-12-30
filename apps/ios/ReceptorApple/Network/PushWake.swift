@@ -155,7 +155,7 @@ final class PushWake {
         }
         let receivedAt = ContinuousClock.now
         let receipt = PushReceiptReading.read(
-            kind: signal.kind, sentAtMs: PushWakePayloadParser.findSentAtMs(from: payload), receivedAtMs: SystemClock().nowMs()
+            signal, sentAtMs: PushWakePayloadParser.findSentAtMs(from: payload), receivedAtMs: SystemClock().nowMs()
         )
         ConnectionLog.shared.record(.wakeChanged(wake: .pushReceived, afterMs: 0, push: receipt))
         hold.begin { [weak self, key = ObjectIdentifier(hold)] in

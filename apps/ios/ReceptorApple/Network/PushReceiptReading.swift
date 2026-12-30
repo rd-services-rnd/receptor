@@ -4,19 +4,25 @@ import UIKit
 @MainActor
 enum PushReceiptReading {
     static func read(
-        kind: PushWakeOpenWireNames.ProvisionalWakeKind,
+        _ signal: PushWakeSignal,
         sentAtMs: Int64?,
         receivedAtMs: Int64,
+        areLiveActivitiesOn: Bool? = nil,
         device: UIDevice = .current
     ) -> PushReceipt {
         let battery = readBattery(device)
         return PushReceipt(
-            pushKind: kind,
+            pushKind: signal.kind,
             pushDelayMs: PushReceipt.delayMs(sentAtMs: sentAtMs, receivedAtMs: receivedAtMs),
             isCharging: toCharging(battery.state),
             batteryPercent: PushReceipt.roundBatteryPercent(battery.level),
             isLowPowerOn: WakeReading.isLowPowerOn,
-            backgroundRefresh: WakeReading.backgroundRefresh
+            backgroundRefresh: WakeReading.backgroundRefresh,
+            wakeId: signal.requestId,
+            sentAtMs: sentAtMs,
+            isProtectedDataAvailable: UIApplication.shared.isProtectedDataAvailable,
+            wasAppRunning: AppRunTime.wasAppRunning,
+            areLiveActivitiesOn: areLiveActivitiesOn
         )
     }
 
