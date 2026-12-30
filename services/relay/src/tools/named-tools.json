@@ -1590,7 +1590,7 @@
     {
       "name": "get_daily_health",
       "title": "Get daily health totals",
-      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. On an iPhone, get recent steps from read_sensor instead, with pedometer and days: it needs less access. A day with no value has no record, which isn't zero. For a recent average, ask from 7 days ago to yesterday, leave out any day with no value, and say which days you used. With fewer than three, say there isn't enough yet.",
+      "description": "Gets one row per day for one health measure the owner shared, such as steps or sleep. A day with no value has no record, which isn't zero. For a recent average, ask from 7 days ago to yesterday, leave out any day with no value, and say which days you used. With fewer than three, say there isn't enough yet.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3776,7 +3776,7 @@
     {
       "name": "read_sensor",
       "title": "Read a phone sensor",
-      "description": "Reads one sensor once, or records it for a short time. On iPhone, pedometer with days gives the steps for each recent complete day.",
+      "description": "Reads one sensor once, or records it for a short time.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3807,7 +3807,7 @@
           },
           "days": {
             "type": "integer",
-            "description": "iPhone pedometer only: total steps for each of this many recent complete days. Leave out seconds and rate.",
+            "description": "Use only when an iPhone's reply suggests it, with pedometer: total steps for each of this many recent complete days. Leave out seconds and rate.",
             "minimum": 1,
             "maximum": 7
           }
