@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { CLAUDE, GATEWAY } from "./support/hosts.ts";
 import { RelayWorld } from "./support/relay-world.ts";
 
-const ON_PHONE = "Open Receptor and tap the number below.";
-const ELSEWHERE = "Choose this number on your phone.";
 const BROWSERS = {
   iPhone: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
   Android: "Mozilla/5.0 (Linux; Android 16; Pixel) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
@@ -33,8 +31,7 @@ for (const { browser: name, platform, isOnPhone } of cases) {
       await page.goto(GATEWAY + owner.createAgent(CLAUDE).buildAuthorizePath());
       await page.getByRole("button", { name: "Continue" }).click();
       await page.getByText("42").waitFor();
-      assert.equal(await page.getByText(ON_PHONE).count(), isOnPhone ? 1 : 0);
-      assert.equal(await page.getByText(ELSEWHERE).count(), isOnPhone ? 0 : 1);
+      assert.equal(await page.getByText("Tap this number in Receptor.").count(), 1);
       const links = page.getByRole("link", { name: "Open Receptor" });
       assert.deepEqual(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href"))), isOnPhone ? ["app.receptor.broker://relay"] : []);
       assert.deepEqual(browser.problems, []);
