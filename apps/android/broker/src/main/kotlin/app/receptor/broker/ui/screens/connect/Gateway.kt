@@ -188,7 +188,8 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
             QuietButton(stringResource(R.string.connect_other_ways), { nav.push(Route.Connect(ConnectStep.OtherWays)) }, edge = QuietEdge.START)
         }
     }
-    if (first && nav.isInSetup()) {
+    if (confirming != null) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    else if (first && nav.isInSetup()) {
         SetupPage(title, onUp = { nav.pop() },
             buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
     } else if (first) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
