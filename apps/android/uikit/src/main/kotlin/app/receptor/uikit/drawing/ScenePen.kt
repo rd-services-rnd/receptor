@@ -50,13 +50,31 @@ class ScenePen internal constructor(private val scope: DrawScope, private val vi
         colour,
     )
 
-    fun footprint(x: Float, y: Float, turnedDegrees: Float, scale: Float, colour: Color) = scope.withTransform({
+    fun footprint(x: Float, y: Float, turnedDegrees: Float, scale: Float, isLeft: Boolean, colour: Color) = scope.withTransform({
         translate(x, y)
         rotate(turnedDegrees, Offset.Zero)
-        scale(scale, scale, Offset.Zero)
+        scale(if (isLeft) -scale else scale, scale, Offset.Zero)
     }) {
-        drawOval(colour, Offset(-2.2f, -5.5f), Size(4.4f, 7f))
-        drawOval(colour, Offset(-1.6f, 2.2f), Size(3.2f, 3.4f))
+        drawPath(sole, colour)
+        drawPath(heel, colour)
+    }
+
+    private companion object {
+        val sole = Path().apply {
+            moveTo(-1.7f, 0f)
+            cubicTo(-2.6f, -2.2f, -3.5f, -4.8f, -2.5f, -7f)
+            cubicTo(-1.5f, -9.2f, 1.7f, -9f, 2.5f, -6.6f)
+            cubicTo(3f, -4.6f, 2f, -2.2f, 1.6f, 0f)
+            close()
+        }
+
+        val heel = Path().apply {
+            moveTo(-1.7f, 1.2f)
+            lineTo(1.7f, 1.2f)
+            cubicTo(2.3f, 3.4f, 1.6f, 5f, 0f, 5f)
+            cubicTo(-1.6f, 5f, -2.3f, 3.4f, -1.7f, 1.2f)
+            close()
+        }
     }
 }
 

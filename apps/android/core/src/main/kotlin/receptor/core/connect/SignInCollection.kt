@@ -16,7 +16,7 @@ enum class SignInCollection {
     ;
 
     companion object {
-        const val LIMIT_MS = AuthServer.APPROVAL_TIMEOUT_MS + AuthServer.CODE_TTL_MS
+        const val LIMIT_MS = AuthServer.APPROVAL_TIMEOUT_MS
 
         fun decide(connection: Connection, ready: Set<ConnectionRef>?, nowMs: Long): SignInCollection {
             val signedInMs = SignInTargets.toLastSignInMs(connection)
@@ -29,11 +29,23 @@ enum class SignInCollection {
             }
         }
 
-        fun wasNeverCollected(connection: Connection, ready: Set<ConnectionRef>?, nowMs: Long): Boolean =
-            connection.collectedAt == null && connection.lastUsedAt <= connection.createdAt && decide(connection, ready, nowMs) in setOf(WAITING, MISSED)
+        fun hasEverCollected(connection: Connection): Boolean =
+            connection.path != SignInPath.ReceptorAddress || connection.collectedAt != null || connection.lastUsedAt > connection.createdAt
 
-        fun record(ready: Set<ConnectionRef>, store: OAuthStore, nowMs: Long) =
-            store.connections().filter { isReady(it, ready) }.forEach { store.markCollected(it.id, nowMs) }
+        fun wasNeverCollected(connection: Connection, ready: Set<ConnectionRef>?, nowMs: Long): Boolean =
+            !hasEverCollected(connection) && decide(connection, ready, nowMs) in setOf(WAITING, MISSED)
+
+        fun record(ready: Set<ConnectionRef>, store: OAuthStore, nowMs: Long): List<Connection> {
+            val collected = store.connections().filter { isReady(it, ready) }
+            collected.forEach { store.markCollected(it.id, nowMs) }
+            return collected.filterNot(::hasEverCollected)
+        }
+
+        fun recordUse(connectionId: String, store: OAuthStore, nowMs: Long): Connection? {
+            val connection = store.connection(connectionId) ?: return null
+            if (nowMs > connection.lastUsedAt) store.touchConnection(connectionId, nowMs)
+            return connection.takeUnless(::hasEverCollected)
+        }
 
         private fun isReady(connection: Connection, ready: Set<ConnectionRef>): Boolean = ready.any { it.value == connection.hostedRef() }
     }

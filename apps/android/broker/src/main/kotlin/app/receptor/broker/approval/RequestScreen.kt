@@ -145,13 +145,13 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                         }
                     }
                 }
-                Spacer(Modifier.height(Dimens.inset))
+                Spacer(Modifier.height(Dimens.labelGap))
             }
         }
 
         @Composable
         fun AnswerColumn(modifier: Modifier) {
-            Column(modifier.padding(horizontal = Dimens.margin).navigationBarsPadding().padding(vertical = Dimens.stackGap).then(risen)) {
+            Column(modifier.padding(horizontal = Dimens.margin).navigationBarsPadding().padding(top = Dimens.inset, bottom = Dimens.stackGap).then(risen)) {
                 Countdown(r, onRanOut)
                 Spacer(Modifier.height(Dimens.inset))
                 fingerprintProblem?.let {

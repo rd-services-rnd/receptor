@@ -2,10 +2,6 @@ package app.receptor.broker.ui.screens.connect
 
 import app.receptor.uikit.page.DecisionPage
 import app.receptor.uikit.R as KitR
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
-import app.receptor.uikit.control.Chip
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
@@ -13,20 +9,17 @@ import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
-import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.StepNumber
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.ui.*
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -106,7 +99,7 @@ private fun AddOnThisPhone(
     title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String,
     waiting: @Composable () -> Unit, others: @Composable () -> Unit,
 ) {
-    DecisionPage(title, { nav.pop() }, actions = {
+    DecisionPage(title, onUp = { nav.pop() }, actions = {
         OpenApp(steps.link, address)
         CopyButton(address)
         others()

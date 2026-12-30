@@ -3,6 +3,7 @@ package app.receptor.broker.ui.screens.setup
 import app.receptor.uikit.theme.ReceptorTheme
 import androidx.compose.material3.Text
 import app.receptor.uikit.sheet.Sheet
+import app.receptor.uikit.sheet.SheetTitle
 import app.receptor.uikit.page.DecisionPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable

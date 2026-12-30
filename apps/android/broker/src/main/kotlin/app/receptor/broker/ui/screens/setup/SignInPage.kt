@@ -17,6 +17,7 @@ import app.receptor.broker.ui.screens.ConsentStatements
 import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.rememberResumeCount

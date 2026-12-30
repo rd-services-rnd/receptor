@@ -20,6 +20,11 @@ internal object SharedFileLines {
         return getText(toAgentLine(isOn, change.isFolder), listOf(change.itemName, change.scope))
     }
 
+    fun toApprovedLine(detail: String, getText: (Int, List<Any>) -> String): String {
+        val change = SharedItem.parseAuditDetail(detail)
+        return getText(if (change.isFolder) R.string.feed_folder_approved else R.string.feed_file_approved, listOf(change.itemName, change.scope))
+    }
+
     private fun toPhoneLine(isOn: Boolean, isFolder: Boolean): Int = when {
         isFolder -> if (isOn) R.string.feed_folder_added else R.string.feed_folder_removed
         else -> if (isOn) R.string.feed_file_added else R.string.feed_file_removed

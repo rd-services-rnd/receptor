@@ -76,11 +76,15 @@ internal fun SignInMode(
             if (refusedCode == null) onChange(draft.copy(mode = chosen))
         })
     }
-    if (isShort && shared.isNotEmpty()) {
-        val isAllOff = shared.all { it in draft.excluded }
-        Para(stringResource(if (isAllOff) R.string.approval_shares_nothing else R.string.approval_rest_off), top = Dimens.itemGap)
-    }
+    if (shared.isNotEmpty()) Para(toSharingText(who, draft, shared), top = Dimens.itemGap)
     refusedCode?.let { Banner(title = stringResource(toNoSandboxText(it)), modifier = Modifier.padding(top = Dimens.labelGap), icon = Glyphs.warning) }
+}
+
+@Composable
+private fun toSharingText(who: String, draft: SignInDraft, shared: Set<AbilityId>): String = when {
+    shared.all { it in draft.excluded } -> stringResource(R.string.approval_shares_nothing)
+    draft.mode.settings.asksEveryStep -> stringResource(R.string.approval_stop_sharing, who)
+    else -> stringResource(R.string.approval_reads_without_asking, who) + " " + stringResource(R.string.approval_stop_sharing, who)
 }
 
 @Composable

@@ -176,9 +176,8 @@ internal object ApprovalFlows {
     fun hostOf(uri: String): String? = OAuthUriInput.parse(uri, BrokerLog::recordFailure).receiver
 
     fun findRouteText(via: String, getText: (Int, List<Any>) -> String): String? = when {
-        via.isEmpty() || via == THIS_PHONE -> null
+        via.isEmpty() || via == THIS_PHONE || via.startsWith(RECEPTOR_ADDRESS_PREFIX) -> null
         via.startsWith(TAILSCALE_PREFIX) -> getText(R.string.approval_came_through_tailscale, emptyList())
-        via.startsWith(RECEPTOR_ADDRESS_PREFIX) -> getText(R.string.approval_came_through_receptor_address, emptyList())
         else -> getText(R.string.approval_came_through_host, listOf(via))
     }
 

@@ -35,7 +35,7 @@
     <string name="connect_finish_open">Open browser</string>
     <string name="connect_finish_elsewhere">Go back to where you started</string>
     <string name="connect_not_collected">%1$s didn\'t finish connecting</string>
-    <string name="connect_not_collected_line">%1$s didn\'t pick up your approval in time.</string>
+    <string name="connect_not_collected_line">The connection timed out.</string>
     <string name="connect_try_computer">Use a computer instead</string>
     <string name="connect_open_on_computer">On your computer, open %1$s.</string>
     <string name="connect_approved">You approved %1$s</string>
@@ -301,15 +301,15 @@
     <string name="setup_share_sensors">Activity and nearby devices</string>
     <string name="setup_connected_example">What notifications do I have?</string>
     <string name="setup_question_title">What would you like to ask first?</string>
-    <string name="setup_question_lead">Receptor lets Claude or ChatGPT look things up on your phone.</string>
+    <string name="setup_question_lead">Next you\'ll choose your AI app and, for most people, sign in to Receptor.</string>
     <string name="setup_question_position">Question %1$d of %2$d</string>
     <string name="setup_question_previous">Previous question</string>
     <string name="setup_question_following">Next question</string>
-    <string name="setup_question_needs_photos">Choose a folder or single photos</string>
+    <string name="setup_question_needs_photos">Choose a folder or individual photos</string>
     <string name="setup_question_needs_days">Needs %1$d full days of steps in Health Connect</string>
     <string name="setup_question_needs_usage">Needs usage access in Android settings</string>
     <string name="setup_question_start">Start with this question</string>
-    <string name="setup_help_me_choose">Help me choose</string>
+    <string name="setup_help_me_choose">Help me choose with my AI app</string>
     <string name="setup_see_everything">See everything it can do</string>
     <string name="setup_sign_in">Sign in</string>
     <string name="setup_everything_title">What your AI app can do</string>
@@ -335,7 +335,7 @@
     <string name="setup_photos_later">You decide later whether to share them with %1$s.</string>
     <string name="setup_photos_folder">Choose a folder</string>
     <string name="setup_photos_folder_line">Everything in it, including files added later</string>
-    <string name="setup_photos_single">Pick single photos</string>
+    <string name="setup_photos_single">Pick individual photos</string>
     <string name="setup_photos_single_line">Only the ones you pick</string>
     <string name="setup_health_title">Let Receptor read your steps?</string>
     <string name="setup_usage_title">Let Receptor see your screen time?</string>
@@ -738,7 +738,6 @@
     <string name="approval_dont_connect">Don\'t connect</string>
     <string name="approval_dont_allow">Don\'t allow</string>
     <string name="approval_came_through_tailscale">Came through Tailscale</string>
-    <string name="approval_came_through_receptor_address">Came through your Receptor address</string>
     <string name="approval_came_through_host">Came through %1$s</string>
     <string name="approval_returns_to">Returns to</string>
     <string name="approval_shared_abilities">Shared abilities</string>
@@ -749,7 +748,8 @@
     <string name="approval_photos_other">%1$d selected photos</string>
     <string name="approval_screen_time">Screen time</string>
     <string name="approval_screen_time_details">App use and unlock times</string>
-    <string name="approval_rest_off">Nothing else is shared. You can turn this off in Receptor at any time.</string>
+    <string name="approval_reads_without_asking">%1$s can read this without asking again.</string>
+    <string name="approval_stop_sharing">To stop sharing, tap %1$s in Receptor.</string>
     <string name="approval_set_up_sandbox">Set up sandbox</string>
     <string name="approval_sandbox_offline_line">Runs code offline, apart from other agents.</string>
     <string name="approval_sandbox_online_line">Runs code with internet access, apart from other agents.</string>
@@ -1312,7 +1312,7 @@
     <string name="approval_replace_line_dated">Signed out · %1$s · signed in %2$s</string>
     <string name="approval_replace_add_agent">Add a new agent</string>
     <string name="approval_reconnect">Reconnect %1$s</string>
-    <string name="feed_connected_as">Connected %1$s as %2$s</string>
+    <string name="feed_approved_as">Approved %1$s as %2$s</string>
     <string name="common_fix_change_mode">Change mode</string>
     <string name="sandbox_setup_still_running">%1$s\'s sandbox is still being set up. Choose again when it finishes.</string>
     <string name="sandbox_none_offline">No offline sandbox is available. Check the offline APKs in Settings → Modules.</string>
@@ -1330,6 +1330,7 @@
     <string name="sandbox_files_size">Sandbox files · %1$s</string>
     <string name="connections_line_paused">%1$s · connected %2$s · paused</string>
     <string name="connections_line_used">%1$s · connected %2$s · used %3$s</string>
+    <string name="connections_line_approved">%1$s · approved %2$s · not used yet</string>
     <string name="connections_line_not_used">%1$s · connected %2$s · not used yet</string>
     <string name="connections_line_key_ended">%1$s · connected %2$s · access key ended</string>
     <string name="connections_line_signed_out">%1$s · connected %2$s · signed out</string>
@@ -1593,10 +1594,12 @@
     <string name="feed_declined_file_request">Didn\'t share a folder or file with %1$s</string>
     <string name="feed_file_added">Added %1$s</string>
     <string name="feed_file_removed">Removed %1$s</string>
+    <string name="feed_file_approved">Approved sharing %1$s with %2$s</string>
     <string name="feed_file_shared">Shared %1$s with %2$s</string>
     <string name="feed_file_unshared">Stopped sharing %1$s with %2$s</string>
     <string name="feed_folder_added">Added the %1$s folder</string>
     <string name="feed_folder_removed">Removed the %1$s folder</string>
+    <string name="feed_folder_approved">Approved sharing the %1$s folder with %2$s</string>
     <string name="feed_folder_shared">Shared the %1$s folder with %2$s</string>
     <string name="feed_folder_unshared">Stopped sharing the %1$s folder with %2$s</string>
     <string name="feed_photos_added_one">Shared %1$s photo</string>

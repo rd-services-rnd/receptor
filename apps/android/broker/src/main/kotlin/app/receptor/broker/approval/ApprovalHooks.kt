@@ -13,6 +13,7 @@ import receptor.core.connection.RelayChoice
 import receptor.core.abilities.AbilityId
 import receptor.core.audit.AuditAction
 import receptor.core.auth.Connection
+import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInTargets
 import receptor.core.auth.SignInTarget
 import receptor.core.net.SitePattern

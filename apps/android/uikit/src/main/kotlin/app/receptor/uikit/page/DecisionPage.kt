@@ -44,7 +44,7 @@ fun DecisionPage(
     Column(Modifier.fillMaxSize().background(ReceptorTheme.colors.bg)) {
         bar(scroll.scrolled)
         Column(
-            Modifier.weight(1f).verticalScroll(scroll).pageColumn().navigationBarsPadding().padding(Dimens.margin),
+            Modifier.weight(1f).navigationBarsPadding().verticalScroll(scroll).pageColumn().padding(Dimens.margin),
             verticalArrangement = Arrangement.Center,
         ) {
             DecisionHeading(title)

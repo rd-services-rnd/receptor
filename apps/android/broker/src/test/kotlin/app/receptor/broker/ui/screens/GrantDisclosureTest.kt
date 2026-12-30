@@ -73,11 +73,11 @@ class GrantDisclosureTest {
     @Test fun `a page that asks for access itself says what is read, by whom, and takes a clear yes`() {
         assertEquals(
             listOf("Receptor needs to read your step counts. It won't change them.", "We never sell health data or use it for ads."),
-            AskedAccess.STEPS.disclosure.map(StringsXml::getText),
+            (listOf(AskedAccess.STEPS.disclosure) + AskedAccess.STEPS.alsoTold).map(StringsXml::getText),
         )
         assertEquals(
             listOf("Receptor can see when you unlock your phone, which apps you open and how long you use them."),
-            AskedAccess.SCREEN_TIME.disclosure.map(StringsXml::getText),
+            (listOf(AskedAccess.SCREEN_TIME.disclosure) + AskedAccess.SCREEN_TIME.alsoTold).map(StringsXml::getText),
         )
         assertEquals(listOf("Agree and open Health Connect", "Agree and open Settings"), AskedAccess.entries.map { StringsXml.getText(it.agree) })
         assertEquals("Next, you decide whether Claude can use this for your answer.", StringsXml.getText(R.string.setup_share_next).format("Claude"))

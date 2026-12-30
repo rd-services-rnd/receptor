@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 @Immutable
 data class SceneColours(
     val sky: Color,
+    val day: Color,
     val leaf: Color,
     val moss: Color,
     val pine: Color,
@@ -20,6 +21,7 @@ data class SceneColours(
 
 private val LightScene = SceneColours(
     sky = Color(0xFFCFE2EE),
+    day = Color(0xFFCFE2EE),
     leaf = Color(0xFFCBDCC6),
     moss = Color(0xFF9DB897),
     pine = Color(0xFF64866A),
@@ -34,13 +36,14 @@ private val LightScene = SceneColours(
 
 private val DarkScene = SceneColours(
     sky = Color(0xFF2A3C49),
+    day = Color(0xFFA9C4D4),
     leaf = Color(0xFF37493B),
     moss = Color(0xFF5F7D63),
     pine = Color(0xFF8CB092),
-    sand = Color(0xFF9C8A6B),
+    sand = Color(0xFF76664D),
     clay = Color(0xFFC68A66),
     bark = Color(0xFF7A4F38),
-    slate = Color(0xFF8A93A2),
+    slate = Color(0xFFB9C1CE),
     mist = Color(0xFFBFC4C9),
     paper = Color(0xFFE8E6E1),
     ink = Color(0xFF1D1D20),

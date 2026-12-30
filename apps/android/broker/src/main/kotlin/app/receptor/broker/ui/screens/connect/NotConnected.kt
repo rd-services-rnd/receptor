@@ -19,6 +19,7 @@ import app.receptor.broker.ui.Route
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Para
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.SignInWait

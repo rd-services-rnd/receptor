@@ -30,7 +30,7 @@ internal fun NotCollected(agent: String, isOnThisPhone: Boolean, tryAgain: (Bool
         FilledButton(stringResource(KitR.string.common_try_again), { tryAgain(!isOnThisPhone) }, Modifier.fillMaxWidth())
         if (isOnThisPhone) QuietButton(stringResource(R.string.connect_try_computer), { tryAgain(true) }, edge = QuietEdge.START)
     }) {
-        Para(stringResource(R.string.connect_not_collected_line, agent))
+        Para(stringResource(R.string.connect_not_collected_line))
         Para(stringResource(R.string.connect_nothing_shared))
     }
 

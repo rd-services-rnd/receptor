@@ -35,6 +35,7 @@ import app.receptor.broker.ui.*
 import receptor.core.auth.Connection
 import receptor.core.auth.ConnectionKind
 import receptor.core.auth.SignInPath
+import receptor.core.connect.SignInCollection
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
 import app.receptor.broker.ui.screens.connect.pushReconnect
@@ -55,6 +56,7 @@ internal fun toAgentLine(conn: Connection, isSignedIn: Boolean, isPaused: Boolea
         !isSignedIn -> getText(EndedAccess.toEndedAccess(conn).line, listOf(client, connected))
         isPaused -> getText(R.string.connections_line_paused, listOf(client, connected))
         lastUsedAt != null -> getText(R.string.connections_line_used, listOf(client, connected, ago(lastUsedAt, getText)))
+        !SignInCollection.hasEverCollected(conn) -> getText(R.string.connections_line_approved, listOf(client, connected))
         else -> getText(R.string.connections_line_not_used, listOf(client, connected))
     }
 }

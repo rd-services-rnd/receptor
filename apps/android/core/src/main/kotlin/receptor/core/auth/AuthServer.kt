@@ -302,11 +302,7 @@ class AuthServer(
         return connection.principal(findExecMode(connection.id))
     }
 
-    fun recordCallUse(connectionId: String) {
-        val now = clock.now()
-        val connection = store.connection(connectionId) ?: return
-        if (now > connection.lastUsedAt) store.touchConnection(connectionId, now)
-    }
+    fun recordCallUse(connectionId: String): Connection? = receptor.core.connect.SignInCollection.recordUse(connectionId, store, clock.now())
 
     private fun recordTokenRefusalWithinRateLimit(refusal: TokenRefusal): Principal? {
         if (tokenRefusals.admit()) log(AuditAction.TOKEN_REFUSED, refusal.detail, refusal.outcome)
@@ -320,7 +316,7 @@ class AuthServer(
 
     private val endings = GrantEndings(store, signIns, signInLock, log)
 
-    fun recordCollected(ready: Set<receptor.core.remote.ConnectionRef>) = receptor.core.connect.SignInCollection.record(ready, store, clock.now())
+    fun recordCollected(ready: Set<receptor.core.remote.ConnectionRef>): List<Connection> = receptor.core.connect.SignInCollection.record(ready, store, clock.now())
 
     fun signOut(ref: String) = endings.signOut(ref)
 

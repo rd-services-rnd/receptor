@@ -9,7 +9,7 @@ class AuditActionTest {
     fun `audit actions keep their stored names`() {
         assertEquals(
             listOf(
-                "loc.fix", "files.download", "files.fetch", "files.request", "perms.request", "files.share_on", "files.share_off", "photos.share_on", "photos.share_off",
+                "loc.fix", "files.download", "files.fetch", "files.request", "perms.request", "files.share_approved", "files.share_on", "files.share_off", "photos.share_on", "photos.share_off",
                 "photos.search_on", "photos.search_off", "photos.index_clear",
                 "files.upload", "files.ended", "files.download_held", "trigger.result", "trigger.add", "trigger.remove",
                 "app_pin.saved", "app_pin.moved", "app_pin.forgotten", "app_pin.no_pad", "app_pin.used", "settings.wake_and_ask",

@@ -16,12 +16,12 @@ internal object StepsScene {
             Triple(at(118f, 86f), at(120f, 68f), at(126f, 41f)),
             colours.sand,
         )
-        footprint(86f, 80f, 50f, 1.05f, colours.ink)
-        footprint(103f, 74f, 42f, 0.95f, colours.ink)
-        footprint(101f, 65f, 40f, 0.8f, colours.ink)
-        footprint(113f, 60f, 30f, 0.68f, colours.ink)
-        footprint(112f, 53f, 32f, 0.54f, colours.ink)
-        footprint(119f, 48.5f, 20f, 0.42f, colours.ink)
+        footprint(97f, 78f, 42f, 1.2f, isLeft = true, colours.ink)
+        footprint(110f, 71f, 38f, 1.05f, isLeft = false, colours.ink)
+        footprint(107f, 63f, 33f, 0.88f, isLeft = true, colours.ink)
+        footprint(116.5f, 57f, 28f, 0.72f, isLeft = false, colours.ink)
+        footprint(115.5f, 50.5f, 24f, 0.56f, isLeft = true, colours.ink)
+        footprint(121f, 46.5f, 18f, 0.44f, isLeft = false, colours.ink)
         drawShoe()
     }
 

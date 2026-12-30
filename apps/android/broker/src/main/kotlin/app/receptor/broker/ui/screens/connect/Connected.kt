@@ -23,6 +23,7 @@ import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
 import app.receptor.broker.ui.screens.toSharedAbilityNames
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
+import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow

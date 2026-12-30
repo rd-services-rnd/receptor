@@ -32,6 +32,11 @@ class SharedFileLinesTest {
         assertEquals(listOf("Added Lease 2027.pdf", "Removed Lease 2027.pdf"), lines(file.buildAuditDetail(SharedItem.PHONE_SCOPE)))
     }
 
+    @Test fun accessNobodyHasCollectedYetIsApprovedNotShared() {
+        assertEquals("Approved sharing the Camera folder with Claude", SharedFileLines.toApprovedLine(folder.buildAuditDetail("Claude"), ::text))
+        assertEquals("Approved sharing Lease 2027.pdf with Claude", SharedFileLines.toApprovedLine(file.buildAuditDetail("Claude"), ::text))
+    }
+
     @Test fun anEntryWithoutTheFolderMarkStillReads() {
         assertEquals(listOf("Shared Camera with Claude", "Stopped sharing Camera with Claude"), lines("Claude: Camera"))
     }

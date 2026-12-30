@@ -93,7 +93,7 @@ class BrokerRpc internal constructor(
             app.shell.heard(report)
             app.shell.recordIfLate(report)
             app.sandboxes.requestPendingStops()
-            report.ready?.let(app.auth::recordCollected)
+            report.ready?.let(app.auth::recordCollected)?.forEach(app.sharedFiles.owner::recordCollected)
             return kotlinx.serialization.json.buildJsonObject {
                 put(RuntimeHeartbeat.OPEN_KEY, JsonPrimitive(!app.access.isPaused()))
                 val ended = app.auth.acknowledgeAndListEnded(report.ended)
@@ -158,7 +158,7 @@ class BrokerRpc internal constructor(
                     if (!app.agentPauses.isPaused(actor)) markTaintFromRuntime(actor, request)
                 }
                 app.audit.recordFromRuntime(actor, request.tool, request.detail, request.outcome)
-                if (AgentCalls.isRecordedCall(ToolName.find(request.tool), request.outcome)) app.auth.recordCallUse(actor)
+                if (AgentCalls.isRecordedCall(ToolName.find(request.tool), request.outcome)) app.auth.recordCallUse(actor)?.let(app.sharedFiles.owner::recordCollected)
                 app.changed()
                 ToolRecordReply.Recorded.toWire()
             }

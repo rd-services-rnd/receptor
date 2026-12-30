@@ -37,7 +37,6 @@ import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.QuoteBlock
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.Trailing
-import app.receptor.uikit.sheet.SheetTitle
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import receptor.core.abilities.AbilityId
@@ -77,7 +76,7 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
     }
 
     DecisionPage(
-        toRequestTitle(agent.connection.name, abilities, context::getStringWithArgs), { nav.pop() },
+        toRequestTitle(agent.connection.name, abilities, context::getStringWithArgs), onUp = { nav.pop() },
         actions = {
             ButtonStack {
                 val action = when {

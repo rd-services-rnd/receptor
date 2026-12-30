@@ -24,7 +24,10 @@ class SetupTextTest {
         assertEquals("You're still signed out. Your question is saved.", StringsXml.getText(R.string.setup_still_signed_out))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
         assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
-        assertEquals("Nothing else is shared. You can turn this off in Receptor at any time.", StringsXml.getText(R.string.approval_rest_off))
+        assertEquals("The connection timed out.", StringsXml.getText(R.string.connect_not_collected_line))
+        assertEquals("Claude can read this without asking again.", StringsXml.getText(R.string.approval_reads_without_asking).format("Claude"))
+        assertEquals("To stop sharing, tap Claude in Receptor.", StringsXml.getText(R.string.approval_stop_sharing).format("Claude"))
+        assertEquals("Help me choose with my AI app", StringsXml.getText(R.string.setup_help_me_choose))
         assertEquals("We'll copy the question. If the chat opens blank, paste it and send it.", StringsXml.getText(R.string.setup_ask_copied))
     }
 

@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens.connect
 
 import app.receptor.uikit.sheet.Sheet
+import app.receptor.uikit.sheet.SheetTitle
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.annotation.StringRes
