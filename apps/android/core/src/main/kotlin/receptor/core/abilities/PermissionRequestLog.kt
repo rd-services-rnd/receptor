@@ -9,7 +9,7 @@ sealed interface PermissionRequestDecision {
     data class Ask(val request: PermissionRequest) : PermissionRequestDecision
     data class Waiting(val request: PermissionRequest) : PermissionRequestDecision
     data object Busy : PermissionRequestDecision
-    data object Declined : PermissionRequestDecision
+    data class Declined(val notAsked: Set<AbilityId> = emptySet()) : PermissionRequestDecision
 }
 
 @Serializable
@@ -23,7 +23,7 @@ data class PermissionRequestLog(val requests: List<PermissionRequest> = emptyLis
         }
         val quiet = own.filter { it.isQuieting(nowMs) }
         val left = wanted.abilities - quiet.flatMap { it.declined }.toSet()
-        if (left.isEmpty() || quiet.any { it.isWhollyDeclined }) return PermissionRequestDecision.Declined
+        if (left.isEmpty() || quiet.any { it.isWhollyDeclined }) return PermissionRequestDecision.Declined(notAsked = left)
         return PermissionRequestDecision.Ask(wanted.copy(abilities = left))
     }
 

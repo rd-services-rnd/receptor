@@ -61,6 +61,18 @@ class PermsRequestTest {
         assertEquals("""{"error":"declined","message":"Sam didn't turn that on.","hint":"Carry on without it, and don't ask again for an hour.","exit":77}""", phone.error.trim())
     }
 
+    @Test fun `an ability the owner was never asked about isn't called turned down`() = runTest {
+        ask("usage")
+        requests.log = requests.log.withAnswer("r1", setOf(AbilityId.USAGE), NOW_MS)
+        assertEquals(Exit.DENIED, ask("location"))
+        assertEquals(
+            """{"error":"declined","message":"Your last request was turned down, so requests are paused for up to an hour. Sam wasn't asked about location.",""" +
+                """"hint":"Carry on without it, and don't ask again for an hour. Sam can turn it on in Receptor, under Abilities or on this agent's page.","exit":77}""",
+            phone.error.trim(),
+        )
+        assertEquals(listOf("Agent usage “to see which apps you've stopped using”"), requests.shown)
+    }
+
     @Test fun `after a partly declined request the declined part says so beside a new one`() = runTest {
         ask("usage", "contacts")
         requests.log = requests.log.withAnswer("r1", setOf(AbilityId.CONTACTS), NOW_MS)
