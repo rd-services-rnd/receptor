@@ -1,9 +1,9 @@
 public enum WakeCardAction: Equatable, Sendable {
     case show(cardId: String, state: WakeCardState, staleAtMs: Int64)
-    case end(cardId: String, removeAtMs: Int64?)
+    case end(cardId: String, last: WakeCardState?, removeAtMs: Int64?)
 
     static func remove(_ cardId: String) -> WakeCardAction {
-        .end(cardId: cardId, removeAtMs: nil)
+        .end(cardId: cardId, last: nil, removeAtMs: nil)
     }
 }
 
@@ -82,7 +82,7 @@ public struct WakeCardDeck: Equatable, Sendable {
         guard shown.state.phase == .connecting, outcome == nil || outcome == .failed else {
             return [.remove(shown.cardId)]
         }
-        return [.end(cardId: shown.cardId, removeAtMs: nowMs + Self.missedShownMs)]
+        return [.end(cardId: shown.cardId, last: .missed, removeAtMs: nowMs + Self.missedShownMs)]
     }
 
     public mutating func clear() -> [WakeCardAction] {

@@ -36,7 +36,7 @@ struct WakeCardTests {
     @Test func aLateStartWakesNothingAndItsCardGoesAtOnce() throws {
         var deck = WakeCardDeck()
         let late = try start(&deck, "one", atMs: Self.sentAtMs + 20_001)
-        #expect(isEqual(late, (.late, [.end(cardId: "one", removeAtMs: nil)])))
+        #expect(isEqual(late, (.late, [.end(cardId: "one", last: nil, removeAtMs: nil)])))
         #expect(deck.use(agentName: "Sample", ability: nil).isEmpty)
     }
 
@@ -49,7 +49,7 @@ struct WakeCardTests {
     @Test(arguments: [WakeCardPlace.inFront, .paused])
     func noCardStaysWhenReceptorIsOpenOrPaused(place: WakeCardPlace) throws {
         var deck = WakeCardDeck()
-        #expect(isEqual(try start(&deck, "one", place: place), (.wake, [.end(cardId: "one", removeAtMs: nil)])))
+        #expect(isEqual(try start(&deck, "one", place: place), (.wake, [.end(cardId: "one", last: nil, removeAtMs: nil)])))
         #expect(deck.use(agentName: "Sample", ability: nil).isEmpty)
         #expect(deck.finish(cardId: "one", outcome: .paused, atMs: Self.nowMs).isEmpty)
     }
@@ -62,11 +62,11 @@ struct WakeCardTests {
             .show(cardId: "one", state: state, staleAtMs: Self.freshUntilMs),
         ])
         #expect(isEqual(try start(&deck, "two"), (.wake, [
-            .end(cardId: "one", removeAtMs: nil),
+            .end(cardId: "one", last: nil, removeAtMs: nil),
             .show(cardId: "two", state: state, staleAtMs: Self.freshUntilMs),
         ])))
         #expect(deck.finish(cardId: "one", outcome: .served, atMs: Self.nowMs).isEmpty)
-        #expect(deck.finish(cardId: "two", outcome: .served, atMs: Self.nowMs) == [.end(cardId: "two", removeAtMs: nil)])
+        #expect(deck.finish(cardId: "two", outcome: .served, atMs: Self.nowMs) == [.end(cardId: "two", last: nil, removeAtMs: nil)])
     }
 
     @Test func aCardGoesOutOfDateOnlyWhenTheLongestHoldEnds() throws {
@@ -91,7 +91,7 @@ struct WakeCardTests {
     func aFinishedConnectionTakesItsCardDown(outcome: PushWakeOutcome) throws {
         var deck = WakeCardDeck()
         _ = try start(&deck, "one")
-        #expect(deck.finish(cardId: "one", outcome: outcome, atMs: Self.nowMs) == [.end(cardId: "one", removeAtMs: nil)])
+        #expect(deck.finish(cardId: "one", outcome: outcome, atMs: Self.nowMs) == [.end(cardId: "one", last: nil, removeAtMs: nil)])
     }
 
     @Test(arguments: [PushWakeOutcome?.none, .failed])
@@ -99,17 +99,17 @@ struct WakeCardTests {
         var deck = WakeCardDeck()
         _ = try start(&deck, "one")
         #expect(deck.finish(cardId: "one", outcome: outcome, atMs: Self.nowMs) == [
-            .end(cardId: "one", removeAtMs: Self.nowMs + 60_000),
+            .end(cardId: "one", last: .missed, removeAtMs: Self.nowMs + 60_000),
         ])
         _ = try start(&deck, "two")
         _ = deck.use(agentName: "Sample", ability: nil)
-        #expect(deck.finish(cardId: "two", outcome: outcome, atMs: Self.nowMs) == [.end(cardId: "two", removeAtMs: nil)])
+        #expect(deck.finish(cardId: "two", outcome: outcome, atMs: Self.nowMs) == [.end(cardId: "two", last: nil, removeAtMs: nil)])
     }
 
     @Test func pausingOrOpeningReceptorTakesTheCardDownOnce() throws {
         var deck = WakeCardDeck()
         _ = try start(&deck, "one")
-        #expect(deck.clear() == [.end(cardId: "one", removeAtMs: nil)])
+        #expect(deck.clear() == [.end(cardId: "one", last: nil, removeAtMs: nil)])
         #expect(deck.clear().isEmpty)
         #expect(deck.finish(cardId: "one", outcome: .served, atMs: Self.nowMs).isEmpty)
     }
@@ -123,8 +123,10 @@ struct WakeCardTests {
         #expect(build(.using(agentName: nil, ability: nil)).title == "An AI app is using this iPhone")
         let waiting = WakeCardText(title: "An AI app is waiting", ability: nil, hint: "Open Receptor to connect")
         #expect(build(.connecting) == waiting)
-        #expect(build(.connecting, isStale: true) == waiting)
-        #expect(build(using, isStale: true) == waiting)
+        let missed = WakeCardText(title: "An AI app tried to reach this iPhone", ability: nil, hint: "Open Receptor, then ask again")
+        #expect(build(.missed) == missed)
+        #expect(build(.connecting, isStale: true) == missed)
+        #expect(build(using, isStale: true) == missed)
     }
 
     @Test func aLongOrBrokenNameIsShownOnOneShortLine() {

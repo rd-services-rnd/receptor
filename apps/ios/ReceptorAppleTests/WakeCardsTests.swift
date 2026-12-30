@@ -68,7 +68,7 @@ struct WakeCardsTests {
         await buildCards(buildWake()).handleStart(buildCard("one", deadlineInMs: -1))
 
         #expect(lookups.count == 0)
-        #expect(await screen.actions == [.end(cardId: "one", removeAtMs: nil)])
+        #expect(await screen.actions == [.end(cardId: "one", last: nil, removeAtMs: nil)])
     }
 
     @Test func aStartGoesThroughTheWakePathAndThenItsCardEnds() async {
@@ -77,7 +77,7 @@ struct WakeCardsTests {
         #expect(lookups.count == 1)
         #expect(await screen.actions == [
             .show(cardId: "one", state: .connecting, staleAtMs: nowMs + 27_500),
-            .end(cardId: "one", removeAtMs: nil),
+            .end(cardId: "one", last: nil, removeAtMs: nil),
         ])
     }
 
@@ -91,7 +91,7 @@ struct WakeCardsTests {
         #expect(await screen.actions == [
             .show(cardId: "one", state: .connecting, staleAtMs: nowMs + 27_500),
             .show(cardId: "one", state: .using(agentName: "Sample", ability: .calendar), staleAtMs: nowMs + 27_500),
-            .end(cardId: "one", removeAtMs: nil),
+            .end(cardId: "one", last: nil, removeAtMs: nil),
         ])
     }
 
@@ -99,7 +99,7 @@ struct WakeCardsTests {
         await buildCards(buildWake(), isPaused: true).handleStart(buildCard("one"))
 
         #expect(lookups.count == 1)
-        #expect(await screen.actions == [.end(cardId: "one", removeAtMs: nil)])
+        #expect(await screen.actions == [.end(cardId: "one", last: nil, removeAtMs: nil)])
     }
 
     @Test func pausingDuringAWakeTakesTheCardDownStraightAway() async {
@@ -114,7 +114,7 @@ struct WakeCardsTests {
 
         #expect(await screen.actions == [
             .show(cardId: "one", state: .connecting, staleAtMs: nowMs + 27_500),
-            .end(cardId: "one", removeAtMs: nil),
+            .end(cardId: "one", last: nil, removeAtMs: nil),
         ])
     }
 
@@ -122,7 +122,7 @@ struct WakeCardsTests {
         await buildCards(buildWake()).handleStart(buildCard("one", wakeId: "not an id"))
 
         #expect(lookups.count == 0)
-        #expect(await screen.actions == [.end(cardId: "one", removeAtMs: nil)])
+        #expect(await screen.actions == [.end(cardId: "one", last: nil, removeAtMs: nil)])
     }
 
     @Test func aStartIsWrittenToTheHistoryAsAThirdKindOfWake() async throws {

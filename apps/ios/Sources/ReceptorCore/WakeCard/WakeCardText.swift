@@ -3,14 +3,20 @@ public struct WakeCardText: Equatable, Sendable {
     public let ability: IosAbility?
     public let hint: String?
 
-    static let waiting = WakeCardText(title: "An AI app is waiting", ability: nil, hint: "Open Receptor to connect")
+    private static let unnamedApp = "An AI app"
 
     public static func build(_ state: WakeCardState, isStale: Bool, deviceName: String) -> WakeCardText {
-        guard state.phase == .using, !isStale else {
-            return .waiting
+        switch isStale ? .missed : state.phase {
+        case .connecting:
+            WakeCardText(title: "\(unnamedApp) is waiting", ability: nil, hint: "Open Receptor to connect")
+        case .using:
+            WakeCardText(
+                title: "\(state.agentName ?? unnamedApp) is using this \(deviceName)", ability: state.ability, hint: nil
+            )
+        case .missed:
+            WakeCardText(
+                title: "\(unnamedApp) tried to reach this \(deviceName)", ability: nil, hint: "Open Receptor, then ask again"
+            )
         }
-        return WakeCardText(
-            title: "\(state.agentName ?? "An AI app") is using this \(deviceName)", ability: state.ability, hint: nil
-        )
     }
 }

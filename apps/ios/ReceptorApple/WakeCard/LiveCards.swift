@@ -11,9 +11,9 @@ struct LiveCardScreen: WakeCardScreen {
         switch action {
         case .show(let cardId, let state, let staleAtMs):
             await Self.find(cardId)?.update(ActivityContent(state: state, staleDate: TimeText.toDate(staleAtMs)))
-        case .end(let cardId, let removeAtMs):
+        case .end(let cardId, let last, let removeAtMs):
             await Self.find(cardId)?.end(
-                nil,
+                last.map { ActivityContent(state: $0, staleDate: nil) },
                 dismissalPolicy: removeAtMs.map { .after(TimeText.toDate($0)) } ?? .immediate
             )
         }

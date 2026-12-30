@@ -33,7 +33,7 @@ final class WakeCards {
     }
 
     static func remove(_ card: StartedCard, from screen: any WakeCardScreen = LiveCardScreen()) async {
-        await screen.perform(.end(cardId: card.cardId, removeAtMs: nil))
+        await screen.perform(.end(cardId: card.cardId, last: nil, removeAtMs: nil))
     }
 
     func watchForeground() {
