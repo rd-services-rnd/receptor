@@ -107,3 +107,14 @@ test("signing in names the address the agent used", async () => {
   assert.notEqual((await get(`${start}&resource=${encodeURIComponent(origin + "/other")}`)).status, 200);
   assert.equal((await exchange("bad", { resource: origin + "/tools/mcp" })).status, 400);
 });
+
+test("an iPhone too old to give steps for past days says so, and the other tool still gets them", async () => {
+  const { callTool, frames, state } = await namedWorld();
+  const output = "receptor sensor read: unknown option --days\nRun 'receptor sensor read --help'.\n";
+  const refusal = JSON.stringify({ jsonrpc: "2.0", id: 3, result: { content: [{ type: "text", text: output }], isError: true, structuredContent: { exit_code: 2, output } } });
+  state.answers = [refusal, pathReply("steps")];
+  assert.equal(await (await callTool("read_sensor", { phone: "tablet", sensor: "pedometer", days: 7 })).text(), refusal);
+  assert.equal((await callTool("get_daily_health", { phone: "tablet", measure: "steps" })).status, 200);
+  assert.match(JSON.stringify(frames.at(-1)), /health.*daily.*steps/);
+  assert.match(LISTED_TOOLS.find(({ name }) => name === "get_daily_health")!.description, /doesn't know days, it runs an older Receptor: use this instead/);
+});
