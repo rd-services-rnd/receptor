@@ -45,7 +45,7 @@ fun DecisionPage(
         bar(scroll.scrolled)
         Column(
             Modifier.weight(1f).navigationBarsPadding().verticalScroll(scroll).pageColumn().padding(Dimens.margin),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = DecisionArrangement,
         ) {
             DecisionHeading(title)
             Gap(Dimens.itemGap)

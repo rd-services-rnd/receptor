@@ -1,5 +1,10 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.Card
+import app.receptor.uikit.drawing.getDrawingHeight
+import app.receptor.uikit.drawing.SceneDrawing
+import app.receptor.broker.ui.screens.setup.scenes.Scenes
+import androidx.compose.foundation.layout.height
 import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -21,7 +26,11 @@ internal fun FinishConnecting(agent: String, isOnThisPhone: Boolean, onUp: () ->
     val title = if (isOnThisPhone) R.string.connect_finish_title else R.string.connect_finish_elsewhere
     DecisionPage(stringResource(title), onUp, actions = {
         if (isOnThisPhone) FilledButton(stringResource(R.string.connect_finish_open), { openIntentWithoutAppInfo(context, browser) }, Modifier.fillMaxWidth())
-    }) { Para(stringResource(R.string.connect_finish_line, agent)) }
+    }) {
+        Card(picture = { SceneDrawing(Scenes.handOver, Modifier.fillMaxWidth().height(getDrawingHeight())) }) {
+            Para(stringResource(R.string.connect_finish_line, agent))
+        }
+    }
 }
 
 @Composable
