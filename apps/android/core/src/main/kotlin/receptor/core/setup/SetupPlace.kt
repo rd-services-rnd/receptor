@@ -34,6 +34,8 @@ sealed interface SetupPlace {
         }
     }
 
+    fun skipSignIn(isDone: Boolean): SetupPlace = if (isDone && this is SignIn) previous() ?: Question else this
+
     fun toJson(): String = ReceptorJson.encodeToString(serializer(), this)
 
     companion object {
