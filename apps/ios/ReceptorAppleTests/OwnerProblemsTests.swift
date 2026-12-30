@@ -54,7 +54,7 @@ final class OwnerProblemsTests {
         scenario.link = .notLinked
         await scenario.problems.check()
 
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: 50_000)
 
         #expect(scenario.notLinkedNotice?.waitSeconds == ProblemsScenario.settleSeconds - 50)
@@ -67,9 +67,9 @@ final class OwnerProblemsTests {
         await scenario.problems.check()
         scenario.centre.deliverPending()
 
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs)
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs * 10)
 
         #expect(scenario.centre.added.count == 1)
@@ -147,7 +147,7 @@ final class OwnerProblemsTests {
 
         scenario.problems.answerNoticesOffer()
         #expect(!scenario.problems.isNoticesOfferDue)
-        scenario.restart()
+        await scenario.restart()
         await scenario.problems.check()
 
         #expect(!scenario.problems.isNoticesOfferDue)
@@ -193,7 +193,7 @@ final class OwnerProblemsTests {
         await scenario.problems.check()
 
         await scenario.checkAfter(ms: ProblemsScenario.settleMs * 2)
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs)
         #expect(scenario.centre.added.isEmpty)
         scenario.centre.setAddFailing(false)
@@ -201,7 +201,7 @@ final class OwnerProblemsTests {
 
         #expect(scenario.notLinkedNotice?.waitSeconds == 1)
         scenario.centre.deliverPending()
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs)
         #expect(scenario.centre.added.count == 1)
     }
@@ -211,7 +211,7 @@ final class OwnerProblemsTests {
         scenario.centre.setPermission(.refused)
         scenario.link = .notLinked
         await scenario.problems.check()
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs * 10)
 
         scenario.centre.setPermission(.allowed)
@@ -277,7 +277,7 @@ final class OwnerProblemsTests {
 
         await scenario.problems.dismiss(problem)
         #expect(scenario.centre.pending.isEmpty)
-        scenario.restart()
+        await scenario.restart()
         await scenario.checkAfter(ms: ProblemsScenario.settleMs)
 
         #expect(scenario.problems.isDismissed(problem))

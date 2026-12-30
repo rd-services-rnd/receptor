@@ -105,10 +105,19 @@ final class ProblemsScenario {
         centre.pending[ProblemNotice.toId(.phoneNotLinked)]
     }
 
-    func restart() {
-        problems.readDevice = nil
+    func restart() async {
+        await close()
         problems = Self.build(folder: folder, centre: centre, clock: clock, verification: verification)
         connect()
+    }
+
+    private func close() async {
+        problems.readDevice = nil
+        weak let closing = problems
+        problems = Self.build(folder: folder, centre: centre, clock: clock, verification: verification)
+        while closing != nil {
+            await Task.yield()
+        }
     }
 
     func checkAfter(ms: Int64) async {
