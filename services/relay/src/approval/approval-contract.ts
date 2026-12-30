@@ -4,8 +4,7 @@ export interface ApprovalCheckRequest {
 
 export type ApprovalCheckReply =
   | { kind: "waiting"; matchNumber: string | null; notice: string | null; secondsLeft: number }
-  | { kind: "moved"; location: string }
-  | { kind: "approved"; callback: string };
+  | { kind: "moved"; location: string };
 
 export function toTimeLeftText(secondsLeft: number): string {
   const minutes = Math.floor(secondsLeft / 60);
@@ -33,6 +32,6 @@ export enum ApprovalMark {
   Notice = "data-notice",
   Manual = "data-manual",
   Choice = "data-choice",
+  Finish = "data-finish",
   Return = "data-return",
-  Approved = "data-approved",
 }

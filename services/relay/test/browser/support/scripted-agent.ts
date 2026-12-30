@@ -12,6 +12,8 @@ export interface AgentSetup {
 
 const REFRESH_ADDRESS = /url=([^"]+)"/;
 const WAITING_STEP = /data-step="([^"]+)"/;
+const FINISH_STEP = /data-finish><input type="hidden" name="step" value="([^"]+)"/;
+const RETURN_ADDRESS = /href="([^"]+)" data-return/;
 const MAX_HOPS = 40;
 type RelayReply = Awaited<ReturnType<RelayFetch>>;
 
@@ -68,12 +70,16 @@ export class ScriptedAgent {
     const page = await res.text();
     const refresh = res.headers.get("location") ?? REFRESH_ADDRESS.exec(page)?.[1].replaceAll("&amp;", "&");
     if (refresh !== undefined) return refresh;
+    const finished = FINISH_STEP.exec(page)?.[1];
+    if (finished !== undefined) {
+      const back = await (await this.send(jar, "/authorize/wait", new URLSearchParams({ step: finished, action: "finish" }))).text();
+      return RETURN_ADDRESS.exec(back)?.[1].replaceAll("&amp;", "&") ?? "";
+    }
     if (page.includes("data-choice")) return this.follow(await this.send(jar, path, new URLSearchParams(phones.map((id) => ["phone", id]))));
     const step = WAITING_STEP.exec(page)?.[1];
     if (step === undefined) throw new Error(`Sign-in stopped with ${res.status}`);
     const checked = await (await this.send(jar, "/api/approval/check", { step })).json() as ApprovalCheckReply;
-    if (checked.kind === "waiting") return path;
-    return checked.kind === "approved" ? checked.callback : checked.location;
+    return checked.kind === "waiting" ? path : checked.location;
   }
 
   private follow(res: RelayReply): string {

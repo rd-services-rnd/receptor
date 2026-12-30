@@ -122,7 +122,11 @@ export async function setWorld(phones = ids) {
   async function moveOn(step: string) {
     const reply = await check(step);
     if (reply.kind === "waiting") throw new Error("The step is still waiting");
-    return reply.kind === "approved" ? reply.callback : reply.location;
+    const page = await (await get(reply.location)).text();
+    if (!page.includes("data-finish")) return reply.location;
+    const back = /href="([^"]+)" data-return/.exec(await (await press(reply.location, "finish")).text());
+    if (back === null) throw new Error("The sign-in did not finish");
+    return back[1].replaceAll("&amp;", "&");
   }
   function readCode(callback: string) {
     const back = new URL(callback);
