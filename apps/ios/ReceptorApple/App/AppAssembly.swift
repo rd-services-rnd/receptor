@@ -191,6 +191,7 @@ final class AppAssembly {
                 isPaused: { ownerStore.find().isPaused(connectionId: $0) },
                 recordUse: { connectionId in
                     authority.recordCallUse(connectionId: connectionId)
+                    Task { @MainActor in requestNotifier.removeNotice(id: connectionId) }
                     Self.showUseOnCard(ability: nil, connectionId: connectionId)
                 }
             ),
