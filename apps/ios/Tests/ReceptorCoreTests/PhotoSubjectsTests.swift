@@ -61,8 +61,8 @@ struct PhotoSubjectsTests {
         #expect(text.toStatusLine() == "photo subject search: off, photo text search: on")
         #expect(text.findRefusal(needsSubject: false, needsText: true, ownerName: "Owner") == nil)
         #expect(both.dateOnlyNote() == nil)
-        let middle = " off on this phone, so these are filtered by date only. Checking what's in them means opening each one, "
-            + "which takes longer and uses more tokens. The owner can turn "
+        let middle = " off on this phone, so these are filtered by date only. "
+            + "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn "
         for (settings, problem, action) in [
             (off, "subject and text search are", "search"), (text, "subject search is", "subject search"),
             (subject, "text search is", "text search")
@@ -73,7 +73,7 @@ struct PhotoSubjectsTests {
             #expect(failure.hint == "Owner can turn photo \(action) on in Receptor.")
             #expect(settings.dateOnlyNote() == "Note: \(problem)\(middle)\(action) on in Receptor.")
             #expect(settings.dateOnlyNote(hasAlbum: true) == "Note: \(problem) off on this phone, so these are filtered by date and album only. "
-                + "Checking what's in them means opening each one, which takes longer and uses more tokens. The owner can turn \(action) on in Receptor.")
+                + "To see what's in recent ones, look through numbered sheets with --sheet. The owner can turn \(action) on in Receptor.")
         }
     }
 

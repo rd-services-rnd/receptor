@@ -4,9 +4,12 @@ import ReceptorCore
 enum AddressText {
     static let title = "Receptor address"
     static let signIn = "Sign in or sign up"
+    static let signInHeading = "Sign in to Receptor"
+    static let accountUse = "Your Receptor account lets your AI app reach this \(DeviceWord.noun)."
     static let confirmAbout = "Only continue if this is the account you just signed in with."
     static let link = "Link"
     static let decline = "Not my account"
+    static let declined = "That account wasn’t linked. Sign in with a different account."
     static let gettingAddress = "Getting your address…"
     static let linkOtherAccount = "Switch account"
     static let transferWarning = "This \(DeviceWord.noun) moves to the new account."

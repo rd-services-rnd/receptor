@@ -56,6 +56,7 @@ final class OwnerModel {
     @ObservationIgnored var forgetSession: (@MainActor (String) -> Void)?
     @ObservationIgnored var onAskStart: (@MainActor (String) -> Void)?
     @ObservationIgnored var pairing: PairingWindow?
+    @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>?
     @ObservationIgnored var healthPermission: any HealthPermitting = SystemHealthPermission()
     @ObservationIgnored var accessAsker = IosAccessAsker.buildDefault()
     @ObservationIgnored var onAbilitiesTurnedOn: (@MainActor (Set<IosAbility>) -> Void)?
@@ -84,6 +85,7 @@ final class OwnerModel {
         state = ownerStore.find()
         refreshAgents()
         activity = ActivityEntries.listShown(audit.recent(limit: Self.recentActivityLimit))
+        forgetSetupOnceAnswered()
     }
 
     func refreshAgents() {

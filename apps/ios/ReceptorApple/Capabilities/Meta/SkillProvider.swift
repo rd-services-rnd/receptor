@@ -31,12 +31,18 @@ struct SkillProvider: CapabilityProvider {
 
         \(PhotoSearchCopy.skillDraft)
         \(PhotoSearchCopy.sheetSkillDraft)
+        \(PhotoSearchCopy.recentSkillDraft)
         `receptor photos get <id>` saves a photo under out/photos/. Look at it with the view tool.
         `receptor photos save out/<file>` adds an image or video to Photos with the owner’s approval.
         `receptor cam photo` takes one photo with the back camera and prints its path. Add --lens front for the other one.
         The owner approves each photo, and Receptor counts down on the phone where they can cancel. Say why with --why.
         `receptor notif post --text "Your report is ready"` posts one quiet line on the phone, with your name. Up to 3 a minute.
         view shows text by line range and images, only under files/, shared/ and out/.
+
+        `receptor calendar events --from 2026-10-01 --to 2026-11-01` lists a month. A date in --to stops at the start of that day.
+        `receptor sensor read pedometer --days 7` gives the iPhone's own steps for each complete day it still has, usually six.
+        Say how many days an average used. With fewer than three, say there isn't enough yet.
+        If a list is empty, say so plainly and offer one other thing you could look at.
 
         Changes: contacts add, edit and delete; calendar add, edit and delete; reminders add, edit, complete and delete.
         `receptor status` shows changes: on when the owner lets you ask. The owner approves each one on the phone.

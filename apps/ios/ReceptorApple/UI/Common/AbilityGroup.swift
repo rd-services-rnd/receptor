@@ -58,6 +58,15 @@ extension IosAbility {
         }
     }
 
+    var ownedName: String {
+        switch self {
+        case .health: label
+        case .motion: "your motion and fitness data"
+        case .contacts, .calendar, .reminders, .location, .photos, .files, .agentNotifications, .camera, .shortcuts:
+            "your \(label.lowercased())"
+        }
+    }
+
     var examplePrompt: String {
         switch self {
         case .contacts: "What’s my dentist’s phone number?"

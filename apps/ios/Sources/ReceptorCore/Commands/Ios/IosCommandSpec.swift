@@ -154,6 +154,7 @@ extension IosCommand {
             [
                 CommandOption(name: "duration", value: "DURATION", help: "record for this long, e.g. 10s (default: one reading)"),
                 CommandOption(name: SensorRate.option, value: SensorRate.choices, help: "how often to sample (default normal, about 5 Hz)"),
+                CommandOption(name: StepDays.option, value: "1-\(StepDays.mostDays)", help: "pedometer: total steps for each of the last complete days"),
                 CommandOption(name: "out", value: "PATH", help: "write samples to this file"),
             ]
         case .filesFetch:

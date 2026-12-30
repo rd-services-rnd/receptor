@@ -6,7 +6,7 @@ struct ConnectReconnectSteps: View {
     let url: String
 
     var body: some View {
-        let reconnect = app.reconnectSteps
+        let reconnect = app.buildReconnectSteps(deviceNoun: DeviceWord.noun)
         let link = app.reconnectLink
         if let link {
             ConnectLinkRow(link: link)

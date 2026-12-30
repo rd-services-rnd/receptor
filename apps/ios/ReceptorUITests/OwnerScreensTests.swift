@@ -1,4 +1,3 @@
-import LocalAuthentication
 import XCTest
 
 final class OwnerScreensTests: XCTestCase {
@@ -7,75 +6,69 @@ final class OwnerScreensTests: XCTestCase {
     }
 
     @MainActor
-    func testAllowingSharingContinuesConnecting() {
+    func testConnectingAsksWhichAppThenSaysWhatIsSharedBeforeSigningIn() {
         let tour = ScreenTour.launch(self)
         tour.skipWelcome()
-        tour.tap(ScreenIds.homeSettings)
-        tour.tap("Data sharing with AI")
-        tour.tap("Don’t allow")
-        tour.requireShown(ScreenIds.settingsVersion)
-        tour.goBack()
         tour.tap(ScreenIds.homeConnect)
-        tour.tap("Allow")
+        tour.snap("connect-apps")
+        tour.tap(ScreenIds.connectApp("claude"))
         tour.requireShown(ScreenIds.addressSignIn)
+        tour.requireText("Sign in to connect Claude")
+        tour.requireText("What they read goes to the AI service you connect.")
+        tour.snap("connect-sign-in")
+        tour.tap(ScreenIds.connectBack)
+        tour.requireShown(ScreenIds.connectApp("claude"))
     }
 
     @MainActor
-    func testWelcomeStepsLeadHomeWhenSkipped() {
+    func testEveryQuestionLeadsToChoosingAnAppAndBackHome() {
         let tour = ScreenTour.launch(self)
-        tour.requireShown(ScreenIds.welcome)
-        tour.snap("welcome")
-        tour.tap(ScreenIds.welcomeGetStarted)
+        for swipes in 0..<3 {
+            tour.openWelcome()
+            for _ in 0..<swipes {
+                tour.app.scrollViews.firstMatch.swipeLeft()
+            }
+            tour.snap("welcome-\(swipes + 1)")
+            tour.tap(ScreenIds.welcomeStart)
+            tour.leaveConnect()
+            tour.tap(ScreenIds.homeSetup)
+        }
+    }
+
+    @MainActor
+    func testEverythingItCanDoIsAListThatLeadsToSettingUp() {
+        let tour = ScreenTour.launch(self)
+        tour.openWelcome()
+        tour.tap(ScreenIds.welcomeShowAbilities)
         tour.requireShown(ScreenIds.welcomeAbilities)
-        tour.flip(ScreenIds.abilityToggle(ScreenTour.calendarKey))
+        XCTAssertEqual(tour.element(ScreenIds.welcomeAbilities).switches.count, 0)
         tour.snap("welcome-abilities")
-        tour.tap(ScreenIds.welcomeReview)
-        tour.requireShown(ScreenIds.welcomeSharing)
-        tour.requireText(ScreenTour.calendarLabel)
-        tour.snap("welcome-review")
-        tour.goBack()
-        tour.tap(ScreenIds.welcomeSkip)
-        tour.requireShown(ScreenIds.home)
-        tour.snap("home")
+        tour.tap(ScreenIds.welcomeSetUp)
+        tour.leaveConnect()
     }
 
     @MainActor
-    func testWelcomeExplainsAppleHealthBeforeTheReview() {
+    func testSigningInFromTheWelcomeShowsWhatIsSharedFirst() {
         let tour = ScreenTour.launch(self)
-        tour.tap(ScreenIds.welcomeGetStarted)
-        tour.flip(ScreenIds.abilityToggle(ScreenTour.healthKey))
-        tour.tap(ScreenIds.welcomeReview)
-        tour.requireShown(ScreenIds.welcomeHealth)
-        tour.snap("welcome-health")
-        tour.tap(ScreenIds.healthNotNow)
-        tour.requireShown(ScreenIds.welcomeAbilities)
-        XCTAssertFalse(tour.element(ScreenIds.welcomeReview).isEnabled)
-        tour.flip(ScreenIds.abilityToggle(ScreenTour.healthKey))
-        tour.tap(ScreenIds.welcomeReview)
-        tour.tap(ScreenIds.healthContinue)
-        tour.requireShown(ScreenIds.welcomeSharing)
-        tour.requireText(ScreenTour.healthLabel)
-        tour.snap("welcome-review-health")
+        tour.openWelcome()
+        tour.tap(ScreenIds.welcomeSignIn)
+        tour.requireShown(ScreenIds.addressSignIn)
+        tour.requireText("What they read goes to the AI service you connect.")
+        tour.snap("welcome-sign-in")
     }
 
     @MainActor
-    func testFailedProofShowsItsMessageDirectlyAboveShareAndKeepsTheChoice() throws {
-        try XCTSkipIf(LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil), "Needs a device with no Face ID set up")
-        let tour = ScreenTour.launch(self)
-        tour.tap(ScreenIds.welcomeGetStarted)
-        tour.requireShown(ScreenIds.welcomeAbilities)
-        tour.app.swipeUp()
-        tour.flip(ScreenIds.abilityToggle(ScreenTour.shortcutsKey))
-        tour.tap(ScreenIds.welcomeReview)
-        tour.tap(ScreenIds.welcomeShare)
-        tour.requireShown(ScreenIds.welcomeProofError)
-        let message = tour.element(ScreenIds.welcomeProofError).frame
-        let share = tour.element(ScreenIds.welcomeShare)
-        XCTAssertLessThanOrEqual(message.maxY, share.frame.minY)
-        XCTAssertLessThan(share.frame.minY - message.maxY, message.height)
-        XCTAssertTrue(share.isEnabled)
-        tour.requireText(ScreenTour.shortcutsLabel)
-        tour.snap("welcome-proof-error")
+    func testSetUpContinuesAtTheChosenAppAfterReceptorIsClosed() {
+        let first = ScreenTour.launch(self)
+        first.openWelcome()
+        first.tap(ScreenIds.welcomeStart)
+        first.tap(ScreenIds.connectApp("claude"))
+        first.requireShown(ScreenIds.addressSignIn)
+        first.app.terminate()
+        let second = ScreenTour.launch(self)
+        second.requireText("Sign in to connect Claude")
+        XCTAssertFalse(second.element(ScreenIds.welcome).exists)
+        second.leaveConnect()
     }
 
     @MainActor

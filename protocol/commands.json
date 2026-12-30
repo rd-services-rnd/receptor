@@ -169,8 +169,13 @@
       "flags": { "limit": true, "since": true, "out": true, "fields": true, "json": false, "help": false }
     },
     {
-      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["android", "ios"],
+      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["android"],
       "flags": { "duration": true, "rate": true, "out": true, "fields": true, "json": false, "help": false }
+    },
+    {
+      "name": "sensor read", "tier": "READ", "asks": false, "platforms": ["ios"],
+      "flagsOnlyBecause": { "days": "Android's step counter starts again when the phone restarts and keeps no past days." },
+      "flags": { "duration": true, "rate": true, "days": true, "out": true, "fields": true, "json": false, "help": false }
     },
     {
       "name": "usage stats", "tier": "READ", "asks": false, "platforms": ["android"],

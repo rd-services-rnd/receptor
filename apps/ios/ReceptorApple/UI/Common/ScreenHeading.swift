@@ -7,6 +7,7 @@ struct ScreenHeading: View {
         Text(title)
             .font(ReceptorType.screenTitle)
             .foregroundStyle(ReceptorPalette.text)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 }

@@ -33,6 +33,9 @@ struct MotionProvider: CapabilityProvider {
         guard source.isAvailable(type) else {
             throw Reasons.fail(.unavailable, "This phone has no \(type.rawValue).")
         }
+        if let days = try StepDays.parse(call.args) {
+            return try await readStepDays(days, type: type, call: call, printer: printer)
+        }
         let rate = try SensorRate.parse(call.args)
         let durationMs = try call.args.findOpt("duration").map { try CommandTime.parseDurationMs($0, option: "duration") }
         if let durationMs, durationMs > Self.maxDurationMs {
@@ -48,6 +51,23 @@ struct MotionProvider: CapabilityProvider {
             return printer.emit(first)
         }
         return try printer.emitList(records, environment: environment)
+    }
+
+    private func readStepDays(
+        _ count: Int, type: SensorType, call: IosCommandCall, printer: CommandPrinter
+    ) async throws -> CommandOutcome {
+        guard type == .pedometer, call.args.findOpt("duration") == nil, call.args.findOpt("rate") == nil else {
+            throw UsageError("--days works only with pedometer, and without --duration or --rate")
+        }
+        var records: [CommandRecord] = []
+        for day in StepDays.listComplete(count, nowMs: environment.clock.nowMs(), zone: environment.timeZone) {
+            guard let steps = await source.countSteps(day), steps > 0 else {
+                continue
+            }
+            records.append(CommandRecord(["date": .string(day.date), "steps": .count(steps)]))
+        }
+        let listed = try printer.emitList(records, empty: StepDays.emptyText, environment: environment)
+        return .ok(listed.output + printer.renderNotes(StepDays.listNotes(counted: records.count)))
     }
 
     private func buildSensor(_ type: SensorType) -> CommandRecord {

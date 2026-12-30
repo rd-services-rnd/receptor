@@ -150,18 +150,18 @@ struct AgentCleanupTests {
     @Test func aConnectedAppThatSignsInAgainKeepsItsLinksUntilTheCodeExchange() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
+        let client = try await fixture.signIn.registerClient()
         let agent = fixture.saveAgent(id: "c1", clientId: client)
         try fixture.giveEverything(to: [agent.id])
 
-        let pending = try await fixture.askToSignIn(client: client)
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
 
         #expect(fixture.model.oauthStore.listConnections() == [agent])
         #expect(fixture.links.listLive(connectionId: agent.id).count == 1)
         #expect(fixture.model.ownerStore.find().findAgent(agent.id)?.abilities == [.files])
 
-        #expect(try await fixture.redeem(pending: pending, verifier: CleanupFixture.verifier).status == 200)
+        #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         while !fixture.links.listLive(connectionId: agent.id).isEmpty {
             await Task.yield()
         }
@@ -177,15 +177,15 @@ struct AgentCleanupTests {
     @Test func aReconnectShowsConnectedOnlyAfterTheCodeExchange() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
+        let client = try await fixture.signIn.registerClient()
         let agent = fixture.saveAgent(id: "c1", clientId: client)
         fixture.model.oauthStore.markSignedIn(id: agent.id, atMs: 1)
 
-        let pending = try await fixture.askToSignIn(client: client)
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
         #expect(fixture.model.redeemedSignIn == nil)
 
-        #expect(try await fixture.redeem(pending: pending, verifier: CleanupFixture.verifier).status == 200)
+        #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == pending.id)
@@ -194,15 +194,15 @@ struct AgentCleanupTests {
     @Test func aSignInThatArrivesWhileTheConnectPageIsOutOfSightStillEndsItsWait() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
+        let client = try await fixture.signIn.registerClient()
         let wait = ConnectWait(app: .other, earlierSignInId: fixture.model.redeemedSignIn)
         fixture.model.setPairingApp(.other)
         fixture.model.setPairingApp(nil)
 
-        let pending = try await fixture.askToSignIn(client: client)
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
         #expect(wait.decide(finished: fixture.model.finishedSignIn) == .waiting)
-        #expect(try await fixture.redeem(pending: pending, verifier: CleanupFixture.verifier).status == 200)
+        #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
         #expect(wait.decide(finished: fixture.model.finishedSignIn) == .leave)
@@ -211,8 +211,8 @@ struct AgentCleanupTests {
     @Test func anApprovedSignInTheAppNeverFinishesIsUnfinishedUntilALateCompletionWins() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
-        let pending = try await fixture.askToSignIn(client: client)
+        let client = try await fixture.signIn.registerClient()
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
         let approval = try #require(fixture.model.approvedSignIn)
         fixture.model.approvedSignIn = ApprovedSignIn(
@@ -223,13 +223,17 @@ struct AgentCleanupTests {
             approvedAtMs: approval.approvedAtMs - AuthServer.codeTtlMs - 1
         )
 
+        #expect(fixture.model.isFinishing(for: .claude))
+        #expect(!fixture.model.isFinishing(for: .chatGpt))
+
         await fixture.model.waitForSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == nil)
         #expect(fixture.model.isUnfinished(for: .claude))
         #expect(!fixture.model.isUnfinished(for: .chatGpt))
+        #expect(!fixture.model.isFinishing(for: .claude))
 
-        #expect(try await fixture.redeem(pending: pending, verifier: CleanupFixture.verifier).status == 200)
+        #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == pending.id)
@@ -239,14 +243,14 @@ struct AgentCleanupTests {
     @Test func aSignInCodeWithTheWrongVerifierCleansUpItsConnection() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
-        let pending = try await fixture.askToSignIn(client: client)
+        let client = try await fixture.signIn.registerClient()
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
         let id = try #require(fixture.model.agents.first?.id)
         let agent = try #require(fixture.model.oauthStore.findConnection(id: id))
         try fixture.giveEverything(to: [agent.id])
 
-        #expect(try await fixture.redeem(pending: pending, verifier: String(repeating: "b", count: 50)).status == 400)
+        #expect(try await fixture.signIn.redeem(pending: pending, verifier: String(repeating: "b", count: 50)).status == 400)
         while !fixture.model.agents.isEmpty {
             await Task.yield()
         }
@@ -257,11 +261,11 @@ struct AgentCleanupTests {
     @Test func aReconnectThatKeepsTheConnectionKeepsItsFoldersLinksAndHealthOwnership() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
-        let client = try await fixture.registerClient()
+        let client = try await fixture.signIn.registerClient()
         let agent = fixture.saveAgent(id: "c1", clientId: client)
         try fixture.giveEverything(to: [agent.id])
 
-        let pending = try await fixture.askToSignIn(client: client)
+        let pending = try await fixture.signIn.askToSignIn(client: client)
         fixture.model.pendingTarget = .forApproval(reconnecting: agent, clientName: agent.clientName)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
 
@@ -273,16 +277,12 @@ struct AgentCleanupTests {
 
     @MainActor
     private final class CleanupFixture {
-        static let verifier = String(repeating: "a", count: 50)
-
         let files: SharedFilesFixture
         let links: FileLinks
         let references = ActivityReferences.buildInMemory()
         let healthOwners: FileHealthOwnerStore
         let model: OwnerModel
-        let authority: AuthServer
-        private let pairing: PairingWindow
-        private let pendings: AsyncStream<PendingAuthorization>
+        let signIn: SignInFixture
         private(set) var endedRefs: [ConnectionRef] = []
 
         var shared: SharedFiles { files.shared }
@@ -311,21 +311,7 @@ struct AgentCleanupTests {
                 clock: clock,
                 status: FileStatusPublisher(folder: folder)
             )
-            pairing = PairingWindow(clock: clock)
-            pairing.hold()
-            let (pendings, sink) = AsyncStream.makeStream(of: PendingAuthorization.self)
-            self.pendings = pendings
-            authority = AuthServer(
-                store: oauth,
-                clock: clock,
-                onPending: { sink.yield($0) },
-                onRemoved: { [model] in model.handleRemoval($0) },
-                onReplaced: { [model] in model.handleReplacement($0) },
-                ids: SystemIds.build(),
-                recordInputFailure: { _ in },
-                pairing: pairing
-            )
-            model.authority = authority
+            signIn = SignInFixture(model: model)
             #expect(model.ownerStore.save(OwnerState(
                 hasFinishedWelcome: true,
                 pause: .on,
@@ -389,42 +375,6 @@ struct AgentCleanupTests {
             try files.share("invoices", with: connectionIds)
             let owner = try #require(connectionIds.first)
             try healthOwners.update { try $0.claiming([healthKey], for: owner) }
-        }
-
-        func registerClient() async throws -> String {
-            let reply = await authority.register(metadata: [
-                "client_name": .string("Claude"),
-                "redirect_uris": .array([.string("http://localhost:5555/callback")]),
-            ])
-            return try #require(reply.body["client_id"]?.stringValue)
-        }
-
-        func askToSignIn(client: String) async throws -> PendingAuthorization {
-            _ = await authority.authorize(params: [
-                "client_id": client,
-                "redirect_uri": "http://localhost:5555/callback",
-                "response_type": "code",
-                "code_challenge": OAuthCrypto.sha256Base64Url(Self.verifier),
-                "code_challenge_method": "S256",
-            ], clientMetadata: nil, issuer: "https://phone.example", resource: "https://phone.example/mcp", source: .gateway)
-            let pending = try #require(await pendings.first { @Sendable _ in true })
-            model.showSignIn(pending)
-            return pending
-        }
-
-        func redeem(pending: PendingAuthorization, verifier: String) async throws -> AuthReply {
-            let redirect = try #require(await authority.poll(pendingId: pending.id).redirect)
-            let code = try #require(URLComponents(string: redirect)?.queryItems?.first { $0.name == "code" }?.value)
-            return await authority.token(
-                form: [
-                    "grant_type": "authorization_code",
-                    "code": code,
-                    "client_id": pending.clientId,
-                    "code_verifier": verifier,
-                ],
-                basic: nil,
-                resource: "https://phone.example/mcp"
-            )
         }
 
         func listEndedLinks() -> [String] {

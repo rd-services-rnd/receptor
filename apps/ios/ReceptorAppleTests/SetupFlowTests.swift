@@ -1,0 +1,270 @@
+import ReceptorCore
+import Testing
+@testable import Receptor
+
+@MainActor
+struct SetupFlowTests {
+    private static let photos = SetupQuestion.find(id: "recent-cats-dogs")
+
+    @Test(arguments: SetupQuestion.all)
+    func connectingWithAQuestionTurnsOnOnlyItsAbilityAfterOneQuestionAndOneFaceId(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+
+        #expect(try await connect(fixture, question: question) == .proven)
+
+        #expect(fixture.askedInOrder == [question.ability])
+        #expect(fixture.biometric.askCount == 1)
+        #expect(fixture.model.state.usableDeviceAbilities == [question.ability])
+        #expect(fixture.model.agents.map(\.access.abilities) == [[question.ability]])
+        #expect(fixture.model.approvedSignIn?.question == question)
+        #expect(fixture.model.state.hasFinishedWelcome)
+        #expect(fixture.model.setupProgress == .empty)
+    }
+
+    @Test func connectingWithNoQuestionTurnsNothingOnAndAsksIosNothing() async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+
+        #expect(try await connect(fixture, question: nil) == .proven)
+
+        #expect(fixture.totalAsks == 0)
+        #expect(fixture.biometric.askCount == 1)
+        #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
+        #expect(fixture.model.agents.map(\.access.abilities) == [[]])
+        #expect(fixture.model.state.hasFinishedWelcome)
+    }
+
+    @Test(arguments: SetupQuestion.all, [IosAccess.notAsked, .denied, .restricted])
+    func aRefusalConnectsNothingAndLeavesTheSignInOpen(question: SetupQuestion, access: IosAccess) async throws {
+        let fixture = try AskOnSwitchFixture(access, afterAsk: .denied)
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(question)
+        let pending = try await askToSignIn(fixture)
+
+        #expect(await approve(fixture, pending, turningOn: question.ability) == .refusedByIos)
+        #expect(fixture.countAsks(question.ability) == (access == .notAsked ? 1 : 0))
+        #expect(fixture.biometric.askCount == 0)
+        #expect(fixture.model.agents.isEmpty)
+        #expect(fixture.model.refusedByIos == [question.ability])
+        #expect(fixture.model.pendingSignIn?.id == pending.id)
+        #expect(fixture.model.setupProgress.question == question)
+
+        #expect(await approve(fixture, pending, turningOn: nil) == .proven)
+        #expect(fixture.model.agents.map(\.access.abilities) == [[]])
+        #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
+    }
+
+    @Test func aFewChosenPhotosAreEnoughToConnect() async throws {
+        let fixture = try AskOnSwitchFixture(afterAsk: .limited)
+        defer { fixture.temporary.delete() }
+
+        #expect(try await connect(fixture, question: Self.photos) == .proven)
+        #expect(fixture.model.state.usableDeviceAbilities == [.photos])
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func aCancelledFaceIdSavesNothingAndSetUpGoesOn(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture(biometric: .cancelled)
+        defer { fixture.temporary.delete() }
+
+        #expect(try await connect(fixture, question: question) == .notProven(.cancelled))
+        #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
+        #expect(fixture.model.agents.isEmpty)
+        #expect(!fixture.model.state.hasFinishedWelcome)
+        #expect(fixture.model.setupProgress.question == question)
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func aDeclinedSignInKeepsTheQuestionAndAppForTheNextTry(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(question)
+        fixture.model.chooseSetupApp(.claude)
+        let pending = try await askToSignIn(fixture)
+
+        fixture.model.declineSignIn(id: pending.id)
+        fixture.model.setupStore = fixture.buildSetupStore()
+
+        #expect(fixture.model.agents.isEmpty)
+        #expect(fixture.totalAsks == 0)
+        #expect(fixture.model.setupProgress.question == question)
+        #expect(fixture.model.setupProgress.app == .claude)
+    }
+
+    @Test func notificationsAreOfferedOnlyAfterAnAgentHasHadAnAnswer() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.connect(["claude": [.photos]])
+        #expect(!fixture.model.hasAnsweredAnAgent)
+
+        record(fixture, "receptor photos search cats", actor: "claude", outcome: CommandAskAnswer.declined.auditOutcome)
+        record(fixture, "receptor photos search cats", actor: "gone")
+        record(fixture, "receptor skill", actor: "claude")
+        #expect(!fixture.model.hasAnsweredAnAgent)
+
+        record(fixture, "receptor photos search cats", actor: "claude")
+        #expect(fixture.model.hasAnsweredAnAgent)
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func theQuestionStaysOnHomeUntilItsFirstAnswer(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        #expect(fixture.model.firstQuestion == nil)
+        let agentId = try await connectAndRedeem(fixture, question: question, sharing: true)
+        fixture.model.setupStore = fixture.buildSetupStore()
+
+        #expect(fixture.model.firstQuestion?.prompt == question.prompt)
+        #expect(fixture.model.firstQuestion?.askLabel == question.askLabel)
+        #expect(fixture.model.firstQuestion?.askLine == "“\(question.text)”")
+        record(fixture, "receptor skill", actor: agentId)
+        #expect(fixture.model.firstQuestion != nil)
+
+        record(fixture, "receptor calendar events", actor: agentId)
+
+        #expect(fixture.model.firstQuestion == nil)
+        #expect(fixture.buildSetupStore().find() == .empty)
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func connectingWithoutTheAbilityOffersHelpChoosingInstead(question: SetupQuestion) async throws {
+        let fixture = try AskOnSwitchFixture(.denied)
+        defer { fixture.temporary.delete() }
+        _ = try await connectAndRedeem(fixture, question: question, sharing: false)
+
+        #expect(fixture.model.firstQuestion?.prompt == SetupPrompt.helpMeChoose)
+        #expect(fixture.model.firstQuestion?.askLabel == "Let Claude help you choose")
+    }
+
+    @Test func anOwnerFromBeforeTheQuestionsSeesNoneOnHome() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.connect(["earlier": [.calendar]], device: [.calendar])
+
+        #expect(fixture.model.firstQuestion == nil)
+    }
+
+    @Test func aNewAgentIsConnectedAndNotUsedUntilItsFirstCall() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        let nowMs = CapabilityFixture.nowMs
+        func build(lastUsedAt: Int64) -> AgentSummary {
+            .build(
+                connection: Connection(
+                    id: "c1", clientId: "client", clientName: "Claude", redirectUri: "http://localhost/cb", grant: "g",
+                    createdAt: nowMs - 1000, lastUsedAt: lastUsedAt
+                ),
+                access: AgentAccess(record: .build(.readOnly), abilities: [.calendar], pause: .on),
+                signIn: .active
+            )
+        }
+
+        #expect(build(lastUsedAt: nowMs - 1000).buildLatest(nowMs: nowMs) == "Connected just now")
+        #expect(build(lastUsedAt: nowMs).buildLatest(nowMs: nowMs) == "Used just now")
+        #expect(build(lastUsedAt: nowMs).buildLatest(usedWord: "Last used", nowMs: nowMs) == "Last used just now")
+    }
+
+    @Test(arguments: SetupQuestion.all)
+    func setUpContinuesWhereItStoppedAfterIosEndsReceptor(question: SetupQuestion) throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(question)
+        fixture.model.chooseSetupApp(.claude)
+
+        fixture.model.setupStore = fixture.buildSetupStore()
+
+        #expect(fixture.model.setupProgress.isStarted)
+        #expect(fixture.model.setupProgress.question == question)
+        #expect(fixture.model.setupProgress.app == .claude)
+    }
+
+    @Test func anOwnerWhoHasFinishedNeverContinuesSetUp() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(Self.photos)
+        fixture.save(OwnerFixture.buildState())
+
+        #expect(fixture.model.setupProgress == .empty)
+        fixture.model.chooseSetupApp(.chatGpt)
+        #expect(fixture.model.setupProgress == .empty)
+    }
+
+    @Test func anUpdatePartWayWithNoAgentStartsSetUpAndKeepsWhatWasShared() async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.save(OwnerState(hasFinishedWelcome: false, pause: .on, deviceAbilities: [.contacts], agents: [:]))
+        #expect(!fixture.model.state.isSetUp)
+
+        #expect(try await connect(fixture, question: Self.photos) == .proven)
+
+        #expect(fixture.model.state.usableDeviceAbilities == [.contacts, .photos])
+        #expect(fixture.model.agents.map(\.access.abilities) == [[.photos]])
+        #expect(fixture.askedInOrder == [.photos])
+    }
+
+    @Test func anOwnerWithAnAgentIsSetUpEvenIfTheWelcomeNeverFinished() throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.model.startSetup(Self.photos)
+        fixture.connect(["earlier": [.contacts]], device: [.contacts])
+        fixture.save(fixture.model.state.with(hasFinishedWelcome: false))
+
+        #expect(fixture.model.state.isSetUp)
+        #expect(fixture.model.setupProgress == .empty)
+    }
+
+    @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {
+        func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
+            SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: question).prompt
+        }
+        #expect(build([.photos], question: Self.photos) == Self.photos?.prompt)
+        #expect(build([.contacts], question: Self.photos) == IosAbility.contacts.examplePrompt)
+        #expect(build([], question: Self.photos) == SetupPrompt.helpMeChoose)
+        #expect(build([], question: nil) == SetupPrompt.helpMeChoose)
+    }
+
+    private func connect(_ fixture: AskOnSwitchFixture, question: SetupQuestion?) async throws -> OwnerProof {
+        fixture.model.startSetup(question)
+        return await approve(fixture, try await askToSignIn(fixture), turningOn: question?.ability)
+    }
+
+    private func connectAndRedeem(_ fixture: AskOnSwitchFixture, question: SetupQuestion, sharing: Bool) async throws -> String {
+        fixture.model.startSetup(question)
+        let signIn = SignInFixture(model: fixture.model)
+        let pending = try await signIn.askToSignIn(client: signIn.registerClient())
+        #expect(await approve(fixture, pending, turningOn: sharing ? question.ability : nil) == .proven)
+        #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
+        fixture.model.refresh()
+        return try #require(fixture.model.approvedSignIn?.connectionId)
+    }
+
+    private func record(
+        _ fixture: AskOnSwitchFixture, _ line: String, actor: String, outcome: String = AuditLog.okOutcome
+    ) {
+        fixture.model.audit.record(actor: actor, action: OwnerAuditAction.cmd.key, detail: line, outcome: outcome)
+        fixture.model.refresh()
+    }
+
+    private func askToSignIn(_ fixture: AskOnSwitchFixture) async throws -> PendingAuthorization {
+        let signIn = SignInFixture(model: fixture.model)
+        return try await signIn.askToSignIn(client: signIn.registerClient())
+    }
+
+    private func approve(
+        _ fixture: AskOnSwitchFixture, _ pending: PendingAuthorization, turningOn ability: IosAbility?
+    ) async -> OwnerProof {
+        await fixture.model.approveSignIn(
+            id: pending.id, mode: ModeOption.atSignIn.mode, abilities: Set([ability].compactMap(\.self)), turningOn: ability
+        )
+    }
+
+    @Test func theConnectedNoteSaysWhatTheAgentCanUse() {
+        func build(_ abilities: [IosAbility]) -> String {
+            SignInResult(name: "Claude", app: .claude, mode: .atSignIn, abilities: abilities, question: nil).summary
+        }
+
+        #expect(build([.calendar]) == "\(ModeOption.atSignIn.label). It can use Calendar.")
+        #expect(build([]) == "It can’t see anything on this \(DeviceWord.noun) yet.")
+    }
+}

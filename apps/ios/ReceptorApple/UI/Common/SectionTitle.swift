@@ -2,8 +2,7 @@ import SwiftUI
 
 struct SectionTitle: View {
     let title: String
-    var seeAll: (() -> Void)?
-    var seeAllId: String?
+    var link: SectionLink?
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -15,20 +14,17 @@ struct SectionTitle: View {
                 .font(ReceptorType.sectionTitle)
                 .foregroundStyle(ReceptorPalette.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let seeAll {
-                Button("See all", action: seeAll)
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text2)
-                    .accessibilityIdentifier(seeAllId ?? "")
+            if let link {
+                SectionLinkButton(link: link)
             }
         }
         .textCase(nil)
-        .sectionTitleInsets()
+        .sectionTitleInsets(verticalPt: link == nil || textSize.isAccessibilitySize ? Dimens.labelGap : 0)
     }
 }
 
 extension View {
-    func sectionTitleInsets() -> some View {
-        listRowInsets(EdgeInsets(top: Dimens.labelGap, leading: Dimens.unit, bottom: Dimens.labelGap, trailing: Dimens.unit))
+    func sectionTitleInsets(verticalPt: CGFloat = Dimens.labelGap) -> some View {
+        listRowInsets(EdgeInsets(top: verticalPt, leading: Dimens.unit, bottom: verticalPt, trailing: Dimens.unit))
     }
 }

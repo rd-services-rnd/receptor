@@ -47,7 +47,7 @@ public struct PhotoSearchSettings: Codable, Sendable, Equatable, Hashable {
         guard let (problem, action) = findDisabled(true, true) else { return nil }
         let filter = hasAlbum ? "date and album only" : "date only"
         return "Note: \(problem) off on this phone, so these are filtered by \(filter). "
-            + "Checking what's in them means opening each one, which takes longer and uses more tokens. "
+            + PhotoSearchCopy.lookThroughSheets + " "
             + "The owner can turn \(action) on in Receptor."
     }
 
@@ -205,7 +205,7 @@ public struct PhotoSearchCoverage: Sendable, Equatable, Hashable {
     public func formatNotes() -> [String] {
         var notes: [String] = []
         if !isComplete {
-            notes.append("Note: \(Self.formatCount(searchedCount)) of \(Self.formatCount(totalCount)) photos searched so far.")
+            notes.append("Note: \(Self.formatCount(searchedCount)) of \(Self.formatCount(totalCount)) photos searched so far. \(PhotoSearchCopy.lookThroughSheets)")
         }
         if unreadablePhotoCount == 1 {
             notes.append("Note: 1 photo couldn't be read.")

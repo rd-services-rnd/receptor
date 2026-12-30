@@ -73,6 +73,10 @@ public struct Connection: Codable, Sendable, Equatable, Hashable {
         self.path = path
     }
 
+    public var usedAt: Int64? {
+        lastUsedAt > createdAt ? lastUsedAt : nil
+    }
+
     public func principal(execMode: ExecMode) -> Principal {
         Principal(
             connectionId: id,

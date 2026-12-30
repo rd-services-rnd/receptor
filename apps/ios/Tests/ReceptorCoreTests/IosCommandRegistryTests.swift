@@ -109,7 +109,7 @@ private struct PlatformGroups: Decodable {
             .map { ($0.name, $0) })
         for name in [
             "status", "skill", "perms", "doctor", "audit list", "audit verify", "loc fix", "loc last", "photos subjects", "photos sheet", "photos save",
-            "sensor list", "sensor read", "notif post",
+            "sensor list", "notif post",
             "files fetch", "files share", "files receive", "files links", "files revoke",
             "health types", "health read", "health daily", "health write", "health delete", "batch",
         ] {

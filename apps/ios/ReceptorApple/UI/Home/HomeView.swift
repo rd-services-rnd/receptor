@@ -63,7 +63,7 @@ struct HomeView: View {
         if access == .unreachable(.notLinked) {
             NotLinkedCard { open(.address) }
         }
-        if !model.state.hasFinishedWelcome {
+        if !model.state.isSetUp {
             SetupBanner(onContinue: actions.showWelcome)
         }
         if let ask = model.pendingAsk {
@@ -80,8 +80,18 @@ struct HomeView: View {
             SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
         }
         ProblemCards(showActivity: actions.showActivity)
-        if problems.areNoticesRefused, model.state.hasFinishedWelcome {
-            NoticesOffCard()
+        if let result = model.firstQuestion {
+            ProblemCard(title: result.askLabel, text: result.askLine, tone: .calm) {
+                Button("Show question") { open(.firstQuestion(result)) }
+                    .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
+            }
+        }
+        if model.state.isSetUp {
+            switch problems.noticePermission {
+            case .refused: NoticesOffCard()
+            case .notAsked where model.hasAnsweredAnAgent: NoticesOfferCard()
+            case .notAsked, .allowed, nil: EmptyView()
+            }
         }
         if problems.facts.shouldShowRefreshOff(canTell: model.state.canTellProblems) {
             RefreshOffCard()
@@ -154,7 +164,10 @@ struct HomeView: View {
                 }
             }
         } header: {
-            SectionTitle(title: "Activity", seeAll: actions.showActivity, seeAllId: ScreenIds.homeActivity)
+            SectionTitle(
+                title: "Activity",
+                link: SectionLink(title: "See all", id: ScreenIds.homeActivity, action: actions.showActivity)
+            )
         }
     }
 }

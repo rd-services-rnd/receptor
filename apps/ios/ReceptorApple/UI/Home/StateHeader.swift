@@ -109,11 +109,11 @@ struct StateHeader: View {
         if counts.paused > 0 {
             return "\(counts.active) active · \(counts.paused) paused"
         }
-        guard let lastUsedMs = model.agents.map(\.lastUsedAtMs).max() else {
+        guard let latest = model.agents.max(by: { $0.latestAtMs < $1.latestAtMs }) else {
             return EmptyText.noAgents
         }
         let count = Plural.build(model.agents.count, "agent", "agents")
-        return "\(count) · Last used \(TimeText.buildAgo(lastUsedMs, nowMs: nowMs))"
+        return "\(count) · \(latest.buildLatest(usedWord: "Last used", nowMs: nowMs))"
     }
 
     static func buildPausedLine(atMs: Int64, nowMs: Int64) -> String {

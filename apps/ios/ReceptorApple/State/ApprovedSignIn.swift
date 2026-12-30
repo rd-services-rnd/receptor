@@ -6,6 +6,7 @@ struct ApprovedSignIn: Equatable {
     let grant: String
     let app: ConnectApp?
     let approvedAtMs: Int64
+    var question: SetupQuestion?
 
     func isComplete(_ connection: Connection?) -> Bool {
         connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil
@@ -45,6 +46,11 @@ extension OwnerModel {
     func isUnfinished(for app: ConnectApp) -> Bool {
         guard let approval = approvedSignIn else { return false }
         return approval.app == app && unfinishedSignIn == approval.pendingId
+    }
+
+    func isFinishing(for app: ConnectApp) -> Bool {
+        guard let approval = approvedSignIn else { return false }
+        return approval.app == app && ![redeemedSignIn, unfinishedSignIn].contains(approval.pendingId)
     }
 
     private func findCompletion(of approval: ApprovedSignIn) -> SignInCompletion {

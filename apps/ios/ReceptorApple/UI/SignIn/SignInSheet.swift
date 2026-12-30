@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SignInSheet: View {
     @Environment(OwnerModel.self) private var model
+    @Environment(OwnerProblems.self) private var problems
     let pending: PendingAuthorization
     let onClose: () -> Void
     @State private var stage: SignInStage = .match
@@ -23,7 +24,13 @@ struct SignInSheet: View {
         case .match where isLive:
             SignInMatchView(pending: pending, onMatch: { stage = .access }, onMismatch: mismatch, onDecline: decline)
         case .access where isLive:
-            SignInAccessView(pending: pending, onApproved: approved, onDecline: decline)
+            SignInAccessView(
+                pending: pending,
+                question: model.setupProgress.question,
+                onApproved: approved,
+                onDecline: decline,
+                abilities: Set([model.setupProgress.question?.ability].compactMap(\.self))
+            )
         case .approved(let result) where model.redeemedSignIn == pending.id:
             SignInConnectedView(result: result, onDone: onClose)
         case .approved where model.unfinishedSignIn == pending.id:
@@ -40,14 +47,20 @@ struct SignInSheet: View {
             }
         case .mismatch:
             endedView(
-                title: "That number didn’t match",
-                line: "Nothing was connected.",
+                title: SignInEndedText.mismatchTitle,
+                line: SignInEndedText.buildMismatchLine(canTryAgain: isConnecting),
                 identifier: ScreenIds.signInMismatch
+            )
+        case .declined:
+            endedView(
+                title: SignInEndedText.buildDeclinedTitle(pending.facts.clientName),
+                line: SignInEndedText.nothingShared,
+                identifier: ScreenIds.signInDeclined
             )
         case .match, .access:
             endedView(
-                title: "This sign-in has ended",
-                line: "Nothing was connected.",
+                title: SignInEndedText.endedTitle,
+                line: SignInEndedText.nothingConnected,
                 identifier: ScreenIds.signInEnded
             )
         }
@@ -65,6 +78,10 @@ struct SignInSheet: View {
         model.pendingSignIn?.id == pending.id
     }
 
+    private var isConnecting: Bool {
+        model.pairingApp != nil
+    }
+
     private func mismatch() {
         model.declineSignIn(id: pending.id)
         stage = .mismatch
@@ -72,11 +89,25 @@ struct SignInSheet: View {
 
     private func decline() {
         model.declineSignIn(id: pending.id)
-        onClose()
+        if isConnecting {
+            stage = .declined
+        } else {
+            onClose()
+        }
+    }
+
+    private var onHome: (() -> Void)? {
+        guard isConnecting else {
+            return nil
+        }
+        return {
+            onClose()
+            problems.openHome()
+        }
     }
 
     private func endedView(title: String, line: String, identifier: String) -> some View {
-        EndedPage(symbolName: "nosign", title: title, line: line, onClose: onClose)
+        EndedPage(symbolName: "nosign", title: title, line: line, onHome: onHome, onClose: onClose)
             .screenId(identifier)
     }
 }

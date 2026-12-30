@@ -15,16 +15,8 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         center.delegate = self
     }
 
-    func findPermission() async -> NoticePermission {
-        await center.findPermission()
-    }
-
-    static func shouldAskOnOpening(hasAgents: Bool, isWelcomeShown: Bool) -> Bool {
-        hasAgents && !isWelcomeShown
-    }
-
     func askPermissionIfUndecided() async {
-        guard await findPermission() == .notAsked else {
+        guard await center.findPermission() == .notAsked else {
             return
         }
         do {

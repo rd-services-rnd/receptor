@@ -40,6 +40,15 @@ struct ProblemWordsTests {
         ))
     }
 
+    @Test func anAbilityIosRefusesAtSignInCanBeLeftOut() {
+        #expect(ProblemWords.buildRefused(.calendar) == ProblemWords(
+            title: "Receptor can’t access your calendar",
+            text: "You can allow access in Settings or connect without sharing it."
+        ))
+        #expect(ProblemWords.buildRefused(.motion).title == "Receptor can’t access your motion and fitness data")
+        #expect(ProblemWords.buildRefused(.health).title == "Receptor can’t access Apple Health")
+    }
+
     @Test func aUsageLimitSaysWhenItEnds() {
         let time = TimeText.buildClock(Self.resetAtMs)
         #expect(ProblemWords.buildUsageLimit(UsagePause(limit: .requestsPerDay, resetAtMs: Self.resetAtMs)) == ProblemWords(

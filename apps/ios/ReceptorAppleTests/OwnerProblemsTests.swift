@@ -134,7 +134,7 @@ final class OwnerProblemsTests {
 
         #expect(scenario.centre.added.isEmpty)
         #expect(scenario.problems.facts.accessOff == [.location])
-        #expect(scenario.problems.areNoticesRefused)
+        #expect(scenario.problems.noticePermission == .refused)
     }
 
     @Test func permissionGivenDuringTheTwoMinutesStillSchedulesTheNotice() async {
@@ -142,7 +142,7 @@ final class OwnerProblemsTests {
         scenario.centre.setPermission(.notAsked)
         scenario.link = .notLinked
         await scenario.problems.check()
-        #expect(!scenario.problems.areNoticesRefused)
+        #expect(scenario.problems.noticePermission == .notAsked)
 
         scenario.centre.setPermission(.allowed)
         await scenario.checkAfter(ms: 20_000)
