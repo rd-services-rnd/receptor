@@ -38,6 +38,10 @@ export const APNS_HOSTS: Record<ApnsEnvironment, string> = {
 export const APNS_EXPIRATION_SECONDS = 30;
 export const APNS_FETCH_TIMEOUT_MS = 10_000;
 const TOO_MANY_REQUESTS = 429;
+const WAKE_ALERT = {
+  title: "Receptor",
+  body: "An AI app is waiting to reach your iPhone. Open Receptor to connect.",
+} as const;
 
 export type ApnsSendResult =
   | { kind: "sent"; uniqueId: string | null }
@@ -105,7 +109,7 @@ export function buildApnsPayload(wakeId: string, wakeKind: WakeKind, sentAtMs: n
       "attributes-type": "WakeAttributes",
       attributes: { wakeId, sentAtMs, deadlineMs },
       "content-state": { phase: "connecting" },
-      alert: { title: "Receptor", body: "An AI app is connecting" },
+      alert: WAKE_ALERT,
       "input-push-token": 1,
       "stale-date": Math.floor(deadlineMs / 1000),
     } };
@@ -120,10 +124,7 @@ export function buildApnsPayload(wakeId: string, wakeKind: WakeKind, sentAtMs: n
   }
   return {
     [APNS_PAYLOAD_FIELDS.aps]: {
-      alert: {
-        title: "Receptor",
-        body: "An AI app is waiting to reach your iPhone. Open Receptor to connect.",
-      },
+      alert: WAKE_ALERT,
       sound: "default",
       "mutable-content": 1,
       [APNS_PAYLOAD_FIELDS.contentAvailable]: 1,

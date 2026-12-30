@@ -187,7 +187,7 @@ test("the trusted topic, environment, deadline and complete activity payload rea
           timestamp: 1700000000, event: "start", "attributes-type": "WakeAttributes",
           attributes: { wakeId: "wake", sentAtMs, deadlineMs: sentAtMs + 20000 },
           "content-state": { phase: "connecting" }, "input-push-token": 1, "stale-date": 1700000020,
-          alert: { title: "Receptor", body: "An AI app is connecting" },
+          alert: { title: "Receptor", body: "An AI app is waiting to reach your iPhone. Open Receptor to connect." },
         } });
         return Response.json({ reason: "DeviceTokenNotForTopic" }, { status: 400 });
       },
