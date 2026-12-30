@@ -10,8 +10,8 @@ struct ProblemWords: Equatable, Sendable {
     static let noticesOff = "Notifications are off. Open Receptor to check for new requests."
 
     static let noticesOffer = ProblemWords(
-        title: "Know when an agent needs you",
-        text: "Receptor can notify you when an agent needs an answer."
+        title: "Know when an AI app needs you",
+        text: "It may need an answer before it can go on."
     )
 
     static func find(_ concern: ProblemConcern, facts: ProblemFacts, deviceNoun: String) -> ProblemWords? {

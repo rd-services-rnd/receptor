@@ -42,15 +42,15 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSFaceIDUsageDescription: Receptor asks for Face ID before an agent gets wider access or a request is approved.
-        INFOPLIST_KEY_NSCameraUsageDescription: An agent you choose can take a photo only when you approve each one.
-        INFOPLIST_KEY_NSContactsUsageDescription: Agents you choose can read your contacts. They can add, edit or delete one only when you approve.
-        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Agents you choose can read your calendars. They can add, edit or delete an event only when you approve.
-        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Agents you choose can read your reminders. They can change one only when you approve.
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Receptor gives an agent your location only when you have shared Location with it.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Receptor asks for Face ID before an AI app gets wider access or a request is approved.
+        INFOPLIST_KEY_NSCameraUsageDescription: An AI app you connect can take a photo only when you approve each one.
+        INFOPLIST_KEY_NSContactsUsageDescription: AI apps you connect can read your contacts. If you also allow changes, you approve each one.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: AI apps you connect can read your calendars. If you also allow changes, you approve each one.
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: AI apps you connect can read your reminders. If you also allow changes, you approve each one.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Receptor gives an AI app your location only when you have shared Location with it.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Receptor can send photos to your AI app to answer your questions. You can choose individual photos or allow your whole library.
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save photos and videos from your agents.
-        INFOPLIST_KEY_NSMotionUsageDescription: Receptor shares motion readings with agents only when you have shared Motion with them.
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save photos and videos from your AI apps.
+        INFOPLIST_KEY_NSMotionUsageDescription: AI apps you connect can read your steps and movement only if you share them.
         INFOPLIST_KEY_NSHealthShareUsageDescription: Receptor shows your averages and trends. It also sends the types you allow, such as steps, workouts, sleep, heart rate, blood pressure, blood glucose, weight and nutrition, to the AI service you connect, so it can answer your health and fitness questions.
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: Receptor adds weight, body fat, workouts and nutrition that your AI service asks to add, only when you approve each request.
         INFOPLIST_KEY_UIFileSharingEnabled: YES

@@ -74,9 +74,9 @@ import Testing
             FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly, deviceNoun: "iPhone")
         }
         #expect(build(isReadOnly: true)
-            == "Your iPhone will ask for Full Access. Claude can still only read.")
+            == "Your iPhone will ask for Full Access, because reading needs it. Claude can’t change anything.")
         #expect(build(isReadOnly: false)
-            == "Your iPhone will ask for Full Access. Claude gets only what you allow here.")
+            == "Your iPhone will ask for Full Access, because reading needs it. Claude gets only what you allow here.")
     }
 }
 

@@ -27,16 +27,12 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Connect your app again" : "Connect \(label) again"
     }
 
-    public var alreadyAdded: String {
-        self == .other ? "Receptor is already in my app" : "Receptor is already in \(label)"
-    }
-
     public var waiting: String {
         self == .other ? "Waiting for sign-in" : "Waiting for \(label) to sign in"
     }
 
     public var planNote: String? {
-        self == .chatGpt ? "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. Add it on the web." : nil
+        self == .chatGpt ? "Works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on ChatGPT’s website." : nil
     }
 
     public var intro: String? {

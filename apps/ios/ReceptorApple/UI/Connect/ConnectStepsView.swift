@@ -45,7 +45,7 @@ struct ConnectStepsView: View {
             waiting
             Section {
                 ChevronButton(action: { isAlreadyAdded.toggle() }) {
-                    Text(isAlreadyAdded ? app.heading : app.alreadyAdded)
+                    Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
                         .font(ReceptorType.body)
                         .foregroundStyle(ReceptorPalette.text)
                 }

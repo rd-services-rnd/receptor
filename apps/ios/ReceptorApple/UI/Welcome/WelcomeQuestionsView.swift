@@ -36,7 +36,7 @@ struct WelcomeQuestionsView: View {
     }
 
     private var purpose: some View {
-        Text("Receptor lets Claude or ChatGPT answer from your \(DeviceWord.noun).")
+        Text("Receptor lets Claude or ChatGPT look things up on your \(DeviceWord.noun).")
             .font(ReceptorType.body)
             .foregroundStyle(ReceptorPalette.text2)
     }
