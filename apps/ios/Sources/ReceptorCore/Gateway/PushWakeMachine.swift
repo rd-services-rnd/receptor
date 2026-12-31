@@ -40,6 +40,10 @@ public struct PushWakeMachine: Equatable, Sendable {
         self.activeTimers = []
     }
 
+    var servedWakeIds: [String] {
+        phase == .serving && servedRequestsInSession > 0 ? pendingWakeIds : []
+    }
+
     public mutating func handle(_ event: PushWakeEvent, atMs nowMs: Int64) -> [PushWakeAction] {
         var actions: [PushWakeAction] = []
         switch event {
