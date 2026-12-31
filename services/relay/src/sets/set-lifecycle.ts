@@ -155,7 +155,7 @@ export class SetLifecycle extends StoredSet {
     const listed = connections.find(({ ref }) => ref === member.connectionRef);
     if (listed) {
       this.savePhoneFacts(listed);
-      return this.isCollected(entry) ? listed.ref : null;
+      return this.isCollected(entry, member) ? listed.ref : null;
     }
     if (this.isFlowOpen() || !isGrantRef(member.connectionRef) || member.joinedAtMs >= askedAtMs) return null;
     console.warn("Dropped a connection its phone had ended");
@@ -163,8 +163,9 @@ export class SetLifecycle extends StoredSet {
     return null;
   }
 
-  private isCollected({ signIns }: SetEntry): boolean {
-    return this.getRecord().phase === SetPhase.SignedIn && !this.isFlowOpen() && signIns.every(isComplete);
+  private isCollected({ signIns }: SetEntry, member: Member): boolean {
+    const newest = signIns.filter(({ id }) => isAllowed(member, id)).at(-1);
+    return this.getRecord().phase === SetPhase.SignedIn && !this.isFlowOpen() && newest !== undefined && isComplete(newest);
   }
 
   private savePhoneFacts(facts: PhoneFacts): void {

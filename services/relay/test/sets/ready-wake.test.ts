@@ -57,3 +57,26 @@ test("a call right after the silent push still starts its own Live Activity", as
 test("a phone without a push token is left asleep when an app collects its sign-in", async t => {
   assert.deepEqual((await collectSignIn(t, { hasIosToken: false })).kinds(), []);
 });
+
+test("an iPhone hears that the app is ready after an earlier try the app never collected", async t => {
+  const { env, approveAll, exchange } = await setWorld();
+  const wake = await setupWakeWorld({ phoneId: ids[1], sets: env });
+  t.after(wake.restore);
+  wake.env.OWNER = env.OWNER;
+  const asked = env.PHONE;
+  const connected = namespace(() => wake.phoneObj) as typeof env.PHONE;
+  const { received } = await wake.connectPhone({ connections: [{ ref }] } as never, { [SET_SUPPORT]: SET_VERSION });
+  const collect = async (code: string) => {
+    received.length = 0;
+    env.PHONE = connected;
+    assert.equal((await exchange(code)).status, 200);
+    await wake.clock.advanceBy(100);
+    env.PHONE = asked;
+    return listReady(received);
+  };
+  assert.deepEqual(await collect(await approveAll([ids[1]])), [{ t: "connection_ready", ref }]);
+  const uncollected = await approveAll([ids[1]]);
+  assert.deepEqual(await collect(await approveAll([ids[1]])), [{ t: "connection_ready", ref }]);
+  await approveAll([ids[1]]);
+  assert.deepEqual(await collect(uncollected), []);
+});
