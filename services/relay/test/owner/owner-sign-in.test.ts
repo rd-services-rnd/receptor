@@ -69,3 +69,37 @@ test("signing out clears the relay session and tells the sign-in page to end Cle
     ]);
   }
 });
+
+async function askForOtherAccount(env: World["env"], next: string, cookie: string): Promise<Response> {
+  return worker.fetch(new Request(`${GATEWAY_ORIGIN}/other-account`, {
+    method: "POST", headers: { Origin: GATEWAY_ORIGIN, Cookie: cookie }, body: new URLSearchParams({ next }),
+  }), env as never);
+}
+
+test("using a different account ends both sessions and comes back to the same link after a new sign-in", async () => {
+  const { env } = await buildWorld();
+  const page = "/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&joinsAgents=true";
+  const cookie = await ownerCookie();
+  const open = () => worker.fetch(new Request(GATEWAY_ORIGIN + page, { headers: { Cookie: cookie } }), env as never);
+  assert.equal((await open()).status, 200);
+  const res = await askForOtherAccount(env, page, cookie);
+  const signIn = `/signin?next=${encodeURIComponent(page)}`;
+  assert.deepEqual([res.status, res.headers.get("Location"), res.headers.get("Cache-Control")], [303, signIn, "no-store"]);
+  assert.deepEqual(res.headers.getSetCookie(), [
+    "__Host-receptor=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax",
+    "__Host-receptor-attempt=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax",
+    "__Host-receptor-signed-out=1; Path=/; Max-Age=600; Secure; SameSite=Lax",
+  ]);
+  const reopened = await open();
+  assert.deepEqual([reopened.status, reopened.headers.get("Location")], [302, signIn]);
+});
+
+test("using a different account keeps the session when the page to come back to isn't this site's own", async () => {
+  const { env } = await buildWorld();
+  const cookie = await ownerCookie();
+  for (const next of ["", "https://evil.example/enrol", "//evil.example/enrol", "/other-account"]) {
+    const res = await askForOtherAccount(env, next, cookie);
+    assert.deepEqual([res.status, res.headers.getSetCookie()], [400, []], next);
+  }
+  assert.equal((await worker.fetch(new Request(`${GATEWAY_ORIGIN}/link`, { headers: { Cookie: cookie } }), env as never)).status, 200);
+});

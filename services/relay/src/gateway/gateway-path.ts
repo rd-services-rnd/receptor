@@ -33,6 +33,7 @@ export const DEVICES_PATH = "/devices";
 export const HEALTH_PATH = "/health";
 export const ENROL_PATH = "/enrol";
 export const SIGN_OUT_PATH = "/signout";
+export const OTHER_ACCOUNT_PATH = "/other-account";
 export const DELETE_ACCOUNT_PATH = "/delete-account";
 export const OWNER_PHONE_PARAM = "phone";
 

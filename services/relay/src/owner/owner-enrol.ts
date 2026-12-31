@@ -22,7 +22,7 @@ export async function serveEnrolPage({ url, env, auth, session }: EnrolCall): Pr
   const account = session!;
   const phones = await env.OWNER.get(env.OWNER.idFromName(account.accountId)).listPhones();
   const buildPage = asksInApp(url.searchParams) ? buildEnrolPageForAskingApp : buildEnrolFormPage;
-  return buildPage(url.pathname + url.search, account.accountLabel, await listPhoneLabels(env, account.accountId, phones));
+  return buildPage(url.pathname + url.search, { label: account.accountLabel, canChange: auth.kind === "clerk" }, await listPhoneLabels(env, account.accountId, phones));
 }
 
 export async function serveEnrol({ url, env, auth, session }: EnrolCall, form: URLSearchParams): Promise<Response> {

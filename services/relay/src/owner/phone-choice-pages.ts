@@ -1,4 +1,4 @@
-import { LINK_PATH } from "../gateway/gateway-path.ts";
+import { LINK_PATH, OTHER_ACCOUNT_PATH } from "../gateway/gateway-path.ts";
 import { buildAuthPage, escapeHtml } from "./owner-pages.ts";
 import { ACCOUNT_PHONES_MAX } from "./account-phones.ts";
 
@@ -8,6 +8,11 @@ export const NO_PHONES_LINKED = "No phones linked";
 export const LINK_PHONE_LABEL = "Link a phone";
 export const LINK_CHOICE_FIELD = "link";
 const BACK_TO_LINKING_LABEL = "Back to linking";
+
+export interface EnrolAccount {
+  label: string | null;
+  canChange: boolean;
+}
 
 export interface PhoneLabel {
   id: string;
@@ -30,25 +35,31 @@ function buildReplaceChoice({ id, name, state }: PhoneLabel, mark = ""): string 
   return `<label class="choice"><input type="radio" name="${LINK_CHOICE_FIELD}" value="${escapeHtml(id)}"${mark}><span class="choice-body"><span class="choice-title">Replace ${escapeHtml(name)}</span><span class="choice-sub">${escapeHtml(state)}</span></span></label>`;
 }
 
-function buildAccountLead(accountLabel: string | null): string {
-  return accountLabel === null ? "" : `<p class="lead">It will be linked to ${escapeHtml(accountLabel)}.</p>`;
+function buildAccountLead({ label }: EnrolAccount): string {
+  return label === null ? "" : `<p class="lead">It will be linked to ${escapeHtml(label)}.</p>`;
 }
 
-export function buildEnrolPageForAskingApp(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
-  return phones.length < ACCOUNT_PHONES_MAX ? buildEnrolFormPage(action, accountLabel, []) : buildReplaceOnlyPage(action, phones);
+function buildOtherAccountForm({ canChange }: EnrolAccount, next: string): string {
+  if (!canChange) return "";
+  return `
+<form method="post" action="${OTHER_ACCOUNT_PATH}"><input type="hidden" name="next" value="${escapeHtml(next)}"><div class="actions"><button class="btn" type="submit">Use a different account</button></div></form>`;
 }
 
-function buildReplaceOnlyPage(action: string, phones: PhoneLabel[]): Response {
-  return buildAuthPage(200, "Replace a phone", `<h1>Replace a phone</h1>
+export function buildEnrolPageForAskingApp(action: string, account: EnrolAccount, phones: PhoneLabel[]): Response {
+  return phones.length < ACCOUNT_PHONES_MAX ? buildEnrolFormPage(action, account, []) : buildReplaceOnlyPage(action, account, phones);
+}
+
+function buildReplaceOnlyPage(action: string, account: EnrolAccount, phones: PhoneLabel[]): Response {
+  return buildAuthPage(200, "Replace a phone", `<h1>Replace a phone</h1>${buildAccountLead(account)}
 <p class="lead">Your account already has ${ACCOUNT_PHONES_MAX} phones. Choose one to replace.</p>
 <form method="post" action="${escapeHtml(action)}"><fieldset class="choices-group"><legend class="field-label">Phone to replace</legend><div class="choice-list">
 ${phones.map((phone) => buildReplaceChoice(phone, " required")).join("\n")}
-</div><p class="field-note">${REPLACE_FOR_ALL_NOTE}</p></fieldset><div class="actions"><button class="btn primary" type="submit">Replace for all connected apps</button></div></form>`);
+</div><p class="field-note">${REPLACE_FOR_ALL_NOTE}</p></fieldset><div class="actions"><button class="btn primary" type="submit">Replace for all connected apps</button></div></form>${buildOtherAccountForm(account, action)}`);
 }
 
-export function buildEnrolFormPage(action: string, accountLabel: string | null, phones: PhoneLabel[]): Response {
-  return buildAuthPage(200, "Link this phone", `<h1>Link this phone</h1>${buildAccountLead(accountLabel)}
-<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Link</button></div></form>`);
+export function buildEnrolFormPage(action: string, account: EnrolAccount, phones: PhoneLabel[]): Response {
+  return buildAuthPage(200, "Link this phone", `<h1>Link this phone</h1>${buildAccountLead(account)}
+<form method="post" action="${escapeHtml(action)}">${buildChoiceFields(phones)}<div class="actions"><button class="btn primary" type="submit">Link</button></div></form>${buildOtherAccountForm(account, action)}`);
 }
 
 export function buildLinkFormPage(phones: PhoneLabel[]): Response {
