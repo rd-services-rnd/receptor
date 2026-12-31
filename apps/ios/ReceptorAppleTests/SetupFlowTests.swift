@@ -20,7 +20,7 @@ struct SetupFlowTests {
         #expect(fixture.model.state.usableDeviceAbilities == [question.ability])
         #expect(fixture.model.agents.map(\.access.abilities) == [[question.ability]])
         #expect(fixture.model.approvedSignIn?.question == question)
-        #expect(fixture.model.state.hasFinishedWelcome)
+        #expect(!fixture.model.state.hasFinishedWelcome)
         #expect(fixture.model.shownSetup?.question == question)
     }
 
@@ -34,7 +34,7 @@ struct SetupFlowTests {
         #expect(fixture.biometric.askCount == 1)
         #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.model.agents.map(\.access.abilities) == [[]])
-        #expect(fixture.model.state.hasFinishedWelcome)
+        #expect(!fixture.model.state.hasFinishedWelcome)
     }
 
     @Test(arguments: SetupQuestion.all, [IosAccess.notAsked, .denied, .restricted])
@@ -249,6 +249,35 @@ struct SetupFlowTests {
         #expect(fixture.model.shownSetup == nil)
     }
 
+    private nonisolated static let earlierFile = #"{"content":{"app":"claude","endsWhenDone":true,"isStarted":true},"version":1}"#
+
+    @Test(arguments: [nil, earlierFile])
+    func someoneWhoFinishedBeforeStaysOnHomeWithNoAppConnected(earlierFile: String?) throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        fixture.save(.initial.with(hasFinishedWelcome: true))
+        if let earlierFile {
+            try Data(earlierFile.utf8).write(to: fixture.temporary.folder.fileUrl(.setupProgress))
+        }
+
+        fixture.model.setupStore = fixture.buildSetupStore()
+
+        #expect(fixture.model.shownSetup == nil)
+        #expect(fixture.model.state.hasFinishedWelcome)
+    }
+
+    @Test func someoneWhoRemovedTheirOnlyAppStaysOnHome() async throws {
+        let fixture = try AskOnSwitchFixture()
+        defer { fixture.temporary.delete() }
+        let id = try await connectAndRedeem(fixture, question: try #require(Self.photos), sharing: true)
+        await fixture.model.disconnect(try #require(fixture.model.findAgent(id)))
+        #expect(fixture.model.agents.isEmpty)
+
+        fixture.model.setupStore = fixture.buildSetupStore()
+
+        #expect(fixture.model.shownSetup == nil)
+    }
+
     @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {
         func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
             SignInResult(name: "Claude", app: .claude, abilities: abilities, question: question).prompt
@@ -272,6 +301,7 @@ struct SetupFlowTests {
         #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
         #expect(fixture.model.setupPlace.attempt == nil)
+        #expect(fixture.model.state.hasFinishedWelcome)
         return try #require(fixture.model.approvedSignIn?.connectionId)
     }
 

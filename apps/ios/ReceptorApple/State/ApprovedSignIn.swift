@@ -19,6 +19,7 @@ extension OwnerModel {
         refresh()
         unfinishedSignIn = nil
         redeemedSignIn = approved.pendingId
+        finishWelcomeOnceConnected()
         guard !approved.isStartedHere else { return }
         finishSetup(with: approved.connectionId)
     }
@@ -37,6 +38,12 @@ extension OwnerModel {
             unfinishedSignIn = approved.pendingId
             changeSetupRequest(approved.pendingId) { $0.ending(.notFinished) }
         }
+    }
+
+    func markThisPhoneAdded() {
+        guard let approved = approvedSignIn, approved.isStartedHere,
+              let ref = oauthStore.findConnection(id: approved.connectionId)?.hostedRef else { return }
+        markConnectionReady(ref)
     }
 
     func forgetUnusedAddition() {

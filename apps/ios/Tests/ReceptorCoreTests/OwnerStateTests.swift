@@ -90,12 +90,12 @@ struct OwnerStateTests {
         #expect(updated.findAgent(agentId) == choice.with(pause: .paused(atMs: 9)))
     }
 
-    @Test func connectingTurnsOnOnlyWhatWasAskedForAndFinishesSetUp() {
+    @Test func connectingTurnsOnOnlyWhatWasAskedForAndIsNotYetTheEndOfSetUp() {
         let started = OwnerState.initial.with(deviceAbilities: [.contacts])
         let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [.photos])
         let change = started.planSignIn(connectionId: agentId, name: "Claude", access: access, turningOn: [.photos])
         #expect(change.needsBiometric)
-        #expect(change.after.hasFinishedWelcome)
+        #expect(!change.after.hasFinishedWelcome)
         #expect(change.after.deviceAbilities == [.contacts, .photos])
         #expect(change.after.findAgent(agentId) == access)
         #expect(change.notes == [
@@ -105,10 +105,10 @@ struct OwnerStateTests {
         ])
     }
 
-    @Test func connectingWithNothingSharedFinishesSetUpAndTurnsNothingOn() {
+    @Test func connectingWithNothingSharedTurnsNothingOn() {
         let access = AgentAccess.buildAtSignIn(mode: .readOnly, abilities: [])
         let change = OwnerState.initial.planSignIn(connectionId: agentId, name: "Claude", access: access)
-        #expect(change.after.hasFinishedWelcome)
+        #expect(!change.after.hasFinishedWelcome)
         #expect(change.after.deviceAbilities.isEmpty)
         #expect(change.notes.map(\.action) == [.modeSet])
     }

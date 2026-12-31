@@ -134,7 +134,7 @@ extension OwnerState {
     ) -> OwnerChange {
         let turnedOn = requested.subtracting(deviceAbilities).subtracting([.health])
         let phoneNotes = turnedOn.sorted { $0.key < $1.key }.map(buildTurnedOnNote)
-        let ready = with(hasFinishedWelcome: true, deviceAbilities: deviceAbilities.union(turnedOn))
+        let ready = with(deviceAbilities: deviceAbilities.union(turnedOn))
         let access = access.with(pause: findAgent(connectionId)?.pause)
         let modeNote = OwnerAuditNote(action: .modeSet, detail: "\(name): \(access.record.view.label)")
         let abilityNotes = access.abilities.sorted { $0.key < $1.key }.map {

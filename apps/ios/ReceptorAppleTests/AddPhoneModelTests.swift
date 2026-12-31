@@ -72,6 +72,26 @@ struct AddPhoneModelTests {
         #expect(fixture.owner.model.setupPlace.waitingQuestion?.question == question)
     }
 
+    @Test func addingThisPhoneIsAnnouncedOnce() async throws {
+        let agents = PretendPhoneAgents(lists: [Fixture.buildList([Fixture.old])])
+        let fixture = try Fixture(agents)
+        let signIn = fixture.signIn
+        let model = fixture.owner.model
+        var told: [String] = []
+        model.onAgentReady = { _, name in told.append(name) }
+        _ = try await addAndApprove(fixture) { pending in
+            await agents.setBeforeFinish {
+                let reply = try? await signIn.redeem(pending: pending, verifier: SignInFixture.verifier)
+                #expect(reply?.status == 200)
+            }
+        }
+        #expect(told == ["Claude"])
+
+        let id = try #require(model.approvedSignIn?.connectionId)
+        model.markConnectionReady(try #require(model.oauthStore.findConnection(id: id)?.hostedRef))
+        #expect(told == ["Claude"])
+    }
+
     @Test func theRequestSaysWhatAReplacementEnds() async throws {
         let agents = PretendPhoneAgents(lists: [Fixture.buildList([Fixture.old, Fixture.tablet])])
         let fixture = try Fixture(agents)

@@ -3,7 +3,6 @@ import SwiftUI
 
 struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
-    @Environment(OwnerProblems.self) private var problems
     @Environment(SetupModel.self) private var setup
     let app: ConnectApp
     let url: String
@@ -71,7 +70,7 @@ struct ConnectStepsView: View {
     }
 
     private var returnLine: String? {
-        isAlreadyAdded ? nil : app.findReturnLine(isOnComputer: isOnComputer, areNoticesOn: problems.noticePermission == .allowed)
+        shownLink == nil || attempt.currentRequest?.approval != nil ? nil : app.buildFinishLine(isOnComputer: false)
     }
 
     private var intro: String? {

@@ -21,6 +21,7 @@ enum ScreenIds {
     static let homeConnect = "home.connect"
     static let homeSetup = "home.setup"
     static let homeFirstQuestion = "home.firstQuestion"
+    static let homeDismissQuestion = "home.dismissQuestion"
     static let homeAbilities = "home.abilities"
     static let homeActivity = "home.activity"
     static let homeLinkAgain = "home.linkAgain"
