@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct ConnectAppTests {
     private static let url = "https://example.org/mcp"
-    private static let matchNumber = "Come back here when you see a number."
+    private static let matchNumber = "A Receptor page will open. When it shows a number, come back here."
 
     @Test func eachChoiceHasTheApprovedHeading() {
         #expect(ConnectApp.allCases.map(\.label) == ["Claude", "ChatGPT", "Claude Code", "Another AI app"])
@@ -41,7 +41,7 @@ import Testing
         #expect(link.title == "Open claude.ai")
         #expect(link.note == nil)
         #expect(link.steps == ConnectSteps(
-            beforeValue: ["Check this address in Claude, then choose Connect. Come back with the number."],
+            beforeValue: ["Check this address in Claude, then choose Connect. \(Self.matchNumber)"],
             afterValue: []
         ))
         #expect(link.url.absoluteString == "https://claude.ai/customize/connectors?modal=add-custom-connector"
@@ -147,7 +147,7 @@ import Testing
 
     @Test func everyAppSaysHowToSignInAgainWithTheServerItAlreadyHas() {
         #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
-            steps: ["Choose your Receptor connector, then Connect.", "When a number appears, come back here."],
+            steps: ["Choose your Receptor connector, then Connect.", Self.matchNumber],
             note: "If Claude still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
         #expect(ConnectApp.chatGpt.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(

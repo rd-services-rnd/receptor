@@ -36,7 +36,7 @@ enum ClaudeConnectors {
         ConnectLink(
             title: "Open claude.ai",
             steps: ConnectSteps(
-                beforeValue: ["Check this address in Claude, then choose Connect. Come back with the number."],
+                beforeValue: ["Check this address in Claude, then choose Connect. \(ConnectSteps.matchNumber)"],
                 afterValue: []
             ),
             address: page + "?modal=add-custom-connector&connectorName=Receptor&connectorUrl=\(PathSegment.encode(address))"

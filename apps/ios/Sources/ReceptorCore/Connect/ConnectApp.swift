@@ -88,7 +88,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .claude:
             ReconnectSteps(
-                steps: ["Choose your Receptor connector, then Connect.", "When a number appears, come back here."],
+                steps: ["Choose your Receptor connector, then Connect.", ConnectSteps.matchNumber],
                 note: Self.buildAgentsNote(app: label, deviceNoun: deviceNoun)
             )
         case .chatGpt:
