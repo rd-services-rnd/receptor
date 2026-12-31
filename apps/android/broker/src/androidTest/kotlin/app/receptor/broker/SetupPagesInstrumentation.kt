@@ -139,6 +139,8 @@ class SetupPagesInstrumentation : Instrumentation() {
                 driver.waitUntil("The account link was kept") { app.prefs.gatewaySignIn == GatewaySignIn.None }
                 check(app.prefs.parseHostedKind() == HostedKind.Off && app.prefs.gatewayAccount == null) { "The phone would still link by itself" }
                 driver.goBack()
+                driver.waitForText(targetContext.getString(R.string.setup_where_title))
+                driver.goBack()
                 driver.tap(ConnectClient.CLAUDE.displayName)
                 driver.waitForText(signIn)
             }
