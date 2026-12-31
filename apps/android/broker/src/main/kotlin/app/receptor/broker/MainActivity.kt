@@ -23,7 +23,7 @@ import receptor.core.android.BrokerOpenInput
 import receptor.core.gateway.GatewaySignIn
 
 class MainActivity : androidx.activity.ComponentActivity() {
-    private val nav = Nav()
+    internal val nav = Nav()
     private val tick = mutableLongStateOf(0L)
     private val stepDownId = mutableStateOf<String?>(null)
     private var watcher: Job? = null

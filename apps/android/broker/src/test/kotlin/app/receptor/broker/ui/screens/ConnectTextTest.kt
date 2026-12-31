@@ -6,7 +6,7 @@ import app.receptor.broker.StringsXml
 import receptor.core.auth.Connection
 import receptor.core.auth.SignInTitle
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.SignInWait
+import receptor.core.agents.PhoneAddition
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -130,14 +130,14 @@ class ConnectTextTest {
         )
     }
 
-    @Test fun thePendingSignInBannerNamesTheAgentAndOffersReview() {
-        val outbound = Approvals.Request("o1", Approvals.Kind.OUTBOUND, "c1", "Other", "Send?", null, null, "", null, null, 1_000L)
+    @Test fun theWaitingLineNamesWhoeverAsked() {
+        val getText = { id: Int, args: List<Any> -> StringsXml.getText(id).format(*args.toTypedArray()) }
         val signIn = Approvals.Request("s1", Approvals.Kind.SIGN_IN, "", "Claude", SignInTitle.build("Claude"), null, null, "", null, null, 1_000L)
-        val picked = SignInWait.findPending(listOf(outbound, signIn)) { it.kind == Approvals.Kind.SIGN_IN }
-        assertEquals(signIn, picked)
-        assertEquals("Claude is waiting for you", StringsXml.getText(R.string.home_request_waiting).format(picked!!.who))
-        assertEquals("Connect Claude to this phone", picked.act)
-        assertEquals("Review", StringsXml.getText(R.string.common_review))
+        val addition = Approvals.Request("s2", Approvals.Kind.SIGN_IN, "", "Claude", StringsXml.getText(R.string.approval_add_phone), null, null, "", null, null, 1_000L, addition = PhoneAddition("Claude"))
+        assertEquals("Claude is waiting for you", signIn.toWaitingTitle(getText))
+        assertEquals("Connect Claude to this phone", signIn.act)
+        assertEquals("Receptor is waiting for you", addition.toWaitingTitle(getText))
+        assertEquals("Add this phone", addition.act)
     }
 
     @Test fun theReconnectAndTailscaleDiscoverabilityCopyIsShortAndPlain() {

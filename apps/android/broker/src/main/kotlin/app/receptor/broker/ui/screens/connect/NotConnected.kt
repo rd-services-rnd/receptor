@@ -1,11 +1,9 @@
 package app.receptor.broker.ui.screens.connect
 
-import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -13,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
-import app.receptor.broker.approval.Approvals
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.Route
 import app.receptor.uikit.R as KitR
@@ -21,32 +18,46 @@ import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.page.Para
+import app.receptor.uikit.page.ShortPage
+import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
-import receptor.core.connect.SignInWait
+import receptor.core.connect.SetupEnding
 
 @Composable
 internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, content: @Composable () -> Unit) {
-    var seenId by rememberSaveable(step) { mutableStateOf<String?>(null) }
-    val pendingId = remember(tick) { SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN && it.addition == null }?.id }
-    LaunchedEffect(pendingId) { if (pendingId != null) seenId = pendingId }
-    val declined = remember(tick, seenId, pendingId) {
-        seenId?.takeIf { pendingId == null && !isConnected }?.let(app.approvals::ended)?.takeIf { it.outcome in NOT_CONNECTED }
-    }
-    if (declined == null) return content()
-    val isWrongNumber = declined.outcome == Approvals.Ended.Outcome.WRONG_NUMBER
+    var sinceMs by rememberSaveable(step) { mutableLongStateOf(app.clock.now()) }
+    val ended = remember(tick, sinceMs) { app.approvals.findLastEndedSignIn(sinceMs).takeIf { app.approvals.findSignIn() == null } }
+    val ending = ended?.outcome?.toSetupEnding()
+    if (ending == null || isConnected) return content()
     val tryAgain = {
-        seenId = null
-        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.toTryAgain(declined.who)))
+        sinceMs = app.clock.now()
+        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.toTryAgain(ended.who)))
     }
-    val again = stringResource(KitR.string.common_try_again) to tryAgain
-    val home = stringResource(R.string.connect_go_home) to nav::leaveConnect
-    val (main, other) = if (isWrongNumber) again to home else home to again
-    ShortPage(if (isWrongNumber) stringResource(R.string.connect_mismatch) else stringResource(R.string.connect_not_connected, declined.who), onUp = null, actions = {
+    NotConnected(ending, ended.who, findStartElsewhere(app, step), tryAgain, nav::leaveConnect)
+}
+
+private fun findStartElsewhere(app: BrokerApp, step: ConnectStep): ConnectClient? {
+    val client = (step as? ConnectStep.AddClient)?.client ?: return null
+    return client.takeIf { !it.opensOnPhone || app.prefs.isConnectingOnComputer }
+}
+
+@Composable
+internal fun NotConnected(ending: SetupEnding, who: String, startsIn: ConnectClient?, onTryAgain: () -> Unit, onHome: () -> Unit) {
+    val again = stringResource(KitR.string.common_try_again) to onTryAgain
+    val home = stringResource(R.string.connect_go_home) to onHome
+    val (main, other) = if (ending == SetupEnding.REFUSED) home to again else again to home
+    ShortPage(toEndingTitle(ending, who), onUp = null, actions = {
         FilledButton(main.first, main.second, Modifier.fillMaxWidth())
         QuietButton(other.first, other.second, edge = QuietEdge.START)
     }) {
-        Para(stringResource(R.string.connect_nothing_shared))
+        Para(startsIn?.let { stringResource(R.string.connect_start_again_in, it.agentName) } ?: stringResource(R.string.connect_start_again_below))
     }
 }
 
-private val NOT_CONNECTED = setOf(Approvals.Ended.Outcome.DECLINED, Approvals.Ended.Outcome.WRONG_NUMBER)
+@Composable
+internal fun toEndingTitle(ending: SetupEnding, who: String): String = when (ending) {
+    SetupEnding.RAN_OUT -> stringResource(R.string.approval_ran_out_heading, who)
+    SetupEnding.REFUSED -> stringResource(R.string.connect_not_connected, who)
+    SetupEnding.WRONG_NUMBER -> stringResource(R.string.connect_mismatch)
+    SetupEnding.NOT_FINISHED -> stringResource(R.string.connect_not_collected, who)
+}

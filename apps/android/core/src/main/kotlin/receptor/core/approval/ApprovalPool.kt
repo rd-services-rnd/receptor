@@ -21,6 +21,7 @@ class ApprovalPool<Req : Any, Reply : Any, Ended : Any>(
     private val lock = Any()
     private val open = LinkedHashMap<String, Entry<Req, Reply>>()
     private val ownerAnswered = HashSet<String>()
+    private val closedByOwner = HashSet<String>()
     private val ended = object : LinkedHashMap<String, Ended>(maxEnded + 16, 0.75f, false) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Ended>?): Boolean = size > maxEnded
     }
@@ -36,6 +37,14 @@ class ApprovalPool<Req : Any, Reply : Any, Ended : Any>(
     }
 
     fun find(id: String): Req? = synchronized(lock) { open[id]?.request }
+
+    fun closeUnanswered(id: String) {
+        synchronized(lock) { if (id in open) closedByOwner.add(id) }
+    }
+
+    fun isClosedByOwner(id: String): Boolean = synchronized(lock) { id in closedByOwner }
+
+    fun findLastEnded(matches: (Ended) -> Boolean): Ended? = synchronized(lock) { ended.values.lastOrNull(matches) }
 
     fun ended(id: String): Ended? = synchronized(lock) { ended[id] }
 
@@ -90,6 +99,7 @@ class ApprovalPool<Req : Any, Reply : Any, Ended : Any>(
         } else {
             ApprovalAskResult(timeoutFallback, isAnsweredByOwner = false, isTimedOut = true)
         }
+        closedByOwner.remove(id)
         ended[id] = buildEnded(result)
         result
     }

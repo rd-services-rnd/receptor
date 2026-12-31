@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.R
+import app.receptor.broker.approval.Approvals
 import app.receptor.broker.approval.toLastSeen
 import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import app.receptor.uikit.R as KitR
@@ -24,13 +25,14 @@ import app.receptor.uikit.control.QuietEdge
 import app.receptor.uikit.drawing.Scene
 import app.receptor.uikit.drawing.SceneDrawing
 import app.receptor.uikit.drawing.getDrawingHeight
+import app.receptor.uikit.page.Banner
 import app.receptor.uikit.page.Card
 import app.receptor.uikit.page.DecisionPage
-import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
+import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.page.WorkingRow
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.ReceptorTheme
@@ -38,10 +40,12 @@ import receptor.core.agents.AdditionProgress
 import receptor.core.agents.AdditionProgress.Problem
 import receptor.core.agents.ConnectedAgent
 import receptor.core.agents.ConnectedPhone
+import receptor.core.connect.SetupEnding
 
 internal class AgentPhonesActions(
     val agentName: String,
     val progress: AdditionProgress = AdditionProgress.Idle,
+    val request: Approvals.Request? = null,
     val onUp: () -> Unit = {},
     val onAdd: (ConnectedAgent, ConnectedPhone?) -> Unit = { _, _ -> },
     val onCheckAgain: () -> Unit = {},
@@ -176,7 +180,11 @@ private fun Choices(actions: AgentPhonesActions, choices: List<PhoneChoice>) = G
 private fun Progress(actions: AgentPhonesActions) {
     when (val progress = actions.progress) {
         AdditionProgress.Idle -> return
-        AdditionProgress.Working -> WorkingRow(stringResource(R.string.agent_phones_adding))
+        AdditionProgress.Working -> actions.request?.let { WaitingForAnswer(it) } ?: WorkingRow(stringResource(R.string.agent_phones_adding))
+        is AdditionProgress.Ended -> Banner(
+            stringResource(if (progress.ending == SetupEnding.RAN_OUT) R.string.approval_ran_out_addition else R.string.agent_phones_not_added),
+            text = stringResource(R.string.connect_start_again_below),
+        )
         is AdditionProgress.Failed -> {
             Para(stringResource(toProblemText(progress.problem), actions.agentName))
             if (progress.problem == Problem.FULL) QuietButton(stringResource(R.string.connections_manage_phones), actions.onOpenAgents, edge = QuietEdge.START)

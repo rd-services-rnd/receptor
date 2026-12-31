@@ -3,21 +3,25 @@ package app.receptor.broker.approval
 import androidx.annotation.StringRes
 import app.receptor.broker.R
 
-internal data class RequestResult(@StringRes val text: Int, val who: String? = null) {
+internal data class RequestResult(@StringRes val text: Int, val who: String? = null, val isAddition: Boolean = false) {
     val isAnswer: Boolean get() = text != R.string.approval_ran_out
 
     fun toText(isDetailHidden: Boolean, getText: (Int, List<Any>) -> String): String = when {
         isAnswer -> getText(text, emptyList())
         isDetailHidden || who == null -> getText(R.string.approval_ran_out_unnamed, emptyList())
+        isAddition -> getText(R.string.approval_ran_out_addition, emptyList())
         else -> getText(text, listOf(who))
     }
 
     fun toHeading(isDetailHidden: Boolean, getText: (Int, List<Any>) -> String): String =
-        if (isDetailHidden || who == null) getText(R.string.approval_ran_out_heading_unnamed, emptyList())
-        else getText(R.string.approval_ran_out_heading, listOf(who))
+        when {
+            isDetailHidden || who == null -> getText(R.string.approval_ran_out_heading_unnamed, emptyList())
+            isAddition -> getText(R.string.approval_ran_out_addition, emptyList())
+            else -> getText(R.string.approval_ran_out_heading, listOf(who))
+        }
 
     companion object {
-        fun buildRanOut(who: String?) = RequestResult(R.string.approval_ran_out, who)
+        fun buildRanOut(who: String?, isAddition: Boolean = false) = RequestResult(R.string.approval_ran_out, who, isAddition)
     }
 }
 

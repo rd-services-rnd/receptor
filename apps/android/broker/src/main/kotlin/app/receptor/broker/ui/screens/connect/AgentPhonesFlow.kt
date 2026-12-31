@@ -40,7 +40,7 @@ internal fun OrAddPhone(
     val progress = remember(tick) { phones.progress }
     var checks by rememberSaveable(client) { mutableIntStateOf(0) }
     val checkAgain = {
-        phones.forgetProblem()
+        phones.forgetResult()
         isFresh = false
         checks += 1
     }
@@ -57,11 +57,12 @@ internal fun OrAddPhone(
     val actions = AgentPhonesActions(
         agentName = client.agentName,
         progress = progress,
+        request = remember(tick) { app.approvals.findSignIn()?.takeIf { it.addition != null } },
         onUp = onUp,
         onAdd = { agent, replaces -> phones.add(agent, PhoneAddition(client.agentName, replaces)) },
         onCheckAgain = checkAgain,
         onOpenAgents = {
-            phones.forgetProblem()
+            phones.forgetResult()
             openAgents()
         },
     )

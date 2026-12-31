@@ -384,6 +384,7 @@
     <string name="agent_phones_last_seen">Last seen %1$s at %2$s</string>
     <string name="agent_phones_last_seen_unknown">Last seen unavailable</string>
     <string name="agent_phones_not_identified">We couldn\'t identify this phone.</string>
+    <string name="agent_phones_not_added">This phone wasn\'t added</string>
     <string name="agent_phones_adding">Adding this phone…</string>
     <string name="agent_phones_problem_again">Your phones have changed. Choose again.</string>
     <string name="agent_phones_problem_expired">That took too long. Choose again.</string>
@@ -699,6 +700,8 @@
     <string name="connections_trigger_event">Event</string>
     <string name="connections_trigger_conditions">Conditions</string>
     <string name="connect_not_connected">%1$s wasn\'t connected</string>
+    <string name="connect_start_again_below">Nothing was connected. You can start again below.</string>
+    <string name="connect_start_again_in">Nothing was connected. Start again in %1$s.</string>
     <string name="connect_nothing_shared">Nothing was shared.</string>
     <string name="connect_go_home">Go to Home</string>
     <string name="connect_is_connected">%1$s is connected</string>
@@ -717,7 +720,7 @@
     <string name="connect_waiting_stopped">Receptor has stopped, so agents can\'t sign in.</string>
     <string name="connect_use_computer">Use a computer</string>
     <string name="connect_use_phone">Use this phone</string>
-    <string name="connect_mismatch">The numbers didn\'t match</string>
+    <string name="connect_mismatch">That number didn\'t match</string>
     <string name="connect_keep_open">Keep Receptor open.</string>
     <string name="connect_add_to">Add Receptor to %1$s</string>
     <string name="connect_add_on_computer">Add Receptor on your computer</string>
@@ -833,6 +836,7 @@
     <string name="approval_ended_nothing_done">Nothing was done.</string>
     <string name="approval_ran_out_heading">The request from %1$s expired</string>
     <string name="approval_ran_out_heading_unnamed">The request expired</string>
+    <string name="approval_ran_out_addition">The request to add this phone expired</string>
     <string name="approval_ran_out">The request from %1$s expired. Nothing was done.</string>
     <string name="approval_ran_out_unnamed">The request expired. Nothing was done.</string>
     <string name="approval_the_agent">The agent</string>

@@ -5,6 +5,7 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.drawing.SceneDrawing
 import app.receptor.uikit.drawing.Scene
 import androidx.annotation.StringRes
+import receptor.core.connect.SetupEnding
 import receptor.core.connect.SignInPlace
 import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import androidx.compose.foundation.layout.height
@@ -51,7 +52,7 @@ internal fun FinishConnecting(agent: String, place: SignInPlace, onUp: () -> Uni
 
 @Composable
 internal fun NotCollected(agent: String, place: SignInPlace, tryAgain: (Boolean) -> Unit, onUp: () -> Unit) =
-    ShortPage(stringResource(R.string.connect_not_collected, agent), onUp, actions = {
+    ShortPage(toEndingTitle(SetupEnding.NOT_FINISHED, agent), onUp, actions = {
         FilledButton(stringResource(KitR.string.common_try_again), { tryAgain(place != SignInPlace.THIS_PHONE) }, Modifier.fillMaxWidth())
         if (place == SignInPlace.THIS_PHONE) QuietButton(stringResource(R.string.connect_try_computer), { tryAgain(true) }, edge = QuietEdge.START)
     }) {

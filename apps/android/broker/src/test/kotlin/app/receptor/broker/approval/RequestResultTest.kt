@@ -6,6 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import receptor.core.connect.SetupEnding
 
 class RequestResultTest {
     private val getText = { id: Int, args: List<Any> -> "$id $args" }
@@ -18,6 +19,14 @@ class RequestResultTest {
         assertEquals("${R.string.approval_ran_out_unnamed} []", RequestResult.buildRanOut(null).toText(isDetailHidden = false, getText))
         assertEquals("${R.string.approval_ran_out_heading_unnamed} []", result.toHeading(isDetailHidden = true, getText))
         assertEquals("${R.string.approval_ran_out_heading} [Example Agent]", result.toHeading(isDetailHidden = false, getText))
+    }
+
+    @Test fun `a request to add this phone is not blamed on the app`() {
+        val result = RequestResult.buildRanOut("Claude", isAddition = true)
+
+        assertEquals("${R.string.approval_ran_out_addition} []", result.toHeading(isDetailHidden = false, getText))
+        assertEquals("${R.string.approval_ran_out_addition} []", result.toText(isDetailHidden = false, getText))
+        assertEquals("${R.string.approval_ran_out_heading_unnamed} []", result.toHeading(isDetailHidden = true, getText))
     }
 
     @Test fun `an answer reads the same on a private lock screen`() {
@@ -55,6 +64,20 @@ class RequestResultTest {
         id = id, kind = Approvals.Kind.ALWAYS, connectionId = "c", who = "Example Agent", title = "Title", band = null,
         description = null, action = "", provenance = null, why = null, timeoutMs = endsAt, createdAt = 0,
     )
+
+    @Test fun `every ending but an approval is told`() {
+        val endings = Approvals.Ended.Outcome.entries.associateWith { it.toSetupEnding() }
+
+        assertEquals(
+            mapOf(
+                Approvals.Ended.Outcome.RAN_OUT to SetupEnding.RAN_OUT,
+                Approvals.Ended.Outcome.APPROVED to null,
+                Approvals.Ended.Outcome.WRONG_NUMBER to SetupEnding.WRONG_NUMBER,
+                Approvals.Ended.Outcome.DECLINED to SetupEnding.REFUSED,
+            ),
+            endings,
+        )
+    }
 
     @Test fun `a wrong number ends apart from a deliberate no`() {
         assertEquals(Approvals.Ended.Outcome.WRONG_NUMBER, Approvals.Ended.Outcome.of(Approvals.Reply(false, pickedNumber = "42"), isTimedOut = false))

@@ -1,11 +1,14 @@
 package receptor.core.agents
 
+import receptor.core.connect.SetupEnding
+
 sealed interface AdditionProgress {
     val hasRoom: Boolean get() = this != Failed(Problem.FULL)
 
     data object Idle : AdditionProgress
     data object Working : AdditionProgress
     data class Failed(val problem: Problem) : AdditionProgress
+    data class Ended(val ending: SetupEnding) : AdditionProgress
 
     enum class Problem {
         CHOOSE_AGAIN,
