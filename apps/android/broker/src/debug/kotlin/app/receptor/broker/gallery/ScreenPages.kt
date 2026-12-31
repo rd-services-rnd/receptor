@@ -10,6 +10,9 @@ import app.receptor.broker.ui.screens.SetupConsent
 import app.receptor.broker.ui.screens.settings.HealthPrivacyPage
 import receptor.core.abilities.AbilityId
 import receptor.core.connect.ConnectStep
+import receptor.core.setup.PhoneLink
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupFacts
 import receptor.core.wire.Wire
 
 object GalleryAgents {
@@ -29,7 +32,7 @@ object GallerySharedFiles {
 internal fun listScreenPages(): List<GalleryPage> = listOf(
     GalleryPage("screen-consent") { SetupConsent(isWithoutAccount = true, onUp = {}) {} },
     GalleryPage("screen-health-privacy") { HealthPrivacyPage {} },
-    buildScreenPage("setup", Route.Setup),
+    GalleryPage("screen-setup") { SetupPageOf(SetupFacts(SetupAttempt(), PhoneLink.SIGNED_OUT)) },
     buildScreenPage("home", Route.Home),
     buildScreenPage("activity", Route.Activity()),
     buildScreenPage("connections", Route.Connections),

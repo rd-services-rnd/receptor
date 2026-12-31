@@ -1,5 +1,6 @@
 package app.receptor.broker.gallery
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import app.receptor.broker.BrokerApp
@@ -59,7 +60,10 @@ internal fun listSetupPages(): List<GalleryPage> = listOf(
 private fun buildSignedIn(attempt: SetupAttempt, collection: SignInCollection, connection: Connection = claude) =
     SetupFacts(attempt, PhoneLink.READY, signIn = SetupSignIn(connection, collection))
 
-private fun buildSetupPage(name: String, facts: SetupFacts) = GalleryPage("setup-$name") {
+private fun buildSetupPage(name: String, facts: SetupFacts) = GalleryPage("setup-$name") { SetupPageOf(facts) }
+
+@Composable
+internal fun SetupPageOf(facts: SetupFacts) {
     val nav = remember { Nav() }
     val question = AskedQuestion(facts.attempt.question, QuestionStep.GIVE_ACCESS, visit = 0) {}
     OfferFinishLater({}.takeIf { facts.page.canFinishLater }) {
