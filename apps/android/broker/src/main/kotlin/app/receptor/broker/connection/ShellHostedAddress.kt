@@ -119,7 +119,7 @@ internal class ShellHostedAddress(
     fun startGatewaySignIn(isInSetup: Boolean): String? {
         if (app.access.isPaused()) return null
         val started = GatewaySignIn.start(app.ids.token(GatewaySignIn.VERIFIER_BYTES), app.clock.now())
-        if (!isInSetup) app.prefs.changeSetupPlace(SetupPlace::puttingOff)
+        app.prefs.changeSetupPlace(if (isInSetup) SetupPlace::goingByAccount else SetupPlace::puttingOff)
         app.prefs.gatewaySignIn = started
         gatewaySignInNotice = null
         isHostedGiveUpStartFailed = false

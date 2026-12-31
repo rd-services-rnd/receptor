@@ -79,16 +79,6 @@ internal fun rememberAskedQuestion(app: BrokerApp, tick: Long): AskedQuestion {
 }
 
 @Composable
-internal fun OrQuestionAccess(app: BrokerApp, nav: Nav, tick: Long, content: @Composable () -> Unit) {
-    val asked = rememberAskedQuestion(app, tick)
-    if (asked.step == QuestionStep.READY) return content()
-    QuestionAccess(app, tick, asked, onUp = { nav.pop() }) { next ->
-        app.prefs.changeSetupPlace { it.asking(next) }
-        app.changed()
-    }
-}
-
-@Composable
 internal fun QuestionAccess(app: BrokerApp, tick: Long, asked: AskedQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
     val question = asked.question ?: return
     when (asked.step) {

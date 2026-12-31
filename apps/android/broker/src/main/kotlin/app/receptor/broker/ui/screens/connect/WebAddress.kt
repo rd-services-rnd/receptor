@@ -17,6 +17,8 @@ import app.receptor.uikit.control.TextLine
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
+import app.receptor.uikit.page.LocalPageAction
+import app.receptor.uikit.page.Page
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.ConfirmDialog
 import app.receptor.uikit.sheet.SheetAction
@@ -46,7 +48,7 @@ import receptor.core.connection.PublicOrigin
 import receptor.server.direct.AddressCheck
 
 @Composable
-internal fun WebAddress(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long) {
+internal fun WebAddress(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, onUp: () -> Unit) {
     val saved = remember(tick) { app.prefs.findDirectOrigin() }
     val isPortTaken = remember(tick) { ListenPort.WEB_ADDRESS in app.shell.status().takenPorts }
     val fp = rememberFingerprint()
@@ -65,7 +67,7 @@ internal fun WebAddress(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: L
     }
     val title = stringResource(R.string.web_title)
     val save = stringResource(R.string.web_save)
-    Page(title, nav) {
+    Page(title, onUp, LocalPageAction.current) {
         if (saved == null) {
             Para(stringResource(R.string.web_leads_here))
             Gap(Dimens.itemGap)

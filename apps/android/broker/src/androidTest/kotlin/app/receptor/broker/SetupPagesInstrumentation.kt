@@ -25,6 +25,7 @@ class SetupPagesInstrumentation : Instrumentation() {
     private val addToChatGpt by lazy { targetContext.getString(R.string.connect_add_to, ConnectClient.CHATGPT.displayName) }
     private val store by lazy { SqlOAuthStore(app.db, app.sandboxes) }
     private val claude = Connection("claude", "claude", "Claude", redirectUri = "", grant = "grant", createdAt = 1, lastUsedAt = 2, path = SignInPath.ReceptorAddress)
+    private val otherWays by lazy { targetContext.getString(R.string.connect_other_ways) }
     private val continueSetup by lazy { targetContext.getString(R.string.home_continue) }
 
     override fun onCreate(arguments: Bundle?) {
@@ -78,6 +79,30 @@ class SetupPagesInstrumentation : Instrumentation() {
                 driver.tap(ConnectClient.CLAUDE.displayName)
                 driver.waitForText(targetContext.getString(R.string.notify_status_title_paused))
                 tap(R.string.connections_resume)
+                driver.waitForText(signIn)
+            }
+        }
+        run.check("continuing without an account comes back to its own page, and Back undoes one choice at a time") {
+            withReceptor {
+                driver.waitForText(signIn)
+                tap(R.string.setup_without_account)
+                driver.waitForText(targetContext.getString(R.string.setup_consent_without_account))
+                driver.goBack()
+                driver.waitForText(signIn)
+                tap(R.string.setup_without_account)
+                tap(R.string.setup_continue)
+                driver.waitForText(otherWays)
+            }
+            withReceptor {
+                driver.waitForText(otherWays)
+                tap(R.string.web_title)
+                driver.waitForText(targetContext.getString(R.string.web_leads_here))
+            }
+            withReceptor {
+                driver.waitForText(targetContext.getString(R.string.web_leads_here))
+                driver.goBack()
+                driver.waitForText(otherWays)
+                driver.goBack()
                 driver.waitForText(signIn)
             }
         }

@@ -24,6 +24,10 @@ data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean =
 
     fun connecting(step: ConnectStep.AddClient): SetupPlace = changing { it.connecting(step) }
 
+    fun goingBy(way: ConnectStep): SetupPlace = changing { it.goingBy(way) }
+
+    fun goingByAccount(): SetupPlace = copy(attempt = attempt?.goingByAccount())
+
     fun signingInFirst(shown: FirstQuestion?): SetupPlace = changing { it.signingInFirst(shown) }
 
     fun showing(attempt: SetupAttempt): SetupPlace = copy(attempt = attempt)

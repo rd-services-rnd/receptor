@@ -1,6 +1,7 @@
 package receptor.core.setup
 
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,6 +13,14 @@ class SetupPageTest {
     private val chosen = asked.choosing(ConnectClient.CLAUDE, isAlreadyAdded = false)
 
     private fun toExpected(facts: SetupFacts): SetupPage {
+        val way = facts.attempt.choices.filterIsInstance<SetupChoice.OtherWay>().lastOrNull()?.step
+        if (way != null) return when {
+            facts.needsTerms -> SetupPage.TERMS
+            way == ConnectStep.OtherWays -> SetupPage.OTHER_WAYS
+            facts.isPaused -> SetupPage.PAUSED
+            facts.needsAccess -> SetupPage.GIVE_ACCESS
+            else -> SetupPage.OTHER_WAY
+        }
         val hasApp = facts.attempt.choices.any { it is SetupChoice.App }
         val isSigningInFirst = SetupChoice.SignInFirst in facts.attempt.choices && facts.link != PhoneLink.READY
         if (!hasApp && !isSigningInFirst) return if (facts.attempt.start != SetupStart.FirstLaunch || facts.attempt.choices.any { it is SetupChoice.Asked }) SetupPage.CHOOSE_APP else SetupPage.QUESTION
@@ -80,6 +89,23 @@ class SetupPageTest {
         assertEquals(SetupPage.LINK, SetupFacts(attempt, PhoneLink.WORKING).page)
     }
 
+    @Test fun `going without an account comes back to the same page, one choice at a time`() {
+        val list = chosen.goingBy(ConnectStep.OtherWays)
+        val facts = SetupFacts(list.goingBy(ConnectStep.WebAddress), PhoneLink.SIGNED_OUT)
+        assertEquals(listOf(SetupPage.QUESTION, SetupPage.CHOOSE_APP, SetupPage.SIGN_IN, SetupPage.OTHER_WAYS, SetupPage.OTHER_WAY), facts.stops.map { it.page })
+        assertEquals(list, facts.goBack())
+        assertEquals(SetupPage.TERMS, SetupFacts(list, PhoneLink.SIGNED_OUT, needsTerms = true).page)
+        assertEquals(chosen, SetupFacts(list, PhoneLink.SIGNED_OUT, needsTerms = true).goBack())
+    }
+
+    @Test fun `back never leaves the same page on the screen`() {
+        for (facts in listFacts().filterNot { it.needsTerms && it.attempt.choices.count { choice -> choice is SetupChoice.OtherWay } > 1 }) {
+            val beneath = facts.stops.dropLast(1).lastOrNull() ?: continue
+            val sameSteps = facts.attempt.choices.last().changesOnlyTheSteps && facts.page == SetupPage.CONNECT
+            assertTrue(sameSteps || beneath.page != facts.page, "$facts")
+        }
+    }
+
     @Test fun `finish later is offered from signing in onwards`() {
         assertEquals(listOf(SetupPage.QUESTION, SetupPage.CHOOSE_APP), SetupPage.entries.filterNot(SetupPage::canFinishLater))
     }
@@ -98,9 +124,10 @@ class SetupPageTest {
         val switches = listOf(false, true)
         return listAttempts().flatMap { attempt ->
             PhoneLink.entries.flatMap { link ->
-                switches.flatMap { isPaused ->
-                    switches.flatMap { needsAccess -> switches.map { SetupFacts(attempt, link, isPaused, needsAccess, areNoticesUndecided = it) } }
-                }
+                val linked = SetupFacts(attempt, link)
+                switches.flatMap { listOf(linked.copy(needsTerms = it), linked.copy(needsTerms = it, isPaused = true)) }
+                    .flatMap { facts -> switches.map { facts.copy(needsAccess = it) } }
+                    .flatMap { facts -> switches.map { facts.copy(areNoticesUndecided = it) } }
             }
         }
     }

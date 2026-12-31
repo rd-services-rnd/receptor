@@ -15,9 +15,11 @@ import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.PageStack
 import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.SetupConsent
 import app.receptor.broker.ui.screens.connect.AddClientScreen
 import app.receptor.broker.ui.screens.connect.AskedQuestion
 import app.receptor.broker.ui.screens.connect.ConnectMoves
+import app.receptor.broker.ui.screens.connect.OtherWayScreen
 import app.receptor.broker.ui.screens.connect.QuestionAccess
 import app.receptor.broker.ui.screens.connect.TurnOnNotifications
 import app.receptor.broker.ui.screens.connect.isNotificationPageDue
@@ -89,6 +91,7 @@ private fun findSetupFacts(app: BrokerApp, place: SetupPlace, asked: AskedQuesti
     return SetupFacts(
         attempt = place.attempt ?: SetupAttempt(),
         link = remember(tick, resumed, place) { findPhoneLink(app) },
+        needsTerms = remember(tick, place) { !app.prefs.hasAcceptedTerms },
         isPaused = remember(tick, resumed) { app.access.isPaused() },
         needsAccess = asked.step != QuestionStep.READY,
         areNoticesUndecided = remember(tick, resumed, place) { isNotificationPageDue(app) },
@@ -103,6 +106,10 @@ internal fun SetupStopPage(
     val attempt = facts.attempt
     val client = attempt.client ?: ConnectClient.OTHER
     val up = onUp ?: {}
+    val goBy: (ConnectStep) -> Unit = { way ->
+        if (!facts.needsTerms) startServer(app)
+        change { it.goingBy(way) }
+    }
     when (facts.page) {
         SetupPage.QUESTION -> QuestionPage(
             app, tick, onUp, attempt.shownQuestion,
@@ -110,12 +117,20 @@ internal fun SetupStopPage(
             onSeeEverything = onSeeEverything,
             onSignIn = if (facts.isSignedIn) null else ({ shown -> change { it.signingInFirst(shown) } }),
         )
-        SetupPage.CHOOSE_APP -> WhichAppPage(onUp, onThisPhone = { openOtherWay(app, nav, ConnectStep.LocalAddress) }) { chosen ->
+        SetupPage.CHOOSE_APP -> WhichAppPage(onUp, onThisPhone = { goBy(ConnectStep.LocalAddress) }) { chosen ->
             if (facts.isSignedIn) startServer(app)
             change { it.choosing(chosen) }
         }
+        SetupPage.TERMS -> SetupConsent(isWithoutAccount = true, onUp) {
+            app.prefs.acceptTerms()
+            startServer(app)
+            app.changed()
+        }
+        SetupPage.OTHER_WAYS, SetupPage.OTHER_WAY -> OtherWayScreen(
+            app, nav, attempt.otherWay ?: ConnectStep.OtherWays, tick, needsWebAddress = client.appHost != null, onUp = up, onOpen = goBy,
+        )
         SetupPage.PAUSED -> PausedPage(onUp, app::resume)
-        SetupPage.SIGN_IN -> SignInPage(app, client, onUp) { openOtherWay(app, nav, ConnectStep.OtherWays) }
+        SetupPage.SIGN_IN -> SignInPage(app, client, onUp) { goBy(ConnectStep.OtherWays) }
         SetupPage.LINK -> LinkPage(app, tick, onUp)
         SetupPage.GIVE_ACCESS -> QuestionAccess(app, tick, asked, up) { question -> change { it.asking(question) } }
         SetupPage.OFFER_NOTICES -> TurnOnNotifications(app, client, up)
@@ -129,9 +144,4 @@ internal fun SetupStopPage(
             AddClientScreen(app, nav, attempt.toConnectStep(client), tick, moves)
         }
     }
-}
-
-private fun openOtherWay(app: BrokerApp, nav: Nav, step: ConnectStep) {
-    if (app.prefs.hasAcceptedTerms) startServer(app)
-    nav.push(Route.Connect(step))
 }

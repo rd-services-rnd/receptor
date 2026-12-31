@@ -54,7 +54,7 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
     if (nav.needsTerms(hasAccepted, isServerAllowed = app.prefs.setupDone)) {
         BackHandler(enabled = canGoBack) { nav.pop() }
         val up = if (canGoBack) ({ nav.pop(); Unit }) else null
-        SetupConsent(isWithoutAccount = nav.isInSetup(), up) {
+        SetupConsent(isWithoutAccount = false, up) {
             app.prefs.acceptTerms()
             if (nav.isInSetup()) startServer(app)
             hasAccepted = true

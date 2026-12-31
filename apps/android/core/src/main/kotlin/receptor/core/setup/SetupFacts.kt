@@ -3,6 +3,7 @@ package receptor.core.setup
 data class SetupFacts(
     val attempt: SetupAttempt,
     val link: PhoneLink,
+    val needsTerms: Boolean = false,
     val isPaused: Boolean = false,
     val needsAccess: Boolean = false,
     val areNoticesUndecided: Boolean = false,

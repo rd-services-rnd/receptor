@@ -147,16 +147,21 @@ private fun WaitingLines(client: ConnectClient, hasLeft: Boolean, @StringRes hin
 
 @Composable
 fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
+    if (step == ConnectStep.ManageAddress) Gateway(app, nav, tick)
+    else OtherWayScreen(app, nav, step, tick, needsWebAddress = false, onUp = { nav.pop() }) { nav.push(Route.Connect(it)) }
+}
+
+@Composable
+internal fun OtherWayScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, needsWebAddress: Boolean, onUp: () -> Unit, onOpen: (ConnectStep) -> Unit) {
     val signedIn = rememberSignedInConnection(app, step, tick)
     HoldPairingWindow(app, step, isConnected = signedIn != null)
     OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) {
         when (step) {
-            ConnectStep.OtherWays -> OtherWays(app, nav)
-            ConnectStep.ManageAddress -> Gateway(app, nav, tick)
-            ConnectStep.LocalAddress -> OrQuestionAccess(app, nav, tick) { TerminalApp(app, nav, signedIn, tick) }
-            ConnectStep.WebAddress -> OrQuestionAccess(app, nav, tick) { WebAddress(app, nav, signedIn, tick) }
-            ConnectStep.Tailscale -> OrQuestionAccess(app, nav, tick) { TailscaleSteps(app, nav, signedIn, tick) }
-            is ConnectStep.AddClient -> Unit
+            ConnectStep.OtherWays -> OtherWays(app, nav, needsWebAddress, onUp, onOpen)
+            ConnectStep.LocalAddress -> TerminalApp(app, nav, signedIn, tick, onUp)
+            ConnectStep.WebAddress -> WebAddress(app, nav, signedIn, tick, onUp)
+            ConnectStep.Tailscale -> TailscaleSteps(app, nav, signedIn, tick, onUp)
+            ConnectStep.ManageAddress, is ConnectStep.AddClient -> Unit
         }
     }
 }

@@ -76,13 +76,31 @@ class SetupPlaceTest {
         assertEquals(chosen, chosen.connecting(ConnectStep.AddClient(ConnectClient.CLAUDE, isReconnect = true)))
     }
 
+    @Test fun `going without an account keeps its place until an account is used after all`() {
+        val byWebAddress = chosen.goingBy(ConnectStep.OtherWays).goingBy(ConnectStep.WebAddress)
+        assertEquals(byWebAddress.attempt, byWebAddress.findShown(isSetUp = true, emptyList()))
+        assertEquals(byWebAddress, byWebAddress.goingBy(ConnectStep.WebAddress))
+        assertEquals(chosen, byWebAddress.goingByAccount())
+        assertEquals(asked.choosing(ConnectClient.CHATGPT), byWebAddress.choosing(ConnectClient.CHATGPT))
+        assertEquals(SetupPlace(), SetupPlace().goingByAccount())
+    }
+
     @Test fun `an app that only runs on a computer is always connected there`() {
         assertEquals(true, asked.choosing(ConnectClient.CLAUDE_CODE).isOnComputer)
         assertEquals(false, asked.choosing(ConnectClient.OTHER).isOnComputer)
     }
 }
 
-internal fun listAttempts(): List<SetupAttempt> = listFirstAttempts() + listLaterAttempts()
+internal fun listAttempts(): List<SetupAttempt> = (listFirstAttempts() + listLaterAttempts()).let { attempts ->
+    attempts + attempts.filterNot { it.isReconnecting }.flatMap { attempt -> listOtherWays(attempt.client != null || attempt.isSigningInFirst).map { attempt.copy(choices = attempt.choices + it) } }
+}
+
+private fun listOtherWays(hasSignInPage: Boolean): List<List<SetupChoice>> {
+    if (!hasSignInPage) return listOf(listOf(SetupChoice.OtherWay(ConnectStep.LocalAddress)))
+    val list = SetupChoice.OtherWay(ConnectStep.OtherWays)
+    val ways = listOf(ConnectStep.LocalAddress, ConnectStep.WebAddress, ConnectStep.Tailscale).map { SetupChoice.OtherWay(it) }
+    return listOf(listOf(list)) + ways.map { listOf(list, it) }
+}
 
 private fun listFirstAttempts(): List<SetupAttempt> {
     val questions = listOf(null) + FirstQuestion.entries.map { SetupChoice.Asked(it) }
