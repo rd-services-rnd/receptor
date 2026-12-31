@@ -77,7 +77,7 @@ internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: L
     if (stage == QuestionStep.READY || question == null) return content()
 
     fun ask(next: FirstQuestion) {
-        app.prefs.firstQuestion = next
+        app.prefs.changeSetupPlace { it.asking(next) }
         app.changed()
     }
 

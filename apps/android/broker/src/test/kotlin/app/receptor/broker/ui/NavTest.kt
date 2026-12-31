@@ -3,6 +3,7 @@ package app.receptor.broker.ui
 import receptor.core.abilities.AbilityId
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
+import receptor.core.setup.SetupPlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -36,7 +37,7 @@ class NavTest {
             ConnectClient.entries.map { ConnectStep.SetUpAddress(it, isReconnect = true) }
         for (step in steps) {
             val nav = Nav()
-            val restored = ConnectStep.parseSignInReturn(step.toSignInReturn()) { error(it) }
+            val restored = SetupPlace.parse(SetupPlace().signingInFor(step).toJson()) { error(it) }.findSignInReturn()
             nav.returnFromSignIn(restored)
             nav.returnFromSignIn(restored)
             assertEquals(listOf(Route.Home, Route.Connect(step)), nav.stack.toList())

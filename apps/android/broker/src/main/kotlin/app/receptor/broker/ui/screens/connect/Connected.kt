@@ -73,7 +73,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         Abilities.listUsable(Abilities.getGrantFacts(app), shared).any { it.id == AbilityId.NOTIFICATIONS }
     }
     val isFirstUse = rememberSaveable(conn.id) { conn.findLastUsedAt() == null }
-    val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
+    val question = remember(tick) { app.prefs.findSetupPlace().question.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
     val phone = remember(tick) { app.shell.agentPhones.findPhoneToAsk(client) }
     if (client.appHost != null) LaunchedEffect(conn.id) { app.shell.agentPhones.check() }
     val resumed = rememberResumeCount()

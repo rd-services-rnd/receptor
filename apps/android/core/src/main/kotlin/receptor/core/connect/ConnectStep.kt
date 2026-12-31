@@ -4,12 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import receptor.core.auth.SignInPath
 
-private const val CHOOSE = "choose"
-private const val MANAGE = "manage_address"
-
 @Serializable
 sealed interface ConnectStep {
-    @Serializable @SerialName(CHOOSE)
+    @Serializable @SerialName("choose")
     data object Choose : ConnectStep
 
     @Serializable @SerialName("other_ways")
@@ -21,7 +18,7 @@ sealed interface ConnectStep {
     @Serializable @SerialName("set_up_address")
     data class SetUpAddress(val client: ConnectClient, val isReconnect: Boolean = false) : ConnectStep
 
-    @Serializable @SerialName(MANAGE)
+    @Serializable @SerialName("manage_address")
     data object ManageAddress : ConnectStep
 
     @Serializable @SerialName("add_client")
@@ -40,30 +37,6 @@ sealed interface ConnectStep {
 
     @Serializable @SerialName("tailscale")
     data object Tailscale : ConnectStep
-
-    fun toSignInReturn(): String = when (this) {
-        Choose -> CHOOSE
-        ManageAddress -> MANAGE
-        is SetUpAddress -> "${client.name}:$isReconnect"
-        else -> error("Invalid sign-in destination")
-    }
-
-    companion object {
-        fun parseSignInReturn(raw: String?, recordFailure: receptor.core.FailureRecorder): ConnectStep? = when (raw) {
-            null -> null
-            CHOOSE -> Choose
-            MANAGE -> ManageAddress
-            else -> {
-                val client = ConnectClient.entries.find { it.name == raw.substringBefore(':') }
-                val reconnect = raw.substringAfter(':', "").toBooleanStrictOrNull()
-                if (client != null && reconnect != null) SetUpAddress(client, reconnect)
-                else {
-                    recordFailure("Invalid sign-in destination")
-                    null
-                }
-            }
-        }
-    }
 
     val isSignInDestination: Boolean get() = this == Choose || isAddressStep
 

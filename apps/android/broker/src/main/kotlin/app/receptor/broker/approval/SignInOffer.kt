@@ -30,7 +30,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
         internal fun findShared(app: BrokerApp, question: FirstQuestion, connectionId: String): SignInOffer? =
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { it.isSharedWith(connectionId) }
 
-        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.firstQuestion?.let { question ->
+        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.findSetupPlace().question?.let { question ->
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { isNotShared(it) || it.isSharedWith(connectionId) }
         }
 
@@ -73,7 +73,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
     }
 }
 
-internal fun mustBeToldToReturn(app: BrokerApp): Boolean = findPendingQuestion(app) != null && !app.prefs.isConnectingOnComputer && !notificationsOn(app)
+internal fun mustBeToldToReturn(app: BrokerApp): Boolean = findPendingQuestion(app) != null && !app.prefs.findSetupPlace().isOnComputer && !notificationsOn(app)
 
 internal fun findPendingQuestion(app: BrokerApp): FirstQuestion? =
-    app.prefs.firstQuestion.takeIf { app.auth.connections().isEmpty() }
+    app.prefs.findSetupPlace().question.takeIf { app.auth.connections().isEmpty() }

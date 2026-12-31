@@ -18,6 +18,12 @@ An update keeps the owner's data. Connections, tokens, the audit log, settings, 
 
 `uncollectedIds` on a shared item lists the agents it was approved for before they had their sign-in. Activity says the item was shared once the agent has it. A row without the list has none.
 
+## Where set-up was left
+
+`setup_place` holds what the owner has chosen so far in set-up: the question, the AI app, and whether that app is on a computer. `SetupPage.decide` works out the page from it, so no page is stored. `isPutOff` means the owner is doing something else and set-up waits for them. When there is no value, nothing has been chosen.
+
+The step to version 26 writes it from `first_question`, `gateway_sign_in_return` and `connecting_on_computer`, then removes those three. `setup_done` stays. It only says whether the server may start.
+
 ## Wide access
 
 The optional scalar `wide_access_<connection id>` holds when an agent got access that never asks, and when its next reminder is due. When there is no value, the first check writes one with no start date, two weeks from its first reminder.

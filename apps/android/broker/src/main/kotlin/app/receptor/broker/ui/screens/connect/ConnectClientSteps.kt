@@ -96,7 +96,10 @@ private fun AddAgent(
     isReconnect: Boolean, isOnComputer: Boolean, onMove: (toComputer: Boolean) -> Unit, onSwap: () -> Unit,
 ) {
     val client = step.client
-    if (!LocalIsPreviewBeneath.current) LaunchedEffect(isOnComputer) { app.prefs.isConnectingOnComputer = SignInPlace.find(client, isOnComputer) == SignInPlace.COMPUTER }
+    if (!LocalIsPreviewBeneath.current) LaunchedEffect(isOnComputer) {
+        val isComputer = SignInPlace.find(client, isOnComputer) == SignInPlace.COMPUTER
+        app.prefs.changeSetupPlace { it.moving(client, toComputer = isComputer) }
+    }
     val hasLeft = rememberHasLeft()
     val listenState = rememberListenState(app)
     val title = when {

@@ -11,6 +11,8 @@ import app.receptor.broker.storage.SqlAuditStore
 import app.receptor.broker.storage.SqlOAuthStore
 import app.receptor.broker.storage.saveStored
 import receptor.core.Clock
+import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 import receptor.core.history.HistoryEvent
 import receptor.core.features.Features
 import android.app.Instrumentation
@@ -27,6 +29,9 @@ import receptor.core.audit.AuditLog
 import receptor.core.auth.Connection
 import receptor.core.prefs.StoredKey
 import receptor.core.prefs.StoredNoticeList
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupChoice
+import receptor.core.setup.SetupPlace
 import receptor.core.storage.SchemaFixture
 
 object DbUpgradeChecks {
@@ -34,16 +39,40 @@ object DbUpgradeChecks {
     private const val FIXTURE_CONNECTION = "c-fixture"
     private const val CONNECTIONS_TABLE = "connections"
     private const val FIXTURE_LAST_USED_AT = 1733700003000
-    private val REWRITTEN_KEYS = mapOf(BrokerUpgrade.ADD_ACTIVITY_ITEMS to emptyList<String>(), BrokerUpgrade.SAVE_COLLECTED_AT to emptyList())
+    private val REWRITTEN_KEYS = mapOf(BrokerUpgrade.ADD_ACTIVITY_ITEMS to emptyList<String>(), BrokerUpgrade.SAVE_COLLECTED_AT to emptyList(),
+        BrokerUpgrade.SAVE_SETUP_PLACE to StoredKey.Replaced.entries.map { it.value } + StoredKey.Fixed.SETUP_PLACE.value)
 
     fun verify(instrumentation: Instrumentation) {
         for (version in BrokerSchema.OLDEST_UPGRADABLE_VERSION..BrokerSchema.VERSION) {
             verifyOpening(FixtureDatabase(instrumentation.targetContext, FixtureDatabase.read(instrumentation.context, version)))
         }
+        verifySetupPlaceSaved(instrumentation)
         verifyUnreadableAppRulesAreKept(instrumentation)
         val newest = FixtureDatabase.read(instrumentation.context, BrokerSchema.VERSION)
         for (version in listOf(BrokerSchema.OLDEST_UPGRADABLE_VERSION - 1, BrokerSchema.VERSION + 1)) {
             verifyRefusing(FixtureDatabase(instrumentation.targetContext, SchemaFixture(version, newest.schema, newest.tables)))
+        }
+    }
+
+    private fun verifySetupPlaceSaved(instrumentation: Instrumentation) {
+        val choices = listOf(SetupChoice.Asked(FirstQuestion.RECENT_PETS), SetupChoice.App(ConnectClient.CHATGPT), SetupChoice.Computer)
+        for (version in BrokerSchema.OLDEST_UPGRADABLE_VERSION..BrokerUpgrade.SAVE_SETUP_PLACE.fromVersion) {
+            val fixture = FixtureDatabase(instrumentation.targetContext, FixtureDatabase.read(instrumentation.context, version))
+            fixture.create()
+            try {
+                SQLiteDatabase.openDatabase(fixture.file.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                    it.saveStored(StoredKey.Replaced.FIRST_QUESTION, "recent_pets")
+                    it.saveStored(StoredKey.Replaced.GATEWAY_SIGN_IN_RETURN, "CHATGPT:false")
+                    it.saveStored(StoredKey.Replaced.CONNECTING_ON_COMPUTER, "1")
+                }
+                fixture.open().use { db ->
+                    val place = Prefs(db, { 0L }) { Features.BASE }.findSetupPlace()
+                    check(place == SetupPlace(SetupAttempt(choices), isPutOff = true)) { "Set-up was lost on upgrade from $version" }
+                    check(StoredKey.Replaced.entries.all { db.find(it) == null }) { "A replaced set-up row was kept" }
+                }
+            } finally {
+                fixture.delete()
+            }
         }
     }
 

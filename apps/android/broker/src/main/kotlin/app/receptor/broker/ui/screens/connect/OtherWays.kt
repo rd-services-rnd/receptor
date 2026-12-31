@@ -18,7 +18,7 @@ import receptor.core.connect.ConnectStep
 @Composable
 internal fun OtherWays(app: BrokerApp, nav: Nav) {
     val ownServerHost = app.relayChoice.findOwnServerHost()
-    val needsWebAddress = nav.isInSetup() && app.prefs.connectingClient?.appHost != null
+    val needsWebAddress = nav.isInSetup() && app.prefs.findSetupPlace().client?.appHost != null
     DecisionPage(stringResource(R.string.connect_other_ways), onUp = { nav.pop() }, actions = {
         if (!needsWebAddress) QuietButton(stringResource(R.string.connect_terminal_open), { nav.push(Route.Connect(ConnectStep.LocalAddress)) }, edge = QuietEdge.START)
     }) {
