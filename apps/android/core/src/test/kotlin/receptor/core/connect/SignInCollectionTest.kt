@@ -68,6 +68,14 @@ class SignInCollectionTest {
         assertEquals(listOf(7L, null), store.connections().map { it.collectedAt })
     }
 
+    @Test fun `a later sign-in of the same agent is remembered once it is collected`() {
+        val again = approved.copy(collectedAt = 7, signedInAt = 9)
+        val store = MemoryOAuthStore().apply { putConnection(again) }
+
+        assertEquals(emptyList(), SignInCollection.record(setOf(refOf(again)), store, nowMs = 10), "said for the first sign-in")
+        assertEquals(SignInCollection.COLLECTED, decide(store.connections().single(), emptySet(), 9 + SignInCollection.LIMIT_MS))
+    }
+
     @Test fun `an agent's first use counts as collecting its sign-in, once`() {
         val store = MemoryOAuthStore().apply { putConnection(approved); putConnection(approved.copy(id = "b", path = SignInPath.ThisPhone)) }
 
