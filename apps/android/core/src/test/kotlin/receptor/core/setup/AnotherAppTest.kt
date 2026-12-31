@@ -117,6 +117,12 @@ class AnotherAppTest {
         }
     }
 
+    @Test fun `only a reconnect knows which connection it is for`() {
+        assertEquals(claude, SetupPlace().reconnecting(claude, listOf(claude), nowMs = 20).attempt?.findReconnected(listOf(chatGpt, claude)))
+        assertNull(SetupPlace().reconnecting(claude, listOf(claude), nowMs = 20).attempt?.findReconnected(listOf(chatGpt)))
+        assertNull(another.attempt?.findReconnected(listOf(claude)))
+    }
+
     @Test fun `adding for the first time while reconnecting is undone by Back`() {
         val attempt = checkNotNull(SetupPlace().reconnecting(claude, listOf(claude), nowMs = 20).attempt)
         val step = attempt.toConnectStep(ConnectClient.CLAUDE)

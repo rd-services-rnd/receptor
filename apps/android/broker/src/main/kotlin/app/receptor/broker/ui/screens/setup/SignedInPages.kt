@@ -41,7 +41,7 @@ private fun findSetupSignIn(app: BrokerApp, attempt: SetupAttempt): SetupSignIn?
 
 @Composable
 internal fun FinishPage(attempt: SetupAttempt, signIn: SetupSignIn, onUp: (() -> Unit)?) =
-    FinishConnecting(signIn.client.agentName, signIn.findPlace(attempt), onUp)
+    FinishConnecting(signIn.client.toAskedName(signIn.connection.name), signIn.findPlace(attempt), onUp)
 
 @Composable
 internal fun NotFinishedPage(app: BrokerApp, attempt: SetupAttempt, signIn: SetupSignIn, onUp: (() -> Unit)?, change: ((SetupPlace) -> SetupPlace) -> Unit) {

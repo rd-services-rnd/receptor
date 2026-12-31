@@ -9,6 +9,7 @@ import receptor.core.connect.ConnectClient
 import receptor.core.agents.PhoneAddition
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
 import app.receptor.broker.ui.screens.connect.findWaitingHint
@@ -135,13 +136,13 @@ class ConnectTextTest {
         val signIn = Approvals.Request("s1", Approvals.Kind.SIGN_IN, "", "Claude", SignInTitle.build("Claude"), null, null, "", null, null, 1_000L)
         val addition = Approvals.Request("s2", Approvals.Kind.SIGN_IN, "", "Claude", StringsXml.getText(R.string.approval_add_phone), null, null, "", null, null, 1_000L, addition = PhoneAddition("Claude"))
         assertEquals("Claude is waiting for you", signIn.toWaitingTitle(getText))
-        assertEquals("Connect Claude to this phone", signIn.act)
-        assertEquals("Receptor is waiting for you", addition.toWaitingTitle(getText))
-        assertEquals("Add this phone", addition.act)
+        assertEquals("Connect Claude to this phone", signIn.waitingLine)
+        assertEquals("Add this phone to Claude?", addition.toWaitingTitle(getText))
+        assertNull(addition.waitingLine)
     }
 
     @Test fun theReconnectAndTailscaleDiscoverabilityCopyIsShortAndPlain() {
-        assertEquals("Add Receptor for the first time", StringsXml.getText(R.string.connect_first_time))
+        assertEquals("Receptor isn't listed", StringsXml.getText(R.string.connect_not_listed))
         assertEquals("I've already added Receptor", StringsXml.getText(R.string.connect_already_added))
         assertEquals("Need the address?", StringsXml.getText(R.string.connect_need_address))
         assertTrue("connect_tailscale_instead" !in StringsXml.texts)

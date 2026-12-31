@@ -7,4 +7,6 @@ data class ReconnectSteps(
     init {
         require(steps.isNotEmpty())
     }
+
+    fun toLines(agentName: String): List<String> = steps.map { it.format(agentName) }
 }

@@ -164,12 +164,13 @@ class ConnectClientTest {
             ConnectClient.CLAUDE_CODE.reconnectSteps,
         )
         assertEquals(
-            ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
-            ConnectClient.OTHER.reconnectSteps,
+            listOf("In Garden helper, open connection settings, choose Receptor and sign in again."),
+            ConnectClient.OTHER.reconnectSteps.toLines("Garden helper"),
         )
         ConnectClient.entries.forEach { client ->
             assertTrue(client.reconnectSteps.steps.all { it.isNotBlank() }, client.name)
             if (client != ConnectClient.CLAUDE) assertNull(client.reconnectSteps.link, client.name)
+            if (client != ConnectClient.OTHER) assertEquals(client.reconnectSteps.steps, client.reconnectSteps.toLines("Garden helper"), client.name)
         }
     }
 

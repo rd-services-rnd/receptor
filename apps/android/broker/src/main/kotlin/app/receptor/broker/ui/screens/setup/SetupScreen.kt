@@ -142,6 +142,7 @@ internal fun SetupStopPage(
         SetupPage.OFFER_NOTICES -> TurnOnNotifications(app, client, up)
         SetupPage.CONNECT -> {
             val moves = ConnectMoves(
+                agentName = client.toAskedName(attempt.findReconnected(app.auth.connections())?.name.orEmpty()),
                 onUp = up,
                 onChange = { step -> change { it.connecting(step) } },
                 onChangeApp = if (attempt.isReconnecting) null else ({ change { it.showing(attempt.withoutApp()) } }),

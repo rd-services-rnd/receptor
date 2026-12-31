@@ -169,6 +169,7 @@
     <string name="custom_after_reading_more">After it reads other people\'s words, you\'re asked before it sends, or changes contacts and events, through Receptor. Each app has its own settings for taps and typing.</string>
     <string name="home_an_agent">An agent</string>
     <string name="home_request_waiting">%1$s is waiting for you</string>
+    <string name="home_add_phone_waiting">Add this phone to %1$s?</string>
     <string name="home_setup_finish">Finish setting up</string>
     <string name="home_finish_connecting">Finish connecting %1$s</string>
     <string name="home_agent_connecting">Connecting</string>
@@ -702,7 +703,7 @@
     <string name="connect_is_connected">%1$s is connected</string>
     <string name="connect_try_it">Try asking %1$s</string>
     <string name="connect_sample_prompt">What can you do on my phone?</string>
-    <string name="connect_first_time">Add Receptor for the first time</string>
+    <string name="connect_not_listed">Receptor isn\'t listed</string>
     <string name="connect_out_of_reach">Can\'t reach Receptor\'s servers</string>
     <string name="connect_out_of_reach_line">This page carries on by itself once it can connect.</string>
     <string name="connect_already_added">I\'ve already added Receptor</string>

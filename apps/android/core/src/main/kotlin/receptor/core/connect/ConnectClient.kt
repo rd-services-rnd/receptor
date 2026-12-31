@@ -73,7 +73,7 @@ enum class ConnectClient(
     OTHER(
         "An app that accepts an MCP address",
         ClientSteps.Address("Paste this address into your app."),
-        ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
+        ReconnectSteps(steps = listOf("In %s, open connection settings, choose Receptor and sign in again.")),
         registeredNames = emptyList(),
         agentName = "your AI app",
     ),
