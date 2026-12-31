@@ -207,7 +207,7 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
                     ListRow(
                         stringResource(R.string.common_connect_agent),
                         icon = Glyphs.plus,
-                        onClick = { nav.push(Route.Connect()) },
+                        onClick = { connectAgent(app, nav) },
                     )
                 }
             }

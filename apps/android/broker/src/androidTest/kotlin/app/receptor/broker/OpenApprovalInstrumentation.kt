@@ -1,15 +1,9 @@
 package app.receptor.broker
 
-import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
-import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
 import android.app.Instrumentation
-import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
-import android.view.accessibility.AccessibilityNodeInfo
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
-import app.receptor.broker.connection.AgentPhones
 import app.receptor.broker.ui.Route
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.check.DeviceCheckRun
@@ -29,6 +23,7 @@ import receptor.server.hosted.PhoneAdditions
 
 class OpenApprovalInstrumentation : Instrumentation() {
     private val run = DeviceCheckRun(this)
+    private val driver = ReceptorDriver(this)
     private val app by lazy { targetContext.applicationContext as BrokerApp }
     private val addPhone by lazy { targetContext.getString(R.string.agent_phones_add) }
     private val approvalTitle by lazy { targetContext.getString(R.string.approval_add_phone) }
@@ -45,44 +40,44 @@ class OpenApprovalInstrumentation : Instrumentation() {
         seed()
         run.check("leaving an open approval and coming back shows it again") {
             withOpenApproval {
-                leaveReceptor()
-                openReceptor()
-                waitForText(approvalTitle)
+                driver.leave()
+                driver.open()
+                driver.waitForText(approvalTitle)
             }
         }
         run.check("closing an open approval leaves a way back to it") {
             withOpenApproval {
                 goBack()
-                waitForText(review)
+                driver.waitForText(review)
             }
         }
         run.check("a closed approval opens again only when asked") {
             withOpenApproval {
                 goBack()
-                leaveReceptor()
-                openReceptor()
-                waitForText(review)
-                SystemClock.sleep(SETTLE_MS)
-                tap(review)
-                waitForText(approvalTitle)
+                driver.leave()
+                driver.open()
+                driver.waitForText(review)
+                driver.settle()
+                driver.tap(review)
+                driver.waitForText(approvalTitle)
             }
         }
         run.check("a request cancelled from the page that asked says it was not added") {
             withOpenApproval {
                 goBack()
-                tap(cancel)
-                waitForText(targetContext.getString(R.string.agent_phones_not_added))
-                waitForText(addPhone)
+                driver.tap(cancel)
+                driver.waitForText(targetContext.getString(R.string.agent_phones_not_added))
+                driver.waitForText(addPhone)
             }
         }
         run.check("an approval that ran out while Receptor was away says so on the page that asked") {
             replaceField(app, "approvals", Approvals(ApprovalHooks.forBroker(app, signInTimeoutMs = SHORT_TIMEOUT_MS)))
             withOpenApproval {
-                leaveReceptor()
-                waitUntil("the request did not run out", SHORT_TIMEOUT_MS + TIMEOUT_MS) { app.approvals.pending().isEmpty() }
-                openReceptor()
-                waitForText(targetContext.getString(R.string.approval_ran_out_addition))
-                waitForText(addPhone)
+                driver.leave()
+                driver.waitUntil("the request did not run out", SHORT_TIMEOUT_MS + ReceptorDriver.TIMEOUT_MS) { app.approvals.pending().isEmpty() }
+                driver.open()
+                driver.waitForText(targetContext.getString(R.string.approval_ran_out_addition))
+                driver.waitForText(addPhone)
             }
         }
         run.finish()
@@ -93,66 +88,28 @@ class OpenApprovalInstrumentation : Instrumentation() {
         app.prefs.hostedKind = HostedKind.GATEWAY
         app.prefs.gatewayUrl = GATEWAY
         app.prefs.hostedUrl = "$GATEWAY/mcp"
-        replaceField(app.shell, "agentPhones", AgentPhones(app, fetchMetadata = { METADATA }) { OneOtherPhone })
+        replaceAgentPhones(app, OneOtherPhone, METADATA)
     }
 
-    private fun replaceField(owner: Any, name: String, value: Any) =
-        owner.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(owner, value)
-
     private fun withOpenApproval(verify: () -> Unit) {
-        val activity = startActivitySync(Intent(targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val activity = driver.launch()
         try {
             runOnMainSync { activity.nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE))) }
-            tap(addPhone)
-            waitForText(approvalTitle)
+            driver.tap(addPhone)
+            driver.waitForText(approvalTitle)
             verify()
         } finally {
             app.approvals.denyAll()
-            runOnMainSync(activity::finishAndRemoveTask)
-            waitUntil("adding did not end") { app.approvals.pending().isEmpty() }
-            waitForIdleSync()
+            driver.close(activity)
+            driver.waitUntil("adding did not end") { app.approvals.pending().isEmpty() }
         }
-    }
-
-    private fun openReceptor() =
-        targetContext.startActivity(requireNotNull(targetContext.packageManager.getLaunchIntentForPackage(targetContext.packageName)))
-
-    private fun leaveReceptor() {
-        uiAutomation.performGlobalAction(GLOBAL_ACTION_HOME)
-        waitUntil("Receptor is still in front") { findRoot() == null }
-        SystemClock.sleep(SETTLE_MS)
     }
 
     private fun goBack() {
-        uiAutomation.performGlobalAction(GLOBAL_ACTION_BACK)
-        waitUntil("the approval is still in front") { approvalTitle !in listTexts() && findRoot() != null }
-        SystemClock.sleep(SETTLE_MS)
+        driver.goBack()
+        driver.waitUntil("the approval is still in front") { approvalTitle !in driver.listTexts() && driver.findRoot() != null }
+        driver.settle()
     }
-
-    private fun tap(text: String) = waitUntil("nothing to tap called $text") {
-        findRoot()?.let(::listNodes).orEmpty().firstOrNull { row -> row.isClickable && listNodes(row).any { it.text?.toString() == text } }
-            ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
-    }
-
-    private fun waitForText(text: String) = waitUntil("$text is not shown") { text in listTexts() }
-
-    private fun waitUntil(problem: String, timeoutMs: Long = TIMEOUT_MS, isTrue: () -> Boolean) {
-        val deadline = SystemClock.uptimeMillis() + timeoutMs
-        while (!isTrue()) {
-            check(SystemClock.uptimeMillis() < deadline) { "$problem, the screen says ${listTexts()}" }
-            SystemClock.sleep(POLL_MS)
-        }
-    }
-
-    private fun listTexts(): List<String> = findRoot()?.let(::listNodes).orEmpty().mapNotNull { it.text?.toString() }
-
-    private fun findRoot(): AccessibilityNodeInfo? {
-        uiAutomation.clearCache()
-        return uiAutomation.rootInActiveWindow?.takeIf { it.packageName == targetContext.packageName }
-    }
-
-    private fun listNodes(node: AccessibilityNodeInfo): List<AccessibilityNodeInfo> =
-        listOf(node) + (0 until node.childCount).mapNotNull(node::getChild).flatMap(::listNodes)
 
     private object OneOtherPhone : PhoneAdditions {
         override suspend fun list(): AgentPhonesReply<List<ConnectedAgent>> =
@@ -176,10 +133,7 @@ class OpenApprovalInstrumentation : Instrumentation() {
         const val CLIENT = "https://claude.ai/oauth/client.json"
         const val REDIRECT = "https://claude.ai/api/mcp/auth_callback"
         val METADATA = parse("""{"client_id":"$CLIENT","client_name":"Claude","redirect_uris":["$REDIRECT"],"token_endpoint_auth_method":"none"}""")
-        const val TIMEOUT_MS = 10_000L
         const val SHORT_TIMEOUT_MS = 8_000L
-        const val SETTLE_MS = 1_000L
-        const val POLL_MS = 100L
 
         fun parse(json: String): JsonObject = ReceptorJson.parseToJsonElement(json).jsonObject
     }

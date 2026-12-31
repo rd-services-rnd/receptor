@@ -1,35 +1,102 @@
 package receptor.core.setup
 
+import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SetupPageTest {
-    private fun toExpected(attempt: SetupAttempt?, isSignedIn: Boolean): SetupPage = when {
-        attempt == null || attempt.choices.none { it is SetupChoice.Asked } -> SetupPage.QUESTION
-        attempt.choices.none { it is SetupChoice.App } -> SetupPage.CHOOSE_APP
-        isSignedIn -> SetupPage.CONNECT
-        else -> SetupPage.SIGN_IN
+    private val asked = SetupAttempt().asking(FirstQuestion.RECENT_STEPS)
+    private val chosen = asked.choosing(ConnectClient.CLAUDE, isAlreadyAdded = false)
+
+    private fun toExpected(facts: SetupFacts): SetupPage {
+        val hasApp = facts.attempt.choices.any { it is SetupChoice.App }
+        val isSigningInFirst = SetupChoice.SignInFirst in facts.attempt.choices && facts.link != PhoneLink.READY
+        if (!hasApp && !isSigningInFirst) return if (facts.attempt.choices.any { it is SetupChoice.Asked }) SetupPage.CHOOSE_APP else SetupPage.QUESTION
+        return listOf(
+            SetupPage.PAUSED to facts.isPaused,
+            SetupPage.SIGN_IN to (facts.link == PhoneLink.SIGNED_OUT),
+            SetupPage.LINK to (facts.link == PhoneLink.WORKING),
+            SetupPage.GIVE_ACCESS to facts.needsAccess,
+            SetupPage.OFFER_NOTICES to facts.areNoticesUndecided,
+        ).firstOrNull { it.second }?.first ?: SetupPage.CONNECT
     }
 
-    @Test fun `every combination of choices has one page`() {
-        val attempts = listOf(null) + listAttempts()
-        val pages = attempts.flatMap { attempt ->
-            listOf(false, true).map { isSignedIn ->
-                SetupPage.decide(attempt, isSignedIn).also { assertEquals(toExpected(attempt, isSignedIn), it, "$attempt $isSignedIn") }
-            }
-        }
+    @Test fun `every combination of saved facts has one page`() {
+        val pages = listFacts().map { facts -> facts.page.also { assertEquals(toExpected(facts), it, "$facts") } }
         assertEquals(SetupPage.entries.toSet(), pages.toSet())
     }
 
-    @Test fun `back always reaches an earlier page and ends at the question`() {
-        for (attempt in listAttempts()) for (isSignedIn in listOf(false, true)) {
-            var place = SetupPlace(attempt)
-            var page = SetupPage.decide(attempt, isSignedIn)
-            while (page != SetupPage.QUESTION) {
-                place = place.goingBack(page)
-                val earlier = SetupPage.decide(place.attempt, isSignedIn)
-                check(earlier < page) { "Back from $page stayed on $earlier" }
-                page = earlier
+    @Test fun `back always undoes one choice and ends at the question`() {
+        for (start in listFacts()) {
+            var facts = start
+            while (true) {
+                val earlier = facts.goBack() ?: break
+                assertTrue(earlier.choices.size < facts.attempt.choices.size, "Back changed nothing on ${facts.page}: $start")
+                facts = facts.copy(attempt = earlier)
+            }
+            assertEquals(SetupPage.QUESTION, facts.page, "$start")
+        }
+    }
+
+    @Test fun `the page beneath is the page that Back shows`() {
+        for (facts in listFacts()) {
+            val stops = facts.stops
+            assertEquals(facts, stops.last())
+            assertEquals(stops.dropLast(1).lastOrNull()?.page, facts.goBack()?.let { facts.copy(attempt = it).page }, "$facts")
+        }
+    }
+
+    @Test fun `back skips the steps that are finished`() {
+        for (needsAccess in listOf(true, false)) for (areNoticesUndecided in listOf(true, false)) {
+            val facts = SetupFacts(chosen, PhoneLink.READY, needsAccess = needsAccess, areNoticesUndecided = areNoticesUndecided)
+            assertEquals(asked, facts.goBack())
+        }
+    }
+
+    @Test fun `back undoes a computer or an app that was already added`() {
+        for (step in listOf(chosen.moving(toComputer = true), chosen.choosing(ConnectClient.CLAUDE, isAlreadyAdded = true))) {
+            assertEquals(chosen, SetupFacts(step, PhoneLink.READY).goBack())
+            assertEquals(asked, SetupFacts(step, PhoneLink.SIGNED_OUT).goBack())
+        }
+    }
+
+    @Test fun `signing in first comes back to the first page with its question kept`() {
+        val signingIn = SetupAttempt().signingInFirst(FirstQuestion.SCREEN_TIME)
+        assertEquals(listOf(SetupPage.SIGN_IN, SetupPage.LINK, SetupPage.QUESTION), PhoneLink.entries.map { SetupFacts(signingIn, it).page })
+        val signedIn = SetupFacts(signingIn, PhoneLink.READY)
+        assertNull(signedIn.goBack())
+        assertEquals(FirstQuestion.SCREEN_TIME, signedIn.attempt.shownQuestion)
+    }
+
+    @Test fun `an app chosen before the question was asked keeps its place`() {
+        val attempt = SetupAttempt().choosing(ConnectClient.CHATGPT, isAlreadyAdded = false)
+        assertEquals(SetupPage.LINK, SetupFacts(attempt, PhoneLink.WORKING).page)
+    }
+
+    @Test fun `finish later is offered from signing in onwards`() {
+        assertEquals(listOf(SetupPage.QUESTION, SetupPage.CHOOSE_APP), SetupPage.entries.filterNot(SetupPage::canFinishLater))
+    }
+
+    @Test fun `a phone is linked only once the terms are accepted and the account confirmed`() {
+        fun decide(hasAcceptedTerms: Boolean = true, isConfirming: Boolean = false, hasAddress: Boolean = false, isSignInOffered: Boolean = false) =
+            PhoneLink.decide(hasAcceptedTerms, isConfirming, hasAddress, isSignInOffered)
+        assertEquals(PhoneLink.SIGNED_OUT, decide(hasAcceptedTerms = false, hasAddress = true))
+        assertEquals(PhoneLink.WORKING, decide(isConfirming = true, hasAddress = true, isSignInOffered = true))
+        assertEquals(PhoneLink.READY, decide(hasAddress = true, isSignInOffered = true))
+        assertEquals(PhoneLink.SIGNED_OUT, decide(isSignInOffered = true))
+        assertEquals(PhoneLink.WORKING, decide())
+    }
+
+    private fun listFacts(): List<SetupFacts> {
+        val switches = listOf(false, true)
+        return listAttempts().flatMap { attempt ->
+            PhoneLink.entries.flatMap { link ->
+                switches.flatMap { isPaused ->
+                    switches.flatMap { needsAccess -> switches.map { SetupFacts(attempt, link, isPaused, needsAccess, areNoticesUndecided = it) } }
+                }
             }
         }
     }

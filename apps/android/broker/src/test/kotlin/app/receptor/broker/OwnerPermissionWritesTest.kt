@@ -97,7 +97,7 @@ class OwnerPermissionWritesTest : OwnerPermissionWritesFixture() {
         setupSucceeds = false
         writes.moveToSignInMode(AgentMode.AUTOPILOT) { _, _ -> error("a slot is free") }
         assertEquals(AgentRecord.build(AgentMode.READ_ONLY), record)
-        finishSetup(pendingSetups.single())
+        startServer(pendingSetups.single())
         assertEquals(listOf("setup offline1", "save"), events)
         assertEquals(AgentRecord.build(AgentMode.AUTOPILOT), record)
         assertEquals(1, afterWriteCount)

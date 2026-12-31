@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.receptor.broker.BrokerApp
+import app.receptor.broker.connection.ShellControl
 import app.receptor.androidkit.readDeviceName
 import app.receptor.broker.remote.LinkCodeState
 import app.receptor.broker.R
@@ -49,7 +50,6 @@ import receptor.core.gateway.GatewayLinkCode
 import receptor.core.gateway.GatewayProgress
 import receptor.core.gateway.GatewaySignIn
 import receptor.core.wire.RuntimeHeartbeat
-import app.receptor.broker.ui.screens.SetupPage
 import app.receptor.broker.ui.screens.abilities.ReportedByShellCode
 
 internal fun isGatewayAddressChosen(app: BrokerApp) = app.prefs.parseHostedKind() is HostedKind.Gateway
@@ -105,35 +105,61 @@ internal data class GatewayLayout(
     }
 }
 
+internal class GatewayView(
+    val status: ShellControl.Status,
+    val hostedKind: HostedKind,
+    val signIn: GatewaySignIn,
+    val confirming: GatewaySignIn.Confirming?,
+    val isPaused: Boolean,
+    val isGivingUp: Boolean,
+    val progress: GatewayProgress,
+    val linkCodeState: LinkCodeState,
+) {
+    val isChosen: Boolean get() = hostedKind is HostedKind.Gateway
+
+    val isReady: Boolean get() = GatewayLayout.isReady(isChosen, isGivingUp, hasUrl = status.hostedUrl != null, status.hostedState)
+}
+
 @Composable
-internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
+internal fun rememberGatewayView(app: BrokerApp, tick: Long): GatewayView {
     val resumed = rememberResumeCount()
     val listenState = rememberListenState(app)
-    val status = remember(tick, resumed, listenState) { app.shell.status() }
-    val context = LocalContext.current
-    val signIn = remember(tick, resumed, listenState) { app.prefs.gatewaySignIn }
-    val confirming = remember(tick, resumed, listenState) { (signIn as? GatewaySignIn.Confirming)?.takeIf { it.isCurrentAt(app.clock.now()) } }
-    val isPaused = remember(tick, resumed, listenState) { app.access.isPaused() }
-    val hostedKind = remember(tick, resumed, listenState) { app.prefs.parseHostedKind() }
-    val chosen = hostedKind is HostedKind.Gateway
-    val givingUp = remember(tick, resumed, listenState) { app.shell.isHostedGiveUpPending && status.hostedState != RuntimeHeartbeat.HOSTED_FAILED }
-    val isReady = GatewayLayout.isReady(chosen, givingUp, hasUrl = status.hostedUrl != null, status.hostedState)
-    val progress = remember(hostedKind, status, signIn, givingUp, isPaused, listenState) {
-        GatewayProgress.decide(
-            hostedKind = hostedKind,
-            hostedState = status.hostedState,
-            hostedError = status.hostedError,
-            signIn = signIn,
-            isGivingUp = givingUp,
-            isPaused = isPaused,
-            isShellStartFailed = status.error != null,
-            isShellStopped = listenState.isShellStopped(status.heardAgoMs),
+    return remember(tick, resumed, listenState) {
+        val status = app.shell.status()
+        val hostedKind = app.prefs.parseHostedKind()
+        val signIn = app.prefs.gatewaySignIn
+        val isPaused = app.access.isPaused()
+        val isGivingUp = app.shell.isHostedGiveUpPending && status.hostedState != RuntimeHeartbeat.HOSTED_FAILED
+        GatewayView(
+            status, hostedKind, signIn, (signIn as? GatewaySignIn.Confirming)?.takeIf { it.isCurrentAt(app.clock.now()) }, isPaused, isGivingUp,
+            progress = GatewayProgress.decide(
+                hostedKind = hostedKind,
+                hostedState = status.hostedState,
+                hostedError = status.hostedError,
+                signIn = signIn,
+                isGivingUp = isGivingUp,
+                isPaused = isPaused,
+                isShellStartFailed = status.error != null,
+                isShellStopped = listenState.isShellStopped(status.heardAgoMs),
+            ),
+            linkCodeState = app.shell.currentLinkCode(),
         )
     }
-    val linkCodeState = remember(tick, listenState) { app.shell.currentLinkCode() }
-    val hasSeparateAccounts = remember(tick, listenState) { app.relayChoice.hasSeparateAccounts(app.prefs.gatewayAccount) }
-    val layout = remember(step, progress, isReady, givingUp, linkCodeState, hasSeparateAccounts) {
-        GatewayLayout.decide(isSettingUp = step is ConnectStep.SetUpAddress, progress, isReady, givingUp, linkCodeState, hasSeparateAccounts)
+}
+
+@Composable
+internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
+    val view = rememberGatewayView(app, tick)
+    val context = LocalContext.current
+    val status = view.status
+    val confirming = view.confirming
+    val isPaused = view.isPaused
+    val isReady = view.isReady
+    val progress = view.progress
+    val linkCodeState = view.linkCodeState
+    val hasSeparateAccounts = remember(view) { app.relayChoice.hasSeparateAccounts(app.prefs.gatewayAccount) }
+    val layout = remember(step, view, hasSeparateAccounts) {
+        GatewayLayout.decide(isSettingUp = step is ConnectStep.SetUpAddress, progress, isReady, view.isGivingUp, linkCodeState, hasSeparateAccounts)
     }
     val ownServerHost = app.relayChoice.findOwnServerHost()
     val first = step == ConnectStep.Choose
@@ -154,9 +180,9 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         if (!first) Gap(Dimens.stackGap)
         WhoRunsTheAddress(ownServerHost, stringResource(if (confirming != null) R.string.connect_requests_pass_through else R.string.connect_gateway_passes_through))
         Gap(Dimens.inset)
-        if (chosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
+        if (view.isChosen) GatewayProgressSection(app, progress, status.hostedUrl, step == ConnectStep.ManageAddress && isReady, status.hostedState)
         if (confirming != null) {
-            GatewayConfirm(app, nav, confirming)
+            GatewayConfirm(app, confirming)
         } else if (isReady) {
             val action = ConnectFlow.toAddressAction(step, nav.hasClientStep(), isReady)
             val linkCode = layout.linkCode
@@ -171,7 +197,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         } else if (layout.linkCode == LinkCodeOffer.LinkAgain) {
             SectionLabel(stringResource(R.string.connect_gateway_link_again), top = Dimens.stackGap)
             LinkThisPhone(app, linkCodeState, isPaused)
-        } else if (GatewaySignIn.isOffered(hostedKind, status.hostedState, status.hostedUrl != null, signIn, givingUp)) {
+        } else if (GatewaySignIn.isOffered(view.hostedKind, status.hostedState, status.hostedUrl != null, view.signIn, view.isGivingUp)) {
             app.shell.gatewaySignInNotice?.let { notice ->
                 Para(stringResource(notice))
                 Gap(Dimens.stackGap)
@@ -180,7 +206,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
                 app.shell.startGatewaySignIn(step)?.let { openUrl(context, it) }
             }, Modifier.fillMaxWidth(), enabled = !isPaused)
         }
-        if (ownServerHost != null && !chosen && confirming == null) ChooseAnotherServer(nav)
+        if (ownServerHost != null && !view.isChosen && confirming == null) ChooseAnotherServer(nav)
         if (!first && layout.isGiveUpOffered) GatewayGiveUp(app, status, isPaused)
         if (first) {
             Gap(Dimens.itemGap)
@@ -189,10 +215,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep) {
         }
     }
     if (confirming != null) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
-    else if (first && nav.isInSetup()) {
-        SetupPage(title, onUp = { nav.pop() },
-            buttons = { QuietButton(stringResource(R.string.common_not_now), nav::leaveConnect) }, content = content)
-    } else if (first) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    else if (first) ShortPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
     else Page(title, nav, content = content)
 }
 
@@ -223,7 +246,7 @@ private fun ColumnScope.LinkAccountDisclosure(
 }
 
 @Composable
-private fun ColumnScope.LinkThisPhone(app: BrokerApp, state: LinkCodeState, isPaused: Boolean) {
+internal fun ColumnScope.LinkThisPhone(app: BrokerApp, state: LinkCodeState, isPaused: Boolean) {
     val context = LocalContext.current
     Para(stringResource(R.string.connect_gateway_link_steps, app.prefs.gatewayUrl.ifBlank { app.relayChoice.gateway } + GatewayLinkCode.LINK_PAGE_PATH))
     Gap(Dimens.itemGap)
@@ -250,7 +273,7 @@ private fun ColumnScope.LinkThisPhone(app: BrokerApp, state: LinkCodeState, isPa
 }
 
 @Composable
-private fun ColumnScope.GatewayProgressSection(app: BrokerApp, progress: GatewayProgress, hostedUrl: String?, isReadyToManage: Boolean, state: String) {
+internal fun ColumnScope.GatewayProgressSection(app: BrokerApp, progress: GatewayProgress, hostedUrl: String?, isReadyToManage: Boolean, state: String) {
     val c = ReceptorTheme.colors
     val context = LocalContext.current
     when (progress) {

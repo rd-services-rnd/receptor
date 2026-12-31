@@ -28,14 +28,14 @@ import receptor.core.connect.ConnectClient
 
 @Composable
 internal fun OrAddPhone(
-    app: BrokerApp, client: ConnectClient, tick: Long, onUp: () -> Unit, onReconnect: () -> Unit,
+    app: BrokerApp, client: ConnectClient, saysAdded: Boolean, tick: Long, onUp: () -> Unit,
+    onSaysAdded: (Boolean) -> Unit, onReconnect: () -> Unit,
     resume: @Composable (Connection) -> Unit, addAgent: @Composable (alreadyAdded: () -> Unit) -> Unit,
 ) {
     val openAgents = rememberOpenAgents(app)
     val appHost = client.appHost ?: return addAgent(onReconnect)
     val phones = app.shell.agentPhones
     var isFresh by rememberSaveable(client) { mutableStateOf(false) }
-    var saysAdded by rememberSaveable(client) { mutableStateOf(false) }
     val listed = remember(tick) { phones.listed }
     val progress = remember(tick) { phones.progress }
     var checks by rememberSaveable(client) { mutableIntStateOf(0) }
@@ -69,10 +69,10 @@ internal fun OrAddPhone(
     when (step) {
         AddPhoneStep.AddAgent ->
             addAgent {
-                saysAdded = true
+                onSaysAdded(true)
                 checkAgain()
             }
-        AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { saysAdded = false }
+        AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { onSaysAdded(false) }
         AddPhoneStep.AddInAgents -> AddInAgents(actions)
         AddPhoneStep.Reconnect -> LaunchedEffect(Unit) { onReconnect() }
         is AddPhoneStep.Resume -> findConnection(app, client)?.let { resume(it) } ?: CheckFailed(actions)

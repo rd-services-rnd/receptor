@@ -97,9 +97,6 @@ internal fun needsYou(
         )
     }
     if (unfinished != null) findUnfinishedSetupCard(app, nav, context, unfinished)?.let(out::add)
-    else if (!app.prefs.setupDone) {
-        out += NeedsYou(context.getString(R.string.home_setup_finish), actions = listOf(BannerAction(context.getString(R.string.home_continue)) { nav.push(Route.Setup) }), need = Need.SET_UP)
-    }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)

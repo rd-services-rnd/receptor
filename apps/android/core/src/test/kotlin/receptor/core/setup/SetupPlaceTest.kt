@@ -43,10 +43,10 @@ class SetupPlaceTest {
     }
 
     @Test fun `connecting on a computer is saved with the app on that page`() {
-        val moved = SetupPlace().moving(ConnectClient.CHATGPT, toComputer = true)
-        assertEquals(ConnectClient.CHATGPT, moved.client)
+        val moved = SetupPlace().moving(ConnectClient.CLAUDE, toComputer = true)
+        assertEquals(ConnectClient.CLAUDE, moved.client)
         assertEquals(true, moved.isOnComputer)
-        assertEquals(SetupPlace(), SetupPlace().moving(ConnectClient.CHATGPT, toComputer = false))
+        assertEquals(SetupPlace(), SetupPlace().moving(ConnectClient.CLAUDE, toComputer = false))
         assertEquals(chosen, chosen.moving(ConnectClient.CHATGPT, toComputer = false))
     }
 
@@ -67,10 +67,41 @@ class SetupPlaceTest {
         assertEquals(chosen, later.choosing(ConnectClient.CLAUDE))
     }
 
-    @Test fun `the end of a sign-in keeps the chosen app and forgets a sign-in that came first`() {
-        assertEquals(chosen, chosen.afterSignInEnded())
-        assertEquals(SetupPlace(), SetupPlace().signingInFor(ConnectStep.Choose).afterSignInEnded())
-        assertEquals(asked, asked.signingInFor(ConnectStep.Choose).afterSignInEnded())
+    @Test fun `someone part-way through opens set-up where they left it`() {
+        assertEquals(chosen.attempt, chosen.findShown(isSetUp = true, hasAgent = false))
+        assertEquals(chosen.attempt, chosen.findShown(isSetUp = false, hasAgent = false))
+        assertEquals(SetupAttempt(), SetupPlace().findShown(isSetUp = false, hasAgent = false))
+    }
+
+    @Test fun `someone who finished or put set-up off opens Home`() {
+        assertNull(SetupPlace().findShown(isSetUp = true, hasAgent = false))
+        for (isSetUp in listOf(true, false)) {
+            assertNull(chosen.findShown(isSetUp, hasAgent = true))
+            assertNull(chosen.puttingOff().findShown(isSetUp, hasAgent = false))
+        }
+    }
+
+    @Test fun `finish later keeps every choice, and continuing goes back to Home when undone`() {
+        for (attempt in listAttempts()) {
+            val later = SetupPlace(attempt).puttingOff()
+            assertEquals(true, later.isPutOff)
+            assertEquals(SetupPlace(attempt.copy(isOpenedFromHome = true)), later.continuing())
+        }
+        assertEquals(SetupPlace(SetupAttempt(isOpenedFromHome = true)), SetupPlace().continuing())
+    }
+
+    @Test fun `the connecting page and the saved choices agree`() {
+        for (client in ConnectClient.entries) for (isAlreadyAdded in listOf(false, true)) for (isOnComputer in listOf(false, true)) {
+            val step = asked.choosing(client, isAlreadyAdded).moving(client, isOnComputer).attempt!!.toConnectStep(client)
+            assertEquals(step, asked.connecting(step).attempt!!.toConnectStep(client))
+            assertEquals(isAlreadyAdded, if (client.appHost == null) step.isReconnect else step.saysAdded)
+        }
+        assertEquals(chosen, chosen.connecting(ConnectStep.AddClient(ConnectClient.CLAUDE, isReconnect = true)))
+    }
+
+    @Test fun `an app that only runs on a computer is always connected there`() {
+        assertEquals(true, asked.choosing(ConnectClient.CLAUDE_CODE).isOnComputer)
+        assertEquals(false, asked.choosing(ConnectClient.OTHER).isOnComputer)
     }
 
     @Test fun `forgetting the question ends the attempt unless a sign-in still needs its app`() {

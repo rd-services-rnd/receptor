@@ -67,37 +67,46 @@ private val cameraFolder: Uri = DocumentsContract.buildDocumentUri("com.android.
 
 private val enoughDaysSaver = Saver<DaysCheck?, Boolean>(save = { days -> days?.hasEnough?.takeIf { it } }, restore = { DaysCheck(0, it) })
 
+internal class AskedQuestion(val question: FirstQuestion?, val step: QuestionStep, val visit: Int, val onDaysChecked: (DaysCheck) -> Unit)
+
 @Composable
-internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, content: @Composable () -> Unit) {
+internal fun rememberAskedQuestion(app: BrokerApp, tick: Long): AskedQuestion {
     val resumed = rememberResumeCount()
-    val question = remember(tick, resumed) { findPendingQuestion(app) }
+    val question = findPendingQuestion(app)
     val hasAccess = remember(tick, resumed, question) { SignInOffer.find(app) != null }
     var days by rememberSaveable(question, stateSaver = enoughDaysSaver) { mutableStateOf(null) }
-    val stage = QuestionStep.decide(question, hasAccess, days, resumed)
-    if (stage == QuestionStep.READY || question == null) return content()
+    return AskedQuestion(question, QuestionStep.decide(question, hasAccess, days, resumed), resumed) { days = it }
+}
 
-    fun ask(next: FirstQuestion) {
+@Composable
+internal fun OrQuestionAccess(app: BrokerApp, nav: Nav, tick: Long, content: @Composable () -> Unit) {
+    val asked = rememberAskedQuestion(app, tick)
+    if (asked.step == QuestionStep.READY) return content()
+    QuestionAccess(app, tick, asked, onUp = { nav.pop() }) { next ->
         app.prefs.changeSetupPlace { it.asking(next) }
         app.changed()
     }
+}
 
-    val up: () -> Unit = { nav.pop() }
-    when (stage) {
+@Composable
+internal fun QuestionAccess(app: BrokerApp, tick: Long, asked: AskedQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
+    val question = asked.question ?: return
+    when (asked.step) {
         QuestionStep.GIVE_ACCESS -> when (question.ability) {
-            AbilityId.FILES -> ChoosePhotos(app, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, up, ::ask)
-            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, up, ::ask)
+            AbilityId.FILES -> ChoosePhotos(app, onUp) { onAsk(FirstQuestion.HELP_ME_CHOOSE) }
+            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, onUp, onAsk)
+            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, onUp, onAsk)
         }
         QuestionStep.CHECK_DAYS -> {
-            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
+            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, asked.visit) {
                 val hasEnough = BrokerLog.catchAndRecordFailureRethrowingCancellation("Recent days could not be counted") {
                     hasEnoughDays(app, question.healthType.orEmpty())
                 }.getOrDefault(true)
-                days = DaysCheck(resumed, hasEnough)
+                asked.onDaysChecked(DaysCheck(asked.visit, hasEnough))
             }
-            DecisionPage(stringResource(R.string.setup_days_checking_title), up, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
+            DecisionPage(stringResource(R.string.setup_days_checking_title), onUp, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
         }
-        else -> TooFewDays(app, tick, question, up, ::ask)
+        else -> TooFewDays(app, tick, question, onUp, onAsk)
     }
 }
 

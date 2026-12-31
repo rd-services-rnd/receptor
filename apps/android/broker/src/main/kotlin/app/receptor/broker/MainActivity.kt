@@ -12,8 +12,7 @@ import app.receptor.broker.ui.AskStepDown
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.BrokerTheme
 import app.receptor.broker.ui.Route
-import app.receptor.broker.ui.screens.setup.finishSetup
-import receptor.core.setup.SetupLaunch
+import app.receptor.broker.ui.screens.setup.startServer
 import app.receptor.broker.ui.screens.module.findModulesToCheckRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -34,14 +33,11 @@ class MainActivity : androidx.activity.ComponentActivity() {
         BrokerService.start(this)
         val app = BrokerApp.of(this)
         val restored = nav.restoreState(savedInstanceState)
-        when (SetupLaunch.decide(restored, app.prefs.setupDone, hasAgent = app.auth.connections().isNotEmpty())) {
-            SetupLaunch.OPEN_SETUP -> nav.reset(Route.Setup)
-            SetupLaunch.FINISH_SETUP -> {
-                finishSetup(app)
-                nav.reset(Route.Home)
-            }
-            SetupLaunch.KEEP_PAGE -> Unit
-        }
+        val hasAgent = app.auth.connections().isNotEmpty()
+        if (hasAgent && !app.prefs.setupDone) {
+            startServer(app)
+            nav.reset(Route.Home)
+        } else if (!restored && app.prefs.findSetupPlace().findShown(app.prefs.setupDone, hasAgent) != null) nav.reset(Route.Setup)
         handle(intent, isRecreated = savedInstanceState != null)
         setContent {
             BrokerTheme {
@@ -82,7 +78,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 val destination = app.prefs.findSetupPlace().findSignInReturn()
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
-                nav.returnFromSignIn(destination, isRefused = app.prefs.gatewaySignIn !is GatewaySignIn.Confirming)
+                nav.returnFromSignIn(destination)
             }
             is BrokerLaunchAction.StepDown -> {
                 nav.pushOrReturnTo(Route.Connection(action.connectionId))

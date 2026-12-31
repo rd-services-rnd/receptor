@@ -79,11 +79,11 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
                             val verified = proposal == null || RelayDiscovery.check(proposal, BrokerLog::recordFailure)
                             if (nav.current != route) return@launch
                             if (verified && app.relays.select(current, proposal)) {
-                                val destination = if (nav.stack.any { it is Route.Connect && it.step == ConnectStep.Choose }) {
+                                val destination = if (nav.isInSetup()) null else if (nav.stack.any { it is Route.Connect && it.step == ConnectStep.Choose }) {
                                     ConnectStep.Choose
                                 } else ConnectStep.ManageAddress
                                 nav.pop()
-                                nav.pushOrReturnTo(Route.Connect(destination))
+                                nav.pushOrReturnTo(destination?.let(Route::Connect) ?: Route.Setup)
                                 app.shell.startGatewaySignIn(destination)?.let { openUrl(context, it) }
                             } else failed = true
                         } finally {

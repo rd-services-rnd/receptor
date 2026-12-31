@@ -32,10 +32,11 @@ class UnfinishedSetupCardTest {
 
     @Test fun `each unfinished step has a title and one way on, and says nothing about the saved question`() {
         assertEquals("Finish connecting Claude / Continue", tapOnly(UnfinishedSetup.Connect(ConnectClient.CLAUDE)))
-        assertEquals("Finish connecting your AI app / Continue", tapOnly(UnfinishedSetup.Connect(null)))
+        assertEquals("Finish setting up / Continue", tapOnly(UnfinishedSetup.Connect(null)))
         assertEquals("Finish connecting Claude / Open browser", tapOnly(UnfinishedSetup.Finish(connection)))
         assertEquals("Claude didn't finish connecting / Try again", tapOnly(UnfinishedSetup.TryAgain(connection)))
-        assertEquals(listOf("connect", "connect", "open browser", "try again"), taps)
+        assertEquals("Finish connecting your AI app / Continue", tapOnly(UnfinishedSetup.Connect(ConnectClient.OTHER)))
+        assertEquals(listOf("connect", "connect", "open browser", "try again", "connect"), taps)
     }
 
     @Test fun `a sign-in under way on a computer is finished there, not in this phone's browser`() {

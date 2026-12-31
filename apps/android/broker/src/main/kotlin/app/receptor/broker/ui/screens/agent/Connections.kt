@@ -64,6 +64,7 @@ import app.receptor.broker.ui.screens.abilities.ReportedByShell
 import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
 import app.receptor.broker.ui.screens.connect.getAddressWords
 import app.receptor.broker.ui.screens.connect.pushReconnect
+import app.receptor.broker.ui.screens.home.connectAgent
 import app.receptor.broker.ui.screens.home.connectionLine
 
 private const val FRESH_MS = 3L * 86_400_000
@@ -156,7 +157,7 @@ fun ConnectionsScreen(app: BrokerApp, nav: Nav, tick: Long) {
             }
         }
         Gap(12.dp)
-        FilledButton(stringResource(R.string.common_connect_agent), { nav.push(Route.Connect()) }, Modifier.fillMaxWidth())
+        FilledButton(stringResource(R.string.common_connect_agent), { connectAgent(app, nav) }, Modifier.fillMaxWidth())
 
         SectionLabel(stringResource(R.string.connections_how_they_reach))
         WaysToReach(app, nav, status, tailscale, public, conns)

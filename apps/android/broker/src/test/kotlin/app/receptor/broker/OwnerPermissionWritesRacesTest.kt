@@ -18,7 +18,7 @@ class OwnerPermissionWritesRacesTest : OwnerPermissionWritesFixture() {
         writes.ask(AgentChange.UseMode(AgentMode.TRUSTED), ownerWho(fingerprints = true)) { told += "applied" }
         record = AgentRecord.build(AgentMode.ASK_ME_FIRST)
         events.clear()
-        finishSetup(pendingSetups.single())
+        startServer(pendingSetups.single())
         assertEquals(AgentRecord.build(AgentMode.ASK_ME_FIRST), record)
         assertEquals(emptyList(), events)
         assertEquals(emptyList(), told)
@@ -30,7 +30,7 @@ class OwnerPermissionWritesRacesTest : OwnerPermissionWritesFixture() {
         writes.ask(AgentChange.UseMode(AgentMode.TRUSTED), ownerWho(fingerprints = true))
         record = null
         events.clear()
-        finishSetup(pendingSetups.single())
+        startServer(pendingSetups.single())
         assertNull(record)
         assertEquals(emptyList(), events)
     }
@@ -41,7 +41,7 @@ class OwnerPermissionWritesRacesTest : OwnerPermissionWritesFixture() {
         writes.moveToSignInMode(AgentMode.TRUSTED) { _, _ -> }
         record = AgentRecord.build(AgentMode.CAREFUL)
         events.clear()
-        finishSetup(pendingSetups.single())
+        startServer(pendingSetups.single())
         assertEquals(AgentRecord.build(AgentMode.CAREFUL), record)
         assertEquals(emptyList(), events)
     }
@@ -101,7 +101,7 @@ class OwnerPermissionWritesRacesTest : OwnerPermissionWritesFixture() {
         events.clear()
         writes.ask(AgentChange.UseMode(AgentMode.AUTOPILOT), ownerWho(fingerprints = true))
         assertEquals(listOf("setup still running"), events)
-        finishSetup(pendingSetups.single())
+        startServer(pendingSetups.single())
         assertEquals(AgentRecord.build(AgentMode.TRUSTED), record)
     }
 

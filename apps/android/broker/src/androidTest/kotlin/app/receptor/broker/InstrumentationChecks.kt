@@ -17,6 +17,7 @@ object InstrumentationChecks {
             MainNavigationInstrumentation::class.java.name,
             OpenApprovalInstrumentation::class.java.name,
             ServerStartInstrumentation::class.java.name,
+            SetupPagesInstrumentation::class.java.name,
         )
         val actual = instrumentation.context.packageManager
             .queryInstrumentation(instrumentation.targetContext.packageName, 0)
