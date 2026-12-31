@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(AddressModel.self) private var address
-    @Environment(UsePopUpModel.self) private var popUps
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -23,12 +22,6 @@ struct SettingsView: View {
                         IconRow(symbolName: "trash", title: "Delete account")
                     }
                 }
-            }
-            Section {
-                ToggleRow(isOn: Binding(get: { popUps.isOn }, set: { popUps.turn(isOn: $0) })) {
-                    IconRow(symbolName: "bell", title: SettingsText.popUps, detail: SettingsText.popUpsLine)
-                }
-                .accessibilityIdentifier(ScreenIds.settingsPopUps)
             }
             Section {
                 ChevronButton(action: { SystemSettings.open(.app, with: openURL) }) {
@@ -68,7 +61,5 @@ enum SettingsLinks {
 }
 
 enum SettingsText {
-    static let popUps = "AI app pop-ups"
-    static let popUpsLine = "One per conversation"
     static let limitations = "Agents can’t read other apps, messages or notifications, use the screen or run code."
 }

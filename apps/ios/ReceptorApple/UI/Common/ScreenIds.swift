@@ -180,7 +180,6 @@ enum ScreenIds {
     static let addressGiveUp = "address.giveUp"
     static let addressGiveUpConfirm = "address.giveUpConfirm"
     static let settingsAddress = "settings.address"
-    static let settingsPopUps = "settings.pop-ups"
 
     static let sidebar = "screen.sidebar"
     static let sidebarPause = "sidebar.pause"

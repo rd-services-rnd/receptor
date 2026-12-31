@@ -35,7 +35,6 @@ struct LaunchView: View {
             .environment(assembly.setup)
             .environment(assembly.addPhone)
             .environment(assembly.problems)
-            .environment(assembly.usePopUps)
         case .failed:
             StartFailureView()
         case .waitingForFirstUnlock:
