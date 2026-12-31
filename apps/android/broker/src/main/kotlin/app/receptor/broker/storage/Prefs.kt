@@ -4,10 +4,8 @@ import app.receptor.broker.BrokerLog
 import app.receptor.broker.BuildConfig
 import receptor.core.gateway.GatewayAccount
 import receptor.core.gateway.GatewaySignIn
-import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectStep
-import receptor.core.connect.FirstQuestion
 import receptor.core.connection.HostedKind
+import receptor.core.setup.SetupPlace
 import receptor.core.wire.HostedGiveUpAsk
 import receptor.core.prefs.OwnerName
 import receptor.core.prefs.SetupStep
@@ -188,16 +186,15 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_DONE)).isOn
         set(v) = db.save(Fixed.SETUP_DONE, if (v) "1" else "0")
 
+    fun findSetupPlace(): SetupPlace = SetupPlace.parse(db.find(Fixed.SETUP_PLACE), BrokerLog::recordFailure)
 
-    var firstQuestion: FirstQuestion?
-        get() = FirstQuestion.parse(db.find(Fixed.FIRST_QUESTION), BrokerLog::recordFailure)
-        set(question) = if (question == null) db.delete(Fixed.FIRST_QUESTION) else db.save(Fixed.FIRST_QUESTION, question.key)
-
-    fun forgetFirstQuestion() {
-        firstQuestion = null
-        isConnectingOnComputer = false
-        if (gatewaySignIn !is GatewaySignIn.Started && gatewaySignIn !is GatewaySignIn.Confirming) signInReturn = null
+    fun changeSetupPlace(change: (SetupPlace) -> SetupPlace) = db.transaction {
+        val before = findSetupPlace()
+        val after = change(before)
+        if (after != before) db.save(Fixed.SETUP_PLACE, after.toJson())
     }
+
+    fun forgetFirstQuestion() = changeSetupPlace { it.forgettingQuestion(isSigningIn) }
 
     var setupTileAdded: Boolean
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_TILE_ADDED)).isOn
@@ -233,25 +230,14 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
             else db.save(Fixed.GATEWAY_ACCOUNT, account.value)
         }
 
-    var signInReturn: ConnectStep?
-        get() = ConnectStep.parseSignInReturn(db.find(Fixed.GATEWAY_SIGN_IN_RETURN), BrokerLog::recordFailure)
-        set(step) {
-            if (step == null) db.delete(Fixed.GATEWAY_SIGN_IN_RETURN)
-            else db.save(Fixed.GATEWAY_SIGN_IN_RETURN, step.toSignInReturn())
-        }
-
-    var isConnectingOnComputer: Boolean
-        get() = StoredSwitch.parse(db.find(Fixed.CONNECTING_ON_COMPUTER)).isOn
-        set(isOn) = if (isOn) db.save(Fixed.CONNECTING_ON_COMPUTER, "1") else db.delete(Fixed.CONNECTING_ON_COMPUTER)
-
-    val connectingClient: ConnectClient? get() = (signInReturn as? ConnectStep.SetUpAddress)?.client
-
     var gatewaySignIn: GatewaySignIn
         get() = GatewaySignIn.parseStored(db.find(Fixed.GATEWAY_SIGN_IN)) { BrokerLog.recordFailure(it) }
         set(v) {
             db.save(Fixed.GATEWAY_SIGN_IN, v.toStored())
-            if (v !is GatewaySignIn.Started && v !is GatewaySignIn.Confirming && signInReturn !is ConnectStep.SetUpAddress) signInReturn = null
+            if (!isSigningIn) changeSetupPlace(SetupPlace::afterSignInEnded)
         }
+
+    private val isSigningIn: Boolean get() = gatewaySignIn.let { it is GatewaySignIn.Started || it is GatewaySignIn.Confirming }
 
     fun findDirectOrigin() = receptor.core.connection.PublicOrigin.findDirect(db.find(Fixed.DIRECT_ORIGIN), BrokerLog::recordFailure)
 

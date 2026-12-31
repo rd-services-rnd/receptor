@@ -79,7 +79,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             is BrokerLaunchAction.GatewayAddress -> {
                 val app = BrokerApp.of(this)
                 val shell = app.shell
-                val destination = app.prefs.signInReturn
+                val destination = app.prefs.findSetupPlace().findSignInReturn()
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
                 nav.returnFromSignIn(destination, isRefused = app.prefs.gatewaySignIn !is GatewaySignIn.Confirming)

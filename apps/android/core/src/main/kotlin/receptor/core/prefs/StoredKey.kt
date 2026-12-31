@@ -10,15 +10,12 @@ sealed interface StoredKey {
         ALLOWED_SITES("allowed_sites"),
         APPS("apps"),
         BLOCKED_SITES("blocked_sites"),
-        CONNECTING_ON_COMPUTER("connecting_on_computer"),
         CONTROL("control"),
         DENY_LIST("deny_list"),
         DIRECT_ORIGIN("direct_origin"),
-        FIRST_QUESTION("first_question"),
         GIVE_UP("give_up"),
         GATEWAY_ACCOUNT("gateway_account"),
         GATEWAY_SIGN_IN("gateway_sign_in"),
-        GATEWAY_SIGN_IN_RETURN("gateway_sign_in_return"),
         GATEWAY_URL("gateway_url"),
         HOST("host"),
         HOSTED_CONTROL("hosted_control"),
@@ -45,12 +42,19 @@ sealed interface StoredKey {
         SECRET("secret"),
         TERMS_ACCEPTED("terms_accepted"),
         SETUP_DONE("setup_done"),
+        SETUP_PLACE("setup_place"),
         SETUP_TILE_ADDED("setup_tile_added"),
         SHARED_FILES("shared_files"),
         TAILNET_NAME("tailnet_name"),
         UNLOCK_PIN("unlock_pin"),
         UPDATE_FEED_CHECK("update_feed_check"),
         WAKE_AND_ASK("wake_and_ask"),
+    }
+
+    enum class Replaced(override val value: String) : StoredKey {
+        CONNECTING_ON_COMPUTER("connecting_on_computer"),
+        FIRST_QUESTION("first_question"),
+        GATEWAY_SIGN_IN_RETURN("gateway_sign_in_return"),
     }
 
     enum class Family(val prefix: String) {

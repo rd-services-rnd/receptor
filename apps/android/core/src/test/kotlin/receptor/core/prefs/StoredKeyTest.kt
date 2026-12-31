@@ -16,10 +16,7 @@ class StoredKeyTest {
             "GIVE_UP" to "give_up",
             "GATEWAY_ACCOUNT" to "gateway_account",
             "GATEWAY_SIGN_IN" to "gateway_sign_in",
-            "GATEWAY_SIGN_IN_RETURN" to "gateway_sign_in_return",
             "GATEWAY_URL" to "gateway_url",
-            "CONNECTING_ON_COMPUTER" to "connecting_on_computer",
-            "FIRST_QUESTION" to "first_question",
             "HOST" to "host",
             "HOSTED_CONTROL" to "hosted_control",
             "HOSTED_GIVE_UP_REQUEST" to "hosted_give_up_request",
@@ -44,6 +41,7 @@ class StoredKeyTest {
             "SECRET" to "secret",
             "TERMS_ACCEPTED" to "terms_accepted",
             "SETUP_DONE" to "setup_done",
+            "SETUP_PLACE" to "setup_place",
             "SETUP_TILE_ADDED" to "setup_tile_added",
             "PERMISSION_REQUESTS" to "permission_requests",
             "SHARED_FILES" to "shared_files",
@@ -52,6 +50,14 @@ class StoredKeyTest {
             "UPDATE_FEED_CHECK" to "update_feed_check",
             "WAKE_AND_ASK" to "wake_and_ask",
         ), StoredKey.Fixed.entries.associate { it.name to it.value })
+    }
+
+    @Test fun keysAnUpgradeStepStillReadsKeepTheirNames() {
+        assertEquals(mapOf(
+            "CONNECTING_ON_COMPUTER" to "connecting_on_computer",
+            "FIRST_QUESTION" to "first_question",
+            "GATEWAY_SIGN_IN_RETURN" to "gateway_sign_in_return",
+        ), StoredKey.Replaced.entries.associate { it.name to it.value })
     }
 
     @Test fun scopedKeysKeepPrefixesAndOpaqueSuffixes() {

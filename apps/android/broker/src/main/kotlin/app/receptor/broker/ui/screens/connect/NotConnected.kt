@@ -38,7 +38,7 @@ internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConne
 
 private fun findStartElsewhere(app: BrokerApp, step: ConnectStep): ConnectClient? {
     val client = (step as? ConnectStep.AddClient)?.client ?: return null
-    return client.takeIf { !it.opensOnPhone || app.prefs.isConnectingOnComputer }
+    return client.takeIf { !it.opensOnPhone || app.prefs.findSetupPlace().isOnComputer }
 }
 
 @Composable

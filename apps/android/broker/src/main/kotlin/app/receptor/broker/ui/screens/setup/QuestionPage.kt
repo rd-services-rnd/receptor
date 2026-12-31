@@ -45,7 +45,7 @@ import receptor.core.connect.FirstQuestion
 internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk: (FirstQuestion) -> Unit, onSeeEverything: () -> Unit, onSignIn: (() -> Unit)?) {
     val resumed = rememberResumeCount()
     val questions = remember(tick, resumed) { FirstQuestion.listOffered(Abilities.listAvailable(app)) }
-    val pager = rememberPagerState(initialPage = questions.indexOf(app.prefs.firstQuestion).coerceAtLeast(0)) { questions.size }
+    val pager = rememberPagerState(initialPage = questions.indexOf(app.prefs.findSetupPlace().question).coerceAtLeast(0)) { questions.size }
     val shown = questions.getOrNull(pager.currentPage)
     SpreadPage(
         stringResource(R.string.setup_question_title),

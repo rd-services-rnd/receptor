@@ -87,9 +87,7 @@ class Db(context: Context, internal val clock: Clock = Clock(System::currentTime
         }
     }
 
-    fun delete(key: StoredKey) {
-        writableDatabase.delete("kv", "k = ?", arrayOf(key.value))
-    }
+    fun delete(key: StoredKey) = writableDatabase.deleteStored(key)
 
     fun save(key: StoredKey, value: String) = writableDatabase.saveStored(key, value)
 }
@@ -99,6 +97,10 @@ internal fun SQLiteDatabase.findStored(key: StoredKey): String? =
 
 internal fun SQLiteDatabase.saveStored(key: StoredKey, value: String) {
     insertWithOnConflict("kv", null, ContentValues().apply { put("k", key.value); put("v", value) }, SQLiteDatabase.CONFLICT_REPLACE)
+}
+
+internal fun SQLiteDatabase.deleteStored(key: StoredKey) {
+    delete("kv", "k = ?", arrayOf(key.value))
 }
 
 private fun <T> Db.one(sql: String, args: Array<String>, serializer: KSerializer<T>): T? =

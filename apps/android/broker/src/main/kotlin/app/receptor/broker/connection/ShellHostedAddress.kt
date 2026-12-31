@@ -118,7 +118,7 @@ internal class ShellHostedAddress(
     fun startGatewaySignIn(destination: receptor.core.connect.ConnectStep): String? {
         if (app.access.isPaused()) return null
         val started = GatewaySignIn.start(app.ids.token(GatewaySignIn.VERIFIER_BYTES), app.clock.now())
-        app.prefs.signInReturn = destination
+        app.prefs.changeSetupPlace { it.signingInFor(destination) }
         app.prefs.gatewaySignIn = started
         gatewaySignInNotice = null
         isHostedGiveUpStartFailed = false

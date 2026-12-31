@@ -11,7 +11,6 @@ import app.receptor.broker.ui.screens.setup.isSignInNeeded
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import receptor.core.auth.Connection
-import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
 import receptor.core.remote.ConnectionRef
@@ -44,10 +43,10 @@ internal fun buildUnfinishedSetupCard(
 }
 
 internal fun findUnfinishedSetup(app: BrokerApp, connections: List<Connection>, ready: Set<ConnectionRef>?): UnfinishedSetup? =
-    UnfinishedSetup.find(app.prefs.firstQuestion, app.prefs.connectingClient, connections, ready, app.clock.now())
+    app.prefs.findSetupPlace().let { UnfinishedSetup.find(it.question, it.client, connections, ready, app.clock.now()) }
 
 internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, unfinished: UnfinishedSetup): NeedsYou? {
-    val isOnComputer = app.prefs.isConnectingOnComputer
+    val isOnComputer = app.prefs.findSetupPlace().isOnComputer
     return buildUnfinishedSetupCard(
         unfinished,
         isOnComputer = isOnComputer,
@@ -59,10 +58,11 @@ internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context,
 }
 
 private fun findConnectRoute(app: BrokerApp): Route {
-    val client: ConnectClient? = app.prefs.connectingClient
+    val place = app.prefs.findSetupPlace()
+    val client = place.client
     val hasAddress = app.shell.findPublicAddress() != null
     val needsSetup = client == null || !app.prefs.hasAcceptedTerms || !hasAddress && isSignInNeeded(app)
-    return if (needsSetup) Route.Setup else Route.Connect(ConnectFlow.toNextStep(client, hasAddress, isReconnect = false).on(app.prefs.isConnectingOnComputer))
+    return if (needsSetup) Route.Setup else Route.Connect(ConnectFlow.toNextStep(client, hasAddress, isReconnect = false).on(place.isOnComputer))
 }
 
 private fun ConnectStep.on(isComputer: Boolean): ConnectStep = if (this is ConnectStep.AddClient) copy(isOnComputer = isComputer) else this

@@ -8,14 +8,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ConnectFlowTest {
-    @Test fun missingAndInvalidDestinationsCannotSelectAnApp() {
-        val failures = mutableListOf<String>()
-        assertEquals(null, ConnectStep.parseSignInReturn(null, failures::add))
-        assertTrue(failures.isEmpty())
-        assertEquals(null, ConnectStep.parseSignInReturn("OTHER:invalid", failures::add))
-        assertEquals(1, failures.size)
-    }
-
     @Test fun onlyAReadyAddressMovesOnAndManagementStaysPut() {
         assertEquals(null, ConnectFlow.readyDestination(ConnectStep.ManageAddress, true))
         assertEquals(null, ConnectFlow.readyDestination(ConnectStep.Choose, false))

@@ -31,6 +31,9 @@
         android:name="app.receptor.broker.OpenApprovalInstrumentation"
         android:targetPackage="app.receptor.broker" />
     <instrumentation
+        android:name="app.receptor.broker.ServerStartInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
         android:name="app.receptor.broker.HostedStoreInstrumentation"
         android:targetPackage="app.receptor.broker" />
 </manifest>
