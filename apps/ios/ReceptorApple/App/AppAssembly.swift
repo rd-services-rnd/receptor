@@ -25,6 +25,8 @@ final class AppAssembly {
     let requestNotifier: RequestNotifier
     let wake: PushWake
     let wakeCards: WakeCards
+    let usePopUps: UsePopUpModel
+    let useNotices: UseNotices
     let address: AddressModel
     let addPhone: AddPhoneModel
     let problems: OwnerProblems
@@ -166,7 +168,7 @@ final class AppAssembly {
             asker: asker,
             readMarks: readMarks,
             deviceNoun: DeviceWord.noun,
-            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
+            onUse: { Self.showUseOnCard($0) }
         )
         let viewer = AppFileViewer(
             roots: fileSharing.roots,
@@ -175,7 +177,7 @@ final class AppAssembly {
             references: fileSharing.references,
             clock: clock,
             asker: asker,
-            onUse: { Self.showUseOnCard(ability: $0, connectionId: $1) }
+            onUse: { Self.showUseOnCard($0) }
         )
         let host = ReceptorOnlyToolHost(
             commandRunner: runner,
@@ -192,7 +194,7 @@ final class AppAssembly {
                 recordUse: { connectionId in
                     authority.recordCallUse(connectionId: connectionId)
                     Task { @MainActor in requestNotifier.removeNotice(id: connectionId) }
-                    Self.showUseOnCard(ability: nil, connectionId: connectionId)
+                    Self.showUseOnCard(.call(connectionId: connectionId))
                 }
             ),
             serverName: Self.serverName,
@@ -250,6 +252,11 @@ final class AppAssembly {
         let wakeCards = WakeCards(wake: wake, isPaused: { model.state.pause.isPaused })
         wakeCards.watchForeground()
         self.wakeCards = wakeCards
+        usePopUps = UsePopUpModel(folder: folder, clock: clock, isAsking: { model.pendingAsk != nil })
+        useNotices = UseNotices(
+            post: { await requestNotifier.post($0) },
+            remove: { requestNotifier.removeNotice(id: UseNotice.id) }
+        )
         let cleanup = AgentCleanup(
             sessions: sessions,
             healthOwners: healthOwners,

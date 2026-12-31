@@ -6,6 +6,11 @@ protocol OwnerNotice: Sendable {
     var threadId: String { get }
     var title: String { get }
     var body: String { get }
+    var isSilent: Bool { get }
+}
+
+extension OwnerNotice {
+    var isSilent: Bool { false }
 }
 
 struct PermissionNotice: Equatable, OwnerNotice {

@@ -1,5 +1,5 @@
 public enum WakeCardAction: Equatable, Sendable {
-    case show(cardId: String, state: WakeCardState, staleAtMs: Int64)
+    case show(cardId: String, state: WakeCardState, staleAtMs: Int64, isPopUp: Bool = false)
     case end(cardId: String, last: WakeCardState?, removeAtMs: Int64?)
 
     static func remove(_ cardId: String) -> WakeCardAction {
@@ -34,6 +34,10 @@ public struct WakeCardDeck: Equatable, Sendable {
 
     public init() {}
 
+    public var isShown: Bool {
+        shown != nil
+    }
+
     public mutating func start(
         _ start: WakeStart,
         cardId: String,
@@ -59,18 +63,18 @@ public struct WakeCardDeck: Equatable, Sendable {
         return (.wake, removal + [.show(cardId: cardId, state: state, staleAtMs: self.freshUntilMs)])
     }
 
-    public mutating func use(agentName: String?, ability: IosAbility?) -> [WakeCardAction] {
+    public mutating func use(agentName: String?, ability: IosAbility?, isPopUp: Bool = false) -> [WakeCardAction] {
         guard let shown else {
             return []
         }
         let next = WakeCardState.using(agentName: agentName, ability: ability)
         let isSameAgent = next.agentName == shown.state.agentName
         let state = ability == nil && isSameAgent ? WakeCardState.using(agentName: agentName, ability: shown.state.ability) : next
-        guard state != shown.state else {
+        guard state != shown.state || isPopUp else {
             return []
         }
         self.shown = Shown(cardId: shown.cardId, state: state)
-        return [.show(cardId: shown.cardId, state: state, staleAtMs: freshUntilMs)]
+        return [.show(cardId: shown.cardId, state: state, staleAtMs: freshUntilMs, isPopUp: isPopUp)]
     }
 
     public mutating func finish(cardId: String, outcome: PushWakeOutcome?, atMs nowMs: Int64) -> [WakeCardAction] {

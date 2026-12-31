@@ -249,6 +249,8 @@ final class PushWake {
 
     private func handleReport(_ report: PushWakeReport) {
         switch report {
+        case .wakeServed:
+            Self.removeServedAlert(report)
         case .wakeFinished(let wakeId, let outcome):
             waiters.finish(wakeId, outcome: outcome)
             if outcome == .served {

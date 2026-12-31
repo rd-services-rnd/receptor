@@ -7,16 +7,27 @@ protocol WakeCardScreen: Sendable {
 }
 
 struct LiveCardScreen: WakeCardScreen {
+    static let popUpSoundFile = "SilentPopUp.caf"
+
     func perform(_ action: WakeCardAction) async {
         switch action {
-        case .show(let cardId, let state, let staleAtMs):
-            await Self.find(cardId)?.update(ActivityContent(state: state, staleDate: TimeText.toDate(staleAtMs)))
+        case .show(let cardId, let state, let staleAtMs, let isPopUp):
+            await Self.find(cardId)?.update(
+                ActivityContent(state: state, staleDate: TimeText.toDate(staleAtMs)),
+                alertConfiguration: isPopUp ? await Self.buildPopUp(state) : nil
+            )
         case .end(let cardId, let last, let removeAtMs):
             await Self.find(cardId)?.end(
                 last.map { ActivityContent(state: $0, staleDate: nil) },
                 dismissalPolicy: removeAtMs.map { .after(TimeText.toDate($0)) } ?? .immediate
             )
         }
+    }
+
+    @MainActor
+    private static func buildPopUp(_ state: WakeCardState) -> AlertConfiguration {
+        let text = WakeCardText.build(state, isStale: false, deviceName: DeviceWord.model)
+        return AlertConfiguration(title: "\(text.title)", body: "\(text.ability?.label ?? "")", sound: .named(popUpSoundFile))
     }
 
     private static func find(_ cardId: String) -> Activity<WakeAttributes>? {

@@ -87,6 +87,22 @@ struct WakeCardTests {
         ])
     }
 
+    @Test func aPopUpShowsTheCardAgainEvenWhenItsWordsAreTheSame() throws {
+        var deck = WakeCardDeck()
+        #expect(!deck.isShown)
+        #expect(deck.use(agentName: "Sample", ability: .calendar, isPopUp: true).isEmpty)
+        _ = try start(&deck, "one")
+        #expect(deck.isShown)
+        _ = deck.use(agentName: "Sample", ability: .calendar)
+        #expect(deck.use(agentName: "Sample", ability: .calendar, isPopUp: true) == [
+            .show(
+                cardId: "one", state: .using(agentName: "Sample", ability: .calendar), staleAtMs: Self.freshUntilMs, isPopUp: true
+            ),
+        ])
+        _ = deck.clear()
+        #expect(!deck.isShown)
+    }
+
     @Test(arguments: [PushWakeOutcome.served, .idle, .noData, .paused, .retired])
     func aFinishedConnectionTakesItsCardDown(outcome: PushWakeOutcome) throws {
         var deck = WakeCardDeck()
