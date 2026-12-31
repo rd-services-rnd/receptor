@@ -293,10 +293,10 @@ final class AppAssembly {
         self.wake = wake
         address = AddressModel(
             wake: wake,
-            context: context,
+            endpoint: context.endpoint,
+            enrolments: context.store,
             owner: model,
             consent: consent,
-            signInStore: KeychainSignInStore(),
             ids: ids,
             clock: clock
         )

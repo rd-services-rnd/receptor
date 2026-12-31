@@ -5,7 +5,6 @@ import ReceptorCore
 @MainActor
 @Observable
 final class AddressModel {
-    private let keychain = KeychainStore()
     private(set) var account: GatewayAccount?
     @ObservationIgnored private var accountPhoneId: String?
     var returnRoute: HomeRoute?
@@ -27,6 +26,7 @@ final class AddressModel {
     @ObservationIgnored let endpoint: RelayEndpoint
     @ObservationIgnored private let owner: OwnerModel
     @ObservationIgnored private let consent: SharingConsent
+    @ObservationIgnored private let keychain: KeychainStore
     @ObservationIgnored private let signInStore: KeychainSignInStore
     @ObservationIgnored private let enrolments: KeychainEnrolmentStore
     @ObservationIgnored private let ids: Ids
@@ -34,19 +34,21 @@ final class AddressModel {
 
     init(
         wake: PushWake,
-        context: HostedAddressContext,
+        endpoint: RelayEndpoint,
+        enrolments: KeychainEnrolmentStore,
         owner: OwnerModel,
         consent: SharingConsent,
-        signInStore: KeychainSignInStore,
+        keychain: KeychainStore = KeychainStore(),
         ids: Ids,
         clock: any Clock
     ) {
         self.wake = wake
-        self.endpoint = context.endpoint
+        self.endpoint = endpoint
         self.owner = owner
         self.consent = consent
-        self.signInStore = signInStore
-        self.enrolments = context.store
+        self.keychain = keychain
+        signInStore = KeychainSignInStore(keychain: keychain)
+        self.enrolments = enrolments
         self.ids = ids
         self.clock = clock
         wake.onLinkStateChange = { [weak self] change in
@@ -156,6 +158,7 @@ final class AddressModel {
             }
             context?.account = shown.account
             keychain.saveAddressValue(context, for: .addressContext)
+            if context?.destination == .connect { consent.save(.allow) }
             save(.granted(granted))
             await wake.startAddress(granted)
             return .proven
@@ -250,7 +253,6 @@ final class AddressModel {
             : stored
         if case .granted = signIn {
             if let context = keychain.findAddressValue(.addressContext, as: AddressContext.self), context.matches(signIn) {
-                if context.agreesToSharing(once: signIn) { consent.save(.allow) }
                 current = context.account.map { LinkedAccount(phoneId: enrolled.id, account: $0) } ?? current
             }
             save(.none)

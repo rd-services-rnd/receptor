@@ -6,7 +6,7 @@ import Testing
 
 @MainActor
 struct OwnerModelAskTests {
-    private static let nowMs: Int64 = 1_000_000
+    static let nowMs: Int64 = 1_000_000
 
     @Test func approvingARequestThatIsNotShownAsksNothingAndKeepsTheShownOne() async throws {
         let temporary = try TemporaryFolder()

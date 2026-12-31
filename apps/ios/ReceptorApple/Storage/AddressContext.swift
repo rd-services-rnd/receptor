@@ -11,11 +11,6 @@ struct AddressContext: Codable, Equatable {
     let verifier: String
     var account: GatewayAccount?
 
-    func agreesToSharing(once signIn: GatewaySignIn) -> Bool {
-        guard case .granted = signIn else { return false }
-        return destination == .connect && matches(signIn)
-    }
-
     func matches(_ signIn: GatewaySignIn) -> Bool {
         switch signIn {
         case .none: false
