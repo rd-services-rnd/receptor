@@ -152,6 +152,7 @@ class ApprovalActivity : ComponentActivity() {
         ApprovalGuard.showRequest(this, null)
         isResumed = false
         shown?.let(::keepInShadeWhileUnanswered)
+        if (isFinishing) requestId.value?.let(BrokerApp.of(this).approvals::closeUnanswered)
         super.onPause()
     }
 
@@ -200,7 +201,7 @@ class ApprovalActivity : ComponentActivity() {
                 }
             }
             id != null && isOver -> {
-                val result = RequestResult.buildRanOut(ended?.who ?: request?.who)
+                val result = RequestResult.buildRanOut(ended?.who ?: request?.who, isAddition = ended?.isAddition ?: (request?.addition != null))
                 RanOut(id, result.toHeading(lockedScreenHidesRequestDetail(), this::getStringWithArgs),
                     isAnotherWaiting = findNextRequest(app.approvals.pending(), id, nowMs) != null, onEnd = { showNextOrFinish(result) })
             }

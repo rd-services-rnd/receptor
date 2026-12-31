@@ -1,31 +1,19 @@
 package app.receptor.broker.ui.screens.home
 
-import app.receptor.uikit.fingerprint.FingerprintProblem
-import app.receptor.uikit.fingerprint.findFingerprintProblem
-import app.receptor.uikit.R as KitR
-import app.receptor.uikit.page.BannerAction
-import app.receptor.uikit.page.BannerTone
-import receptor.core.connection.HomeLinkStatus
-import receptor.core.connection.findLastUsedAt
-import receptor.core.setup.UnfinishedSetup
-import receptor.core.prefs.NoticeKind
-import receptor.core.prefs.SetupStep
-import app.receptor.broker.ui.*
 import android.content.Context
-import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.BrokerApp
+import app.receptor.broker.R
+import app.receptor.broker.abilities.Abilities
+import app.receptor.broker.approval.Approvals
 import app.receptor.broker.approval.MissedRequest
+import app.receptor.broker.connection.ShellControl
 import app.receptor.broker.modules.dismissModuleUpdates
 import app.receptor.broker.notify.Notices
 import app.receptor.broker.problems.ProblemWords
-import app.receptor.broker.R
-import app.receptor.broker.connection.ShellControl
-import receptor.core.auth.Connection
-import receptor.core.activity.Fix
-import receptor.core.activity.findAbilityFix
+import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.abilities.toRequestTitle
-import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.activity.FixActions
+import app.receptor.broker.ui.screens.agent.EndedAccess
 import app.receptor.broker.ui.screens.connect.ReconnectFacts
 import app.receptor.broker.ui.screens.connect.getReconnectFacts
 import app.receptor.broker.ui.screens.connect.handleReconnect
@@ -35,6 +23,19 @@ import app.receptor.broker.ui.screens.module.findModuleUpdatesRoute
 import app.receptor.broker.ui.screens.module.listModuleUpdates
 import app.receptor.broker.ui.screens.setup.batteryFree
 import app.receptor.broker.ui.screens.setup.notificationsOn
+import app.receptor.uikit.R as KitR
+import app.receptor.uikit.fingerprint.FingerprintProblem
+import app.receptor.uikit.fingerprint.findFingerprintProblem
+import app.receptor.uikit.page.BannerAction
+import app.receptor.uikit.page.BannerTone
+import receptor.core.activity.Fix
+import receptor.core.activity.findAbilityFix
+import receptor.core.auth.Connection
+import receptor.core.connection.HomeLinkStatus
+import receptor.core.connection.findLastUsedAt
+import receptor.core.prefs.NoticeKind
+import receptor.core.prefs.SetupStep
+import receptor.core.setup.UnfinishedSetup
 
 internal data class NeedsYou(
     val title: String,
@@ -77,7 +78,9 @@ internal fun needsYou(
 
     app.approvals.pending().firstOrNull()?.let { r ->
         val fix = Fix.Review(r.id)
-        out += NeedsYou(context.getString(R.string.home_request_waiting, r.who), r.act, actions = listOf(fixes.toBannerAction(fix, context)), fix = fix)
+        val cancel = BannerAction(context.getString(KitR.string.common_cancel)) { app.approvals.answer(r.id, Approvals.Reply(false)) }
+        val actions = listOfNotNull(fixes.toBannerAction(fix, context), cancel.takeIf { r.kind == Approvals.Kind.SIGN_IN })
+        out += NeedsYou(r.toWaitingTitle(context::getStringWithArgs), r.act, actions = actions, fix = fix)
     }
     app.sharedFiles.owner.listOpenRequests().mapTo(out) { request ->
         NeedsYou(

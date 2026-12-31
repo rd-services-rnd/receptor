@@ -2,8 +2,6 @@ package app.receptor.broker.ui.screens.connect
 
 import receptor.core.auth.SignInPath
 import app.receptor.uikit.control.TonalButton
-import app.receptor.uikit.page.Banner
-import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
@@ -14,7 +12,6 @@ import app.receptor.uikit.page.StatusLine
 import app.receptor.uikit.page.Tone
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
-import app.receptor.broker.approval.openRequest
 import app.receptor.broker.ui.*
 
 import androidx.annotation.StringRes
@@ -35,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import app.receptor.broker.approval.Approvals
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
@@ -45,7 +41,6 @@ import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectSignIns
 import receptor.core.connect.ConnectStep
-import receptor.core.connect.SignInWait
 import receptor.core.connect.WaitState
 import receptor.core.gateway.GatewayProgress
 
@@ -133,22 +128,10 @@ internal fun Waiting(
     startsNow: Boolean = !client.opensOnPhone,
     hasLeft: Boolean = rememberHasLeft(),
 ) {
-    val context = LocalContext.current
     val resumed = rememberResumeCount()
     val openedAtMs = rememberSaveable { app.clock.now() }
-    val pendingSignIn = remember(tick, resumed) {
-        SignInWait.findPending(app.approvals.pending()) { it.kind == Approvals.Kind.SIGN_IN }
-    }
-    if (pendingSignIn != null) {
-        Banner(
-            title = stringResource(R.string.home_request_waiting, pendingSignIn.who),
-            text = pendingSignIn.act,
-            actions = listOf(
-                BannerAction(stringResource(R.string.common_review)) { openRequest(context, pendingSignIn.id) },
-            ),
-        )
-        return
-    }
+    val pendingSignIn = remember(tick, resumed) { app.approvals.findSignIn() }
+    if (pendingSignIn != null) return WaitingForAnswer(pendingSignIn)
     val unfinished = remember(tick, listenState) { app.auth.findUnfinishedSignIn(openedAtMs, step::isAwaitingSignInFrom) }
     val status = app.shell.status()
     val state = WaitState.decide(

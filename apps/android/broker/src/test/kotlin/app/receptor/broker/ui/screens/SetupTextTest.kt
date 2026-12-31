@@ -20,7 +20,7 @@ class SetupTextTest {
     fun `a refused, declined or first question is said plainly`() {
         assertEquals("Step access is off", StringsXml.getText(R.string.setup_health_off))
         assertEquals("Screen time access is off", StringsXml.getText(R.string.setup_usage_off))
-        assertEquals("The numbers didn't match", StringsXml.getText(R.string.connect_mismatch))
+        assertEquals("That number didn't match", StringsXml.getText(R.string.connect_mismatch))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
         assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
         assertEquals("The connection timed out.", StringsXml.getText(R.string.connect_not_collected_line))

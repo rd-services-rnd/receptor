@@ -105,7 +105,7 @@ class PhoneAddingTest : GatewayLinkFixture() {
     }
 
     @Test fun `cancelling sends nothing back`() = relay { adding ->
-        assertEquals(Outcome.Declined, add(adding, approves = false))
+        assertIs<Outcome.Unanswered>(add(adding, approves = false))
         assertEquals(listOf("start"), calls.map { it.first })
         assertEquals(emptyList(), auth.connections())
     }

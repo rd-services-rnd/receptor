@@ -62,9 +62,10 @@ internal class ApprovalHooks(
     val blockSiteRule: (SitePattern) -> Unit,
 ) {
     companion object {
-        fun forBroker(context: Context): ApprovalHooks {
+        fun forBroker(context: Context, signInTimeoutMs: Long = Approvals.SIGN_IN_TIMEOUT_MS): ApprovalHooks {
             val app by lazy { BrokerApp.of(context) }
             return ApprovalHooks(
+                signInTimeoutMs = signInTimeoutMs,
                 nowMs = System::currentTimeMillis,
                 nextToken = { app.ids.token(12) },
                 ownerName = { app.prefs.ownerName },

@@ -27,6 +27,30 @@ class ApprovalPoolTest {
         }
     }
 
+    @Test fun `closing an open request keeps it open and is forgotten when it ends`() {
+        val pool = newPool()
+        val deferred = CompletableDeferred<String>()
+        val request = Request("r1", "c1", 10L)
+        pool.closeUnanswered("r1")
+        assertFalse(pool.isClosedByOwner("r1"))
+        pool.addOpen(request.id, request, request.createdAt, deferred)
+        assertFalse(pool.isClosedByOwner("r1"))
+        pool.closeUnanswered("r1")
+        assertTrue(pool.isClosedByOwner("r1"))
+        assertEquals(listOf(request), pool.pending())
+        pool.finishAsk("r1", request, deferred, timedReply = null, timeoutFallback = "timeout") { it.reply }
+        assertFalse(pool.isClosedByOwner("r1"))
+    }
+
+    @Test fun `the last ending is found by what it was`() {
+        val pool = newPool()
+        listOf("a1", "b1", "a2", "b2").forEach { id ->
+            pool.finishAsk(id, Request(id, "c1", 10L), CompletableDeferred(), timedReply = id, timeoutFallback = "timeout") { it.reply }
+        }
+        assertEquals("a2", pool.findLastEnded { it.startsWith("a") })
+        assertNull(pool.findLastEnded { it.startsWith("c") })
+    }
+
     @Test fun `answering an open request succeeds once, removes it immediately, and rejects a second answer`() {
         val pool = newPool()
         val deferred = CompletableDeferred<String>()

@@ -1,21 +1,21 @@
 package app.receptor.broker.approval
 
-import app.receptor.broker.apps.AppAccess
-import app.receptor.broker.agents.OwnerPermissions
+import android.content.Context
 import app.receptor.broker.R
 import app.receptor.broker.activity.ReceptorAudit
-import android.content.Context
+import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.approval.ApprovalFlows
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.toRequestText
+import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.storage.Prefs
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import receptor.core.abilities.AbilityId
-import receptor.core.history.HistoryEvent
-import receptor.core.history.RequestTrace
+import receptor.core.agents.PhoneAddition
 import receptor.core.approval.ApprovalAskResult
 import receptor.core.approval.ApprovalPool
 import receptor.core.approval.ReplyFacts
@@ -23,13 +23,15 @@ import receptor.core.approval.WaitingMatch
 import receptor.core.approval.WaitingRequest
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
-import receptor.core.agents.PhoneAddition
 import receptor.core.auth.MatchNumber
 import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInPath
-import receptor.core.auth.hostedRef
 import receptor.core.auth.SignInTarget
+import receptor.core.auth.hostedRef
 import receptor.core.cli.Description
+import receptor.core.connect.SetupEnding
+import receptor.core.history.HistoryEvent
+import receptor.core.history.RequestTrace
 import receptor.core.net.SitePattern
 import receptor.core.policy.AgentMode
 import receptor.core.policy.Answer
@@ -43,7 +45,6 @@ import receptor.core.policy.RequestText
 import receptor.core.policy.RequestTitle
 import receptor.core.policy.RequestWarning
 import receptor.core.wire.EgressAskOutcome
-import java.util.concurrent.ConcurrentHashMap
 
 private const val REQUEST_POLL_MS = 200L
 
@@ -115,6 +116,8 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         fun toPublicTitle(context: Context): String =
             if (hasPrivateTitle) context.getString(R.string.approval_title_private, who) else title
         val endsAt get() = createdAt + timeoutMs
+        fun toWaitingTitle(getText: (Int, List<Any>) -> String): String =
+            getText(R.string.home_request_waiting, listOf(if (addition == null) who else getText(R.string.common_receptor, emptyList())))
     }
 
     data class Reply(
@@ -130,7 +133,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         val target: SignInTarget = SignInTarget.NewAgent,
     )
 
-    class Ended(val title: String, val who: String, val at: Long, val outcome: Outcome, val act: String = title) {
+    class Ended(val title: String, val who: String, val at: Long, val outcome: Outcome, val act: String = title, val kind: Kind? = null, val isAddition: Boolean = false) {
         enum class Outcome {
             RAN_OUT, APPROVED, WRONG_NUMBER, DECLINED;
 
@@ -142,6 +145,13 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                     else -> DECLINED
                 }
             }
+
+            fun toSetupEnding(): SetupEnding? = when (this) {
+                RAN_OUT -> SetupEnding.RAN_OUT
+                WRONG_NUMBER -> SetupEnding.WRONG_NUMBER
+                DECLINED -> SetupEnding.REFUSED
+                APPROVED -> null
+            }
         }
     }
 
@@ -150,7 +160,11 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
 
     fun pending(): List<Request> = pool.pending()
     fun find(id: String): Request? = pool.find(id)
+    fun findSignIn(): Request? = pool.pending().firstOrNull { it.kind == Kind.SIGN_IN }
+    fun closeUnanswered(id: String) = pool.closeUnanswered(id)
+    fun isClosedByOwner(id: String): Boolean = pool.isClosedByOwner(id)
     fun ended(id: String): Ended? = pool.ended(id)
+    fun findLastEndedSignIn(sinceMs: Long): Ended? = pool.findLastEnded { it.kind == Kind.SIGN_IN && !it.isAddition && it.at >= sinceMs }
     fun anyWaiting(): Boolean = pool.anyOpen()
 
     fun waitingFor(connectionId: String, callId: String? = null): String? {
@@ -351,6 +365,8 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
                     request.createdAt,
                     Ended.Outcome.of(finished.reply, finished.isTimedOut),
                     request.act,
+                    request.kind,
+                    isAddition = request.addition != null,
                 )
             }
             hooks.clearRequest(request.id)
