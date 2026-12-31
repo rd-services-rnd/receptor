@@ -76,6 +76,21 @@ test("signing out ends the relay session and the Clerk session", async () => {
   } finally { await browser.close(); }
 });
 
+test("a phone's link page can change the account it will be linked to", async () => {
+  const owner = world.createOwner();
+  const browser = await owner.openBrowser();
+  const page = `${GATEWAY}/enrol?challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&joinsAgents=true`;
+  try {
+    await browser.page.goto(page);
+    await browser.page.getByRole("button", { name: "Use a different account" }).click();
+    await browser.page.getByRole("button", { name: "Sign in with the test account" }).waitFor();
+    assert.equal(await browser.findCookie("__Host-receptor"), undefined);
+    await browser.page.getByRole("button", { name: "Sign in with the test account" }).click();
+    await browser.page.waitForURL(page);
+    await browser.page.getByRole("heading", { name: "Link this phone" }).waitFor();
+  } finally { await browser.close(); }
+});
+
 test("deleting the account needs the button, then signs out", async () => {
   const owner = world.createOwner();
   const browser = await owner.openBrowser();

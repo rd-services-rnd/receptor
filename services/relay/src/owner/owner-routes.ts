@@ -1,4 +1,4 @@
-import { AUTHORIZE_PATH, AUTHORIZE_WAIT_PATH, DASHBOARD_PATH, DELETE_ACCOUNT_PATH, DEVICES_PATH, ENROL_PATH, GatewaySite, LINK_PATH, SIGN_OUT_PATH, SIGNIN_PATH } from "../gateway/gateway-path.ts";
+import { AUTHORIZE_PATH, AUTHORIZE_WAIT_PATH, DASHBOARD_PATH, DELETE_ACCOUNT_PATH, DEVICES_PATH, ENROL_PATH, GatewaySite, LINK_PATH, OTHER_ACCOUNT_PATH, SIGN_OUT_PATH, SIGNIN_PATH } from "../gateway/gateway-path.ts";
 import { serveDisconnectAgents, serveRemoveAgentPhone, serveRenameAgentPhone, serveSignOutAgentSignIn } from "../api/agent-commands.ts";
 import { ApiPath, PagePath } from "../api/owner-api.ts";
 import { serveOverview } from "../api/overview.ts";
@@ -16,7 +16,7 @@ import { serveEnrol, serveEnrolPage } from "./owner-enrol.ts";
 import { serveLink, serveLinkPage } from "./owner-link.ts";
 import { serveAgentsOnDashboard } from "./agents-page.ts";
 import type { OwnerRequest, SignedInRequest } from "./owner-request.ts";
-import { serveSignIn, serveSignInPage, serveSignOut } from "./owner-sign-in.ts";
+import { serveOtherAccount, serveSignIn, serveSignInPage, serveSignOut } from "./owner-sign-in.ts";
 import type { RelaySession } from "./relay-session.ts";
 
 export enum SessionNeed {
@@ -114,6 +114,7 @@ export const OWNER_ROUTES: readonly OwnerRoute[] = [
   page({ path: SIGNIN_PATH, sites: ANY_SITE, need: SessionNeed.None }, serveSignInPage),
   form({ path: SIGNIN_PATH, sites: ANY_SITE, need: SessionNeed.None }, serveSignIn),
   { method: "POST", path: SIGN_OUT_PATH, sites: ANY_SITE, need: SessionNeed.None, origin: OriginRule.SameOrigin, body: BodyKind.None, answers: AnswerKind.Json, serve: serveSignOut },
+  form({ path: OTHER_ACCOUNT_PATH, sites: GATEWAY_SITES, need: SessionNeed.None }, serveOtherAccount),
   page({ path: ENROL_PATH, sites: GATEWAY_SITES, need: SessionNeed.UnlessSetupKey }, serveEnrolPage),
   form({ path: ENROL_PATH, sites: GATEWAY_SITES, need: SessionNeed.UnlessSetupKey }, serveEnrol),
   page({ path: AUTHORIZE_PATH, ...AGENT_SIGN_IN }, signedIn(serveSignInChoice)),

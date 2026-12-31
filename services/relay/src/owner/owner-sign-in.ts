@@ -68,7 +68,18 @@ async function completeSignIn(auth: OwnerAuth, origin: string, owner: OwnerSessi
 
 export async function serveSignOut({ req, origin, auth, env }: OwnerRequest): Promise<Response> {
   await endOwnerSession(req, origin, auth, env);
-  const reply = new Response(null, { status: 204, headers: NO_STORE });
+  return clearSignIn(new Response(null, { status: 204, headers: NO_STORE }), auth);
+}
+
+export async function serveOtherAccount(request: OwnerRequest, form: URLSearchParams): Promise<Response> {
+  const { req, origin, auth, env } = request;
+  const next = parseNext(form.get(NEXT_FIELD), request);
+  if (next === null) return buildIncompletePage();
+  await endOwnerSession(req, origin, auth, env);
+  return clearSignIn(new Response(null, { status: 303, headers: { ...NO_STORE, Location: toSignInUrl(next) } }), auth);
+}
+
+function clearSignIn(reply: Response, auth: OwnerAuth): Response {
   reply.headers.append("Set-Cookie", buildSessionCookie("", 0));
   reply.headers.append("Set-Cookie", buildCookie(ATTEMPT_COOKIE, "", 0));
   if (auth.kind === "clerk") reply.headers.append("Set-Cookie", `${SIGNED_OUT_COOKIE}=1; Path=/; Max-Age=${SIGNED_OUT_SECONDS}; Secure; SameSite=Lax`);

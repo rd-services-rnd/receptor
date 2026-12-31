@@ -34,7 +34,7 @@ test("sign-in page renders the Receptor card, Clerk setup and a spinner before i
 });
 
 test("phone choices say each phone's state in words alone, with no dot beside them", async () => {
-  const res = buildEnrolFormPage(ENROL_ACTION, "owner@example.com", [
+  const res = buildEnrolFormPage(ENROL_ACTION, { label: "owner@example.com", canChange: true }, [
     { id: "111111111111", name: "Pixel 9", state: "Connected" },
     { id: "222222222222", name: "Pixel 8", state: "Disconnected since 1 Dec 2026, 12:00 UTC" },
   ]);
@@ -43,6 +43,7 @@ test("phone choices say each phone's state in words alone, with no dot beside th
   assert.ok(html.includes("<title>Link this phone · Receptor</title>"));
   assert.ok(html.includes(`<h1>Link this phone</h1><p class="lead">It will be linked to owner@example.com.</p>`));
   assert.ok(html.includes(`<form method="post" action="/enrol?challenge=c&amp;x=1">`));
+  assert.ok(html.includes(`<form method="post" action="/other-account"><input type="hidden" name="next" value="/enrol?challenge=c&amp;x=1">`));
   assert.ok(html.includes(`<p class="field-note">${REPLACE_PHONE_WARNING}</p>`));
   assert.match(html, /<input type="radio" name="link" value="new" required>.*Add a new phone/);
   assert.match(html, /<input type="radio" name="link" value="111111111111">.*Replace Pixel 9.*Connected/);
@@ -108,8 +109,8 @@ const expectedPages = [
 
 test("enrol and link forms show the expected choices, headers and escaped names", async () => {
   const pages = [
-    buildEnrolFormPage(ENROL_ACTION, null, []),
-    buildEnrolFormPage(ENROL_ACTION, "owner&co@example.com", [
+    buildEnrolFormPage(ENROL_ACTION, { label: null, canChange: false }, []),
+    buildEnrolFormPage(ENROL_ACTION, { label: "owner&co@example.com", canChange: false }, [
       { id: "111111111111", name: "Pixel <9>", state: "Connected" },
       { id: "222222222222", name: "Phone ending 2222", state: "Disconnected since 1 Dec 2026, 12:00 UTC" },
     ]),
