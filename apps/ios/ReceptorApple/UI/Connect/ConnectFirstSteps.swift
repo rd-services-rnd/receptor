@@ -49,19 +49,20 @@ struct NumberedSteps: View {
 
     var body: some View {
         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-            HStack(alignment: .firstTextBaseline, spacing: Dimens.itemGap) {
-                if isNumbered {
-                    Text(String(firstNumber + index)).monospacedDigit().foregroundStyle(ReceptorPalette.text2)
-                }
-                VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                    Text(line)
-                    if index == 0, let site {
-                        AiAppLinkButton(link: site, identifier: ScreenIds.connectOpenSite)
-                            .buttonStyle(PillButtonStyle())
+            VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                HStack(alignment: .firstTextBaseline, spacing: Dimens.itemGap) {
+                    if isNumbered {
+                        Text(String(firstNumber + index)).monospacedDigit().foregroundStyle(ReceptorPalette.text2)
                     }
+                    Text(line)
+                }
+                .font(ReceptorType.body)
+                if index == 0, let site {
+                    AiAppLinkButton(link: site, identifier: ScreenIds.connectOpenSite)
+                        .buttonStyle(PillButtonStyle())
+                        .wrapsWithoutHyphens()
                 }
             }
-            .font(ReceptorType.body)
         }
     }
 }
