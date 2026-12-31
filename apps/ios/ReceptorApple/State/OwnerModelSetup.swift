@@ -1,32 +1,69 @@
 import ReceptorCore
 
 extension OwnerModel {
-    var setupProgress: SetupProgress {
-        state.isSetUp ? .empty : setup
+    var shownSetup: SetupAttempt? {
+        setupPlace.findShownAttempt(isSetUp: state.isSetUp)
     }
 
     func loadSetup() {
-        setup = setupStore?.find() ?? .empty
-        saveSetup(setup.upgrading(isSetUp: state.isSetUp))
+        let stored = setupStore?.find() ?? .empty
+        setupPlace = stored
+        saveSetup(stored.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
     }
 
-    func startSetup(_ question: SetupQuestion?) {
-        saveSetup(.start(question))
+    func changeSetup(_ attempt: SetupAttempt) {
+        saveSetup(setupPlace.opening(attempt))
     }
 
-    func chooseSetupApp(_ app: ConnectApp) {
-        guard !state.isSetUp else { return }
-        saveSetup(setup.choosing(app))
+    func continueSetup() {
+        saveSetup(setupPlace.continuing())
+    }
+
+    func returnToSetup() {
+        guard shownSetup == nil else { return }
+        setupPlace.laterAttempt == nil ? changeSetup(.home) : continueSetup()
+    }
+
+    func chooseAnotherApp() {
+        saveSetup(setupPlace.choosingApp())
+    }
+
+    func connectAgain(_ agent: AgentSummary) {
+        changeSetup(.reconnect(agentId: agent.id, app: .find(clientName: agent.clientName)))
+    }
+
+    func finishSetupLater() {
+        saveSetup(setupPlace.puttingOff())
+    }
+
+    func leaveSetup() {
+        saveSetup(setupPlace.leaving(isSetUp: state.isSetUp))
+    }
+
+    func findSetup(for pending: PendingAuthorization) -> SetupAttempt? {
+        setupPlace.attempt.flatMap { $0.isFor(clientName: pending.clientName) ? $0 : nil }
+    }
+
+    func finishSetup(with connectionId: String) {
+        guard let attempt = setupPlace.attempt, let agent = findAgent(connectionId), attempt.isFor(clientName: agent.clientName) else {
+            return
+        }
+        let isShown = shownSetup != nil
+        saveSetup(setupPlace.finishing(connectionId: connectionId))
+        guard isShown, let result = SignInResult(agent: agent, question: findSavedQuestion(connectionId)) else { return }
+        onSetupFinished?(result)
+    }
+
+    func finishSetup(with app: ConnectApp) {
+        refreshAgents()
+        guard setupPlace.attempt?.app == app, setupPlace.attempt?.isReconnecting == false,
+              let agent = agents.first(where: { $0.signIn == .active && ConnectApp.find(clientName: $0.clientName) == app }) else { return }
+        finishSetup(with: agent.id)
     }
 
     func finishQuestion() {
-        saveSetup(.empty)
+        saveSetup(setupPlace.forgettingQuestion())
         approvedSignIn?.isQuestionWaiting = false
-    }
-
-    func buildFirstQuestion(for app: ConnectApp) -> SignInResult? {
-        agents.last { $0.signIn == .active && ConnectApp.find(clientName: $0.clientName) == app }
-            .flatMap { SignInResult(agent: $0, question: setup.question) }
     }
 
     var hasAnsweredAnAgent: Bool {
@@ -34,29 +71,34 @@ extension OwnerModel {
     }
 
     var firstQuestion: SignInResult? {
-        guard !state.pause.isPaused, let setup = waitingSetup, let agent = agents.first(where: { $0.signIn == .active }) else {
-            return nil
-        }
-        return SignInResult(agent: agent, question: setup.question)
+        guard !state.pause.isPaused, let waiting = setupPlace.waitingQuestion,
+              let agent = findAgent(waiting.connectionId), agent.signIn == .active else { return nil }
+        return SignInResult(agent: agent, question: waiting.question)
     }
 
-    var waitingSetup: SetupProgress? {
-        guard state.isSetUp, !hasAnsweredAnAgent, setup.isStarted else { return nil }
-        return setup
+    func findSavedQuestion(_ connectionId: String) -> SetupQuestion? {
+        setupPlace.waitingQuestion.flatMap { $0.connectionId == connectionId ? $0.question : nil }
     }
 
     func forgetSetupOnceAnswered() {
-        guard hasAnsweredAnAgent else {
-            return
-        }
-        saveSetup(.empty)
+        guard let waiting = setupPlace.waitingQuestion,
+              activity.contains(where: { ActivityEntries.isAnswer($0) && $0.actor == waiting.connectionId }) else { return }
+        saveSetup(setupPlace.forgettingQuestion())
     }
 
-    private func saveSetup(_ progress: SetupProgress) {
-        guard progress != setup else {
-            return
+    private func listSetupAgents() -> [SetupAgent] {
+        agents.map { agent in
+            SetupAgent(
+                connectionId: agent.id,
+                app: .find(clientName: agent.clientName),
+                isSignedIn: oauthStore.findConnection(id: agent.id)?.signedInAt != nil
+            )
         }
-        setup = progress
-        _ = setupStore?.save(progress)
+    }
+
+    private func saveSetup(_ next: SetupPlace) {
+        guard next != setupPlace else { return }
+        setupPlace = next
+        _ = setupStore?.save(next)
     }
 }

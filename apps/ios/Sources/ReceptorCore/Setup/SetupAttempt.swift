@@ -53,6 +53,11 @@ public struct SetupAttempt: Codable, Equatable, Hashable, Sendable {
         choices.contains(.alreadyAdded) || ((isAdded || isReconnecting) && !choices.contains(.firstTime))
     }
 
+    public func isFor(clientName: String) -> Bool {
+        guard let app else { return isFirstSetUp }
+        return app == .other || ConnectApp.find(clientName: clientName) == app
+    }
+
     public func showing(_ question: SetupQuestion?) -> SetupAttempt {
         SetupAttempt(start: start, choices: choices, shownQuestionId: question?.id, request: request)
     }
@@ -62,6 +67,20 @@ public struct SetupAttempt: Codable, Equatable, Hashable, Sendable {
         let earlier = choices.filter { $0 != .signInFirst }
         let kept = choice.app.map { app in request?.app == app ? request : nil } ?? request
         return with(choices: earlier + [choice], request: kept)
+    }
+
+    public func switchingComputer() -> SetupAttempt {
+        isOnComputer ? undoing(.computer) : choosing(.computer)
+    }
+
+    public func switchingHistory(asServerSays isAdded: Bool) -> SetupAttempt {
+        let next: SetupChoice = isAlreadyAdded(asServerSays: isAdded) ? .firstTime : .alreadyAdded
+        let earlier: SetupChoice = next == .firstTime ? .alreadyAdded : .firstTime
+        return choices.contains(earlier) ? undoing(earlier) : choosing(next)
+    }
+
+    public func undoing(_ choice: SetupChoice) -> SetupAttempt {
+        keeping(choices.filter { $0 != choice })
     }
 
     func keeping(_ choices: [SetupChoice]) -> SetupAttempt {
@@ -81,12 +100,29 @@ public struct SetupAttempt: Codable, Equatable, Hashable, Sendable {
         return SetupAttempt(start: .question, choices: choices, shownQuestionId: shownQuestionId, request: request)
     }
 
+    public var cardTitle: String {
+        switch app {
+        case nil: "Finish setting up"
+        case .other: "Finish connecting your AI app"
+        case .some(let app): "Finish connecting \(app.label)"
+        }
+    }
+
     var asksForAQuestion: Bool {
         isFirstSetUp && !choices.contains(where: \.answersTheQuestion)
     }
 
-    var isReconnecting: Bool {
-        if case .reconnect = start { true } else { false }
+    public var isReconnecting: Bool {
+        reconnectingId != nil
+    }
+
+    public var reconnectingId: String? {
+        guard case .reconnect(let agentId) = start else { return nil }
+        return agentId
+    }
+
+    var withoutApp: SetupAttempt {
+        keeping(choices.filter(\.answersTheQuestion))
     }
 
     private func with(choices: [SetupChoice], request: SetupRequest?) -> SetupAttempt {

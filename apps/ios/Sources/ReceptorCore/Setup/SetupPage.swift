@@ -27,9 +27,20 @@ public struct SetupFacts: Equatable, Sendable {
         return choices
     }
 
-    public func goingBack() -> SetupAttempt? {
-        let shown = shownChoices
-        return shown.count > (attempt.isReconnecting ? 1 : 0) ? attempt.keeping(shown.dropLast()) : nil
+    public var stops: [Int] {
+        Array(firstStop...shownChoices.count)
+    }
+
+    public var canFinishLater: Bool {
+        SetupPage.decide(self).canFinishLater && !attempt.isReconnecting
+    }
+
+    public func goingBack(to stop: Int) -> SetupAttempt? {
+        stop < firstStop ? nil : keeping(stop).attempt
+    }
+
+    private var firstStop: Int {
+        attempt.isReconnecting ? 1 : 0
     }
 
     public func keeping(_ count: Int) -> SetupFacts {

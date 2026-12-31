@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AddPhoneView: View {
     @Environment(AddPhoneModel.self) private var addPhone
+    @Environment(SetupModel.self) private var setup
     let choice: AddPhoneChoice
 
     var body: some View {
@@ -59,7 +60,7 @@ struct AddPhoneView: View {
 
     private func replace() {
         guard let phone = choice.onlyOther else {
-            addPhone.isPicking = true
+            setup.change { $0.choosing(.replacePhone) }
             return
         }
         Task { await addPhone.add(replacing: phone) }
@@ -68,6 +69,7 @@ struct AddPhoneView: View {
 
 struct ReplacePhoneView: View {
     @Environment(AddPhoneModel.self) private var addPhone
+    @Environment(SetupModel.self) private var setup
     let choice: AddPhoneChoice
 
     var body: some View {
@@ -81,7 +83,10 @@ struct ReplacePhoneView: View {
             Section {
                 ForEach(choice.others) { phone in
                     AddPhoneRow(symbolName: "iphone", row: buildRow(phone)) {
-                        Task { await addPhone.add(replacing: phone) }
+                        Task {
+                            await addPhone.add(replacing: phone)
+                            stopPicking()
+                        }
                     }
                     .accessibilityIdentifier(ScreenIds.replacePhoneRow(phone.device))
                 }
@@ -96,10 +101,14 @@ struct ReplacePhoneView: View {
     }
 
     private var cancel: some View {
-        Button("Cancel") { addPhone.isPicking = false }
+        Button("Cancel", action: stopPicking)
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .disabled(addPhone.isAdding)
             .accessibilityIdentifier(ScreenIds.replacePhoneCancel)
+    }
+
+    private func stopPicking() {
+        setup.change { $0.undoing(.replacePhone) }
     }
 
     private func buildRow(_ phone: AgentPhone) -> AddPhoneText.Row {

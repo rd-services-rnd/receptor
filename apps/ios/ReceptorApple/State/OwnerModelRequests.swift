@@ -3,20 +3,18 @@ import ReceptorCore
 import ReceptorProtocol
 
 extension OwnerModel {
-    func setPairingApp(_ app: ConnectApp?, reconnecting id: String? = nil) {
-        reconnectingId = app == nil ? nil : id
-        if pairingApp == nil, app != nil { pairing?.hold() }
-        if pairingApp != nil, app == nil { pairing?.release() }
-        if pairingApp != app { unfinishedSignIn = nil }
-        pairingApp = app
+    func holdPairing(_ isHeld: Bool) {
+        isHeld ? pairing?.hold() : pairing?.release()
+        unfinishedSignIn = nil
     }
 
     func showSignIn(_ pending: PendingAuthorization) {
         expireSignInIfNeeded()
-        pendingApp = pending.isStartedHere ? phoneAsk?.app : pairingApp.flatMap { $0.matches(pending) ? $0 : nil }
-        let reconnecting = pendingApp == nil ? nil : reconnectingId.flatMap { oauthStore.findConnection(id: $0) }
+        let setup = setupPlace.attempt
+        pendingApp = pending.isStartedHere ? phoneAsk?.app : setup?.app.flatMap { $0.matches(pending) ? $0 : nil }
+        let reconnecting = pendingApp == nil ? nil : setup?.reconnectingId.flatMap { oauthStore.findConnection(id: $0) }
         pendingTarget = .forApproval(reconnecting: reconnecting, clientName: pending.clientName)
-        if reconnectingId != nil, pendingTarget == .newAgent { pendingApp = nil }
+        if setup?.isReconnecting == true, pendingTarget == .newAgent { pendingApp = nil }
         pendingSignIn = pending
         unfinishedSignIn = nil
         if let question = pending.addPhoneQuestion {
@@ -83,7 +81,7 @@ extension OwnerModel {
         expireSignInIfNeeded()
         guard pendingSignIn?.id == pending.id else { return .notProven(.failed) }
         let access = AgentAccess.buildAtSignIn(mode: mode, abilities: abilities.intersection(state.usableDeviceAbilities.union(newAbilities)))
-        let question = setupProgress.question
+        let question = findSetup(for: pending)?.question
         let earlierAgents = Set(agents.map(\.id))
         let store = ownerStore
         var notes: [OwnerAuditNote] = []

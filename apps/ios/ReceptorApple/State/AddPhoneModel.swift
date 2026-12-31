@@ -7,7 +7,7 @@ final class AddPhoneModel {
     private(set) var step: AddPhoneStep?
     private(set) var notice: String?
     private(set) var isAdding = false
-    var isPicking = false
+    @ObservationIgnored private var checkedApp: ConnectApp?
 
     var isChoosing: Bool {
         if case .choose = step { true } else { false }
@@ -32,9 +32,11 @@ final class AddPhoneModel {
 
     func check(_ app: ConnectApp) async {
         guard !isAdding else { return }
-        step = nil
-        notice = nil
-        isPicking = false
+        if checkedApp != app {
+            step = nil
+            notice = nil
+        }
+        checkedApp = app
         await refresh(app)
     }
 
@@ -44,9 +46,8 @@ final class AddPhoneModel {
         notice = nil
         owner.phoneAsk = AddPhoneAsk(choice, replacing: phone, model: DeviceWord.model, lastSeen: phone.map(LastSeenText.build))
         let outcome = await PhoneAddition(agents: agents, router: router, base: base).run(choice, replacing: phone)
-        isPicking = false
         switch outcome {
-        case .added: step = .isHere
+        case .added: showConnected(choice.app)
         case .cancelled: break
         case .refused, .unsupported, .lost: await refresh(choice.app)
         }
@@ -69,6 +70,15 @@ final class AddPhoneModel {
         let answer = await findAgents()?.listAgents() ?? .lost
         guard !Task.isCancelled else { return }
         step = .decide(answer, app: app)
-        if case .choose = step { owner.forgetUnusedAddition() }
+        switch step {
+        case .choose: owner.forgetUnusedAddition()
+        case .isHere: showConnected(app)
+        default: break
+        }
+    }
+
+    private func showConnected(_ app: ConnectApp) {
+        step = .isHere
+        owner.finishSetup(with: app)
     }
 }

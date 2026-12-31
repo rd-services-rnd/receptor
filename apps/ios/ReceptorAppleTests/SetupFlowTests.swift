@@ -21,7 +21,7 @@ struct SetupFlowTests {
         #expect(fixture.model.agents.map(\.access.abilities) == [[question.ability]])
         #expect(fixture.model.approvedSignIn?.question == question)
         #expect(fixture.model.state.hasFinishedWelcome)
-        #expect(fixture.model.setupProgress == .empty)
+        #expect(fixture.model.shownSetup?.question == question)
     }
 
     @Test func connectingWithNoQuestionTurnsNothingOnAndAsksIosNothing() async throws {
@@ -41,7 +41,7 @@ struct SetupFlowTests {
     func aRefusalConnectsNothingAndLeavesTheSignInOpen(question: SetupQuestion, access: IosAccess) async throws {
         let fixture = try AskOnSwitchFixture(access, afterAsk: .denied)
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(question)
+        fixture.startSetup(question)
         let pending = try await askToSignIn(fixture)
 
         #expect(await approve(fixture, pending, turningOn: question.ability) == .refusedByIos)
@@ -50,7 +50,7 @@ struct SetupFlowTests {
         #expect(fixture.model.agents.isEmpty)
         #expect(fixture.model.refusedByIos == [question.ability])
         #expect(fixture.model.pendingSignIn?.id == pending.id)
-        #expect(fixture.model.setupProgress.question == question)
+        #expect(fixture.model.shownSetup?.question == question)
 
         #expect(await approve(fixture, pending, turningOn: nil) == .proven)
         #expect(fixture.model.agents.map(\.access.abilities) == [[]])
@@ -74,15 +74,14 @@ struct SetupFlowTests {
         #expect(fixture.model.state.usableDeviceAbilities.isEmpty)
         #expect(fixture.model.agents.isEmpty)
         #expect(!fixture.model.state.hasFinishedWelcome)
-        #expect(fixture.model.setupProgress.question == question)
+        #expect(fixture.model.shownSetup?.question == question)
     }
 
     @Test(arguments: SetupQuestion.all)
     func aDeclinedSignInKeepsTheQuestionAndAppForTheNextTry(question: SetupQuestion) async throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(question)
-        fixture.model.chooseSetupApp(.claude)
+        fixture.startSetup(question, app: .claude)
         let pending = try await askToSignIn(fixture)
 
         fixture.model.declineSignIn(id: pending.id)
@@ -90,8 +89,8 @@ struct SetupFlowTests {
 
         #expect(fixture.model.agents.isEmpty)
         #expect(fixture.totalAsks == 0)
-        #expect(fixture.model.setupProgress.question == question)
-        #expect(fixture.model.setupProgress.app == .claude)
+        #expect(fixture.model.shownSetup?.question == question)
+        #expect(fixture.model.shownSetup?.app == .claude)
     }
 
     @Test func notificationsAreOfferedOnlyAfterAnAgentHasHadAnAnswer() throws {
@@ -205,25 +204,23 @@ struct SetupFlowTests {
     func setUpContinuesWhereItStoppedAfterIosEndsReceptor(question: SetupQuestion) throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(question)
-        fixture.model.chooseSetupApp(.claude)
+        fixture.startSetup(question, app: .claude)
 
         fixture.model.setupStore = fixture.buildSetupStore()
 
-        #expect(fixture.model.setupProgress.isStarted)
-        #expect(fixture.model.setupProgress.question == question)
-        #expect(fixture.model.setupProgress.app == .claude)
+        #expect(fixture.model.shownSetup?.question == question)
+        #expect(fixture.model.shownSetup?.app == .claude)
     }
 
     @Test func anOwnerWhoHasFinishedNeverContinuesSetUp() throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(Self.photos)
+        fixture.startSetup(Self.photos)
         fixture.save(OwnerFixture.buildState())
+        fixture.model.setupStore = fixture.buildSetupStore()
 
-        #expect(fixture.model.setupProgress == .empty)
-        fixture.model.chooseSetupApp(.chatGpt)
-        #expect(fixture.model.setupProgress == .empty)
+        #expect(fixture.model.shownSetup == nil)
+        #expect(fixture.model.setupPlace.laterAttempt == nil)
     }
 
     @Test func anUpdatePartWayWithNoAgentStartsSetUpAndKeepsWhatWasShared() async throws {
@@ -242,12 +239,14 @@ struct SetupFlowTests {
     @Test func anOwnerWithAnAgentIsSetUpEvenIfTheWelcomeNeverFinished() throws {
         let fixture = try AskOnSwitchFixture()
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(Self.photos)
+        fixture.startSetup(Self.photos)
         fixture.connect(["earlier": [.contacts]], device: [.contacts])
         fixture.save(fixture.model.state.with(hasFinishedWelcome: false))
 
+        fixture.model.setupStore = fixture.buildSetupStore()
+
         #expect(fixture.model.state.isSetUp)
-        #expect(fixture.model.setupProgress == .empty)
+        #expect(fixture.model.shownSetup == nil)
     }
 
     @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {
@@ -261,17 +260,18 @@ struct SetupFlowTests {
     }
 
     private func connect(_ fixture: AskOnSwitchFixture, question: SetupQuestion?) async throws -> OwnerProof {
-        fixture.model.startSetup(question)
+        fixture.startSetup(question)
         return await approve(fixture, try await askToSignIn(fixture), turningOn: question?.ability)
     }
 
     private func connectAndRedeem(_ fixture: AskOnSwitchFixture, question: SetupQuestion, sharing: Bool) async throws -> String {
-        fixture.model.startSetup(question)
+        fixture.startSetup(question)
         let signIn = SignInFixture(model: fixture.model)
         let pending = try await signIn.askToSignIn(client: signIn.registerClient())
         #expect(await approve(fixture, pending, turningOn: sharing ? question.ability : nil) == .proven)
         #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
-        fixture.model.refresh()
+        fixture.model.checkSignInCompletion()
+        #expect(fixture.model.setupPlace.attempt == nil)
         return try #require(fixture.model.approvedSignIn?.connectionId)
     }
 

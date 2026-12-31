@@ -33,7 +33,7 @@ struct ConnectedNoticeTests {
 
     @Test func anAgentThatConnectsAgainIsAnnouncedOnlyWhileTheFirstQuestionWaits() async throws {
         defer { fixture.temporary.delete() }
-        fixture.model.startSetup(SetupQuestion.all.first)
+        fixture.startSetup(SetupQuestion.all.first)
         let client = try await signIn.registerClient()
         fixture.model.markConnectionReady(try await connect(client))
         let agentId = try #require(fixture.model.agents.first?.id)
@@ -77,6 +77,7 @@ struct ConnectedNoticeTests {
             id: pending.id, mode: ModeOption.atSignIn.mode, abilities: [], turningOn: nil
         ) == .proven)
         #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
+        fixture.model.checkSignInCompletion()
         let id = try #require(fixture.model.approvedSignIn?.connectionId)
         return try #require(fixture.model.oauthStore.findConnection(id: id)?.hostedRef)
     }

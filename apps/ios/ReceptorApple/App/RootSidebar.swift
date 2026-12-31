@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootSidebar: View {
     @Environment(AddressModel.self) private var address
+    @Environment(OwnerModel.self) private var model
     @Binding var tab: AppTab
     let actions: HomeActions
     @State private var selection: SidebarItem? = .tab(.home)
@@ -26,13 +27,22 @@ struct RootSidebar: View {
         .onChange(of: address.returnRoute) { _, route in
             if case .firstQuestion = route { selection = .tab(.home) }
         }
+        .onChange(of: model.shownSetup != nil) { _, isShown in
+            if isShown { selection = .tab(.home) }
+        }
         .onHomeOpening {
             isPauseChooserShown = false
             selection = .tab(.home)
         }
         .onChange(of: selection) { _, item in
-            if case .tab(let newTab) = item {
+            switch item {
+            case .tab(let newTab):
                 tab = newTab
+            case .connect:
+                model.chooseAnotherApp()
+                selection = .tab(.home)
+            case .agent, .settings, nil:
+                break
             }
         }
     }

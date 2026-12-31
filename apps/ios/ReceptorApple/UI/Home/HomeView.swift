@@ -65,12 +65,8 @@ struct HomeView: View {
         if access == .unreachable(.notLinked) {
             NotLinkedCard { open(.address) }
         }
-        if !model.state.isSetUp {
-            SetupBanner(
-                progress: model.setupProgress,
-                onContinue: actions.continueSetup,
-                onPickQuestion: actions.showWelcome
-            )
+        if let later = model.setupPlace.laterAttempt {
+            SetupCard(attempt: later, onContinue: model.continueSetup)
         }
         if let ask = model.pendingAsk {
             RequestBanner(ask: ask, onReview: actions.showRequest)
@@ -96,7 +92,7 @@ struct HomeView: View {
             )
         }
         ForEach(model.agents.filter { $0.signIn == .signedOut }) { agent in
-            SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }
+            SignedOutBanner(agent: agent) { model.connectAgain(agent) }
         }
         ProblemCards(showActivity: actions.showActivity)
         if let result = model.firstQuestion {
@@ -144,7 +140,7 @@ struct HomeView: View {
                 }
                 .accessibilityIdentifier(ScreenIds.agentRow(agent.id))
             }
-            NavigationLink(value: HomeRoute.connect) {
+            ChevronButton(action: model.chooseAnotherApp) {
                 IconRow(symbolName: "plus", title: "Connect an agent")
             }
             .accessibilityIdentifier(ScreenIds.homeConnect)

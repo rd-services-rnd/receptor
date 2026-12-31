@@ -8,7 +8,6 @@ final class AddressModel {
     private let keychain = KeychainStore()
     private(set) var account: GatewayAccount?
     @ObservationIgnored private var accountPhoneId: String?
-    private var returnApp: ConnectApp?
     var returnRoute: HomeRoute?
     @ObservationIgnored var onLinkStateChange: (@MainActor () -> Void)?
 
@@ -92,23 +91,13 @@ final class AddressModel {
         }
     }
 
-    func takeReturnApp() -> ConnectApp? {
-        defer { returnApp = nil }
-        return returnApp
-    }
-
-    func returnToConnect(_ app: ConnectApp?) {
-        returnApp = app
-        returnRoute = .connect
-    }
-
     func openCallback(_ url: URL) {
         let stored = signInStore.find()
         guard GatewaySignIn.isAppAddress(url.absoluteString), case .started = stored else { return }
         let context = keychain.findAddressValue(.addressContext, as: AddressContext.self)
         finishSignIn(url)
-        if let context, context.matches(stored), case .connect(let app) = context.destination {
-            returnToConnect(app)
+        if let context, context.matches(stored), context.destination == .connect {
+            owner.returnToSetup()
         } else {
             returnRoute = .address
         }

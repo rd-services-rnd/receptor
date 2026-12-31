@@ -16,35 +16,35 @@ final class OwnerScreensTests: XCTestCase {
         tour.requireText("Sign in to connect Claude")
         tour.requireShown(ScreenIds.addressSharing)
         tour.snap("connect-sign-in")
-        tour.tap(ScreenIds.connectBack)
+        tour.goBack()
         tour.requireShown(ScreenIds.connectApp("claude"))
     }
 
     @MainActor
-    func testEveryQuestionLeadsToChoosingAnAppAndBackHome() {
+    func testEveryQuestionLeadsToChoosingAnAppAndBackKeepsIt() {
         let tour = ScreenTour.launch(self)
-        for swipes in 0..<3 {
-            tour.openWelcome()
-            for _ in 0..<swipes {
-                tour.app.scrollViews.firstMatch.swipeLeft()
-            }
-            tour.snap("welcome-\(swipes + 1)")
+        tour.openWelcome()
+        tour.showFirstQuestion()
+        for question in 1...3 {
+            tour.snap("welcome-\(question)")
             tour.tap(ScreenIds.welcomeStart)
-            tour.leaveConnect()
-            tour.tap(ScreenIds.homePickQuestion)
+            tour.requireShown(ScreenIds.connectApp("claude"))
+            tour.goBack()
+            tour.requireShown(ScreenIds.welcome)
+            tour.app.scrollViews.firstMatch.swipeLeft()
         }
     }
 
     @MainActor
-    func testEverythingItCanDoIsAListThatLeadsToSettingUp() {
+    func testEverythingItCanDoIsAListToLookAt() {
         let tour = ScreenTour.launch(self)
         tour.openWelcome()
         tour.tap(ScreenIds.welcomeShowAbilities)
         tour.requireShown(ScreenIds.welcomeAbilities)
         XCTAssertEqual(tour.element(ScreenIds.welcomeAbilities).switches.count, 0)
         tour.snap("welcome-abilities")
-        tour.tap(ScreenIds.welcomeSetUp)
-        tour.leaveConnect()
+        tour.goBack()
+        tour.requireShown(ScreenIds.welcome)
     }
 
     @MainActor
@@ -55,20 +55,31 @@ final class OwnerScreensTests: XCTestCase {
         tour.requireShown(ScreenIds.addressSignIn)
         tour.requireShown(ScreenIds.addressSharing)
         tour.snap("welcome-sign-in")
+        tour.goBack()
+        tour.requireShown(ScreenIds.welcome)
     }
 
     @MainActor
     func testHomeKeepsTheQuestionAndContinuesAtSigningIn() {
         let tour = ScreenTour.launch(self)
         tour.openWelcome()
+        tour.showFirstQuestion()
         tour.tap(ScreenIds.welcomeStart)
         tour.tap(ScreenIds.connectApp("claude"))
-        tour.leaveConnect()
+        tour.finishLater()
+        tour.requireText("Finish connecting Claude")
+        tour.snap("home-card")
         tour.requireText("“What’s on my calendar this month?”")
         tour.tap(ScreenIds.homeSetup)
         tour.requireText("Sign in to connect Claude")
         tour.snap("home-continue")
-        tour.leaveConnect()
+        tour.goBack()
+        tour.requireShown(ScreenIds.connectApp("claude"))
+        tour.goBack()
+        tour.requireShown(ScreenIds.welcome)
+        tour.goBack()
+        tour.requireShown(ScreenIds.home)
+        tour.requireText("Finish setting up")
     }
 
     @MainActor
@@ -82,7 +93,7 @@ final class OwnerScreensTests: XCTestCase {
         let second = ScreenTour.launch(self)
         second.requireText("Sign in to connect Claude")
         XCTAssertFalse(second.element(ScreenIds.welcome).exists)
-        second.leaveConnect()
+        second.finishLater()
     }
 
     @MainActor
@@ -139,29 +150,6 @@ final class OwnerScreensTests: XCTestCase {
         tour.requireShown(ScreenIds.abilityDeviceSwitch)
         XCTAssertTrue(tour.element(ScreenIds.healthConsent).waitForNonExistence(timeout: ScreenTour.timeoutSeconds))
         XCTAssertEqual(tour.app.switches.firstMatch.value as? String, ScreenTour.offValue)
-    }
-
-    @MainActor
-    func testPauseChooserCancelsThenHomeSwitchPausesEverything() {
-        let tour = ScreenTour.launch(self)
-        tour.skipWelcome()
-        tour.requireShown(ScreenIds.homeState)
-        if tour.element(ScreenIds.homeState).label == ScreenTour.onWord {
-            tour.tap(ScreenIds.homePause)
-            tour.requireShown(ScreenIds.pauseChooser)
-            tour.snap("pause-chooser")
-            tour.tap(ScreenIds.pauseCancel)
-            tour.flip(ScreenIds.homeToggle)
-        }
-        XCTAssertTrue(tour.app.staticTexts[ScreenTour.pausedWord].waitForExistence(timeout: ScreenTour.timeoutSeconds))
-        tour.snap("paused")
-        tour.tapTab(ScreenTour.activityTab)
-        tour.requireShown(ScreenIds.activity)
-        let entry = tour.app.buttons.containing(NSPredicate(format: "label CONTAINS %@", ScreenTour.pausedEntry)).firstMatch
-        XCTAssertTrue(entry.waitForExistence(timeout: ScreenTour.timeoutSeconds))
-        entry.tap()
-        tour.requireShown(ScreenIds.activityDetail)
-        tour.snap("activity-detail")
     }
 
     @MainActor

@@ -26,6 +26,7 @@ final class AppAssembly {
     let wake: PushWake
     let wakeCards: WakeCards
     let address: AddressModel
+    let setup: SetupModel
     let addPhone: AddPhoneModel
     let problems: OwnerProblems
     let openAccess: OpenAccessRound
@@ -305,9 +306,8 @@ final class AppAssembly {
             owner: model, router: router, base: endpoint.gatewayBase,
             findAgents: { await wake.findCurrentAddress()?.link }
         )
-        if model.setupProgress.isStarted {
-            address.returnToConnect(model.setupProgress.app)
-        }
+        setup = SetupModel(owner: model, address: address, consent: consent, problems: problems)
+        model.onSetupFinished = { [address] result in address.returnRoute = .firstQuestion(result) }
         problems.watch(model: model, address: address)
         openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, permissionRequests: permissions.model, address: address)
         Self.current = self

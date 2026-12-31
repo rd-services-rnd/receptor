@@ -6,7 +6,11 @@ enum ScreenIds {
     static let welcomeShowAbilities = "welcome.showAbilities"
     static let welcomeSignIn = "welcome.signIn"
     static let welcomeAbilities = "screen.welcome.abilities"
-    static let welcomeSetUp = "welcome.setUp"
+
+    static let setupLater = "setup.later"
+    static let setupPausedProblem = "setup.pausedProblem"
+    static let setupResume = "setup.resume"
+    static let setupSharingNeeded = "setup.sharingNeeded"
 
     static let home = "screen.home"
     static let homeState = "home.state"
@@ -16,7 +20,6 @@ enum ScreenIds {
     static let homeSettings = "home.settings"
     static let homeConnect = "home.connect"
     static let homeSetup = "home.setup"
-    static let homePickQuestion = "home.pickQuestion"
     static let homeFirstQuestion = "home.firstQuestion"
     static let homeAbilities = "home.abilities"
     static let homeActivity = "home.activity"
@@ -37,7 +40,6 @@ enum ScreenIds {
     static let connectAddress = "connect.address"
     static let connectCopy = "connect.copy"
     static let connectWaiting = "connect.waiting"
-    static let connectBack = "connect.back"
     static let connectShowAddress = "connect.showAddress"
     static let connectUnfinished = "connect.unfinished"
     static let connectOpenLink = "connect.openLink"

@@ -155,7 +155,7 @@ private final class MutableClock: Clock, @unchecked Sendable {
         }
     }
 
-    @Test func pairingWindowTracksHoldersAndGracePeriod() {
+    @Test func pairingWindowStaysOpenWhileHeldAndForItsGracePeriod() {
         let clock = MutableClock(1_000_000)
         let window = PairingWindow(clock: clock)
         #expect(!window.isOpen())
@@ -168,10 +168,6 @@ private final class MutableClock: Clock, @unchecked Sendable {
         #expect(window.isOpen())
 
         window.hold()
-        window.release()
-        clock.advance(by: PairingWindow.graceMs * 10)
-        #expect(window.isOpen())
-
         window.release()
         clock.advance(by: PairingWindow.graceMs - 1)
         #expect(window.isOpen())

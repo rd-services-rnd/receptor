@@ -125,6 +125,13 @@ import Testing
         #expect(settled.findShownAttempt(isSetUp: true) == nil)
     }
 
+    @Test func aQuestionFromBeforeQuestionsEndedGoesOnceSetUpIsOver() throws {
+        let place = try upgrade(#"{"app":"claude","isStarted":true,"questionId":"recent-steps"}"#)
+        let agents = [SetupAgent(connectionId: "c1", app: .claude, isSignedIn: true)]
+        #expect(place.settling(isSetUp: true, agents: agents) == .empty)
+        #expect(place.attempt?.question?.id == "recent-steps")
+    }
+
     @Test func aVersionNobodyKnowsIsStillRefused() {
         #expect(throws: VersionedFileError.unknownVersion(0)) {
             try VersionedFile.parse(Data(#"{"content":{"isStarted":true},"version":0}"#.utf8), as: SetupPlace.self)
