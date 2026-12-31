@@ -4,11 +4,11 @@ import Testing
 import ReceptorProtocol
 
 @Suite struct PushWakePayloadTests {
-    @Test func onlyTheAlertForTheServedWakeIsRemoved() {
+    @Test(arguments: [PushWakeReport.wakeServed(wakeId: "wake-1"), .wakeFinished(wakeId: "wake-1", outcome: .served)])
+    func onlyTheAlertForTheServedWakeIsRemoved(served: PushWakeReport) {
         let alert = Data(#"{"wake":"wake-1","wakeKind":"alert"}"#.utf8)
         let background = Data(#"{"wake":"wake-1","wakeKind":"background"}"#.utf8)
         let approval = Data("{}".utf8)
-        let served = PushWakeReport.wakeFinished(wakeId: "wake-1", outcome: .served)
         #expect(served.dismisses(alert))
         #expect(!served.dismisses(approval))
         #expect(!served.dismisses(background))

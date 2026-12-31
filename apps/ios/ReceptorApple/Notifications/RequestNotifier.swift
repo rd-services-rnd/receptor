@@ -28,8 +28,15 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    func canPost() async -> Bool {
+        await center.findPermission() == .allowed
+    }
+
     func post<Notice: OwnerNotice>(_ notice: Notice) async {
         let content = UNMutableNotificationContent.build(title: notice.title, body: notice.body, threadId: notice.threadId)
+        if notice.isSilent {
+            content.sound = nil
+        }
         do {
             try await center.add(UNNotificationRequest(identifier: notice.id, content: content, trigger: nil))
         } catch {

@@ -119,8 +119,39 @@ struct PushWakeDriverTests {
         await rig.driver.handle(linkState: .off)
         #expect(await rig.driver.phase == .sleeping)
         #expect(await rig.port.calls == [.connect(wakeId: "wake-1"), .close(code: 1000, reason: "background-budget")])
-        #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .served)])
+        #expect(rig.reports.items == [.wakeServed(wakeId: "wake-1"), .wakeFinished(wakeId: "wake-1", outcome: .served)])
         #expect(rig.failures.items.isEmpty)
+    }
+
+    @Test func aWakeIsReportedServedWhenItsFirstRequestArrives() async {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        #expect(rig.reports.items.isEmpty)
+        await rig.driver.handle(.requestStarted(id: "r1"))
+        #expect(rig.reports.items == [.wakeServed(wakeId: "wake-1")])
+        await rig.driver.handle(.ownerPaused)
+    }
+
+    @Test func anAlertThatArrivesAfterTheFirstRequestIsReportedServed() async {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.webSocketConnected)
+        await rig.driver.handle(.requestStarted(id: "r1"))
+        await rig.driver.handle(.requestFinished(id: "r1"))
+        await rig.driver.handle(.pushReceived(PushWakeSignal(wakeId: "wake-1", kind: .alert), budgetMs: 25_000))
+        #expect(rig.reports.items == [.wakeServed(wakeId: "wake-1"), .wakeServed(wakeId: "wake-1")])
+        await rig.driver.handle(.ownerPaused)
+    }
+
+    @Test func aRequestThatOvertakesTheConnectionIsReportedServedOnceConnected() async {
+        let rig = makeRig()
+        await rig.driver.handle(.pushReceived(Self.wakeOne, budgetMs: 25_000))
+        await rig.driver.handle(.requestStarted(id: "r1"))
+        #expect(rig.reports.items.isEmpty)
+        await rig.driver.handle(.webSocketConnected)
+        #expect(rig.reports.items == [.wakeServed(wakeId: "wake-1")])
+        await rig.driver.handle(.ownerPaused)
     }
 
     @Test("Actions run in the order the machine returns them")
@@ -141,7 +172,7 @@ struct PushWakeDriverTests {
 
         await rig.driver.handle(linkState: .off)
         #expect(await rig.driver.phase == .paused)
-        #expect(rig.reports.items == [.wakeFinished(wakeId: "wake-1", outcome: .served)])
+        #expect(rig.reports.items == [.wakeServed(wakeId: "wake-1"), .wakeFinished(wakeId: "wake-1", outcome: .served)])
     }
 
     @Test("An event sent while an action is running waits for that action")

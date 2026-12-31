@@ -72,8 +72,12 @@ final class WakeCards {
         await perform(deck.finish(cardId: card.cardId, outcome: outcome, atMs: clock.nowMs()))
     }
 
-    func showUse(agentName: String?, ability: IosAbility?) async {
-        await perform(deck.use(agentName: agentName, ability: ability))
+    var isShown: Bool {
+        deck.isShown
+    }
+
+    func showUse(agentName: String?, ability: IosAbility?, isPopUp: Bool = false) async {
+        await perform(deck.use(agentName: agentName, ability: ability, isPopUp: isPopUp))
     }
 
     func clear() async {

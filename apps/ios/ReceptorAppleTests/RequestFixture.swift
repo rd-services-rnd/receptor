@@ -10,8 +10,8 @@ final class UsedAbilities: @unchecked Sendable {
 
     var all: [IosAbility] { lock.withLock { used } }
 
-    func append(_ ability: IosAbility) {
-        lock.withLock { used.append(ability) }
+    func append(_ use: AgentUse) {
+        lock.withLock { used += [use.ability].compactMap { $0 } }
     }
 }
 
@@ -89,7 +89,7 @@ final class RequestFixture {
                 asker: asker,
                 readMarks: readMarks,
                 deviceNoun: "iPhone",
-                onUse: { [uses] ability, _ in uses.append(ability) }
+                onUse: { [uses] in uses.append($0) }
             ),
             fileViewer: AppFileViewer(
                 roots: sharing.fixture.roots,
@@ -98,7 +98,7 @@ final class RequestFixture {
                 references: sharing.references,
                 clock: clock,
                 asker: asker,
-                onUse: { [uses] ability, _ in uses.append(ability) }
+                onUse: { [uses] in uses.append($0) }
             ),
             readMarks: readMarks
         )

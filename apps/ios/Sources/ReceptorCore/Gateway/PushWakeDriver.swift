@@ -90,6 +90,18 @@ public actor PushWakeDriver {
         for action in actions {
             await run(action)
         }
+        await reportServedWakes(after: event)
+    }
+
+    private func reportServedWakes(after event: PushWakeEvent) async {
+        switch event {
+        case .requestStarted, .webSocketConnected, .pushReceived:
+            for wakeId in machine.servedWakeIds {
+                await report(.wakeServed(wakeId: wakeId))
+            }
+        default:
+            return
+        }
     }
 
     private func findEvent(for step: Step) -> PushWakeEvent? {
