@@ -25,7 +25,7 @@ Receptor for iOS: a single SwiftUI app and targeted extensions sharing an App Gr
 | `Network/` | The local HTTP listener on port 8765 (Debug builds only), its Host/Origin check, the URLSession gateway ports, the hosted address (`HostedAddress`, built only when an enrolment exists) and push wake (`PushWake`, fed by `AppDelegate`). |
 | `WakeCard/` | The Live Activity shown while a start push wakes Receptor. `LiveCards` watches ActivityKit, `WakeCards` runs the flow and `WakeAttributes` is shared with `ReceptorWidgets`. The rules are `WakeCardDeck` in core. |
 | `Storage/`, `Security/` | Files in the app's folder, the Keychain, the file audit and OAuth stores, the biometric gate. |
-| `UI/` | Screens by area (`Home`, `Agent`, `Activity`, `Abilities`, `Settings`, `Connect`, `SignIn`, `Request`, `SharedFiles`, `Welcome`), shared parts in `Common`, page layouts in `Page`, and tokens in `Theme`. |
+| `UI/` | Screens by area (`Home`, `Agent`, `Activity`, `Abilities`, `Settings`, `Connect`, `SignIn`, `Request`, `SharedFiles`, `Setup`, `Welcome`), shared parts in `Common`, page layouts in `Page`, and tokens in `Theme`. |
 
 Allowed dependencies: `ReceptorCore` → `ReceptorProtocol`; `ReceptorApple` → `ReceptorCore` + `ReceptorProtocol`; `ReceptorWidgets` → `ReceptorCore`. SwiftPM targets (`ReceptorProtocol` and `ReceptorCore`) must have zero `UIKit`, `SwiftUI`, `Security`, `LocalAuthentication`, `Combine`, or `Darwin`-only imports so they build and test cleanly on Linux and macOS. The one exception is `CryptoKit`, imported behind `#if canImport(CryptoKit)` with `Crypto` as the `#else`; `AppleCryptoConventionTest` keeps swift-crypto out of the app.
 
