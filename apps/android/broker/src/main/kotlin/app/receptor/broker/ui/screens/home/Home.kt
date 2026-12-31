@@ -220,7 +220,7 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.stackGap)) {
                     Group(content = agentRows)
-                    SavedQuestionCard(app, nav, saved)
+                    SavedQuestionCard(app, nav, saved, isNamed = conns.size > 1)
                     Group(content = connectRow)
                 }
             }

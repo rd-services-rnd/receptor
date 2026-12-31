@@ -20,6 +20,9 @@ sealed interface UnfinishedSetup {
     }
 
     companion object {
+        fun listBesideRequest(unfinished: List<UnfinishedSetup>, place: SetupPlace, askedBy: String?): List<UnfinishedSetup> =
+            if (askedBy != null && place.attempt?.isAskedBy(askedBy) == true) unfinished.filterIsInstance<Ask>() else unfinished
+
         fun findToTell(collected: List<Connection>, unfinished: List<UnfinishedSetup>, isReceptorOpen: Boolean): Ask? =
             unfinished.firstNotNullOfOrNull { it as? Ask }?.takeIf { ask -> !isReceptorOpen && collected.any { it.id == ask.connection.id } }
 

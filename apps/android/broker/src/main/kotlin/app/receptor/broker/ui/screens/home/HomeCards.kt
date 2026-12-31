@@ -74,11 +74,15 @@ internal fun needsYou(
     fun name(id: String) = conns.firstOrNull { it.id == id }?.name ?: context.getString(R.string.home_an_agent)
     val notices = app.notices.all().sortedByDescending { it.at }
 
-    app.approvals.pending().firstOrNull()?.let { r ->
+    val place = app.prefs.findSetupPlace()
+    val request = app.approvals.pending().firstOrNull()
+    val askedBy = request?.takeIf { it.kind == Approvals.Kind.SIGN_IN }?.let { it.addition?.agentName ?: it.clientName }
+    request?.let { r ->
         val fix = Fix.Review(r.id)
         val cancel = BannerAction(context.getString(KitR.string.common_cancel)) { app.approvals.answer(r.id, Approvals.Reply(false)) }
         val actions = listOfNotNull(fixes.toBannerAction(fix, context), cancel.takeIf { r.kind == Approvals.Kind.SIGN_IN })
-        out += NeedsYou(r.toWaitingTitle(context::getStringWithArgs), r.act, actions = actions, fix = fix)
+        val question = askedBy?.takeIf { place.attempt?.isAskedBy(it) == true }?.let { place.question?.title }
+        out += NeedsYou(r.toWaitingTitle(context::getStringWithArgs), listOfNotNull(r.act, question).joinToString("\n"), actions = actions, fix = fix)
     }
     app.sharedFiles.owner.listOpenRequests().mapTo(out) { request ->
         NeedsYou(
@@ -94,7 +98,7 @@ internal fun needsYou(
             need = Need.REQUEST,
         )
     }
-    unfinished.mapNotNullTo(out) { findUnfinishedSetupCard(app, nav, context, it) }
+    UnfinishedSetup.listBesideRequest(unfinished, place, askedBy).mapNotNullTo(out) { findUnfinishedSetupCard(app, nav, context, it) }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)

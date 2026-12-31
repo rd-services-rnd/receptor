@@ -65,8 +65,10 @@ data class SetupAttempt(
     fun findSignedIn(connections: List<Connection>): Connection? = connections.filter(::isFor).maxByOrNull(SignInTargets::toLastSignInMs)
 
     fun isFor(connection: Connection): Boolean = isFirstSetUp ||
-        SignInTargets.toLastSignInMs(connection) >= start.openedAtMs &&
-        (client == null || client == ConnectClient.OTHER || client == ConnectClient.fromClientName(connection.clientName))
+        SignInTargets.toLastSignInMs(connection) >= start.openedAtMs && isAskedBy(connection.clientName)
+
+    fun isAskedBy(clientName: String): Boolean =
+        client == null || client == ConnectClient.OTHER || client == ConnectClient.fromClientName(clientName)
 
     fun openingFromHome(): SetupAttempt = if (isOpenedFromHome) this else copy(start = SetupStart.FirstFromHome)
 

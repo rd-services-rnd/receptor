@@ -26,6 +26,14 @@ class UnfinishedSetupTest {
         return client?.let { asked.choosing(it) } ?: asked
     }
 
+    @Test fun `a request from the chosen app takes the place of the card to continue`() {
+        val place = toPlace(question, ConnectClient.CLAUDE)
+        val unfinished = listOf(UnfinishedSetup.Connect(ConnectClient.CLAUDE), UnfinishedSetup.Ask(question, used))
+        assertEquals(unfinished.drop(1), UnfinishedSetup.listBesideRequest(unfinished, place, askedBy = "Claude"))
+        for (askedBy in listOf("ChatGPT", null)) assertEquals(unfinished, UnfinishedSetup.listBesideRequest(unfinished, place, askedBy))
+        assertEquals(unfinished, UnfinishedSetup.listBesideRequest(unfinished, SetupPlace(), askedBy = "Claude"))
+    }
+
     @Test fun `someone who left before connecting goes back to the app they chose`() {
         assertEquals(UnfinishedSetup.Connect(ConnectClient.CHATGPT), find(question, ConnectClient.CHATGPT, emptyList()))
         assertEquals(UnfinishedSetup.Connect(null), find(question, null, emptyList()))

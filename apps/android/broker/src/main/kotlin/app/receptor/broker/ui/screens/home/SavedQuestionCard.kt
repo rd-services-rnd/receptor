@@ -53,11 +53,12 @@ internal fun findSavedQuestion(app: BrokerApp, unfinished: List<UnfinishedSetup>
 }
 
 @Composable
-internal fun SavedQuestionCard(app: BrokerApp, nav: Nav, saved: UnfinishedSetup.Ask) {
+internal fun SavedQuestionCard(app: BrokerApp, nav: Nav, saved: UnfinishedSetup.Ask, isNamed: Boolean) {
     val context = LocalContext.current
     if (!LocalIsPreviewBeneath.current) LaunchedEffect(saved.connection.id) { BrokerNotifications.clearConnected(app, saved.connection.id) }
     Card {
         Text(saved.question.title, style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text)
+        if (isNamed) Text(saved.connection.name, style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
         FlowRow(
             Modifier.fillMaxWidth().padding(top = Dimens.labelGap),
             horizontalArrangement = Arrangement.spacedBy(Dimens.stackGap, Alignment.End),
