@@ -18,7 +18,7 @@ struct NoticesOfferView: View {
 
     @ViewBuilder
     private var actions: some View {
-        Button("Turn on", action: turnOn)
+        Button(isRefused ? "Open Settings" : "Turn on", action: turnOn)
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
             .disabled(isAsking)
             .accessibilityIdentifier(ScreenIds.connectNoticesOn)
@@ -28,8 +28,12 @@ struct NoticesOfferView: View {
             .accessibilityIdentifier(ScreenIds.connectNoticesLater)
     }
 
+    private var isRefused: Bool {
+        problems.noticePermission == .refused
+    }
+
     private func turnOn() {
-        guard problems.noticePermission != .refused else {
+        guard !isRefused else {
             SystemSettings.open(.notifications, with: openURL)
             problems.answerNoticesOffer()
             return

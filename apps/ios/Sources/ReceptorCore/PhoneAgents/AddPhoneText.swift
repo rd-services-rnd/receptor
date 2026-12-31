@@ -60,8 +60,7 @@ public struct AddPhoneText: Sendable {
 
     public func buildPick(_ phone: AgentPhone, among phones: [AgentPhone], lastSeen: String) -> Row {
         let isShared = phones.contains { $0.device != phone.device && $0.name.caseInsensitiveCompare(phone.name) == .orderedSame }
-        let name = Self.buildName(phone)
-        return Row(title: isShared ? "\(name) (\(phone.device))" : name, detail: lastSeen)
+        return Row(title: Self.buildName(phone), detail: isShared ? "\(phone.device). \(lastSeen)" : lastSeen)
     }
 
     public func buildNotice(_ outcome: PhoneAdditionOutcome) -> String? {

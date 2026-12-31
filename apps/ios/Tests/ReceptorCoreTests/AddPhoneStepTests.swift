@@ -112,8 +112,10 @@ import Testing
             "Claude already uses 2 phones", "Add this iPhone", "Keep your other phones connected",
             "Replace a phone", nil,
         ])
-        #expect(twins.map { Self.text.buildPick($0, among: twins, lastSeen: Self.seen).title } == ["iPhone (iphone)", "iPhone (iphone-2)"])
-        #expect(Self.text.buildPick(Self.pixel, among: twins + [Self.pixel], lastSeen: Self.seen).title == "Pixel")
+        #expect(twins.map { Self.text.buildPick($0, among: twins, lastSeen: Self.seen) } == [
+            .init(title: "iPhone", detail: "iphone. \(Self.seen)"), .init(title: "iPhone", detail: "iphone-2. \(Self.seen)"),
+        ])
+        #expect(Self.text.buildPick(Self.pixel, among: twins + [Self.pixel], lastSeen: Self.seen) == .init(title: "Pixel", detail: Self.seen))
     }
 
     @Test func aConnectionWaitingForAPhoneOffersOnlyAdding() {
@@ -133,7 +135,7 @@ import Testing
         #expect(replacing.replacing?.phone == "iPhone · \(Self.seen)")
         #expect(replacing.replacing?.line == "Claude will use this iPhone instead. Your other AI apps won’t change.")
         let twin = Fixture.buildPhone("iphone-2", name: "iPhone")
-        #expect(build([old, twin], replacing: twin).replacing?.phone == "iPhone (iphone-2) · \(Self.seen)")
+        #expect(build([old, twin], replacing: twin).replacing?.phone == "iPhone · iphone-2. \(Self.seen)")
         #expect(build([Self.pixel], replacing: Self.pixel).verb == "Replace")
     }
 
