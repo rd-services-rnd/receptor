@@ -94,8 +94,7 @@ public struct AddPhoneText: Sendable {
     }
 
     static func buildName(_ phone: AgentPhone) -> String {
-        let name = RequestText.toVisibleLine(phone.name)
-        return isModelName(name) ? name : "“\(name)”"
+        RequestText.toVisibleLine(phone.name)
     }
 
     private static func buildOwned(_ phone: AgentPhone) -> String {

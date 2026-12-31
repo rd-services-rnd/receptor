@@ -91,7 +91,7 @@ import Testing
             "Replace the old connection", "If you reset this iPhone or reinstalled Receptor",
         ])
         #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same iPhone?")
-        #expect(Self.text.buildLinked(Fixture.buildPhone("work", name: "Work phone")) == "“Work phone” linked to Claude")
+        #expect(Self.text.buildLinked(Fixture.buildPhone("work", name: "Work phone")) == "Work phone linked to Claude")
         #expect(Self.text.buildLinked(Self.pixel) == "Pixel linked to Claude")
     }
 
@@ -99,7 +99,7 @@ import Testing
         #expect(Self.read([Self.pixel]) == [
             "Claude already uses your Pixel", "Add this iPhone", "Keep both phones connected", "Replace your Pixel", Self.seen,
         ])
-        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone")]).first == "Claude already uses “Work phone”")
+        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone")]).first == "Claude already uses Work phone")
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone")]) == [
             "Claude is already connected", "Add this iPhone", "Keep both phones connected",
             "Replace the old connection", "iPhone. \(Self.seen)",
