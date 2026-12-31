@@ -41,6 +41,10 @@ public struct SetupAttempt: Codable, Equatable, Hashable, Sendable {
         request.flatMap { $0.app == app ? $0 : nil }
     }
 
+    public var isWaitingToFinish: Bool {
+        currentRequest?.approval != nil
+    }
+
     public var isOnComputer: Bool {
         choices.contains(.computer)
     }

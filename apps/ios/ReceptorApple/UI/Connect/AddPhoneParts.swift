@@ -42,6 +42,21 @@ struct AddPhoneHeading: View {
     }
 }
 
+struct AddPhoneOutcome: View {
+    @Environment(AddPhoneModel.self) private var addPhone
+    let attempt: SetupAttempt
+
+    var body: some View {
+        if Self.isShown(attempt, isAdding: addPhone.isAdding) {
+            SetupRequestSection(attempt: attempt, place: .phoneChoice)
+        }
+    }
+
+    static func isShown(_ attempt: SetupAttempt, isAdding: Bool) -> Bool {
+        !isAdding && (attempt.currentRequest?.ending != nil || attempt.isWaitingToFinish)
+    }
+}
+
 struct AddPhoneNotice: View {
     @Environment(AddPhoneModel.self) private var addPhone
     let app: ConnectApp

@@ -117,8 +117,9 @@ struct SetupFlowTests {
         fixture.model.setupStore = fixture.buildSetupStore()
 
         #expect(fixture.model.firstQuestion?.prompt == question.buildPrompt(on: .model("iPhone")))
-        #expect(fixture.model.firstQuestion?.askLabel == question.askLabel)
+        #expect(fixture.model.firstQuestion?.buildAskLabel(isNamed: false) == SetupQuestion.buildAskLabel(question, agentName: nil))
         #expect(fixture.model.firstQuestion?.askLine == "“\(question.text)”")
+        #expect(!fixture.model.isOneOfSeveralApps(agentId))
         record(fixture, "receptor skill", actor: agentId)
         #expect(fixture.model.firstQuestion != nil)
 
@@ -172,7 +173,7 @@ struct SetupFlowTests {
         _ = try await connectAndRedeem(fixture, question: question, sharing: false)
 
         #expect(fixture.model.firstQuestion?.prompt.hasPrefix(Self.helpMeChoose) == true)
-        #expect(fixture.model.firstQuestion?.askLabel == "Let Claude help you choose")
+        #expect(fixture.model.firstQuestion?.buildAskLabel(isNamed: false) == "Let Claude help you choose")
     }
 
     @Test func anOwnerFromBeforeTheQuestionsSeesNoneOnHome() throws {

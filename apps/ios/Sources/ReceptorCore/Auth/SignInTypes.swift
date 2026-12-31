@@ -170,8 +170,8 @@ public enum SignInOutcome: String, CaseIterable, Sendable, Equatable, Hashable {
 }
 
 public enum SignInTitle {
-    public static func build(clientName: String, deviceNoun: String) -> String {
-        "Connect \(clientName) to this \(deviceNoun)?"
+    public static func build(clientName: String, device: String) -> String {
+        "Connect \(clientName) to this \(device)?"
     }
 }
 

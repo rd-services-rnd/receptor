@@ -43,6 +43,23 @@ import Testing
         #expect(restored.isOnComputer)
     }
 
+    @Test func aRequestForTheUnfinishedAppTakesThePlaceOfContinue() {
+        let later = SetupPlace.empty.opening(SetupFixture.claude).puttingOff()
+        #expect(later.findAttemptToContinue(waitingClients: []) == later.laterAttempt)
+        #expect(later.findAttemptToContinue(waitingClients: ["ChatGPT"]) == later.laterAttempt)
+        #expect(later.findAttemptToContinue(waitingClients: ["ChatGPT", "Claude"]) == nil)
+        #expect(SetupPlace.empty.opening(SetupFixture.claude).findAttemptToContinue(waitingClients: []) == nil)
+    }
+
+    @Test func onlyAnotherAppBeingSetUpCountsBesidesAConnectedOne() {
+        #expect(!SetupPlace.empty.isSettingUp(besides: "c1"))
+        #expect(!SetupPlace.empty.opening(.home).isSettingUp(besides: "c1"))
+        #expect(SetupPlace.empty.opening(SetupFixture.claude).puttingOff().isSettingUp(besides: "c1"))
+        let again = SetupPlace.empty.opening(.reconnect(agentId: "c1", app: .claude))
+        #expect(!again.isSettingUp(besides: "c1"))
+        #expect(again.isSettingUp(besides: "c2"))
+    }
+
     @Test func aNewOwnerStartsAtTheFirstPageAndAnOwnerWhoIsSetUpDoesNot() {
         #expect(SetupPlace.empty.findShownAttempt(isSetUp: false) == .firstLaunch)
         #expect(SetupPlace.empty.findShownAttempt(isSetUp: true) == nil)

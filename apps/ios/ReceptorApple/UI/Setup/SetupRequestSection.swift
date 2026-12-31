@@ -2,8 +2,9 @@ import ReceptorCore
 import SwiftUI
 
 struct SetupRequestSection: View {
+    static let endingId = "setup.ending"
     let attempt: SetupAttempt
-    let startsHere: Bool
+    let place: SetupEndingPlace
 
     var body: some View {
         if let request = attempt.currentRequest {
@@ -16,11 +17,12 @@ struct SetupRequestSection: View {
                 Section {
                     IconRow(
                         symbolName: "exclamationmark.triangle",
-                        title: SetupEndingText.buildTitle(ending, of: request, device: DeviceWord.model),
-                        detail: SetupEndingText.buildLine(of: request, startsHere: startsHere)
+                        title: SetupEndingText.buildTitle(ending, of: request, device: DeviceWord.model, at: place),
+                        detail: SetupEndingText.buildLine(of: request, at: place)
                     )
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier(ScreenIds.connectEnded)
+                    .id(Self.endingId)
                 }
             }
         }

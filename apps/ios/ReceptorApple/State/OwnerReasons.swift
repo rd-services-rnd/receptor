@@ -35,11 +35,11 @@ enum OwnerReasons {
 
     @MainActor
     static func connect(_ name: String) -> String {
-        "Connect \(RequestText.toVisibleLine(name)) to this \(DeviceWord.noun)."
+        "Connect \(RequestText.toVisibleLine(name)) to this \(DeviceWord.model)."
     }
 
     @MainActor
     static func linkAddress(to account: String) -> String {
-        "Link this \(DeviceWord.noun) to \(account)."
+        "Link this \(DeviceWord.model) to \(account)."
     }
 }

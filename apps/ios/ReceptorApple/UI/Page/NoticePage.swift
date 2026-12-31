@@ -11,6 +11,7 @@ struct NoticePage<Actions: View>: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Dimens.section) {
+                SetupWaitingCard()
                 PageNotice(symbolName: symbolName, title: title, line: line, scene: scene)
                 actions()
             }

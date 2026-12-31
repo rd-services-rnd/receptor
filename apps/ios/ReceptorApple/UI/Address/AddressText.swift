@@ -6,35 +6,36 @@ enum AddressText {
     static let signIn = "Sign in or sign up"
     static let signInHeading = "Sign in to Receptor"
     static let notSignedInYet = "You’re not signed in yet. If you just made an account, sign in with it now."
+    static let confirmTitle = "Link this \(DeviceWord.model) to this account?"
     static let confirmAbout = "Check it’s the account you just signed in with."
     static let link = "Link"
     static let decline = "Not my account"
     static let declined = "That account wasn’t linked. Sign in with a different account."
     static let gettingAddress = "Getting your address…"
     static let linkOtherAccount = "Switch account"
-    static let transferWarning = "This \(DeviceWord.noun) moves to the new account."
+    static let transferWarning = "This \(DeviceWord.model) moves to the new account."
     static let getCode = "Get a link code"
     static let asking = "Getting a code…"
     static let codeExpired = "That code has expired. Get a new one."
     static let gatewayOff = "Receptor addresses aren’t available right now. Try again later."
-    static let unknownPhone = "This \(DeviceWord.noun) isn’t set up any more. Remove it, then set it up again."
+    static let unknownPhone = "This \(DeviceWord.model) isn’t set up any more. Remove it, then set it up again."
     static let codeFailed = "Couldn’t reach the Receptor address. Try again."
-    static let giveUp = "Remove this \(DeviceWord.noun)"
-    static let giveUpTitle = "Remove this \(DeviceWord.noun) from Receptor?"
+    static let giveUp = "Remove this \(DeviceWord.model)"
+    static let giveUpTitle = "Remove this \(DeviceWord.model) from Receptor?"
     static let giveUpLine = "Agents reaching it through Receptor lose access until you reconnect them."
-    static let givingUp = "Removing this \(DeviceWord.noun)…"
-    static let giveUpFailed = HostedLink.giveUpFailedText(deviceNoun: DeviceWord.noun)
+    static let givingUp = "Removing this \(DeviceWord.model)…"
+    static let giveUpFailed = HostedLink.giveUpFailedText(deviceNoun: DeviceWord.model)
     static let paused = "Receptor is paused."
     static let copyAddress = "Copy address"
     static let share = "Share"
 
     static let disclosure = """
-        Receptor and Cloudflare could read requests and replies. Only usage counts are kept for free limits. We could act as an agent you’ve connected, within what you allowed it. Only this \(DeviceWord.noun) can connect an agent, give one more access or lift a pause.
+        Receptor and Cloudflare could read requests and replies. Only usage counts are kept for free limits. We could act as an agent you’ve connected, within what you allowed it. Only this \(DeviceWord.model) can connect an agent, give one more access or lift a pause.
         """
     static let passesThrough = "Requests pass through Receptor’s servers."
     static let about = "Agents use this address to reach your \(DeviceWord.noun). \(passesThrough)"
 
-    static let notLinked = "This \(DeviceWord.noun) isn’t linked any more."
+    static let notLinked = "This \(DeviceWord.model) isn’t linked any more."
 
     static func describe(_ trouble: AddressTrouble) -> String {
         switch trouble {
@@ -44,7 +45,7 @@ enum AddressText {
     }
 
     static var linkAgain: String {
-        "Link this \(DeviceWord.noun) again"
+        "Link this \(DeviceWord.model) again"
     }
 
     static func connection(_ status: HostedLinkState.ConnectionStatus) -> String {
@@ -62,10 +63,6 @@ enum AddressText {
         case .unusable:
             "That sign-in couldn’t be used. Sign in again."
         }
-    }
-
-    static func confirm(_ account: String) -> String {
-        "Link this \(DeviceWord.noun) to \(account)?"
     }
 
     static func linkSteps(_ page: String) -> String {

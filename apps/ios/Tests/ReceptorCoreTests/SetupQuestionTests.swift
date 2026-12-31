@@ -8,7 +8,12 @@ import Testing
             "What’s on my calendar this month?", "Find recent photos of cats or dogs in my gallery",
             "Have I been hitting 10k steps on average recently?",
         ])
-        #expect(SetupQuestion.all.map(\.askLabel) == ["Ask your calendar question", "Ask your photo question", "Ask your steps question"])
+        #expect(SetupQuestion.all.map { SetupQuestion.buildAskLabel($0, agentName: nil) } == [
+            "Ask your calendar question", "Ask your photo question", "Ask your steps question",
+        ])
+        #expect(SetupQuestion.buildAskLabel(SetupQuestion.all.first, agentName: "Claude") == "Ask Claude your calendar question")
+        #expect(SetupQuestion.buildAskLabel(nil, agentName: nil) == "Ask your first question")
+        #expect(SetupQuestion.buildAskLabel(nil, agentName: "Claude") == "Ask Claude your first question")
         #expect(SetupQuestion.all.map(\.ability) == [.calendar, .photos, .motion])
         #expect(SetupQuestion.all.map(\.scene) == [.calendar, .pets, .steps])
         #expect(SetupQuestion.all.map { $0.buildPrompt(on: .model("iPhone")) } == [

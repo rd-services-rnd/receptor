@@ -113,6 +113,14 @@ extension OwnerModel {
         return SignInResult(agent: agent, question: waiting.question)
     }
 
+    var setupToContinue: SetupAttempt? {
+        setupPlace.findAttemptToContinue(waitingClients: openSignIns.map(\.pending.clientName))
+    }
+
+    func isOneOfSeveralApps(_ connectionId: String) -> Bool {
+        agents.contains { $0.id != connectionId } || setupPlace.isSettingUp(besides: connectionId)
+    }
+
     func findSavedQuestion(_ connectionId: String) -> SetupQuestion? {
         setupPlace.waitingQuestion.flatMap { $0.connectionId == connectionId ? $0.question : nil }
     }

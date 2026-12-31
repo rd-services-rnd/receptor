@@ -37,6 +37,23 @@ struct SetupSignInTests {
         #expect(model.audit.recent(limit: 5).isEmpty)
     }
 
+    @Test func aRequestShowsNoCardBehindItsApprovalAndTakesThePlaceOfContinue() {
+        defer { fixture.temporary.delete() }
+        fixture.startSetup(nil, app: .claude)
+        ask("ChatGPT", id: "other")
+        #expect(model.waitingSignIns.map(\.id) == ["other"])
+        ask("Claude", id: "first")
+        #expect(model.waitingSignIns.isEmpty)
+
+        model.shownSignIn = nil
+        model.finishSetupLater()
+        #expect(model.waitingSignIns.map(\.id) == ["other", "first"])
+        #expect(model.setupToContinue == nil)
+
+        model.declineSignIn(id: "first")
+        #expect(model.setupToContinue?.app == .claude)
+    }
+
     @Test func anotherAppWaitsWithoutPushingTheStepAside() {
         defer { fixture.temporary.delete() }
         fixture.startSetup(nil, app: .claude)

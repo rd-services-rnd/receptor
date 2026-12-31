@@ -32,17 +32,30 @@ import Testing
 
     @Test func everyEndingSaysWhatHappenedAndWhereToStartAgain() {
         let own = SetupRequest.open(id: "p2", app: .claude, name: "Claude", addsThisPhone: true)
-        #expect(SetupEnding.allCases.map { SetupEndingText.buildTitle($0, of: request, device: "iPhone") } == [
+        #expect(SetupEnding.allCases.map { SetupEndingText.buildTitle($0, of: request, device: "iPhone", at: .steps(startsHere: false)) } == [
             "The request from Claude expired", "Claude wasn’t connected",
             "That number didn’t match", "Claude didn’t finish connecting",
         ])
-        #expect(SetupEnding.allCases.map { SetupEndingText.buildTitle($0, of: own, device: "iPhone") } == [
-            "The request to add this iPhone expired", "This iPhone wasn’t added",
-            "That number didn’t match", "This iPhone wasn’t added",
-        ])
-        #expect(SetupEndingText.buildLine(of: request, startsHere: true) == "Nothing was connected. You can start again below.")
-        #expect(SetupEndingText.buildLine(of: request, startsHere: false) == "Nothing was connected. Start again in Claude.")
-        #expect(SetupEndingText.buildLine(of: own, startsHere: false) == "Nothing was connected. You can start again below.")
+        for (asked, place) in [(own, SetupEndingPlace.approval), (own, .phoneChoice), (request, .phoneChoice)] {
+            #expect(SetupEnding.allCases.map { SetupEndingText.buildTitle($0, of: asked, device: "iPhone", at: place) } == [
+                "The request to add this iPhone expired", "This iPhone wasn’t added",
+                "That number didn’t match", "This iPhone wasn’t added",
+            ])
+        }
+        #expect(SetupEndingText.buildLine(of: request, at: .steps(startsHere: true)) == "You can start again below.")
+        #expect(SetupEndingText.buildLine(of: request, at: .steps(startsHere: false)) == "Start again in Claude.")
+        #expect(SetupEndingText.buildLine(of: own, at: .steps(startsHere: false)) == "You can start again below.")
+        #expect(SetupEndingText.buildLine(of: own, at: .phoneChoice) == "Choose again below.")
+        #expect(SetupEndingText.buildLine(of: request, at: .phoneChoice) == "Choose again below.")
+        #expect(SetupEndingText.buildLine(of: request, at: .approval) == "Nothing was connected. Start again in Claude.")
+        #expect(SetupEndingText.buildLine(of: own, at: .approval) == nil)
+    }
+
+    @Test func onlyAnApprovedRequestIsWaitingToFinish() {
+        let approved = request.approving(SetupFixture.buildApproval())
+        #expect(!SetupFixture.claude.withRequest(request).isWaitingToFinish)
+        #expect(SetupFixture.claude.withRequest(approved).isWaitingToFinish)
+        #expect(!SetupFixture.claude.withRequest(approved.ending(.notFinished)).isWaitingToFinish)
     }
 
     @Test(arguments: SetupEnding.allCases)

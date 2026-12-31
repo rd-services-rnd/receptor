@@ -88,9 +88,9 @@ import Testing
     @Test func aPossibleReinstallAsksWhetherItIsTheSamePhone() {
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone", mayBeReplaced: true)]) == [
             "Is this the same iPhone?", "This is another phone", "Keep both phones connected",
-            "Replace the old connection", "If you reset this phone or reinstalled Receptor",
+            "Replace the old connection", "If you reset this iPhone or reinstalled Receptor",
         ])
-        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same phone?")
+        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same iPhone?")
         #expect(Self.text.buildLinked(Fixture.buildPhone("work", name: "Work phone")) == "“Work phone” linked to Claude")
         #expect(Self.text.buildLinked(Self.pixel) == "Pixel linked to Claude")
     }
@@ -133,7 +133,7 @@ import Testing
             "Replace a phone", nil,
         ])
         #expect(twins.map { Self.text.buildPick($0, among: twins, lastSeen: Self.seen) } == [
-            .init(title: "iPhone", detail: "iphone. \(Self.seen)"), .init(title: "iPhone", detail: "iphone-2. \(Self.seen)"),
+            .init(title: "iphone", detail: Self.seen), .init(title: "iphone-2", detail: Self.seen),
         ])
         #expect(Self.text.buildPick(Self.pixel, among: twins + [Self.pixel], lastSeen: Self.seen) == .init(title: "Pixel", detail: Self.seen))
     }
@@ -155,7 +155,7 @@ import Testing
         #expect(replacing.replacing?.phone == "iPhone · \(Self.seen)")
         #expect(replacing.replacing?.line == "Claude will use this iPhone instead. Your other AI apps won’t change.")
         let twin = Fixture.buildPhone("iphone-2", name: "iPhone")
-        #expect(build([old, twin], replacing: twin).replacing?.phone == "iPhone · iphone-2. \(Self.seen)")
+        #expect(build([old, twin], replacing: twin).replacing?.phone == "iphone-2 · \(Self.seen)")
         #expect(build([Self.pixel], replacing: Self.pixel).verb == "Replace")
     }
 

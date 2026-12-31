@@ -16,6 +16,7 @@ struct WelcomeQuestionsView: View {
 
     var body: some View {
         CardScreen {
+            SetupWaitingCard()
             if textSize.isAccessibilitySize {
                 ScreenHeading(title: "Pick a question")
                 cards

@@ -11,9 +11,10 @@ import Testing
         #expect(ConnectApp.allCases.map(\.heading) == [
             "Add Receptor to Claude", "Add Receptor to ChatGPT", "Add Receptor to Claude Code", "Add Receptor to your app",
         ])
-        #expect(ConnectApp.allCases.map(\.reconnectHeading) == [
-            "Connect Claude again", "Connect ChatGPT again", "Connect Claude Code again", "Connect your app again",
+        #expect(ConnectApp.allCases.map { $0.buildReconnectHeading(agentName: nil) } == [
+            "Reconnect Claude", "Reconnect ChatGPT", "Reconnect Claude Code", "Reconnect your AI app",
         ])
+        #expect(ConnectApp.other.buildReconnectHeading(agentName: "Garden helper") == "Reconnect Garden helper")
         #expect(ConnectApp.allCases.map(\.signInHeading) == [
             "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
         ])

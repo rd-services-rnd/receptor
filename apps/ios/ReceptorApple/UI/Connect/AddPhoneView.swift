@@ -9,6 +9,8 @@ struct AddPhoneView: View {
 
     var body: some View {
         List {
+            SetupWaitingSection()
+            AddPhoneOutcome(attempt: attempt)
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     AddPhoneHeading(title: text.buildHeading(choice), drawnPhones: drawnPhones)
@@ -24,7 +26,6 @@ struct AddPhoneView: View {
                 }
                 .bareRow()
             }
-            ending
             AddPhoneNotice(app: choice.app)
             Section {
                 if choice.isReplaceFirst {
@@ -38,15 +39,8 @@ struct AddPhoneView: View {
             .disabled(addPhone.isAdding)
             AddPhoneProgress(app: choice.app)
         }
-        .receptorList(startsWith: .bareRow)
+        .receptorList(startsWith: AddPhoneOutcome.isShown(attempt, isAdding: addPhone.isAdding) ? .card : .bareRow)
         .screenId(ScreenIds.addPhone)
-    }
-
-    @ViewBuilder
-    private var ending: some View {
-        if !addPhone.isAdding {
-            SetupRequestSection(attempt: attempt, startsHere: true)
-        }
     }
 
     private var text: AddPhoneText {
@@ -92,14 +86,13 @@ struct ReplacePhoneView: View {
 
     var body: some View {
         List {
+            SetupWaitingSection()
+            AddPhoneOutcome(attempt: attempt)
             Section {
                 VStack(alignment: .leading, spacing: Dimens.itemGap) {
                     AddPhoneHeading(title: "Which phone are you replacing?", drawnPhones: 2)
                 }
                 .bareRow()
-            }
-            if !addPhone.isAdding {
-                SetupRequestSection(attempt: attempt, startsHere: true)
             }
             Section {
                 ForEach(choice.others) { phone in
@@ -110,7 +103,7 @@ struct ReplacePhoneView: View {
             AddPhoneProgress(app: choice.app)
             Section { cancel.bareRow() }
         }
-        .receptorList(startsWith: .bareRow)
+        .receptorList(startsWith: AddPhoneOutcome.isShown(attempt, isAdding: addPhone.isAdding) ? .card : .bareRow)
         .moreBelow()
         .screenId(ScreenIds.replacePhone)
     }

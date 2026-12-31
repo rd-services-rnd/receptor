@@ -27,7 +27,7 @@ public struct AddPhoneText: Sendable {
                 : "\(app) already uses \(choice.others.count) phones"
         }
         if choice.isReplaceFirst {
-            return isThisModel(first) ? "Is this the same \(model)?" : "Is this the same phone?"
+            return "Is this the same \(model)?"
         }
         return isThisModel(first) ? "\(app) is already connected" : "\(app) already uses \(Self.buildOwned(first))"
     }
@@ -57,7 +57,7 @@ public struct AddPhoneText: Sendable {
             return choice.offersAList ? Row(title: "Replace a phone", detail: nil) : nil
         }
         if choice.isReplaceFirst {
-            return Row(title: "Replace the old connection", detail: "If you reset this phone or reinstalled Receptor")
+            return Row(title: "Replace the old connection", detail: "If you reset this \(model) or reinstalled Receptor")
         }
         return isThisModel(first)
             ? Row(title: "Replace the old connection", detail: "\(Self.buildName(first)). \(lastSeen)")
@@ -66,7 +66,7 @@ public struct AddPhoneText: Sendable {
 
     public func buildPick(_ phone: AgentPhone, among phones: [AgentPhone], lastSeen: String) -> Row {
         let isShared = phones.contains { $0.device != phone.device && $0.name.caseInsensitiveCompare(phone.name) == .orderedSame }
-        return Row(title: Self.buildName(phone), detail: isShared ? "\(phone.device). \(lastSeen)" : lastSeen)
+        return Row(title: RequestText.toVisibleLine(isShared ? phone.device : phone.name), detail: lastSeen)
     }
 
     public func buildNotice(_ outcome: PhoneAdditionOutcome) -> String? {

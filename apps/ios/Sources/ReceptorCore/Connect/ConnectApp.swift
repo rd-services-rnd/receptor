@@ -31,8 +31,8 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Sign in to connect your app" : "Sign in to connect \(label)"
     }
 
-    public var reconnectHeading: String {
-        self == .other ? "Connect your app again" : "Connect \(label) again"
+    public func buildReconnectHeading(agentName: String?) -> String {
+        "Reconnect \(agentName ?? (self == .other ? "your AI app" : label))"
     }
 
     public var noticesLine: String {

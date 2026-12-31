@@ -81,8 +81,8 @@ struct SignInSheet: View {
         let request = SetupRequest.open(id: pending.id, app: .other, name: name, addsThisPhone: pending.isStartedHere)
         return EndedPage(
             symbolName: "nosign",
-            title: SetupEndingText.buildTitle(ending, of: request, device: DeviceWord.model),
-            line: SetupEndingText.buildLine(of: request, startsHere: false),
+            title: SetupEndingText.buildTitle(ending, of: request, device: DeviceWord.model, at: .approval),
+            line: SetupEndingText.buildLine(of: request, at: .approval),
             onClose: onClose
         )
         .screenId(ScreenIds.signInEnded)
