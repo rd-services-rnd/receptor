@@ -54,6 +54,11 @@ extension OwnerModel {
         saveSetup(setupPlace.choosingApp())
     }
 
+    func stopPickingPhone() {
+        guard let attempt = shownSetup, attempt.isPickingPhone else { return }
+        changeSetup(attempt.undoing(.replacePhone))
+    }
+
     func connectAgain(_ agent: AgentSummary) {
         changeSetup(.reconnect(agentId: agent.id, app: .find(clientName: agent.clientName)))
     }

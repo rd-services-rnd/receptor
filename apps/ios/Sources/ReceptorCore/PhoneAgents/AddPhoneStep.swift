@@ -12,7 +12,15 @@ public struct AddPhoneChoice: Equatable, Hashable, Sendable {
     }
 
     public var isReplaceFirst: Bool {
-        others.first?.mayBeReplaced == true
+        !possiblyThisPhone.isEmpty
+    }
+
+    public var possiblyThisPhone: [AgentPhone] {
+        others.filter(\.mayBeReplaced)
+    }
+
+    public var offersAList: Bool {
+        others.count > 1 && !isReplaceFirst
     }
 
     public var onlyOther: AgentPhone? {

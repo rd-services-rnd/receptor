@@ -87,7 +87,7 @@ import Testing
 
     @Test func aPossibleReinstallAsksWhetherItIsTheSamePhone() {
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone", mayBeReplaced: true)]) == [
-            "Is this the same iPhone?", "Add as another phone", "Keep both phones connected",
+            "Is this the same iPhone?", "This is another phone", "Keep both phones connected",
             "Replace the old connection", "If you reset this phone or reinstalled Receptor",
         ])
         #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same phone?")
@@ -104,6 +104,26 @@ import Testing
             "Claude is already connected", "Add this iPhone", "Keep both phones connected",
             "Replace the old connection", "iPhone. \(Self.seen)",
         ])
+    }
+
+    @Test func oneOfSeveralPhonesThatMayBeThisOneIsAskedAbout() {
+        let old = Fixture.buildPhone("iphone", name: "iPhone", mayBeReplaced: true)
+        let older = Fixture.buildPhone("iphone-2", name: "iPhone", mayBeReplaced: true)
+        let choice = Fixture.buildChoice([Self.pixel, old, older])
+        #expect(Self.read([Self.pixel, old, older]) == [
+            "Have you used Claude with this iPhone before?", "This is another phone", "Keep your other phones connected", nil, nil,
+        ])
+        #expect(Self.text.buildLine(choice) == "If you reset it or reinstalled Receptor, choose its old connection.")
+        #expect(choice.possiblyThisPhone == [old, older])
+        #expect(!choice.offersAList)
+        #expect(Self.text.buildLine(Fixture.buildChoice([old])) == nil)
+        #expect(Self.text.buildLine(Fixture.buildChoice([Self.pixel, Fixture.buildPhone("iphone", name: "iPhone")])) == nil)
+    }
+
+    @Test func aPhoneOfTheSameModelIsNeverTakenForThisOneByItsNameAlone() {
+        let twins = [Fixture.buildPhone("iphone", name: "iPhone"), Fixture.buildPhone("iphone-2", name: "iPhone")]
+        #expect(!Fixture.buildChoice(twins).isReplaceFirst)
+        #expect(Fixture.buildChoice(twins).offersAList)
     }
 
     @Test func severalPhonesAreCountedAndPickedFromAList() {
