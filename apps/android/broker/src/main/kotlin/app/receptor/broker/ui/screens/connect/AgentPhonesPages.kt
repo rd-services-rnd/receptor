@@ -105,8 +105,10 @@ internal fun MaybeSamePhone(agent: ConnectedAgent, phone: ConnectedPhone, ownNam
     val title = if (phone.name == ownName && phone.hasPlainName) stringResource(R.string.agent_phones_same_named, phone.name) else stringResource(R.string.agent_phones_same)
     ChoicePage(
         title, Scenes.samePhone, actions,
-        PhoneChoice(stringResource(R.string.agent_phones_replace_old), stringResource(R.string.agent_phones_replace_old_line)) { actions.onAdd(agent, phone) },
-        findAddChoice(agent, actions, R.string.agent_phones_add_another, R.string.agent_phones_keep_both),
+        listOf(
+            PhoneChoice(stringResource(R.string.agent_phones_replace_old), stringResource(R.string.agent_phones_replace_old_line)) { actions.onAdd(agent, phone) },
+            findAddChoice(agent, actions, R.string.agent_phones_another_phone, R.string.agent_phones_keep_both),
+        ),
     ) {
         Text(stringResource(R.string.agent_phones_linked, phone.label, actions.agentName), style = ReceptorTheme.type.title, color = ReceptorTheme.colors.text)
         Text(toLastSeen(LocalContext.current, phone), style = ReceptorTheme.type.small, color = ReceptorTheme.colors.text2)
@@ -120,35 +122,50 @@ internal fun AnotherPhone(agent: ConnectedAgent, phone: ConnectedPhone, ownName:
     ChoicePage(
         if (isClear) stringResource(R.string.agent_phones_uses_yours, actions.agentName, phone.name) else stringResource(R.string.agent_phones_already_connected, actions.agentName),
         Scenes.twoPhones, actions,
-        findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_both),
-        if (isClear) PhoneChoice(stringResource(R.string.agent_phones_replace_yours, phone.name), lastSeen) { actions.onAdd(agent, phone) }
-        else PhoneChoice(stringResource(R.string.agent_phones_replace_old), "${phone.label} · $lastSeen") { actions.onAdd(agent, phone) },
+        listOf(
+            findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_both),
+            if (isClear) PhoneChoice(stringResource(R.string.agent_phones_replace_yours, phone.name), lastSeen) { actions.onAdd(agent, phone) }
+            else PhoneChoice(stringResource(R.string.agent_phones_replace_old), "${phone.label}. $lastSeen") { actions.onAdd(agent, phone) },
+        ),
     )
 }
 
 @Composable
-internal fun SeveralPhones(agent: ConnectedAgent, replacesFirst: Boolean, actions: AgentPhonesActions) {
+internal fun MaybeOneOfPhones(agent: ConnectedAgent, phones: List<ConnectedPhone>, actions: AgentPhonesActions) = ChoicePage(
+    stringResource(R.string.agent_phones_used_before, actions.agentName), Scenes.samePhone, actions,
+    toReplaceChoices(agent, phones, actions) + findAddChoice(agent, actions, R.string.agent_phones_another_phone, R.string.agent_phones_keep_others),
+    line = stringResource(R.string.agent_phones_used_before_line),
+)
+
+@Composable
+internal fun SeveralPhones(agent: ConnectedAgent, actions: AgentPhonesActions) {
     var isChoosing by rememberSaveable { mutableStateOf(false) }
     if (isChoosing) return WhichPhone(agent, actions) { isChoosing = false }
-    val add = findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_others)
-    val replace = PhoneChoice(stringResource(R.string.agent_phones_replace_one), stringResource(R.string.agent_phones_replace_one_line)) { isChoosing = true }
     ChoicePage(
         stringResource(R.string.agent_phones_uses_several, actions.agentName, agent.others.size), Scenes.twoPhones, actions,
-        if (replacesFirst) replace else add, if (replacesFirst) add else replace,
+        listOf(
+            findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_others),
+            PhoneChoice(stringResource(R.string.agent_phones_replace_one), stringResource(R.string.agent_phones_replace_one_line)) { isChoosing = true },
+        ),
     )
 }
 
 @Composable
 internal fun WhichPhone(agent: ConnectedAgent, actions: AgentPhonesActions, onCancel: () -> Unit) {
-    val context = LocalContext.current
     BackHandler(onBack = onCancel)
     DecisionPage(stringResource(R.string.agent_phones_which), onCancel, actions = {
         QuietButton(stringResource(KitR.string.common_cancel), onCancel, edge = QuietEdge.START)
         QuietButton(stringResource(R.string.agent_phones_review), actions.onOpenAgents, edge = QuietEdge.START)
     }) {
         Progress(actions)
-        Choices(actions, agent.others.map { phone -> PhoneChoice(phone.label, toLastSeen(context, phone)) { actions.onAdd(agent, phone) } })
+        Choices(actions, toReplaceChoices(agent, agent.others, actions))
     }
+}
+
+@Composable
+private fun toReplaceChoices(agent: ConnectedAgent, phones: List<ConnectedPhone>, actions: AgentPhonesActions): List<PhoneChoice> {
+    val context = LocalContext.current
+    return phones.map { phone -> PhoneChoice(phone.rowName, toLastSeen(context, phone)) { actions.onAdd(agent, phone) } }
 }
 
 @Composable
@@ -157,17 +174,21 @@ private fun findAddChoice(agent: ConnectedAgent, actions: AgentPhonesActions, @S
 
 @Composable
 private fun ChoicePage(
-    title: String, scene: Scene, actions: AgentPhonesActions, first: PhoneChoice?, second: PhoneChoice?,
-    aboutPhone: (@Composable ColumnScope.() -> Unit)? = null,
+    title: String, scene: Scene, actions: AgentPhonesActions, choices: List<PhoneChoice?>,
+    line: String? = null, aboutPhone: (@Composable ColumnScope.() -> Unit)? = null,
 ) = DecisionPage(title, actions.onUp, actions = {}) {
     Progress(actions)
+    line?.let {
+        Para(it)
+        Gap(Dimens.inset)
+    }
     val height = getDrawingHeight()
     val picture: (@Composable () -> Unit)? = if (height > Dimens.drawingSmall) { { SceneDrawing(scene, Modifier.fillMaxWidth().height(height)) } } else null
     if (aboutPhone != null || picture != null) {
         Card(picture = picture, content = aboutPhone)
         Gap(Dimens.inset)
     }
-    Choices(actions, listOfNotNull(first, second))
+    Choices(actions, choices.filterNotNull())
 }
 
 @Composable

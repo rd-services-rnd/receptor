@@ -79,7 +79,8 @@ class ConnectTextTest {
     }
 
     @Test fun aWaitThatCannotEndSaysWhy() {
-        assertEquals("Receptor is paused, so agents can't sign in.", StringsXml.getText(R.string.connect_waiting_paused))
+        assertEquals("Receptor is paused", StringsXml.getText(R.string.notify_status_title_paused))
+        assertEquals("AI apps can't reach this phone until you resume.", StringsXml.getText(R.string.setup_paused_line))
         assertEquals("Receptor has stopped, so agents can't sign in.", StringsXml.getText(R.string.connect_waiting_stopped))
     }
 

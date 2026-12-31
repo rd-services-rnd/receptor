@@ -81,7 +81,8 @@ internal fun OrAddPhone(
         is AddPhoneStep.Waiting -> WaitingForPhone(step.agent, actions)
         is AddPhoneStep.MaybeSamePhone -> MaybeSamePhone(step.agent, step.phone, findOwnName(), actions)
         is AddPhoneStep.AnotherPhone -> AnotherPhone(step.agent, step.phone, findOwnName(), actions)
-        is AddPhoneStep.SeveralPhones -> SeveralPhones(step.agent, step.replacesFirst, actions)
+        is AddPhoneStep.MaybeOneOfPhones -> MaybeOneOfPhones(step.agent, step.phones, actions)
+        is AddPhoneStep.SeveralPhones -> SeveralPhones(step.agent, actions)
     }
 }
 

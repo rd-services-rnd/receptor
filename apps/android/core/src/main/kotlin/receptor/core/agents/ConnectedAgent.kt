@@ -9,8 +9,8 @@ import receptor.core.findWholeNumber
 data class ConnectedAgent(val id: String, val appHost: String, val isSignedIn: Boolean, val phones: List<ConnectedPhone>) {
     val others: List<ConnectedPhone> get() {
         val others = phones.filterNot { it.isThisPhone }.sortedByDescending { it.mayBeReplaced }
-        val repeated = others.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
-        return others.map { it.copy(isRepeated = it.name in repeated) }
+        val repeated = others.groupingBy { it.name.lowercase() }.eachCount().filterValues { it > 1 }.keys
+        return others.map { it.copy(isRepeated = it.name.lowercase() in repeated) }
     }
 
     val hasThisPhone: Boolean get() = phones.any { it.isThisPhone && !it.isSignedOut }
@@ -51,6 +51,7 @@ data class ConnectedPhone(
     val shownName: String get() = name.filterNot(Char::isISOControl)
     val handle: String get() = if (isRepeated) " ($device)" else ""
     val label: String get() = (if (hasPlainName) name else "“$shownName”") + handle
+    val rowName: String get() = if (isRepeated) device.filterNot(Char::isISOControl) else shownName
     val hasPlainName: Boolean get() = PLAIN_NAME.matches(name)
 
     companion object {

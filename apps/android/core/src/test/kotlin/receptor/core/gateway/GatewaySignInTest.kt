@@ -19,7 +19,7 @@ class GatewaySignInTest {
     private val account = assertNotNull(GatewayAccount.parse("owner@example.com"))
     private val signatureText = "A".repeat(85) + "Q"
     private val startedAtMs = 1_000_000L
-    private val confirming = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs)
+    private val confirming = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs, receivedAtMs = startedAtMs + 60_000L)
 
     private fun link(grant: String? = grantText, account: String? = "owner%40example.com", signature: String? = signatureText): String =
         "app.receptor.broker://enrol?" + listOfNotNull(grant?.let { "enrolGrant=$it" }, account?.let { "account=$it" }, signature?.let { "signature=$it" }).joinToString("&")
@@ -141,11 +141,25 @@ class GatewaySignInTest {
     }
 
     @Test
-    fun `a confirming sign-in is current only within the same window, counted from when its sign-in started`() {
-        assertEquals(true, confirming.isCurrentAt(startedAtMs))
-        assertEquals(true, confirming.isCurrentAt(startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS - 1))
-        assertEquals(false, confirming.isCurrentAt(startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS))
+    fun `a confirming sign-in ends ten minutes after its link arrived, as it does on the server`() {
+        val endsAtMs = confirming.receivedAtMs + 10 * 60_000L
+        assertEquals(endsAtMs, confirming.endsAtMs)
+        assertEquals(true, confirming.isCurrentAt(confirming.receivedAtMs))
+        assertEquals(true, confirming.isCurrentAt(endsAtMs - 1))
+        assertEquals(false, confirming.isCurrentAt(endsAtMs))
         assertEquals(false, confirming.isCurrentAt(startedAtMs - 1))
+    }
+
+    @Test
+    fun `a link that arrived late never outlasts the sign-in it answers`() {
+        val late = confirming.copy(receivedAtMs = startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS - 60_000L)
+        assertEquals(startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS, late.endsAtMs)
+    }
+
+    @Test
+    fun `a confirming sign-in stored without the time its link arrived counts from its start`() {
+        val stored = """{"pendingGrant":"$grantText","verifier":"$verifier","account":"owner@example.com","startedAtMs":$startedAtMs}"""
+        assertEquals(confirming.copy(receivedAtMs = startedAtMs), GatewaySignIn.parseStored(stored) { error(it) })
     }
 
     @Test
@@ -166,10 +180,10 @@ class GatewaySignInTest {
     }
 
     @Test
-    fun `a confirming sign-in is stored under a pending grant with its start time, so a build that doesn't know it reads no grant`() {
+    fun `a confirming sign-in is stored under a pending grant with its times, so a build that doesn't know it reads no grant`() {
         val stored = ReceptorJson.parseToJsonElement(confirming.toStored()) as JsonObject
-        assertEquals(setOf("pendingGrant", "verifier", "account", "startedAtMs"), stored.keys)
-        assertEquals("""{"pendingGrant":"$grantText","verifier":"$verifier","account":"owner@example.com","startedAtMs":$startedAtMs}""", stored.toString())
+        assertEquals(setOf("pendingGrant", "verifier", "account", "startedAtMs", "receivedAtMs"), stored.keys)
+        assertEquals("""{"pendingGrant":"$grantText","verifier":"$verifier","account":"owner@example.com","startedAtMs":$startedAtMs,"receivedAtMs":${confirming.receivedAtMs}}""", stored.toString())
     }
 
     @Test

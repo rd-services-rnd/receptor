@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.setup
 
+import app.receptor.broker.ui.screens.connect.getAddressWords
 import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -20,11 +21,14 @@ import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import receptor.core.connect.ConnectClient
 import receptor.core.setup.PhoneLink
+import receptor.core.wire.RuntimeHeartbeat
 
 @Composable
 internal fun SignInPage(app: BrokerApp, client: ConnectClient, onUp: (() -> Unit)?, onWithoutAccount: () -> Unit) {
     val context = LocalContext.current
-    val notice = rememberResumeCount().let { app.shell.gatewaySignInNotice }
+    val words = getAddressWords(app)
+    val failure = app.shell.status().takeIf { it.hostedState == RuntimeHeartbeat.HOSTED_FAILED }?.let { words.toFailureLine(it.hostedError) }
+    val notice = rememberResumeCount().let { app.shell.gatewaySignInNotice }?.let { stringResource(it) } ?: failure
     val ownServerHost = app.relayChoice.findOwnServerHost()
     ShortPage(stringResource(R.string.setup_sign_in_title, client.agentName), onUp, actions = {
         ConsentAgreement()
@@ -38,7 +42,7 @@ internal fun SignInPage(app: BrokerApp, client: ConnectClient, onUp: (() -> Unit
         QuietButton(stringResource(R.string.setup_without_account), onWithoutAccount, edge = QuietEdge.START)
     }) {
         notice?.let {
-            Para(stringResource(it))
+            Para(it)
             Gap(Dimens.itemGap)
         }
         val sent = stringResource(if (ownServerHost == null) R.string.setup_sign_in_servers else R.string.setup_sign_in_own_server, client.agentName)

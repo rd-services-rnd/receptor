@@ -37,6 +37,7 @@ class AddressCheckTest {
             "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
             GatewayAccount.parse("owner@example.com")!!,
             1_000L,
+            1_000L,
         ).toGranted()
         assertEquals(false, AddressCheck.build(RuntimeHeartbeat.HOSTED_OFF, gateway, hasAddress = false, signIn = granted).isSignInOffered)
         assertEquals(false, AddressCheck.build(RuntimeHeartbeat.HOSTED_FAILED, gateway, hasAddress = false, isGivingUp = true).isSignInOffered)

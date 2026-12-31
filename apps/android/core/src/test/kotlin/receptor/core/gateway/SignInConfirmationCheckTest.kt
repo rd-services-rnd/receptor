@@ -10,7 +10,7 @@ class SignInConfirmationCheckTest {
     private val grant = assertNotNull(GatewayGrant.parse("user_owner1.${"c".repeat(64)}"))
     private val account = assertNotNull(GatewayAccount.parse("owner@example.com"))
     private val startedAtMs = 1_000_000L
-    private val shown = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs)
+    private val shown = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs, startedAtMs)
 
     private fun check(
         shown: GatewaySignIn.Confirming = this.shown,
@@ -23,11 +23,11 @@ class SignInConfirmationCheckTest {
 
     @Test fun `the confirmation the owner was shown, still within the window, grants its own grant and verifier`() {
         assertEquals(SignInConfirmationCheck.Verdict.Grant(GatewaySignIn.Granted(grant, verifier)), check())
-        assertIs<SignInConfirmationCheck.Verdict.Grant>(check(nowMs = startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS - 1))
+        assertIs<SignInConfirmationCheck.Verdict.Grant>(check(nowMs = startedAtMs + GatewaySignIn.CONFIRM_WINDOW_MS - 1))
     }
 
-    @Test fun `a confirmation whose sign-in started a window ago or longer is refused and its sign-in dropped`() {
-        for (nowMs in listOf(startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS, startedAtMs + 10 * GatewaySignIn.SIGN_IN_WINDOW_MS, startedAtMs - 1)) {
+    @Test fun `a confirmation whose link arrived a window ago or longer is refused and its sign-in dropped`() {
+        for (nowMs in listOf(startedAtMs + GatewaySignIn.CONFIRM_WINDOW_MS, startedAtMs + 10 * GatewaySignIn.CONFIRM_WINDOW_MS, startedAtMs - 1)) {
             val refused = refusal(check(nowMs = nowMs))
             assertEquals(SignInConfirmationCheck.Refusal.WINDOW_PASSED, refused, nowMs.toString())
             assertEquals(true, refused.dropsSignIn)
@@ -38,17 +38,17 @@ class SignInConfirmationCheckTest {
         val refused = refusal(check(isPaused = true))
         assertEquals(SignInConfirmationCheck.Refusal.PAUSED, refused)
         assertEquals(false, refused.dropsSignIn)
-        assertEquals(SignInConfirmationCheck.Refusal.PAUSED, refusal(check(isPaused = true, nowMs = startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS)))
+        assertEquals(SignInConfirmationCheck.Refusal.PAUSED, refusal(check(isPaused = true, nowMs = startedAtMs + GatewaySignIn.CONFIRM_WINDOW_MS)))
     }
 
     @Test fun `only the stored confirmation that was shown is granted`() {
         val otherGrant = assertNotNull(GatewayGrant.parse("user_owner1.${"d".repeat(64)}"))
         val otherAccount = assertNotNull(GatewayAccount.parse("attacker@example.com"))
         val replaced = listOf(
-            GatewaySignIn.Confirming(otherGrant, verifier, account, startedAtMs),
-            GatewaySignIn.Confirming(grant, verifier, otherAccount, startedAtMs),
-            GatewaySignIn.Confirming(grant, verifier, account, startedAtMs + 1),
-            GatewaySignIn.Confirming(grant, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", account, startedAtMs),
+            GatewaySignIn.Confirming(otherGrant, verifier, account, startedAtMs, startedAtMs),
+            GatewaySignIn.Confirming(grant, verifier, otherAccount, startedAtMs, startedAtMs),
+            GatewaySignIn.Confirming(grant, verifier, account, startedAtMs + 1, startedAtMs),
+            GatewaySignIn.Confirming(grant, "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", account, startedAtMs, startedAtMs),
         )
         for (stored in replaced) {
             val refused = refusal(check(stored = stored))

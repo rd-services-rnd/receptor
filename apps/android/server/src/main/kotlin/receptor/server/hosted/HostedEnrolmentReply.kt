@@ -7,7 +7,7 @@ import receptor.core.ReceptorJson
 import receptor.core.gateway.HostedEnrolment
 
 internal object HostedEnrolmentReply {
-    const val SIGN_IN_AGAIN = "Sign in again to get this phone's Receptor address."
+    const val SIGN_IN_AGAIN = "That sign-in took too long. Sign in again."
     const val NOT_ACCEPTED = "Receptor's servers didn't accept the sign-in"
     const val NOT_SET_UP = "Receptor's servers couldn't set up this phone's address"
     private val SIGN_IN_ERRORS = setOf("sign_in_again", "sign_in_required")
