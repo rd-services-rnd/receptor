@@ -74,11 +74,13 @@ class ConnectClientTest {
         val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
         assertEquals(
             listOf(
-                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste the address you copied.",
+                "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor, then paste this address:",
                 "Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it.",
             ),
             steps.steps,
         )
+        assertEquals("Name it Receptor, then paste this address:", steps.steps[checkNotNull(steps.addressStep) - 1])
+        assertEquals("On a Business plan, only an admin or owner can add Receptor.", steps.whoCanAdd)
         assertEquals("Open chatgpt.com", steps.link.label)
         assertEquals("https://chatgpt.com/", steps.link.toUrl("https://mcp.receptor.sh/mcp"))
     }
@@ -149,7 +151,7 @@ class ConnectClientTest {
             ReconnectSteps(
                 steps = listOf(
                     "Choose your Receptor connector.",
-                    "Choose Connect. If you don't see it, choose Disconnect first.",
+                    "Choose Connect. If you don't see it, choose Disconnect, then Connect.",
                 ),
                 link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
             ),

@@ -20,17 +20,16 @@ internal enum class AskedAccess(
     @StringRes val off: Int,
     @StringRes val offHow: Int,
     @StringRes val open: Int,
-    @StringRes val without: Int,
 ) {
     STEPS(
         GrantKind.HEALTH_CONNECT, R.string.setup_health_title, R.string.setup_health_scope, R.drawable.ic_favorite,
         R.string.setup_health_disclosure, listOf(R.string.privacy_health_use), R.string.setup_health_how, R.string.setup_health_agree,
-        R.string.setup_health_off, R.string.setup_health_off_how, R.string.setup_health_open, R.string.setup_health_without,
+        R.string.setup_health_off, R.string.setup_health_off_how, R.string.setup_health_open,
     ),
     SCREEN_TIME(
         GrantKind.USAGE_ACCESS, R.string.setup_usage_title, scope = null, R.drawable.ic_bar_chart,
         R.string.setup_usage_disclosure, emptyList(), R.string.setup_usage_how, R.string.setup_usage_agree,
-        R.string.setup_usage_off, R.string.setup_usage_how, R.string.setup_access_settings, R.string.setup_usage_without,
+        R.string.setup_usage_off, R.string.setup_usage_how, R.string.setup_access_settings,
     ),
     ;
 

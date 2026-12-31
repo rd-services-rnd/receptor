@@ -26,6 +26,9 @@ class SetupTextTest {
         assertEquals("Claude can read without asking again.", StringsXml.getText(R.string.approval_reads_without_asking).format("Claude"))
         assertEquals("To stop sharing, tap Claude in Receptor.", StringsXml.getText(R.string.approval_stop_sharing).format("Claude"))
         assertEquals("Help me choose with my AI app", StringsXml.getText(R.string.setup_help_me_choose))
+        assertEquals("Let my AI app help me choose instead", StringsXml.getText(R.string.setup_help_me_choose_instead))
+        assertEquals("Was this phone linked to Claude before?", StringsXml.getText(R.string.agent_phones_used_before).format("Claude"))
+        assertEquals("Claude is connected to another phone", StringsXml.getText(R.string.agent_phones_on_another).format("Claude"))
         assertEquals("If the chat is empty, just paste. Your question is copied.", StringsXml.getText(R.string.setup_ask_copied))
     }
 
