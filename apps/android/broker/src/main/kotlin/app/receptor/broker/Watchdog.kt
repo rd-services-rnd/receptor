@@ -12,7 +12,7 @@ private const val WATCHDOG_INTERVAL_MS = 15 * 60_000L
 class Watchdog : JobService() {
     override fun onStartJob(params: JobParameters?): Boolean {
         BrokerApp.of(this).connectionHistory.prune()
-        BrokerLog.runOrLetRecorderHandleFailure("Broker watchdog restart failed") { BrokerService.start(this) }
+        BrokerService.start(this)
         return false
     }
 
