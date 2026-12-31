@@ -150,7 +150,10 @@ class Nav private constructor(
 
     internal fun asPreview(): Nav = if (isReadOnly) this else Nav(stateHolder, isReadOnly = true)
 
-    fun canSystemBack(isSetupDone: Boolean): Boolean = state.canSystemBack(isSetupDone) { it == Route.Setup }
+    fun canSystemBack(canLeaveSetup: Boolean): Boolean = state.canPop && (canLeaveSetup || current != Route.Setup)
+
+    fun needsTerms(hasAccepted: Boolean, isServerAllowed: Boolean): Boolean =
+        !hasAccepted && current != Route.Setup && (isServerAllowed || current != Route.Home)
 
     fun push(r: Route) { state = state.push(r) }
 
@@ -184,7 +187,7 @@ class Nav private constructor(
         else state = state.popWhile { it is Route.Connect }
     }
 
-    fun hasClientStep(): Boolean = state.entries.any { val r = it.route; r is Route.Connect && r.step.isClientStep }
+    fun hasClientStep(): Boolean = state.entries.any { val r = it.route; r == Route.Setup || r is Route.Connect && r.step.isClientStep }
 
     fun changeClient() {
         val picker = Route.Connect(ConnectStep.GatewayClient)
@@ -192,15 +195,9 @@ class Nav private constructor(
         else replace(picker)
     }
 
-    internal fun returnToSetupSignIn() {
-        val under = stack.dropLast(1).lastOrNull()
-        val step = (current as? Route.Connect)?.step
-        if (under == Route.Setup && step is ConnectStep.SetUpAddress) pop()
-    }
-
-    fun returnFromSignIn(destination: ConnectStep?, isRefused: Boolean = false) {
-        if (isRefused && current == Route.Setup) return
-        if (destination == null || !destination.isSignInDestination) pushAddress()
+    fun returnFromSignIn(destination: ConnectStep?) {
+        if (isInSetup() && stack.none { it is Route.Connect && it.step.isAddressStep }) pushOrReturnTo(Route.Setup)
+        else if (destination == null || !destination.isSignInDestination) pushAddress()
         else pushOrReturnTo(Route.Connect(destination))
     }
 

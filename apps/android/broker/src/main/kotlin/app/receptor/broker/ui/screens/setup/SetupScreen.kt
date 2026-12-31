@@ -1,89 +1,144 @@
 package app.receptor.broker.ui.screens.setup
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
+import app.receptor.broker.R
 import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
+import app.receptor.broker.ui.PageStack
 import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.connect.AskedQuestion
+import app.receptor.broker.ui.screens.connect.ConnectMoves
+import app.receptor.broker.ui.screens.connect.ConnectScreen
+import app.receptor.broker.ui.screens.connect.QuestionAccess
+import app.receptor.broker.ui.screens.connect.TurnOnNotifications
+import app.receptor.broker.ui.screens.connect.isNotificationPageDue
+import app.receptor.broker.ui.screens.connect.rememberAskedQuestion
+import app.receptor.uikit.page.BarAction
+import app.receptor.uikit.page.LocalPageAction
+import app.receptor.uikit.sheet.rememberResumeCount
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
-import receptor.core.connect.FirstQuestion
+import receptor.core.connect.QuestionStep
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupFacts
 import receptor.core.setup.SetupPage
 import receptor.core.setup.SetupPlace
+
+private class SetupStop(val index: Int, val facts: SetupFacts, val isSeeingEverything: Boolean = false) {
+    val key: String get() = if (isSeeingEverything) "everything" else "$index.${facts.page}"
+}
 
 @Composable
 fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var place by remember(tick) { mutableStateOf(app.prefs.findSetupPlace()) }
-    val isSignedIn = remember(tick) { hasSignedIn(app) }
     var isSeeingEverything by rememberSaveable { mutableStateOf(false) }
-    var isAskingWhere by rememberSaveable { mutableStateOf(false) }
-    val pages = rememberSaveableStateHolder()
-    val page = SetupPage.decide(place.attempt, isSignedIn).let { if (it == SetupPage.CONNECT) SetupPage.CHOOSE_APP else it }
+    val asked = rememberAskedQuestion(app, tick)
+    val hasAgent = remember(tick) { app.auth.connections().isNotEmpty() }
+    val facts = findSetupFacts(app, place, asked, tick)
+    val saved = rememberSaveableStateHolder()
 
     fun change(to: (SetupPlace) -> SetupPlace) {
         app.prefs.changeSetupPlace(to)
         place = app.prefs.findSetupPlace()
+        app.changed()
     }
 
-    val previous: (() -> Unit)? = when {
-        isAskingWhere -> ({ isAskingWhere = false })
-        isSeeingEverything -> ({ isSeeingEverything = false })
-        page == SetupPage.QUESTION -> null
-        else -> ({
-            isAskingWhere = page == SetupPage.SIGN_IN && place.client?.appHost == null
-            change { it.goingBack(page) }
-        })
+    val stops = facts.stops.mapIndexed(::SetupStop).let { if (hasAgent) it.takeLast(1) else it }
+    val pages = if (isSeeingEverything) stops + SetupStop(stops.size, facts, isSeeingEverything = true) else stops
+    val goBack: () -> Unit = {
+        if (isSeeingEverything) isSeeingEverything = false
+        else facts.goBack()?.let { earlier -> change { it.showing(earlier) } }
     }
-    val up = previous ?: if (app.prefs.setupDone) ({ nav.pop(); Unit }) else null
-    BackHandler(enabled = !LocalIsPreviewBeneath.current && previous != null) { up?.invoke() }
-
-    fun ask(question: FirstQuestion) {
-        isSeeingEverything = false
-        change { it.goingBack(SetupPage.QUESTION).asking(question) }
+    val leave = if (canLeaveSetup(app)) ({ closeSetup(app, nav) }) else null
+    val finishLater = {
+        change(SetupPlace::puttingOff)
+        nav.reset(Route.Home)
     }
-
-    fun choose(client: ConnectClient) {
-        isAskingWhere = false
-        change { it.goingBack(SetupPage.SIGN_IN).choosing(client) }
-        if (hasSignedIn(app)) leaveSetup(app, nav, ConnectFlow.toNextStep(client, hasAddress = true, isReconnect = false))
-    }
-
-    pages.SaveableStateProvider(if (isSeeingEverything) EVERYTHING_KEY else page.name) {
-        when {
-            isSeeingEverything -> EverythingItCanDoPage(app, tick, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            page == SetupPage.QUESTION -> QuestionPage(
-                app, tick, up, onAsk = ::ask,
-                onSeeEverything = { isSeeingEverything = true },
-                onSignIn = if (isSignedIn) null else ({ leaveSetup(app, nav, ConnectStep.Choose) }),
-            )
-            page == SetupPage.CHOOSE_APP -> WhichAppPage(up, onChoose = ::choose) { isAskingWhere = true }
-            else -> place.client?.let { SignInPage(app, nav, it, up) }
+    PageStack(
+        pages, SetupStop::key, saved,
+        canGoBack = !LocalIsPreviewBeneath.current && pages.size > 1,
+        onBack = goBack,
+        isFading = { from, to -> to.index < from.index },
+    ) { stop ->
+        val up = if (stop.index == 0 || hasAgent) leave else goBack
+        if (stop.isSeeingEverything) EverythingItCanDoPage(app, tick, goBack)
+        else OfferFinishLater(finishLater.takeIf { stop.facts.page.canFinishLater && !hasAgent }) {
+            SetupStopPage(app, nav, stop.facts, asked, tick, up, { isSeeingEverything = true }, ::change)
         }
     }
-    if (isAskingWhere) WhereItRunsSheet({ isAskingWhere = false }, onChoose = ::choose) { leaveSetup(app, nav, ConnectStep.LocalAddress) }
 }
 
-private const val EVERYTHING_KEY = "everything"
+@Composable
+internal fun OfferFinishLater(onFinishLater: (() -> Unit)?, content: @Composable () -> Unit) {
+    val action = onFinishLater?.let { BarAction(label = stringResource(R.string.setup_finish_later), onClick = it) }
+    CompositionLocalProvider(LocalPageAction provides action, content = content)
+}
 
-private fun hasSignedIn(app: BrokerApp): Boolean = app.shell.findPublicAddress() != null && app.prefs.hasAcceptedTerms
+@Composable
+private fun findSetupFacts(app: BrokerApp, place: SetupPlace, asked: AskedQuestion, tick: Long): SetupFacts {
+    val resumed = rememberResumeCount()
+    return SetupFacts(
+        attempt = place.attempt ?: SetupAttempt(),
+        link = remember(tick, resumed, place) { findPhoneLink(app) },
+        isPaused = remember(tick, resumed) { app.access.isPaused() },
+        needsAccess = asked.step != QuestionStep.READY,
+        areNoticesUndecided = remember(tick, resumed, place) { isNotificationPageDue(app) },
+    )
+}
 
-internal fun leaveSetup(app: BrokerApp, nav: Nav, step: ConnectStep) {
-    if (app.prefs.hasAcceptedTerms) finishSetup(app)
+@Composable
+internal fun SetupStopPage(
+    app: BrokerApp, nav: Nav, facts: SetupFacts, asked: AskedQuestion, tick: Long,
+    onUp: (() -> Unit)?, onSeeEverything: () -> Unit, change: ((SetupPlace) -> SetupPlace) -> Unit,
+) {
+    val attempt = facts.attempt
+    val client = attempt.client ?: ConnectClient.OTHER
+    val up = onUp ?: {}
+    when (facts.page) {
+        SetupPage.QUESTION -> QuestionPage(
+            app, tick, onUp, attempt.shownQuestion,
+            onAsk = { question -> change { it.asking(question) } },
+            onSeeEverything = onSeeEverything,
+            onSignIn = if (facts.isSignedIn) null else ({ shown -> change { it.signingInFirst(shown) } }),
+        )
+        SetupPage.CHOOSE_APP -> WhichAppPage(onUp, onThisPhone = { openOtherWay(app, nav, ConnectStep.LocalAddress) }) { chosen ->
+            if (facts.isSignedIn) startServer(app)
+            change { it.choosing(chosen) }
+        }
+        SetupPage.PAUSED -> PausedPage(onUp, app::resume)
+        SetupPage.SIGN_IN -> SignInPage(app, client, onUp) { openOtherWay(app, nav, ConnectStep.OtherWays) }
+        SetupPage.LINK -> LinkPage(app, tick, onUp)
+        SetupPage.GIVE_ACCESS -> QuestionAccess(app, tick, asked, up) { question -> change { it.asking(question) } }
+        SetupPage.OFFER_NOTICES -> TurnOnNotifications(app, client, up)
+        SetupPage.CONNECT -> {
+            val moves = ConnectMoves(
+                onUp = up,
+                onChange = { step -> change { it.connecting(step) } },
+                onChangeApp = { change { it.showing(attempt.withoutApp()) } },
+            )
+            ConnectScreen(app, nav, attempt.toConnectStep(client), tick, moves)
+        }
+    }
+}
+
+internal fun canLeaveSetup(app: BrokerApp): Boolean =
+    app.prefs.findSetupPlace().attempt?.isOpenedFromHome == true || app.auth.connections().isNotEmpty()
+
+internal fun closeSetup(app: BrokerApp, nav: Nav) {
+    if (app.auth.connections().isEmpty()) app.prefs.changeSetupPlace(SetupPlace::puttingOff)
+    nav.pop()
+}
+
+private fun openOtherWay(app: BrokerApp, nav: Nav, step: ConnectStep) {
+    if (app.prefs.hasAcceptedTerms) startServer(app)
     nav.push(Route.Connect(step))
-}
-
-internal fun finishSetup(app: BrokerApp) {
-    if (app.prefs.setupDone) return
-    app.prefs.setupDone = true
-    app.onOwnerOpened()
-    app.shell.start()
-    app.changed()
 }

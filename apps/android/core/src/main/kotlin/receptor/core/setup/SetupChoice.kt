@@ -7,6 +7,8 @@ import receptor.core.connect.FirstQuestion
 
 @Serializable
 sealed interface SetupChoice {
+    val changesOnlyTheSteps: Boolean get() = this == AlreadyAdded || this == Computer
+
     @Serializable @SerialName("sign_in_first")
     data object SignInFirst : SetupChoice
 

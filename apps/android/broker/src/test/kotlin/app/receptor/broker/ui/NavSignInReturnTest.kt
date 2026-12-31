@@ -6,23 +6,28 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NavSignInReturnTest {
-    @Test fun aRefusedOrDeclinedSignInDuringSetUpEndsOnTheSignInPage() {
-        val step = ConnectStep.SetUpAddress(ConnectClient.CLAUDE)
+    @Test fun aSignInDuringSetUpComesBackToSetUp() {
         val nav = Nav()
         nav.reset(Route.Setup)
-        nav.returnFromSignIn(step, isRefused = true)
-        assertEquals(Route.Setup, nav.current)
-        nav.returnFromSignIn(step)
-        assertEquals(Route.Connect(step), nav.current)
-        nav.returnToSetupSignIn()
-        assertEquals(Route.Setup, nav.current)
+        nav.returnFromSignIn(destination = null)
+        assertEquals(listOf(Route.Home, Route.Setup), nav.stack)
+        nav.push(Route.Connect(ConnectStep.OtherWays))
+        nav.returnFromSignIn(ConnectStep.SetUpAddress(ConnectClient.CLAUDE))
+        assertEquals(listOf(Route.Home, Route.Setup), nav.stack)
+    }
+
+    @Test fun aSignInFromTheAddressPageComesBackToIt() {
+        val nav = Nav()
+        nav.reset(Route.Setup)
+        nav.pushAddress()
+        nav.returnFromSignIn(destination = null)
+        assertEquals(Route.Connect(ConnectStep.ManageAddress), nav.current)
     }
 
     @Test fun outsideSetUpTheSignInPageKeepsItsPlaceAndShowsWhatHappened() {
         val step = ConnectStep.SetUpAddress(ConnectClient.CLAUDE)
         val nav = Nav()
-        nav.returnFromSignIn(step, isRefused = true)
-        nav.returnToSetupSignIn()
+        nav.returnFromSignIn(step)
         assertEquals(Route.Connect(step), nav.current)
     }
 }

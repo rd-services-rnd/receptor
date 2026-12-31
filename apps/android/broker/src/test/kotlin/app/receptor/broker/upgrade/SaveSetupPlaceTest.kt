@@ -3,6 +3,10 @@ package app.receptor.broker.upgrade
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
+import receptor.core.connect.SignInPlace
+import receptor.core.setup.PhoneLink
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupFacts
 import receptor.core.setup.SetupPage
 import receptor.core.setup.SetupPlace
 import kotlin.test.Test
@@ -26,7 +30,7 @@ class SaveSetupPlaceTest {
             val client = ConnectClient.entries.find { it.name == signInReturn?.substringBefore(':') }
             assertEquals(question?.let(questions::getValue), place.question, "$rows")
             assertEquals(client, place.client, "$rows")
-            assertEquals(client != null && rows.isOnComputer, place.isOnComputer, "$rows")
+            assertEquals(client?.let { SignInPlace.find(it, rows.isOnComputer || !it.opensOnPhone) } == SignInPlace.COMPUTER, place.isOnComputer, "$rows")
         }
         assertEquals(emptyList(), failures)
     }
@@ -43,7 +47,7 @@ class SaveSetupPlaceTest {
     }
 
     @Test fun `someone who stopped before signing in reopens on the same page`() {
-        fun findPage(rows: SetupRows) = SetupPage.decide(move(rows).attempt, isSignedIn = false)
+        fun findPage(rows: SetupRows) = SetupFacts(move(rows).attempt ?: SetupAttempt(), PhoneLink.SIGNED_OUT).page
         assertEquals(SetupPage.QUESTION, findPage(SetupRows()))
         assertEquals(SetupPage.CHOOSE_APP, findPage(SetupRows("recent_pets")))
         assertEquals(SetupPage.SIGN_IN, findPage(SetupRows("recent_pets", "CLAUDE:false")))

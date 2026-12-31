@@ -27,10 +27,11 @@ sealed interface UnfinishedSetup {
         fun findToTell(collected: List<Connection>, unfinished: UnfinishedSetup?, isReceptorOpen: Boolean): Ask? =
             (unfinished as? Ask)?.takeIf { ask -> !isReceptorOpen && collected.any { it.id == ask.connection.id } }
 
-        fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): UnfinishedSetup? {
+        fun find(place: SetupPlace, isSetUp: Boolean, connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): UnfinishedSetup? {
+            val question = place.question
             val latest = connections.maxByOrNull(SignInTargets::toLastSignInMs)
             return when {
-                latest == null -> if (question == null && client == null) null else Connect(client)
+                latest == null -> if (place.attempt == null && isSetUp) null else Connect(place.client)
                 question == null || isAnswered(connections) -> null
                 else -> when (SignInCollection.decide(latest, ready, nowMs)) {
                     SignInCollection.WAITING -> Finish(latest)

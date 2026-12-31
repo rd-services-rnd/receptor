@@ -3,11 +3,13 @@ package app.receptor.broker
 import app.receptor.broker.storage.Db
 import app.receptor.broker.storage.Prefs
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
 import receptor.core.features.Features
 import receptor.core.gateway.GatewayGrant
 import receptor.core.gateway.GatewaySignIn
+import receptor.core.setup.PhoneLink
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupFacts
 import receptor.core.setup.SetupPage
 import receptor.core.setup.SetupPlace
 import receptor.core.setup.UnfinishedSetup
@@ -18,7 +20,7 @@ object SetupResumeChecks {
 
     fun verify(db: Db) {
         fun reopen() = Prefs(db, { 0L }) { Features.BASE }
-        fun findPage() = SetupPage.decide(reopen().findSetupPlace().attempt, isSignedIn = false)
+        fun findPage() = SetupFacts(reopen().findSetupPlace().attempt ?: SetupAttempt(), PhoneLink.SIGNED_OUT).page
         check(findPage() == SetupPage.QUESTION)
         reopen().changeSetupPlace { it.asking(FirstQuestion.RECENT_STEPS) }
         check(findPage() == SetupPage.CHOOSE_APP)
@@ -29,10 +31,11 @@ object SetupResumeChecks {
             reopen().gatewaySignIn = signIn
             check(reopen().findSetupPlace() == chosen) { "The chosen app was lost after $signIn" }
         }
-        check(UnfinishedSetup.find(chosen.question, chosen.client, emptyList(), ready = null, nowMs = 0) == UnfinishedSetup.Connect(ConnectClient.CHATGPT))
-        reopen().changeSetupPlace { SetupPlace().signingInFor(ConnectStep.Choose) }
-        reopen().gatewaySignIn = GatewaySignIn.None
-        check(reopen().findSetupPlace() == SetupPlace())
+        check(UnfinishedSetup.find(chosen, isSetUp = true, emptyList(), ready = null, nowMs = 0) == UnfinishedSetup.Connect(ConnectClient.CHATGPT))
+        reopen().changeSetupPlace(SetupPlace::puttingOff)
+        check(reopen().findSetupPlace().findShown(isSetUp = false, hasAgent = false) == null)
+        reopen().changeSetupPlace(SetupPlace::continuing)
+        check(findPage() == SetupPage.SIGN_IN)
         reopen().changeSetupPlace { chosen }
         reopen().forgetFirstQuestion()
         check(reopen().findSetupPlace() == SetupPlace())

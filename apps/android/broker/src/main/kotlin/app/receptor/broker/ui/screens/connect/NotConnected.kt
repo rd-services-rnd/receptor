@@ -24,16 +24,16 @@ import receptor.core.connect.ConnectStep
 import receptor.core.connect.SetupEnding
 
 @Composable
-internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, content: @Composable () -> Unit) {
+internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, tryAgain: (ConnectStep.AddClient) -> Unit, content: @Composable () -> Unit) {
     var sinceMs by rememberSaveable(step) { mutableLongStateOf(app.clock.now()) }
     val ended = remember(tick, sinceMs) { app.approvals.findLastEndedSignIn(sinceMs).takeIf { app.approvals.findSignIn() == null } }
     val ending = ended?.outcome?.toSetupEnding()
     if (ending == null || isConnected) return content()
-    val tryAgain = {
+    val startAgain = {
         sinceMs = app.clock.now()
-        if (step is ConnectStep.AddClient) nav.replace(Route.Connect(step.toTryAgain(ended.who)))
+        if (step is ConnectStep.AddClient) tryAgain(step.toTryAgain(ended.who))
     }
-    NotConnected(ending, ended.who, findStartElsewhere(app, step), tryAgain, nav::leaveConnect)
+    NotConnected(ending, ended.who, findStartElsewhere(app, step), startAgain, nav::leaveConnect)
 }
 
 private fun findStartElsewhere(app: BrokerApp, step: ConnectStep): ConnectClient? {

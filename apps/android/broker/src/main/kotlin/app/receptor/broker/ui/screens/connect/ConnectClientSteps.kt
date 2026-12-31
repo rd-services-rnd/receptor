@@ -57,34 +57,38 @@ import app.receptor.uikit.page.ShortPage
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
 
 @Composable
-internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, tryAgain: (ConnectStep.AddClient) -> Unit) {
+internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, adding: AddingMoves) {
+    val moves = adding.connect
     val client = step.client
     val address = remember(tick) { app.shell.findPublicAddress() }
-    var isOnComputer by rememberSaveable(client) { mutableStateOf(step.isOnComputer || !client.opensOnPhone) }
+    val isOnComputer = step.isOnComputer || !client.opensOnPhone
     val isAddingPhone = remember(tick) { app.shell.agentPhones.progress == AdditionProgress.Working }
     if (signedIn != null && !isAddingPhone) {
         Connected(app, nav, signedIn, client, tick, SignInPlace.find(client, isOnComputer)) { onComputer ->
-            tryAgain(ConnectStep.AddClient(client, isReconnect = onComputer == isOnComputer, isOnComputer = onComputer))
+            adding.tryAgain(ConnectStep.AddClient(client, isReconnect = onComputer == isOnComputer, isOnComputer = onComputer))
         }
         return
     }
-    var isReconnect by rememberSaveable(client, step.isReconnect) { mutableStateOf(step.isReconnect) }
-    if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav)
+    if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav, moves.onUp)
     if (address == null) {
-        if (!LocalIsPreviewBeneath.current) {
-            LaunchedEffect(Unit) { nav.replace(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = false, isReconnect))) }
-        }
+        if (!LocalIsPreviewBeneath.current) LaunchedEffect(Unit) { moves.onAddressLost(step) }
         OpeningNextStep(stringResource(R.string.connect_add_to, client.displayName), nav)
         return
     }
-    if (isReconnect) return AddAgent(app, nav, step, tick, address.url, isReconnect = true, isOnComputer, { isOnComputer = it }) { isReconnect = false }
-    OrAddPhone(app, client, tick, onUp = { nav.pop() }, onReconnect = { isReconnect = true }, resume = { Connected(app, nav, it, client, tick) }) { alreadyAdded ->
-        AddAgent(app, nav, step, tick, address.url, isReconnect = false, isOnComputer, { isOnComputer = it }, alreadyAdded)
+    if (step.isReconnect || adding.isAddedInApp) return AddAgent(app, step, tick, address.url, isReconnect = true, isOnComputer, moves) {
+        adding.onAddedInApp(false)
+        if (step.isReconnect) moves.onChange(step.copy(isReconnect = false))
     }
+    OrAddPhone(
+        app, client, step.saysAdded, tick, moves.onUp,
+        onSaysAdded = { moves.onChange(step.copy(saysAdded = it)) },
+        onReconnect = { adding.onAddedInApp(true) },
+        resume = { Connected(app, nav, it, client, tick) },
+    ) { onAlreadyAdded -> AddAgent(app, step, tick, address.url, isReconnect = false, isOnComputer, moves, onSwap = onAlreadyAdded) }
 }
 
 @Composable
-private fun OutOfReach(nav: Nav) = ShortPage(stringResource(R.string.connect_out_of_reach), onUp = { nav.pop() }, actions = {
+private fun OutOfReach(nav: Nav, onUp: () -> Unit) = ShortPage(stringResource(R.string.connect_out_of_reach), onUp, actions = {
     QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
 }) {
     Para(stringResource(R.string.connect_out_of_reach_line))
@@ -92,14 +96,10 @@ private fun OutOfReach(nav: Nav) = ShortPage(stringResource(R.string.connect_out
 
 @Composable
 private fun AddAgent(
-    app: BrokerApp, nav: Nav, step: ConnectStep.AddClient, tick: Long, address: String,
-    isReconnect: Boolean, isOnComputer: Boolean, onMove: (toComputer: Boolean) -> Unit, onSwap: () -> Unit,
+    app: BrokerApp, step: ConnectStep.AddClient, tick: Long, address: String,
+    isReconnect: Boolean, isOnComputer: Boolean, moves: ConnectMoves, onSwap: () -> Unit,
 ) {
     val client = step.client
-    if (!LocalIsPreviewBeneath.current) LaunchedEffect(isOnComputer) {
-        val isComputer = SignInPlace.find(client, isOnComputer) == SignInPlace.COMPUTER
-        app.prefs.changeSetupPlace { it.moving(client, toComputer = isComputer) }
-    }
     val hasLeft = rememberHasLeft()
     val listenState = rememberListenState(app)
     val title = when {
@@ -110,11 +110,11 @@ private fun AddAgent(
     }
     val walkthrough = client.steps as? ClientSteps.Walkthrough
     if (walkthrough != null && !isReconnect && !isOnComputer) {
-        return AddOnThisPhone(title, nav, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft) }) {
-            QuietButton(stringResource(R.string.connect_use_computer), { onMove(true) }, edge = QuietEdge.START)
+        return AddOnThisPhone(title, moves.onUp, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft) }) {
+            QuietButton(stringResource(R.string.connect_use_computer), { moves.onChange(step.copy(isOnComputer = true)) }, edge = QuietEdge.START)
             QuietButton(stringResource(R.string.connect_already_added), onSwap, edge = QuietEdge.START)
-            QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
-            if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.connect_change_app), moves.onChangeApp, edge = QuietEdge.START)
+            moves.onManageAddress?.let { QuietButton(stringResource(R.string.connections_manage_address), it, edge = QuietEdge.START) }
         }
     }
     val content: @Composable ColumnScope.() -> Unit = {
@@ -124,22 +124,22 @@ private fun AddAgent(
         else ClientInstructions(client.steps, address, isOnComputer)
         Gap(Dimens.section)
         if (!isReconnect && client.opensOnPhone) {
-            QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { onMove(!isOnComputer) }, edge = QuietEdge.START)
+            QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { moves.onChange(step.copy(isOnComputer = !isOnComputer)) }, edge = QuietEdge.START)
         }
         QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), onSwap, edge = QuietEdge.START)
         if (isReconnect && client.appHost != null) OpenAgentsButton(app)
-        QuietButton(stringResource(R.string.connect_change_app), { nav.changeClient() }, edge = QuietEdge.START)
-        if (!nav.isInSetup()) QuietButton(stringResource(R.string.connections_manage_address), { nav.pushAddress() }, edge = QuietEdge.START)
+        QuietButton(stringResource(R.string.connect_change_app), moves.onChangeApp, edge = QuietEdge.START)
+        moves.onManageAddress?.let { QuietButton(stringResource(R.string.connections_manage_address), it, edge = QuietEdge.START) }
     }
-    DecisionPage(title, onUp = { nav.pop() }, actions = {}, facts = content)
+    DecisionPage(title, moves.onUp, actions = {}, facts = content)
 }
 
 @Composable
 private fun AddOnThisPhone(
-    title: String, nav: Nav, steps: ClientSteps.Walkthrough, address: String,
+    title: String, onUp: () -> Unit, steps: ClientSteps.Walkthrough, address: String,
     waiting: @Composable () -> Unit, others: @Composable () -> Unit,
 ) {
-    DecisionPage(title, onUp = { nav.pop() }, actions = {
+    DecisionPage(title, onUp, actions = {
         OpenApp(steps.link, address)
         QuietLinks(others)
     }) {

@@ -53,7 +53,7 @@ class NavTest {
         nav.push(Route.Connect())
         nav.push(Route.Connect(ConnectStep.OtherWays))
         nav.push(Route.Connect(ConnectStep.LocalAddress))
-        assertFalse(nav.hasClientStep())
+        assertTrue(nav.hasClientStep())
         assertTrue(nav.pop())
         assertEquals(Route.Connect(ConnectStep.OtherWays), nav.current)
         assertTrue(nav.pop())
@@ -265,15 +265,15 @@ class NavTest {
         assertTrue(nav.back)
     }
 
-    @Test fun systemBackCannotEscapeIncompleteSetupToHome() {
+    @Test fun systemBackOnTheFirstPageOfAFirstLaunchLeavesTheApp() {
         val nav = Nav()
-        assertFalse(nav.canSystemBack(isSetupDone = false))
+        assertFalse(nav.canSystemBack(canLeaveSetup = false))
         nav.reset(Route.Setup)
-        assertFalse(nav.canSystemBack(isSetupDone = false))
-        assertTrue(nav.canSystemBack(isSetupDone = true))
+        assertFalse(nav.canSystemBack(canLeaveSetup = false))
+        assertTrue(nav.canSystemBack(canLeaveSetup = true))
 
         nav.push(Route.Updates)
-        assertTrue(nav.canSystemBack(isSetupDone = false))
+        assertTrue(nav.canSystemBack(canLeaveSetup = false))
     }
 
     @Test fun previewNavReadsLiveStackWithoutAllowingMutations() {

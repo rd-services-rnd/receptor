@@ -232,10 +232,7 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
 
     var gatewaySignIn: GatewaySignIn
         get() = GatewaySignIn.parseStored(db.find(Fixed.GATEWAY_SIGN_IN)) { BrokerLog.recordFailure(it) }
-        set(v) {
-            db.save(Fixed.GATEWAY_SIGN_IN, v.toStored())
-            if (!isSigningIn) changeSetupPlace(SetupPlace::afterSignInEnded)
-        }
+        set(v) = db.save(Fixed.GATEWAY_SIGN_IN, v.toStored())
 
     private val isSigningIn: Boolean get() = gatewaySignIn.let { it is GatewaySignIn.Started || it is GatewaySignIn.Confirming }
 

@@ -20,12 +20,22 @@ class UnfinishedSetupTest {
     private val hosted = fresh.copy(path = SignInPath.ReceptorAddress)
 
     private fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>? = null, nowMs: Long = 11) =
-        UnfinishedSetup.find(question, client, connections, ready, nowMs)
+        UnfinishedSetup.find(toPlace(question, client), isSetUp = true, connections, ready, nowMs)
+
+    private fun toPlace(question: FirstQuestion?, client: ConnectClient?): SetupPlace {
+        val asked = question?.let(SetupPlace()::asking) ?: SetupPlace()
+        return client?.let { asked.choosing(it) } ?: asked
+    }
 
     @Test fun `someone who left before connecting goes back to the app they chose`() {
         assertEquals(UnfinishedSetup.Connect(ConnectClient.CHATGPT), find(question, ConnectClient.CHATGPT, emptyList()))
         assertEquals(UnfinishedSetup.Connect(null), find(question, null, emptyList()))
         assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), find(null, ConnectClient.CLAUDE, emptyList()))
+    }
+
+    @Test fun `someone who never chose anything is asked to finish only until they are set up`() {
+        assertEquals(UnfinishedSetup.Connect(null), UnfinishedSetup.find(SetupPlace(), isSetUp = false, emptyList(), ready = null, nowMs = 11))
+        assertNull(UnfinishedSetup.find(SetupPlace(), isSetUp = true, emptyList(), ready = null, nowMs = 11))
     }
 
     @Test fun `a connected app that hasn't been asked still has the question waiting`() {

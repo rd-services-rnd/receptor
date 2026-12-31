@@ -32,25 +32,36 @@ data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean =
 
     fun signingInFor(step: ConnectStep): SetupPlace = when (step) {
         is ConnectStep.SetUpAddress -> choosing(step.client, step.isReconnect)
-        ConnectStep.Choose -> changing(SetupAttempt::signingInFirst)
+        ConnectStep.Choose -> signingInFirst(shown = null)
         else -> copy(isPutOff = attempt != null)
     }
 
-    fun goingBack(from: SetupPage): SetupPlace = when (from) {
-        SetupPage.QUESTION, SetupPage.CHOOSE_APP -> SetupPlace()
-        SetupPage.SIGN_IN, SetupPage.CONNECT -> copy(attempt = attempt?.onlyQuestion())
+    fun findShown(isSetUp: Boolean, hasAgent: Boolean): SetupAttempt? = when {
+        hasAgent || isPutOff -> null
+        attempt == null -> SetupAttempt().takeUnless { isSetUp }
+        else -> attempt
     }
 
-    fun afterSignInEnded(): SetupPlace = keeping(attempt?.without { it == SetupChoice.SignInFirst })
+    fun puttingOff(): SetupPlace = SetupPlace(openedFromHome(), isPutOff = true)
 
-    fun forgettingQuestion(isSigningIn: Boolean): SetupPlace =
-        keeping(if (isSigningIn) attempt?.without { it is SetupChoice.Asked || it == SetupChoice.Computer } else null)
+    fun continuing(): SetupPlace = SetupPlace(openedFromHome())
+
+    fun showing(attempt: SetupAttempt): SetupPlace = copy(attempt = attempt)
+
+    fun connecting(step: ConnectStep.AddClient): SetupPlace = changing { it.connecting(step) }
+
+    fun signingInFirst(shown: FirstQuestion?): SetupPlace = changing { it.signingInFirst(shown) }
+
+    fun forgettingQuestion(isSigningIn: Boolean): SetupPlace {
+        val app = client?.takeIf { isSigningIn } ?: return SetupPlace()
+        return copy(attempt = SetupAttempt().choosing(app, attempt?.isAlreadyAdded == true))
+    }
 
     fun toJson(): String = ReceptorJson.encodeToString(serializer(), this)
 
     private fun changing(change: (SetupAttempt) -> SetupAttempt) = SetupPlace(change(attempt ?: SetupAttempt()))
 
-    private fun keeping(kept: SetupAttempt?) = if (kept == null) SetupPlace() else copy(attempt = kept)
+    private fun openedFromHome() = (attempt ?: SetupAttempt()).copy(isOpenedFromHome = true)
 
     companion object {
         fun parse(stored: String?, recordFailure: FailureRecorder): SetupPlace {

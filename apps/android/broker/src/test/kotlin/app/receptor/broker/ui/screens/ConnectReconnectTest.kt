@@ -11,6 +11,7 @@ import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
+import receptor.core.setup.SetupPlace
 import receptor.core.setup.UnfinishedSetup
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -239,11 +240,11 @@ class ConnectReconnectTest {
 
     @Test fun `pressing Done ends the waiting question for good, even when the agent is used or signs in later`() {
         for (chosen in FirstQuestion.entries) {
-            var question: FirstQuestion? = chosen
+            var place = SetupPlace().asking(chosen).choosing(ConnectClient.CLAUDE)
             val connected = connection("Claude")
-            finishConnect(Nav(), connected.id, { question = null }) { true }
+            finishConnect(Nav(), connected.id, { place = place.forgettingQuestion(isSigningIn = false) }) { true }
             for (later in listOf(connected, connected.copy(lastUsedAt = 5), connected.copy(signedInAt = 9))) {
-                assertNull(UnfinishedSetup.find(question, ConnectClient.CLAUDE, listOf(later), ready = null, nowMs = 10))
+                assertNull(UnfinishedSetup.find(place, isSetUp = true, listOf(later), ready = null, nowMs = 10))
             }
         }
     }
