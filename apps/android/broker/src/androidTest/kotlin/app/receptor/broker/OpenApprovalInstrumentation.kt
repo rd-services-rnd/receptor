@@ -4,7 +4,7 @@ import android.app.Instrumentation
 import android.os.Bundle
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
-import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.setup.connectAgent
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.check.DeviceCheckRun
 import java.net.URLEncoder
@@ -16,7 +16,6 @@ import receptor.core.agents.AgentPhonesReply
 import receptor.core.agents.ConnectedAgent
 import receptor.core.agents.ConnectedPhone
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectStep
 import receptor.core.connection.HostedKind
 import receptor.core.sha256B64Url
 import receptor.server.hosted.PhoneAdditions
@@ -94,7 +93,7 @@ class OpenApprovalInstrumentation : Instrumentation() {
     private fun withOpenApproval(verify: () -> Unit) {
         val activity = driver.launch()
         try {
-            runOnMainSync { activity.nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE))) }
+            runOnMainSync { connectAgent(app, activity.nav, ConnectClient.CLAUDE) }
             driver.tap(addPhone)
             driver.waitForText(approvalTitle)
             verify()

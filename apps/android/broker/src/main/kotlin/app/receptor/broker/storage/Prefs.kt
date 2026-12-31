@@ -9,7 +9,6 @@ import receptor.core.setup.SetupPlace
 import receptor.core.wire.HostedGiveUpAsk
 import receptor.core.prefs.OwnerName
 import receptor.core.prefs.SetupStep
-
 import receptor.core.abilities.AbilityId
 import receptor.core.wire.TrafficPath
 import receptor.core.prefs.StoredKey
@@ -31,12 +30,13 @@ import receptor.core.prefs.StoredSwitch
 import receptor.core.prefs.StoredTraffic
 import receptor.core.prefs.StoredWideAccess
 import receptor.core.features.Features
-
 import receptor.core.sandbox.SandboxLimit
 import receptor.core.shared.PhotoIndexDeletion
 import receptor.core.shared.PhotoSearchSettings
 import receptor.core.shared.PhotoSearchSwitch
 import receptor.core.update.UpdateFeedCheck
+
+
 
 class Prefs(private val db: Db, private val clock: Clock, private val getFeatures: () -> Features) {
 
@@ -193,8 +193,6 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
         val after = change(before)
         if (after != before) db.save(Fixed.SETUP_PLACE, after.toJson())
     }
-
-    fun forgetFirstQuestion() = changeSetupPlace { it.forgettingQuestion(isSigningIn) }
 
     var setupTileAdded: Boolean
         get() = StoredSwitch.parse(db.find(Fixed.SETUP_TILE_ADDED)).isOn

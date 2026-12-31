@@ -1,5 +1,6 @@
 package receptor.core.setup
 
+import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
@@ -11,6 +12,7 @@ class SetupPlaceTest {
     private val failures = mutableListOf<String>()
     private val asked = SetupPlace().asking(FirstQuestion.RECENT_STEPS)
     private val chosen = asked.choosing(ConnectClient.CLAUDE)
+    private val claude = Connection("a", "", "Claude", "", "", createdAt = 10, lastUsedAt = 10)
 
     @Test fun `every place comes back after Android closes the app`() {
         for (attempt in listAttempts()) for (isPutOff in listOf(false, true)) {
@@ -35,49 +37,23 @@ class SetupPlaceTest {
     }
 
     @Test fun `another app doesn't inherit where the first one was being connected`() {
-        val onComputer = chosen.moving(ConnectClient.CLAUDE, toComputer = true)
+        val onComputer = chosen.showing(checkNotNull(chosen.attempt).moving(toComputer = true))
         assertEquals(true, onComputer.isOnComputer)
         assertEquals(onComputer, onComputer.choosing(ConnectClient.CLAUDE))
         assertEquals(false, onComputer.choosing(ConnectClient.CHATGPT).isOnComputer)
-        assertEquals(chosen, onComputer.moving(ConnectClient.CLAUDE, toComputer = false))
-    }
-
-    @Test fun `connecting on a computer is saved with the app on that page`() {
-        val moved = SetupPlace().moving(ConnectClient.CLAUDE, toComputer = true)
-        assertEquals(ConnectClient.CLAUDE, moved.client)
-        assertEquals(true, moved.isOnComputer)
-        assertEquals(SetupPlace(), SetupPlace().moving(ConnectClient.CLAUDE, toComputer = false))
-        assertEquals(chosen, chosen.moving(ConnectClient.CHATGPT, toComputer = false))
-    }
-
-    @Test fun `the browser comes back to the page that opened it`() {
-        for (client in ConnectClient.entries) for (isReconnect in listOf(false, true)) {
-            val step = ConnectStep.SetUpAddress(client, isReconnect)
-            assertEquals(step, asked.signingInFor(step).findSignInReturn())
-        }
-        assertEquals(ConnectStep.Choose, SetupPlace().signingInFor(ConnectStep.Choose).findSignInReturn())
-        assertEquals(ConnectStep.Choose, chosen.signingInFor(ConnectStep.Choose).findSignInReturn())
-        assertNull(chosen.signingInFor(ConnectStep.ManageAddress).findSignInReturn())
-        assertNull(SetupPlace().signingInFor(ConnectStep.ManageAddress).findSignInReturn())
-    }
-
-    @Test fun `signing in from Settings keeps the app and question for later`() {
-        val later = chosen.signingInFor(ConnectStep.ManageAddress)
-        assertEquals(chosen.attempt, later.attempt)
-        assertEquals(chosen, later.choosing(ConnectClient.CLAUDE))
     }
 
     @Test fun `someone part-way through opens set-up where they left it`() {
-        assertEquals(chosen.attempt, chosen.findShown(isSetUp = true, hasAgent = false))
-        assertEquals(chosen.attempt, chosen.findShown(isSetUp = false, hasAgent = false))
-        assertEquals(SetupAttempt(), SetupPlace().findShown(isSetUp = false, hasAgent = false))
+        for (isSetUp in listOf(true, false)) assertEquals(chosen.attempt, chosen.findShown(isSetUp, emptyList()))
+        assertEquals(SetupAttempt(), SetupPlace().findShown(isSetUp = false, emptyList()))
     }
 
     @Test fun `someone who finished or put set-up off opens Home`() {
-        assertNull(SetupPlace().findShown(isSetUp = true, hasAgent = false))
+        assertNull(SetupPlace().findShown(isSetUp = true, emptyList()))
         for (isSetUp in listOf(true, false)) {
-            assertNull(chosen.findShown(isSetUp, hasAgent = true))
-            assertNull(chosen.puttingOff().findShown(isSetUp, hasAgent = false))
+            assertNull(SetupPlace().findShown(isSetUp, listOf(claude)))
+            assertNull(chosen.findShown(isSetUp, listOf(claude)))
+            assertNull(chosen.puttingOff().findShown(isSetUp, emptyList()))
         }
     }
 
@@ -85,14 +61,15 @@ class SetupPlaceTest {
         for (attempt in listAttempts()) {
             val later = SetupPlace(attempt).puttingOff()
             assertEquals(true, later.isPutOff)
-            assertEquals(SetupPlace(attempt.copy(isOpenedFromHome = true)), later.continuing())
+            assertEquals(SetupPlace(attempt.openingFromHome()), later.continuing())
         }
-        assertEquals(SetupPlace(SetupAttempt(isOpenedFromHome = true)), SetupPlace().continuing())
+        assertEquals(SetupPlace(SetupAttempt(start = SetupStart.FirstFromHome)), SetupPlace().continuing())
+        assertEquals(SetupPlace(), SetupPlace().puttingOff())
     }
 
     @Test fun `the connecting page and the saved choices agree`() {
         for (client in ConnectClient.entries) for (isAlreadyAdded in listOf(false, true)) for (isOnComputer in listOf(false, true)) {
-            val step = asked.choosing(client, isAlreadyAdded).moving(client, isOnComputer).attempt!!.toConnectStep(client)
+            val step = asked.choosing(client, isAlreadyAdded).attempt!!.moving(isOnComputer).toConnectStep(client)
             assertEquals(step, asked.connecting(step).attempt!!.toConnectStep(client))
             assertEquals(isAlreadyAdded, if (client.appHost == null) step.isReconnect else step.saysAdded)
         }
@@ -103,21 +80,21 @@ class SetupPlaceTest {
         assertEquals(true, asked.choosing(ConnectClient.CLAUDE_CODE).isOnComputer)
         assertEquals(false, asked.choosing(ConnectClient.OTHER).isOnComputer)
     }
-
-    @Test fun `forgetting the question ends the attempt unless a sign-in still needs its app`() {
-        val onComputer = chosen.moving(ConnectClient.CLAUDE, toComputer = true)
-        assertEquals(SetupPlace(), onComputer.forgettingQuestion(isSigningIn = false))
-        assertEquals(SetupPlace().choosing(ConnectClient.CLAUDE), onComputer.forgettingQuestion(isSigningIn = true))
-        assertEquals(SetupPlace(), asked.forgettingQuestion(isSigningIn = true))
-    }
 }
 
-internal fun listAttempts(): List<SetupAttempt> {
+internal fun listAttempts(): List<SetupAttempt> = listFirstAttempts() + listLaterAttempts()
+
+private fun listFirstAttempts(): List<SetupAttempt> {
     val questions = listOf(null) + FirstQuestion.entries.map { SetupChoice.Asked(it) }
-    val apps = listOf(null) + ConnectClient.entries.map { SetupChoice.App(it) }
-    val steps = listOf(emptyList(), listOf(SetupChoice.AlreadyAdded), listOf(SetupChoice.Computer), listOf(SetupChoice.AlreadyAdded, SetupChoice.Computer))
-    val attempts = questions.flatMap { question ->
-        apps.flatMap { app -> (if (app == null) listOf(emptyList()) else steps).map { SetupAttempt(listOfNotNull(question, app) + it) } }
-    }
+    val attempts = questions.flatMap { question -> listAppChoices(SetupChoice.AlreadyAdded).map { SetupAttempt(listOfNotNull(question) + it) } }
     return attempts + questions.map { SetupAttempt(listOfNotNull(it, SetupChoice.SignInFirst)) }
+}
+
+private fun listLaterAttempts(): List<SetupAttempt> =
+    listAppChoices(SetupChoice.AlreadyAdded).map { SetupAttempt(it, start = SetupStart.AnotherApp(openedAtMs = 20)) } +
+        listAppChoices(SetupChoice.FirstTime).filter { it.isNotEmpty() }.map { SetupAttempt(it, start = SetupStart.Reconnect("a", openedAtMs = 20)) }
+
+private fun listAppChoices(added: SetupChoice): List<List<SetupChoice>> {
+    val steps = listOf(emptyList(), listOf(added), listOf(SetupChoice.Computer), listOf(added, SetupChoice.Computer))
+    return listOf(emptyList<SetupChoice>()) + ConnectClient.entries.flatMap { client -> steps.map { listOf(SetupChoice.App(client)) + it } }
 }

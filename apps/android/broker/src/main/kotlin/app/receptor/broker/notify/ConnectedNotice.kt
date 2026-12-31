@@ -5,10 +5,10 @@ import android.content.Context
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.MainActivity
 import app.receptor.broker.R
-import app.receptor.broker.ui.screens.home.findUnfinishedSetup
 import receptor.core.auth.Connection
 import receptor.core.notifications.NotificationIds
 import receptor.core.setup.UnfinishedSetup
+import app.receptor.broker.ui.screens.home.listUnfinishedSetup
 
 class ConnectedNotice(private val app: BrokerApp) {
     @Volatile
@@ -19,7 +19,7 @@ class ConnectedNotice(private val app: BrokerApp) {
 
     fun tell(collected: List<Connection>) {
         if (collected.isEmpty()) return
-        val unfinished = findUnfinishedSetup(app, app.auth.connections(), app.shell.status().readyConnections)
+        val unfinished = listUnfinishedSetup(app, app.auth.connections(), app.shell.status().readyConnections)
         val agent = UnfinishedSetup.findToTell(collected, unfinished, isReceptorOpen)?.connection ?: return
         toldId = agent.id
         BrokerNotifications.showConnected(app, agent)
@@ -43,7 +43,7 @@ private fun BrokerNotifications.showConnected(context: Context, agent: Connectio
             .setContentText(context.getString(R.string.notify_connected_text))
             .setCategory(Notification.CATEGORY_STATUS)
             .setAutoCancel(true)
-            .setContentIntent(openApp(context, id, MainActivity.OPEN_FIRST_QUESTION))
+            .setContentIntent(openApp(context, id, MainActivity.OPEN_HOME))
             .build(),
     )
 }

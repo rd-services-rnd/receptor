@@ -4,16 +4,14 @@ import android.content.Context
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.ui.Nav
-import app.receptor.broker.ui.Route
 import app.receptor.broker.ui.getStringWithArgs
 import app.receptor.broker.ui.openBrowser
+import app.receptor.broker.ui.screens.setup.continueSetup
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.page.BannerAction
 import receptor.core.auth.Connection
-import receptor.core.connect.ConnectFlow
-import receptor.core.connect.ConnectStep
 import receptor.core.remote.ConnectionRef
-import receptor.core.setup.SetupPlace
 import receptor.core.setup.UnfinishedSetup
 
 internal fun buildUnfinishedSetupCard(
@@ -42,29 +40,14 @@ internal fun buildUnfinishedSetupCard(
     is UnfinishedSetup.Ask -> null
 }
 
-internal fun findUnfinishedSetup(app: BrokerApp, connections: List<Connection>, ready: Set<ConnectionRef>?): UnfinishedSetup? =
-    UnfinishedSetup.find(app.prefs.findSetupPlace(), app.prefs.setupDone, connections, ready, app.clock.now())
+internal fun listUnfinishedSetup(app: BrokerApp, connections: List<Connection>, ready: Set<ConnectionRef>?): List<UnfinishedSetup> =
+    UnfinishedSetup.list(app.prefs.findSetupPlace(), app.prefs.setupDone, connections, ready, app.clock.now())
 
-internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, unfinished: UnfinishedSetup): NeedsYou? {
-    val isOnComputer = app.prefs.findSetupPlace().isOnComputer
-    return buildUnfinishedSetupCard(
-        unfinished,
-        isOnComputer = isOnComputer,
-        connect = { continueSetup(app, nav) },
-        tryAgain = { if (unfinished is UnfinishedSetup.TryAgain) nav.push(Route.Connect(ConnectFlow.toNextStep(unfinished.client, app.shell.findPublicAddress() != null, isReconnect = true).on(isOnComputer))) },
-        openBrowser = { openBrowser(context) },
-        getText = context::getStringWithArgs,
-    )
-}
-
-private fun continueSetup(app: BrokerApp, nav: Nav) {
-    app.prefs.changeSetupPlace(SetupPlace::continuing)
-    nav.push(Route.Setup)
-}
-
-internal fun connectAgent(app: BrokerApp, nav: Nav) {
-    val isUnfinished = app.auth.connections().isEmpty() && app.prefs.findSetupPlace().attempt != null
-    if (isUnfinished) continueSetup(app, nav) else nav.push(Route.Connect())
-}
-
-private fun ConnectStep.on(isComputer: Boolean): ConnectStep = if (this is ConnectStep.AddClient) copy(isOnComputer = isComputer) else this
+internal fun findUnfinishedSetupCard(app: BrokerApp, nav: Nav, context: Context, unfinished: UnfinishedSetup): NeedsYou? = buildUnfinishedSetupCard(
+    unfinished,
+    isOnComputer = app.prefs.findSetupPlace().isOnComputer,
+    connect = { continueSetup(app, nav) },
+    tryAgain = { if (unfinished is UnfinishedSetup.TryAgain) reconnect(app, nav, unfinished.connection) },
+    openBrowser = { openBrowser(context) },
+    getText = context::getStringWithArgs,
+)

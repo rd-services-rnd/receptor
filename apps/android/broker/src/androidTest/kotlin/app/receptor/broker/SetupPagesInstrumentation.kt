@@ -2,7 +2,14 @@ package app.receptor.broker
 
 import android.app.Instrumentation
 import android.os.Bundle
+import app.receptor.broker.storage.SqlOAuthStore
+import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.setup.connectAgent
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.check.DeviceCheckRun
+import receptor.core.auth.Connection
+import receptor.core.auth.SignInPath
+import receptor.core.auth.TokenRecord
 import receptor.core.connect.ConnectClient
 import receptor.core.connection.HostedKind
 import receptor.core.policy.PausedBy
@@ -15,6 +22,9 @@ class SetupPagesInstrumentation : Instrumentation() {
     private val question by lazy { targetContext.getString(R.string.setup_question_title) }
     private val whichApp by lazy { targetContext.getString(R.string.setup_which_app_title) }
     private val signIn by lazy { targetContext.getString(R.string.setup_sign_in_title, ConnectClient.CLAUDE.agentName) }
+    private val addToChatGpt by lazy { targetContext.getString(R.string.connect_add_to, ConnectClient.CHATGPT.displayName) }
+    private val store by lazy { SqlOAuthStore(app.db, app.sandboxes) }
+    private val claude = Connection("claude", "claude", "Claude", redirectUri = "", grant = "grant", createdAt = 1, lastUsedAt = 2, path = SignInPath.ReceptorAddress)
     private val continueSetup by lazy { targetContext.getString(R.string.home_continue) }
 
     override fun onCreate(arguments: Bundle?) {
@@ -85,6 +95,46 @@ class SetupPagesInstrumentation : Instrumentation() {
                 driver.waitForText(targetContext.getString(R.string.connect_use_computer))
             }
         }
+        run.check("another AI app keeps its own place, and Back leaves nothing to finish") {
+            store.putConnection(claude)
+            store.putToken(TokenRecord("token", TokenRecord.Kind.REFRESH, claude.id, resource = "", expiresAt = Long.MAX_VALUE))
+            withReceptor { activity ->
+                waitForHome(activity)
+                runOnMainSync { connectAgent(app, activity.nav) }
+                driver.tap(ConnectClient.CHATGPT.displayName)
+                driver.waitForText(addToChatGpt)
+            }
+            withReceptor { activity ->
+                driver.waitForText(addToChatGpt)
+                driver.goBack()
+                driver.waitForText(whichApp)
+                driver.goBack()
+                waitForHome(activity)
+            }
+            check(app.prefs.findSetupPlace().attempt == null) { "Another app was left to finish" }
+        }
+        run.check("Finish later keeps another AI app on Home") {
+            withReceptor { activity ->
+                runOnMainSync { connectAgent(app, activity.nav, ConnectClient.CHATGPT) }
+                tap(R.string.setup_finish_later)
+                driver.waitForText(targetContext.getString(R.string.home_finish_connecting, ConnectClient.CHATGPT.agentName))
+                driver.tap(continueSetup)
+                driver.waitForText(addToChatGpt)
+                driver.goBack()
+                driver.goBack()
+                waitForHome(activity)
+            }
+        }
+        run.check("reconnecting opens that app's steps, and Back returns to where it was opened") {
+            withReceptor { activity ->
+                runOnMainSync { reconnect(app, activity.nav, claude) }
+                driver.waitForText(targetContext.getString(R.string.agent_reconnect_title, ConnectClient.CLAUDE.agentName))
+                driver.goBack()
+                waitForHome(activity)
+            }
+            check(app.prefs.findSetupPlace().attempt == null) { "The reconnect was left to finish" }
+        }
+        store.deleteConnection(claude.id)
         app.connectionHost.stop()
         run.finish()
     }
@@ -97,15 +147,17 @@ class SetupPagesInstrumentation : Instrumentation() {
         driver.waitForText(signIn)
     }
 
+    private fun waitForHome(activity: MainActivity) = driver.waitUntil("Home did not open") { activity.nav.current == Route.Home }
+
     private fun tap(text: Int) {
         driver.tap(targetContext.getString(text))
         driver.settle()
     }
 
-    private fun withReceptor(verify: () -> Unit) {
+    private fun withReceptor(verify: (MainActivity) -> Unit) {
         val activity = driver.launch()
         try {
-            verify()
+            verify(activity)
         } finally {
             driver.close(activity)
         }

@@ -1,6 +1,5 @@
 package app.receptor.broker.ui
 
-import app.receptor.broker.ui.screens.connect.ReconnectInAppScreen
 import app.receptor.uikit.page.MainNavigation
 import app.receptor.uikit.page.PageWithMainNavigationPicture
 import app.receptor.uikit.sheet.rememberResumeCount
@@ -102,7 +101,6 @@ private fun Screen(app: BrokerApp, nav: Nav, route: Route, isTab: Boolean, tick:
         Route.Connections -> ConnectionsScreen(app, nav, tick)
         is Route.Connection -> ConnectionScreen(app, nav, route.connectionId, tick)
         is Route.Connect -> ConnectScreen(app, nav, route.step, tick)
-        is Route.ReconnectInApp -> ReconnectInAppScreen(app, nav, route.connectionId, tick)
         is Route.AddRelay -> AddRelay(app, nav, route, tick)
         is Route.Reach -> ReachScreen(app, nav, route.path, tick)
         Route.Abilities -> AbilitiesScreen(app, nav, isTab, tick)

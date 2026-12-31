@@ -3,7 +3,6 @@ package app.receptor.broker.ui
 import receptor.core.abilities.AbilityId
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
-import receptor.core.setup.SetupPlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,49 +20,10 @@ class NavTest {
         assertEquals(1, nav.tabReselections)
     }
 
-    @Test fun changingAppFromAColdReconnectOrPickerLeavesNoOldStepsBehind() {
-        val picker = Route.Connect(ConnectStep.GatewayClient)
-        for (cold in listOf(false, true)) {
-            val nav = Nav()
-            if (!cold) nav.push(picker)
-            nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CHATGPT, cold)))
-            nav.changeClient()
-            assertEquals(listOf(Route.Home, picker), nav.stack.toList())
-        }
-    }
-
-    @Test fun browserReturnRestoresTheOriginalDestinationEvenOnAColdStart() {
-        val steps = listOf(ConnectStep.Choose, ConnectStep.ManageAddress) +
-            ConnectClient.entries.map { ConnectStep.SetUpAddress(it, isReconnect = true) }
-        for (step in steps) {
-            val nav = Nav()
-            val restored = SetupPlace.parse(SetupPlace().signingInFor(step).toJson()) { error(it) }.findSignInReturn()
-            nav.returnFromSignIn(restored)
-            nav.returnFromSignIn(restored)
-            assertEquals(listOf(Route.Home, Route.Connect(step)), nav.stack.toList())
-        }
-        val nav = Nav()
-        nav.returnFromSignIn(ConnectStep.LocalAddress)
-        assertEquals(Route.Connect(ConnectStep.ManageAddress), nav.current)
-    }
-
-    @Test fun localSetupReturnsThroughOtherWaysToTheAddressChoice() {
-        val nav = Nav()
-        nav.push(Route.Setup)
-        nav.push(Route.Connect())
-        nav.push(Route.Connect(ConnectStep.OtherWays))
-        nav.push(Route.Connect(ConnectStep.LocalAddress))
-        assertTrue(nav.hasClientStep())
-        assertTrue(nav.pop())
-        assertEquals(Route.Connect(ConnectStep.OtherWays), nav.current)
-        assertTrue(nav.pop())
-        assertEquals(Route.Connect(ConnectStep.Choose), nav.current)
-    }
-
     @Test fun leavingConnectDuringSetupResetsTheStackToHome() {
         val nav = Nav()
         nav.push(Route.Setup)
-        nav.push(Route.Connect())
+        nav.push(Route.Connect(ConnectStep.OtherWays))
         nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
         nav.leaveConnect()
         assertEquals(listOf(Route.Home), nav.stack.toList())
@@ -72,7 +32,7 @@ class NavTest {
     @Test fun leavingConnectReturnsToTheScreenThatOpenedIt() {
         val nav = Nav()
         nav.push(Route.Connections)
-        nav.push(Route.Connect())
+        nav.push(Route.Connect(ConnectStep.OtherWays))
         nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
         nav.leaveConnect()
         assertEquals(listOf(Route.Home, Route.Connections), nav.stack.toList())
@@ -147,70 +107,6 @@ class NavTest {
         assertEquals("Activity(filter=all, connectionId=c1)", Route.Activity(connectionId = "c1").toSavedStateKey())
     }
 
-    @Test fun theAddressPageOpensOnceWhateverAddressStepIsShowing() {
-        val setUp = Route.Connect(ConnectStep.SetUpAddress(ConnectClient.CHATGPT))
-        val nav = Nav()
-        nav.push(Route.Connect())
-        nav.push(setUp)
-        nav.pushAddress()
-        assertEquals(listOf(Route.Home, Route.Connect(), setUp), nav.stack.toList())
-
-        val manage = Nav()
-        manage.pushAddress()
-        manage.pushAddress()
-        assertEquals(listOf(Route.Home, Route.Connect(ConnectStep.ManageAddress)), manage.stack.toList())
-    }
-
-    @Test fun pushAddressPopsBackToAnEarlierAddressStepAnywhereOnTheStack() {
-        val nav = Nav()
-        val manage = Route.Connect(ConnectStep.ManageAddress)
-        nav.push(Route.Connections)
-        nav.push(manage)
-        nav.push(Route.Connect(ConnectStep.Choose))
-        nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
-        nav.pushAddress()
-        assertEquals(listOf(Route.Home, Route.Connections, manage), nav.stack.toList())
-        assertTrue(nav.back)
-        assertEquals(2, nav.drainRemovedEntryIds().size)
-
-        val duringSetUp = Nav()
-        val setUp = Route.Connect(ConnectStep.SetUpAddress(ConnectClient.CLAUDE))
-        duringSetUp.push(setUp)
-        duringSetUp.push(Route.Updates)
-        duringSetUp.pushAddress()
-        assertEquals(listOf(Route.Home, setUp), duringSetUp.stack.toList())
-        assertTrue(duringSetUp.back)
-    }
-
-    @Test fun managingTheAddressFromAClientsStepsComesBackToThoseSteps() {
-        val steps = Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE))
-        val nav = Nav()
-        nav.push(steps)
-        nav.pushAddress()
-        nav.pop()
-        assertEquals(listOf(Route.Home, steps), nav.stack.toList())
-    }
-
-    @Test fun theStackHasAClientStepOnlyOnceAnAppWasChosen() {
-        val fresh = Nav()
-        fresh.pushAddress()
-        assertFalse(fresh.hasClientStep())
-
-        val choosing = Nav()
-        choosing.push(Route.Connect())
-        assertFalse(choosing.hasClientStep())
-
-        val settingUp = Nav()
-        settingUp.push(Route.Connect(ConnectStep.SetUpAddress(ConnectClient.CHATGPT)))
-        assertTrue(settingUp.hasClientStep())
-
-        val adding = Nav()
-        adding.push(Route.Connect())
-        adding.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE_CODE)))
-        adding.pushAddress()
-        assertTrue(adding.hasClientStep())
-    }
-
     @Test fun eachClientsStepsKeepTheirOwnSavedState() {
         val keys = ConnectClient.entries.map { Route.Connect(ConnectStep.AddClient(it)).toSavedStateKey() }
         assertEquals(keys.size, keys.toSet().size)
@@ -218,13 +114,13 @@ class NavTest {
 
     @Test fun revisitingClientOrTailscaleConnectGetsANewEntryKeyAndQueuesRemovalOfOldOne() {
         val nav = Nav()
-        nav.push(Route.Connect())
+        nav.push(Route.Connect(ConnectStep.OtherWays))
         nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
         val firstClientKey = nav.currentEntry.toSavedStateKey()
         nav.leaveConnect()
         assertEquals(2, nav.drainRemovedEntryIds().size)
 
-        nav.push(Route.Connect())
+        nav.push(Route.Connect(ConnectStep.OtherWays))
         nav.push(Route.Connect(ConnectStep.AddClient(ConnectClient.CLAUDE)))
         assertNotEquals(firstClientKey, nav.currentEntry.toSavedStateKey())
 
@@ -279,7 +175,7 @@ class NavTest {
     @Test fun previewNavReadsLiveStackWithoutAllowingMutations() {
         val nav = Nav()
         nav.push(Route.Setup)
-        nav.push(Route.Connect())
+        nav.push(Route.Connect(ConnectStep.OtherWays))
         val preview = nav.asPreview()
         assertTrue(preview.isInSetup())
         assertEquals(nav.stack, preview.stack)
@@ -295,19 +191,7 @@ class NavTest {
         assertFalse(preview.restoreFromJson(nav.saveToJson()) {})
         assertEquals(emptyList(), preview.drainRemovedEntryIds())
 
-        assertEquals(listOf(Route.Home, Route.Setup, Route.Connect()), nav.stack.toList())
-    }
-
-    @Test fun aReconnectThatIsSettingUpTheAddressIsRestoredAfterProcessDeath() {
-        val nav = Nav()
-        nav.push(Route.Connection("c1"))
-        nav.push(Route.Connect(ConnectStep.SetUpAddress(ConnectClient.CLAUDE, isReconnect = true)))
-
-        val restored = Nav()
-        assertTrue(restored.restoreFromJson(nav.saveToJson()) {})
-
-        assertEquals(Route.Connect(ConnectStep.SetUpAddress(ConnectClient.CLAUDE, isReconnect = true)), restored.current)
-        assertEquals(nav.entries, restored.entries)
+        assertEquals(listOf(Route.Home, Route.Setup, Route.Connect(ConnectStep.OtherWays)), nav.stack.toList())
     }
 
     @Test fun allRoutesRoundTripThroughJsonAndPreserveMonotonicCounters() {
@@ -316,7 +200,6 @@ class NavTest {
             Route.Setup,
             Route.Connections,
             Route.Connection("c1=a,b:c"),
-            Route.Connect(ConnectStep.Choose),
             Route.Connect(ConnectStep.OtherWays),
             Route.Connect(ConnectStep.LocalAddress),
             Route.Connect(ConnectStep.ManageAddress),
@@ -326,7 +209,6 @@ class NavTest {
             Route.Abilities,
             Route.People,
             Route.HiddenApps,
-            Route.ReconnectInApp("c1"),
             Route.AppPage("com.example.app"),
             Route.AllowedSites,
             Route.NeverAllowed,
@@ -341,8 +223,6 @@ class NavTest {
             Route.About,
         ) + ConnectClient.entries.flatMap { client ->
             listOf(
-                Route.Connect(ConnectStep.SetUpAddress(client)),
-                Route.Connect(ConnectStep.SetUpAddress(client, isReconnect = true)),
                 Route.Connect(ConnectStep.AddClient(client)),
                 Route.Connect(ConnectStep.AddClient(client, isReconnect = true)),
             )
@@ -395,14 +275,30 @@ class NavTest {
         assertEquals(listOf(Route.Home, Route.Settings), nav.stack.toList())
     }
 
+    @Test fun `the address page opens once and keeps what is beneath it`() {
+        val nav = Nav()
+        val manage = Route.Connect(ConnectStep.ManageAddress)
+        nav.push(Route.Connections)
+        nav.pushAddress()
+        nav.push(Route.Setup)
+        nav.pushAddress()
+        assertEquals(listOf(Route.Home, Route.Connections, manage), nav.stack.toList())
+        assertTrue(nav.back)
+        assertEquals(1, nav.drainRemovedEntryIds().size)
+    }
+
+    @Test fun `a saved page this version no longer has isn't restored`() {
+        for (route in listOf("""{"type":"connect"}""", """{"type":"connect","step":{"type":"choose"}}""", """{"type":"reconnect_in_app","connectionId":"a"}""")) {
+            assertEquals(null, Nav.decodeRoute(route), route)
+        }
+    }
+
     @Test fun `every saved connect page opens`() {
         val saved = mapOf(
             """{"type":"connect","step":{"type":"local_address"}}""" to Route.Connect(ConnectStep.LocalAddress),
             """{"type":"connect","step":{"type":"other_ways"}}""" to Route.Connect(ConnectStep.OtherWays),
-            """{"type":"connect","step":{"type":"choose_gateway_client"}}""" to Route.Connect(ConnectStep.GatewayClient),
             """{"type":"connect","step":{"type":"web_address"}}""" to Route.Connect(ConnectStep.WebAddress),
             """{"type":"connect","step":{"type":"tailscale"}}""" to Route.Connect(ConnectStep.Tailscale),
-            """{"type":"connect"}""" to Route.Connect(ConnectStep.Choose),
             """{"type":"add_relay"}""" to Route.AddRelay(),
             """{"type":"reach","path":"TAILNET"}""" to Route.Reach(ReachPath.TAILNET),
             """{"type":"reach","path":"PUBLIC"}""" to Route.Reach(ReachPath.PUBLIC),

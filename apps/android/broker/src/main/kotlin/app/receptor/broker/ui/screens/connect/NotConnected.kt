@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.ui.Nav
-import app.receptor.broker.ui.Route
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
@@ -24,7 +23,7 @@ import receptor.core.connect.ConnectStep
 import receptor.core.connect.SetupEnding
 
 @Composable
-internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, tryAgain: (ConnectStep.AddClient) -> Unit, content: @Composable () -> Unit) {
+internal fun OrNotConnected(app: BrokerApp, nav: Nav, step: ConnectStep, isConnected: Boolean, tick: Long, tryAgain: (ConnectStep.AddClient) -> Unit = {}, content: @Composable () -> Unit) {
     var sinceMs by rememberSaveable(step) { mutableLongStateOf(app.clock.now()) }
     val ended = remember(tick, sinceMs) { app.approvals.findLastEndedSignIn(sinceMs).takeIf { app.approvals.findSignIn() == null } }
     val ending = ended?.outcome?.toSetupEnding()
