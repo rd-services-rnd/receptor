@@ -47,7 +47,9 @@ final class AddPhoneModel {
         owner.phoneAsk = AddPhoneAsk(choice, replacing: phone, model: DeviceWord.model, lastSeen: phone.map(LastSeenText.build))
         let outcome = await PhoneAddition(agents: agents, router: router, base: base).run(choice, replacing: phone)
         switch outcome {
-        case .added: showConnected(choice.app)
+        case .added:
+            owner.markThisPhoneAdded()
+            showConnected(choice.app)
         case .cancelled: break
         case .refused, .unsupported, .lost:
             owner.forgetSetupRequest()

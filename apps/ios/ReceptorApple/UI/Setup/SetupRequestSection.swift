@@ -31,12 +31,14 @@ struct SetupRequestSection: View {
             MarkBeside {
                 ProgressView()
             } content: {
-                Text("Waiting for \(request.name)")
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text)
+                TwoLineText(title: "Waiting for \(request.name)", detail: buildFinishLine(request))
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(ScreenIds.connectWaiting)
         }
+    }
+
+    private func buildFinishLine(_ request: SetupRequest) -> String? {
+        request.addsThisPhone ? nil : request.app.buildFinishLine(isOnComputer: attempt.isOnComputer)
     }
 }

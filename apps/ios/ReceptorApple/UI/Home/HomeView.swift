@@ -100,6 +100,8 @@ struct HomeView: View {
             ProblemCard(title: result.askLabel, text: result.askLine, tone: .calm) {
                 Button("Show question") { open(.firstQuestion(result)) }
                     .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
+                Button("Dismiss", action: model.finishQuestion)
+                    .accessibilityIdentifier(ScreenIds.homeDismissQuestion)
             }
         }
         if model.state.isSetUp {

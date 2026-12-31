@@ -300,7 +300,9 @@ final class AppAssembly {
             clock: clock
         )
         requestNotifier.onConnectedTap = { [address] id in
-            address.returnRoute = model.findWaitingQuestion(id).map(HomeRoute.firstQuestion)
+            guard let result = model.findWaitingQuestion(id) else { return problems.openHome() }
+            model.finishSetupLater()
+            address.returnRoute = .firstQuestion(result)
         }
         addPhone = AddPhoneModel(
             owner: model, router: router, base: endpoint.gatewayBase,

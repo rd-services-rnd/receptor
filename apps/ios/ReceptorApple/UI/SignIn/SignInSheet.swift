@@ -46,6 +46,10 @@ struct SignInSheet: View {
             VStack(spacing: Dimens.itemGap) {
                 ProgressView()
                 Text("Waiting for \(name)")
+                if !pending.isStartedHere {
+                    Text("Go back to \(name) to finish.")
+                        .foregroundStyle(ReceptorPalette.text2)
+                }
                 Button("Close", action: onClose)
             }
         case .mismatch:

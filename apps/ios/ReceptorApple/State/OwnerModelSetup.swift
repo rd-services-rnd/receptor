@@ -6,6 +6,7 @@ extension OwnerModel {
     }
 
     func loadSetup() {
+        finishWelcomeOnceConnected()
         setupPlace = setupStore?.find() ?? .empty
         let checked = setupPlace.checkingRequest(findConnection: { oauthStore.findConnection(id: $0) }, nowMs: clock.nowMs())
         saveSetup(checked.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
@@ -16,6 +17,12 @@ extension OwnerModel {
                 )
             }
         }
+    }
+
+    func finishWelcomeOnceConnected() {
+        guard !state.hasFinishedWelcome, listSetupAgents().contains(where: \.isSignedIn),
+              ownerStore.save(state.with(hasFinishedWelcome: true)) else { return }
+        refresh()
     }
 
     func askForSetup(_ request: SetupRequest) {

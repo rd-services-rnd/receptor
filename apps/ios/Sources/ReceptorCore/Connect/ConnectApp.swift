@@ -39,8 +39,9 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         "Receptor will tell you when \(self == .other ? "your AI app" : label) is connected and when it needs your OK."
     }
 
-    public func findReturnLine(isOnComputer: Bool, areNoticesOn: Bool) -> String? {
-        host == nil || isOnComputer || areNoticesOn ? nil : ConnectSteps.finishInBrowser
+    public func buildFinishLine(isOnComputer: Bool) -> String {
+        guard !isOnComputer else { return ConnectSteps.finishOnComputer }
+        return host == nil ? "Go back to \(self == .other ? "your AI app" : label) to finish." : ConnectSteps.finishInBrowser
     }
 
     public var planNote: String? {
