@@ -25,6 +25,21 @@ struct ConnectFlowTests {
         #expect(try JSONDecoder().decode(AddressContext.self, from: stored).destination == .connect)
     }
 
+    @Test func sharingIsAgreedOnlyByASignInFromSettingUpThatWorked() throws {
+        let verifier = String(repeating: "a", count: GatewaySignIn.verifierLength)
+        let grant = try #require(GatewayGrant.find("g1." + String(repeating: "0", count: 64)))
+        let account = try #require(GatewayAccount.find("owner@example.com"))
+        let granted = GatewaySignIn.granted(GatewaySignIn.Granted(grant: grant, verifier: verifier))
+        let setUp = AddressContext(destination: .connect, verifier: verifier)
+        #expect(setUp.agreesToSharing(once: granted))
+        #expect(!setUp.agreesToSharing(once: .started(GatewaySignIn.Started(verifier: verifier, startedAtMs: 1))))
+        #expect(!setUp.agreesToSharing(once: .confirming(
+            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: 1)
+        )))
+        #expect(!AddressContext(destination: .settings, verifier: verifier).agreesToSharing(once: granted))
+        #expect(!AddressContext(destination: .connect, verifier: "other").agreesToSharing(once: granted))
+    }
+
     @Test func onlyTheSelectedHostedAppEndsTheWait() {
         func request(_ name: String, path: SignInPath = .receptorAddress) -> PendingAuthorization {
             PendingAuthorization(

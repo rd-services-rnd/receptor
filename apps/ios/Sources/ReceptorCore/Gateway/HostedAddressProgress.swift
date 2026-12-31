@@ -22,10 +22,8 @@ public enum HostedAddressProgress: Equatable, Sendable {
         case .confirming(let confirming) where confirming.isCurrent(at: nowMs):
             return .confirming(confirming)
         case .granted:
-            if case .failed(let message, _) = linkState {
-                return .failed(message: message)
-            }
-            return .gettingAddress
+            guard case .failed(let message, let isSignInRefused) = linkState else { return .gettingAddress }
+            return isSignInRefused ? .signedOut(refusal: .tookTooLong) : .failed(message: message)
         case .confirming:
             return .signedOut(refusal: signInRefusal ?? .tookTooLong)
         case .none, .started:

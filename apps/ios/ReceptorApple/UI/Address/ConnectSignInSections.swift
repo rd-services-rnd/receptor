@@ -26,7 +26,6 @@ struct ConnectSignInSections: View {
 }
 
 struct ConnectSignInAction: View {
-    @Environment(SharingConsent.self) private var consent
     let problem: String?
     let hasComeBack: Bool
     let isDisabled: Bool
@@ -45,17 +44,9 @@ struct ConnectSignInAction: View {
             .font(ReceptorType.second)
             .foregroundStyle(ReceptorPalette.text2)
             .multilineTextAlignment(.center)
-        Button(AddressText.signIn, action: agreeAndContinue)
+        Button(AddressText.signIn, action: onContinue)
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
             .disabled(isDisabled)
             .accessibilityIdentifier(ScreenIds.addressSignIn)
-    }
-
-    private func agreeAndContinue() {
-        consent.save(.allow)
-        guard !consent.saveFailed else {
-            return
-        }
-        onContinue()
     }
 }

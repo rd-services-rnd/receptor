@@ -5,7 +5,6 @@ import SwiftUI
 struct AddressView: View {
     @Environment(OwnerModel.self) private var owner
     @Environment(AddressModel.self) private var address
-    @Environment(SharingConsent.self) private var consent
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     var isConnecting = false
     var selected: ConnectApp?
@@ -42,10 +41,7 @@ struct AddressView: View {
     }
 
     private var startingProblem: String? {
-        if consent.saveFailed {
-            return SharingConsentCopy.saveFailure
-        }
-        return switch address.progress {
+        switch address.progress {
         case .signedOut(let refusal?): AddressText.signInRefused(refusal)
         case .failed(let failure): failure
         default: message

@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct SignInConfirmationCheckTests {
     private let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
-    private let startedAtMs: Int64 = 1_000_000
+    private let receivedAtMs: Int64 = 1_000_000
     private let grant: GatewayGrant
     private let account: GatewayAccount
     private let shown: GatewaySignIn.Confirming
@@ -12,7 +12,7 @@ import Testing
     init() throws {
         grant = try #require(GatewayGrant.find("user_owner1." + String(repeating: "c", count: 64)))
         account = try #require(GatewayAccount.find("owner@example.com"))
-        shown = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs)
+        shown = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: receivedAtMs)
     }
 
     private func check(
@@ -23,7 +23,7 @@ import Testing
         SignInConfirmationCheck.check(
             stored: stored ?? .confirming(shown),
             shown: shown,
-            nowMs: nowMs ?? startedAtMs,
+            nowMs: nowMs ?? receivedAtMs,
             isPaused: isPaused
         )
     }
@@ -38,12 +38,12 @@ import Testing
     @Test("the confirmation the owner was shown, still within the window, grants its own grant and verifier")
     func shownConfirmationGrants() {
         #expect(check() == .grant(GatewaySignIn.Granted(grant: grant, verifier: verifier)))
-        #expect(refusal(check(nowMs: startedAtMs + GatewaySignIn.signInWindowMs - 1)) == nil)
+        #expect(refusal(check(nowMs: receivedAtMs + GatewaySignIn.confirmWindowMs - 1)) == nil)
     }
 
-    @Test("a confirmation whose sign-in started a window ago or longer is refused and its sign-in dropped")
+    @Test("a confirmation whose link arrived ten minutes ago or longer is refused and its sign-in dropped")
     func expiredConfirmationIsRefusedAndDropped() throws {
-        for nowMs in [startedAtMs + GatewaySignIn.signInWindowMs, startedAtMs + 10 * GatewaySignIn.signInWindowMs, startedAtMs - 1] {
+        for nowMs in [receivedAtMs + GatewaySignIn.confirmWindowMs, receivedAtMs + 10 * GatewaySignIn.confirmWindowMs, receivedAtMs - 1] {
             let refused = try #require(refusal(check(nowMs: nowMs)))
             #expect(refused == .windowPassed, "\(nowMs)")
             #expect(refused.dropsSignIn)
@@ -57,7 +57,7 @@ import Testing
         #expect(refused == .paused)
         #expect(!refused.dropsSignIn)
         #expect(refused.signInRefusal == nil)
-        #expect(refusal(check(nowMs: startedAtMs + GatewaySignIn.signInWindowMs, isPaused: true)) == .paused)
+        #expect(refusal(check(nowMs: receivedAtMs + GatewaySignIn.confirmWindowMs, isPaused: true)) == .paused)
     }
 
     @Test("only the stored confirmation that was shown is granted")
@@ -65,10 +65,10 @@ import Testing
         let otherGrant = try #require(GatewayGrant.find("user_owner1." + String(repeating: "d", count: 64)))
         let otherAccount = try #require(GatewayAccount.find("attacker@example.com"))
         let replaced = [
-            GatewaySignIn.Confirming(grant: otherGrant, verifier: verifier, account: account, startedAtMs: startedAtMs),
-            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: otherAccount, startedAtMs: startedAtMs),
-            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs + 1),
-            GatewaySignIn.Confirming(grant: grant, verifier: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", account: account, startedAtMs: startedAtMs),
+            GatewaySignIn.Confirming(grant: otherGrant, verifier: verifier, account: account, receivedAtMs: receivedAtMs),
+            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: otherAccount, receivedAtMs: receivedAtMs),
+            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: receivedAtMs + 1),
+            GatewaySignIn.Confirming(grant: grant, verifier: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", account: account, receivedAtMs: receivedAtMs),
         ]
         for stored in replaced {
             let refused = try #require(refusal(check(stored: .confirming(stored))))
@@ -81,7 +81,7 @@ import Testing
     func otherStoredStatesRefuse() throws {
         let storedStates: [GatewaySignIn] = [
             .none,
-            .started(try GatewaySignIn.start(verifier: verifier, nowMs: startedAtMs)),
+            .started(try GatewaySignIn.start(verifier: verifier, nowMs: receivedAtMs)),
             .granted(GatewaySignIn.Granted(grant: grant, verifier: verifier)),
         ]
         for stored in storedStates {

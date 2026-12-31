@@ -302,6 +302,7 @@ final class AppAssembly {
             wake: wake,
             context: context,
             owner: model,
+            consent: consent,
             signInStore: KeychainSignInStore(),
             ids: ids,
             clock: clock
