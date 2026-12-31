@@ -298,6 +298,7 @@
     <string name="setup_question_following">Next question</string>
     <string name="setup_question_start">Start</string>
     <string name="setup_help_me_choose">Help me choose with my AI app</string>
+    <string name="setup_help_me_choose_instead">Let my AI app help me choose instead</string>
     <string name="setup_see_everything">See everything it can do</string>
     <string name="setup_sign_in">Sign in</string>
     <string name="setup_everything_title">What your AI app can do</string>
@@ -324,7 +325,6 @@
     <string name="setup_photos_single">Choose photos</string>
     <string name="setup_health_title">Let Receptor read your steps?</string>
     <string name="setup_usage_title">Let Receptor see your screen time?</string>
-    <string name="setup_photos_without">Connect without photos</string>
     <string name="setup_health_scope">Step counts only</string>
     <string name="setup_health_disclosure">Read only.</string>
     <string name="setup_health_how">Turn on Steps and tap Allow.</string>
@@ -333,13 +333,11 @@
     <string name="setup_health_off_how">In Health Connect, open App permissions → Receptor and turn on Steps.</string>
     <string name="setup_abilities_on">%1$d on</string>
     <string name="setup_health_open">Open Health Connect</string>
-    <string name="setup_health_without">Connect without steps</string>
     <string name="setup_usage_disclosure">Unlock times, apps you open and time spent in each.</string>
     <string name="setup_usage_how">Turn on Usage access for Receptor.</string>
     <string name="setup_usage_agree">Agree and open Settings</string>
     <string name="setup_usage_off">Screen time access is off</string>
     <string name="setup_usage_greyed">Was the switch greyed out?</string>
-    <string name="setup_usage_without">Connect without screen time</string>
     <string name="setup_another_question">Choose another question</string>
     <string name="common_nothing_shared">Nothing is shared yet.</string>
     <string name="setup_access_settings">Open Settings</string>
@@ -364,11 +362,11 @@
     <string name="agent_phones_replace_old">Replace the old connection</string>
     <string name="agent_phones_replace_old_line">If you reset this phone or reinstalled Receptor</string>
     <string name="agent_phones_another_phone">This is another phone</string>
-    <string name="agent_phones_used_before">Have you used %1$s with this phone before?</string>
+    <string name="agent_phones_used_before">Was this phone linked to %1$s before?</string>
     <string name="agent_phones_used_before_line">If you reset it or reinstalled Receptor, choose its old connection.</string>
     <string name="agent_phones_keep_both">Keep both phones connected</string>
     <string name="agent_phones_uses_yours">%1$s already uses your %2$s</string>
-    <string name="agent_phones_already_connected">%1$s is already connected</string>
+    <string name="agent_phones_on_another">%1$s is connected to another phone</string>
     <string name="agent_phones_add">Add this phone</string>
     <string name="agent_phones_replace_yours">Replace your %1$s</string>
     <string name="agent_phones_uses_several">%1$s already uses %2$d phones</string>

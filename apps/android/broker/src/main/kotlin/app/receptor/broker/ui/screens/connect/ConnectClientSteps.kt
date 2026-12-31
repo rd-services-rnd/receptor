@@ -195,14 +195,21 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String,
 
 @Composable
 private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String, opensHere: Boolean) {
-    SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
-    AddressToCopy(address)
+    steps.whoCanAdd?.let { Para(it) }
+    if (steps.addressStep == null) {
+        SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
+        AddressToCopy(address)
+    }
     (steps.steps + steps.finishOnComputer).forEachIndexed { i, text ->
         Gap(Dimens.itemGap)
         Numbered(i + 1, text)
         if (i == 0 && opensHere) {
             Gap(Dimens.stackGap)
             OpenApp(steps.link, address)
+        }
+        if (i + 1 == steps.addressStep) {
+            Gap(Dimens.stackGap)
+            ConnectCopy(address, showAddressCheck = false)
         }
     }
 }

@@ -120,7 +120,7 @@ internal fun AnotherPhone(agent: ConnectedAgent, phone: ConnectedPhone, ownName:
     val lastSeen = toLastSeen(LocalContext.current, phone)
     val isClear = phone.name != ownName && phone.hasPlainName
     ChoicePage(
-        if (isClear) stringResource(R.string.agent_phones_uses_yours, actions.agentName, phone.name) else stringResource(R.string.agent_phones_already_connected, actions.agentName),
+        if (isClear) stringResource(R.string.agent_phones_uses_yours, actions.agentName, phone.name) else stringResource(R.string.agent_phones_on_another, actions.agentName),
         Scenes.twoPhones, actions,
         listOf(
             findAddChoice(agent, actions, R.string.agent_phones_add, R.string.agent_phones_keep_both),

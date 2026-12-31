@@ -101,11 +101,11 @@ internal fun QuestionAccess(app: BrokerApp, tick: Long, asked: AskedQuestion, on
 }
 
 @Composable
-private fun ChoosePhotos(app: BrokerApp, onUp: () -> Unit, onConnectWithout: () -> Unit) {
+private fun ChoosePhotos(app: BrokerApp, onUp: () -> Unit, onHelpMeChoose: () -> Unit) {
     val folder = rememberItemPicker(app, cameraFolder) { app.sharedFiles.owner.addItem(it) }
     val photos = rememberPhotoPicker(app) { app.sharedFiles.owner.addPhotos(it) }
     DecisionPage(stringResource(R.string.setup_photos_title), onUp, actions = {
-        QuietButton(stringResource(R.string.setup_photos_without), onConnectWithout, edge = QuietEdge.START)
+        QuietButton(stringResource(R.string.setup_help_me_choose_instead), onHelpMeChoose, edge = QuietEdge.START)
     }) {
         PickFailure(folder.outcome)
         PickFailure(photos.outcome)
@@ -142,7 +142,7 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
     }
     AccessPage(
-        stringResource(if (isRefused) access.off else access.title), access.without, isShort = isHealthRefused, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
+        stringResource(if (isRefused) access.off else access.title), isShort = isHealthRefused, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
         onAnother = if (isRefused) { { isChoosing = true } } else null,
         button = {
             FilledButton(
@@ -182,14 +182,14 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
 
 @Composable
 private fun AccessPage(
-    title: String, @StringRes without: Int, isShort: Boolean, onUp: () -> Unit, onConnectWithout: () -> Unit, onAnother: (() -> Unit)?,
+    title: String, isShort: Boolean, onUp: () -> Unit, onHelpMeChoose: () -> Unit, onAnother: (() -> Unit)?,
     button: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
     val actions: @Composable ColumnScope.() -> Unit = {
         button()
         QuietLinks {
             onAnother?.let { QuietButton(stringResource(R.string.setup_another_question), it, edge = QuietEdge.START) }
-            QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.setup_help_me_choose_instead), onHelpMeChoose, edge = QuietEdge.START)
         }
     }
     if (isShort) ShortPage(title, onUp, actions, content) else DecisionPage(title, onUp, actions, content)
