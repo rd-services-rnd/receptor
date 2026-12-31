@@ -5,7 +5,8 @@ sealed interface AddPhoneStep {
     data class Waiting(val agent: ConnectedAgent) : AddPhoneStep
     data class MaybeSamePhone(val agent: ConnectedAgent, val phone: ConnectedPhone) : AddPhoneStep
     data class AnotherPhone(val agent: ConnectedAgent, val phone: ConnectedPhone) : AddPhoneStep
-    data class SeveralPhones(val agent: ConnectedAgent, val replacesFirst: Boolean) : AddPhoneStep
+    data class MaybeOneOfPhones(val agent: ConnectedAgent, val phones: List<ConnectedPhone>) : AddPhoneStep
+    data class SeveralPhones(val agent: ConnectedAgent) : AddPhoneStep
     data object Reconnect : AddPhoneStep
     data object AddAgent : AddPhoneStep
     data object NotOnAccount : AddPhoneStep
@@ -37,7 +38,7 @@ sealed interface AddPhoneStep {
             val only = others.singleOrNull()
             return when {
                 others.isEmpty() -> Waiting(agent)
-                only == null -> SeveralPhones(agent, replacesFirst = others.first().mayBeReplaced)
+                only == null -> others.filter { it.mayBeReplaced }.let { if (it.isEmpty()) SeveralPhones(agent) else MaybeOneOfPhones(agent, it) }
                 only.mayBeReplaced -> MaybeSamePhone(agent, only)
                 else -> AnotherPhone(agent, only)
             }

@@ -162,6 +162,10 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long) {
         confirming?.let { AccountToLink(it.account) }
         WhoRunsTheAddress(ownServerHost, stringResource(if (confirming != null) R.string.connect_requests_pass_through else R.string.connect_gateway_passes_through))
         Gap(Dimens.inset)
+        if (isPaused) {
+            PausedNotice(app)
+            Gap(Dimens.section)
+        }
         if (view.isChosen) GatewayProgressSection(app, progress, status.hostedUrl, isReady, status.hostedState)
         if (confirming != null) {
             GatewayConfirm(app, confirming)
@@ -257,7 +261,6 @@ internal fun ColumnScope.GatewayProgressSection(app: BrokerApp, progress: Gatewa
         GatewayProgress.GivingUp, GatewayProgress.GettingAddress -> if (!isReadyToManage) {
             WorkingRow(stringResource(if (progress == GatewayProgress.GivingUp) R.string.connect_hosted_giving_up else R.string.connect_getting_address))
         }
-        GatewayProgress.Paused -> StatusLine(stringResource(R.string.settings_check_paused), Tone.Ask, Modifier.padding(start = 4.dp))
         GatewayProgress.ShellStartFailed -> {
             StatusLine(readStoppedLine(didStart = false), Tone.Danger, Modifier.padding(start = 4.dp))
             Gap(Dimens.stackGap)
@@ -270,7 +273,7 @@ internal fun ColumnScope.GatewayProgressSection(app: BrokerApp, progress: Gatewa
         }
         GatewayProgress.GivenUp -> StatusLine(stringResource(R.string.connect_gateway_unknown_phone), Tone.Danger, Modifier.padding(start = 4.dp))
         GatewayProgress.NotLinked -> StatusLine(stringResource(R.string.connect_gateway_not_linked), Tone.Danger, Modifier.padding(start = 4.dp))
-        GatewayProgress.Off -> Unit
+        GatewayProgress.Paused, GatewayProgress.Off -> Unit
     }
     hostedUrl?.let {
         Gap(Dimens.itemGap)

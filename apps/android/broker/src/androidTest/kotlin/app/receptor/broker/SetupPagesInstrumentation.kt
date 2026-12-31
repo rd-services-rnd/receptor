@@ -12,6 +12,9 @@ import receptor.core.auth.SignInPath
 import receptor.core.auth.TokenRecord
 import receptor.core.connect.ConnectClient
 import receptor.core.connection.HostedKind
+import receptor.core.gateway.GatewayAccount
+import receptor.core.gateway.GatewayGrant
+import receptor.core.gateway.GatewaySignIn
 import receptor.core.policy.AgentMode
 import receptor.core.policy.AgentRecord
 import receptor.core.policy.PausedBy
@@ -107,6 +110,20 @@ class SetupPagesInstrumentation : Instrumentation() {
                 driver.goBack()
                 driver.waitForText(signIn)
             }
+        }
+        run.check("an account link left for ten minutes goes back to signing in and says it took too long") {
+            app.prefs.acceptTerms()
+            val now = System.currentTimeMillis()
+            app.prefs.gatewaySignIn = GatewaySignIn.Confirming(
+                checkNotNull(GatewayGrant.parse("sample." + "0".repeat(64))), "v".repeat(43), checkNotNull(GatewayAccount.parse("someone@example.com")),
+                startedAtMs = now - GatewaySignIn.CONFIRM_WINDOW_MS, receivedAtMs = now - GatewaySignIn.CONFIRM_WINDOW_MS + LINK_LEFT_MS,
+            )
+            withReceptor {
+                driver.waitForText(targetContext.getString(R.string.connect_gateway_confirm))
+                driver.waitForText(targetContext.getString(R.string.connect_gateway_sign_in_expired))
+                driver.waitForText(signIn)
+            }
+            app.prefs.gatewaySignIn = GatewaySignIn.None
         }
         run.check("Use a computer is undone by Back") {
             app.prefs.acceptTerms()
@@ -222,5 +239,6 @@ class SetupPagesInstrumentation : Instrumentation() {
 
     private companion object {
         const val GATEWAY = "https://relay.example"
+        const val LINK_LEFT_MS = 10_000L
     }
 }

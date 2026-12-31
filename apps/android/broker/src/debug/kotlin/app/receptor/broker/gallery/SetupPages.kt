@@ -29,7 +29,7 @@ private val asked = SetupAttempt().asking(FirstQuestion.SCREEN_TIME)
 private val chosen = asked.choosing(ConnectClient.CLAUDE, isAlreadyAdded = false)
 private val confirming = GatewaySignIn.Confirming(
     checkNotNull(GatewayGrant.parse("sample." + "0".repeat(64))), verifier = "",
-    checkNotNull(GatewayAccount.parse("someone.with-a-long-name@mail.example.com")), startedAtMs = 0,
+    checkNotNull(GatewayAccount.parse("someone.with-a-long-name@mail.example.com")), startedAtMs = 0, receivedAtMs = 0,
 )
 private val claude = Connection("gallery", "", "Claude", "", "", createdAt = 1, lastUsedAt = 1, path = SignInPath.ReceptorAddress)
 private val onComputer = chosen.connecting(ConnectStep.AddClient(ConnectClient.CLAUDE, isOnComputer = true))

@@ -9,6 +9,7 @@ import app.receptor.broker.ui.screens.connect.AnotherPhone
 import app.receptor.broker.ui.screens.connect.CheckFailed
 import app.receptor.broker.ui.screens.connect.CheckingPhones
 import app.receptor.broker.ui.screens.connect.ChooseInAgents
+import app.receptor.broker.ui.screens.connect.MaybeOneOfPhones
 import app.receptor.broker.ui.screens.connect.MaybeSamePhone
 import app.receptor.broker.ui.screens.connect.NotConnected
 import app.receptor.broker.ui.screens.connect.NotOnAccount
@@ -53,7 +54,8 @@ internal fun listAgentPhonesPages(): List<GalleryPage> = listOf(
     GalleryPage("connect-ran-out") { NotConnected(SetupEnding.RAN_OUT, CLAUDE, startsIn = null, onTryAgain = {}, onHome = {}) },
     GalleryPage("connect-refused") { NotConnected(SetupEnding.REFUSED, "ChatGPT", startsIn = ConnectClient.CHATGPT, onTryAgain = {}, onHome = {}) },
     GalleryPage("connect-wrong-number") { NotConnected(SetupEnding.WRONG_NUMBER, CLAUDE, startsIn = null, onTryAgain = {}, onHome = {}) },
-    GalleryPage("add-phone-several") { SeveralPhones(buildAgent(pixel, iphone), replacesFirst = true, buildActions(AdditionProgress.Failed(AdditionProgress.Problem.FULL))) },
+    GalleryPage("add-phone-several") { SeveralPhones(buildAgent(pixel, iphone), buildActions(AdditionProgress.Failed(AdditionProgress.Problem.FULL))) },
+    GalleryPage("add-phone-used-before") { MaybeOneOfPhones(buildAgent(pixel, work, iphone), listOf(work, iphone), buildActions()) },
     GalleryPage("add-phone-which") { WhichPhone(buildAgent(pixel, iphone, unseen), buildActions()) {} },
 )
 

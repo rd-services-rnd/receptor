@@ -42,7 +42,7 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
     val title = stringResource(if (route.isReceptor) R.string.common_receptor_address else R.string.relay_title)
     Page(title, nav) {
         if (!canChange) {
-            Para(stringResource(if (app.access.isPaused()) R.string.relay_paused else R.string.relay_busy))
+            if (app.access.isPaused()) PausedNotice(app) else Para(stringResource(R.string.relay_busy))
             Gap(Dimens.section)
             FilledButton(stringResource(R.string.relay_manage), { nav.pushAddress() }, Modifier.fillMaxWidth())
         } else if (proposal == null && !route.isReceptor) {

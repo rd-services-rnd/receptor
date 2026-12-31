@@ -50,7 +50,6 @@
     <string name="relay_use_receptor">Use Receptor instead</string>
     <string name="relay_change">Choose another server</string>
     <string name="relay_continue">Continue</string>
-    <string name="relay_paused">Resume Receptor before changing servers.</string>
     <string name="relay_busy">Remove this phone from its current server before changing servers.</string>
     <string name="relay_manage">View current address</string>
     <string name="relay_invalid">That link didn’t work. Check the code on your server.</string>
@@ -363,7 +362,9 @@
     <string name="agent_phones_linked">%1$s linked to %2$s</string>
     <string name="agent_phones_replace_old">Replace the old connection</string>
     <string name="agent_phones_replace_old_line">If you reset this phone or reinstalled Receptor</string>
-    <string name="agent_phones_add_another">Add as another phone</string>
+    <string name="agent_phones_another_phone">This is another phone</string>
+    <string name="agent_phones_used_before">Have you used %1$s with this phone before?</string>
+    <string name="agent_phones_used_before_line">If you reset it or reinstalled Receptor, choose its old connection.</string>
     <string name="agent_phones_keep_both">Keep both phones connected</string>
     <string name="agent_phones_uses_yours">%1$s already uses your %2$s</string>
     <string name="agent_phones_already_connected">%1$s is already connected</string>
@@ -709,7 +710,6 @@
     <string name="connect_waiting">Waiting for %1$s</string>
     <string name="connect_waiting_generic">Waiting for sign-in</string>
     <string name="connect_unfinished">%1$s didn\'t connect. Try again.</string>
-    <string name="connect_waiting_paused">Receptor is paused, so agents can\'t sign in.</string>
     <string name="connect_waiting_stopped">Receptor has stopped, so agents can\'t sign in.</string>
     <string name="connect_use_computer">Use a computer</string>
     <string name="connect_use_phone">Use this phone</string>
@@ -1222,7 +1222,6 @@
     <string name="settings_open_install_page">Open receptor.sh</string>
     <string name="settings_updates_manual_play">You have Receptor %1$s. New versions come from Google Play.</string>
     <string name="settings_open_install_page_play">Open Google Play</string>
-    <string name="settings_check_paused">Paused, so Receptor Code is stopped</string>
     <string name="settings_fix_restart">Restart</string>
     <string name="settings_fix_sign_in">Sign in</string>
     <string name="settings_check_answered_ago">%1$s answered %2$s ago</string>

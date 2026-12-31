@@ -119,7 +119,7 @@ internal fun Waiting(
     )
     when (state) {
         WaitState.STARTING -> Unit
-        WaitState.PAUSED -> StatusLine(stringResource(R.string.connect_waiting_paused), Tone.Ask, Modifier.padding(start = Dimens.unit))
+        WaitState.PAUSED -> PausedNotice(app)
         WaitState.STOPPED -> {
             StatusLine(stringResource(R.string.connect_waiting_stopped), Tone.Danger, Modifier.padding(start = Dimens.unit))
             Gap(Dimens.stackGap)
