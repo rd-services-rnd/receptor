@@ -12,6 +12,12 @@ An update keeps the owner's data. Connections, tokens, the audit log, settings, 
 - `BrokerUpgradePlan` refuses three cases and never wipes: a database older than `BrokerSchema.OLDEST_UPGRADABLE_VERSION`, a database from a newer build, and a missing step. A refusal logs one line and throws, so the broker fails to start and the data stays on the phone.
 - A downgrade is refused the same way. Android doesn't install an older build over a newer one without an uninstall, which clears the data anyway.
 
+## When a sign-in was collected
+
+`collectedAt` on a stored connection is when its AI app first had its sign-in. The step to version 25 fills it from `lastUsedAt` for a connection used since its last sign-in. Any other connection stays without one until the relay reports it.
+
+`uncollectedIds` on a shared item lists the agents it was approved for before they had their sign-in. Activity says the item was shared once the agent has it. A row without the list has none.
+
 ## Wide access
 
 The optional scalar `wide_access_<connection id>` holds when an agent got access that never asks, and when its next reminder is due. When there is no value, the first check writes one with no start date, two weeks from its first reminder.
