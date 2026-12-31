@@ -72,7 +72,8 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
     }
 }
 
-internal fun mustBeToldToReturn(app: BrokerApp): Boolean = findPendingQuestion(app) != null && !app.prefs.findSetupPlace().isOnComputer
+internal fun mustBeToldToReturn(app: BrokerApp, request: Approvals.Request): Boolean =
+    request.addition == null && findPendingQuestion(app) != null && !app.prefs.findSetupPlace().isOnComputer
 
 internal fun findPendingQuestion(app: BrokerApp): FirstQuestion? =
     app.prefs.findSetupPlace().question.takeIf { app.auth.connections().isEmpty() }

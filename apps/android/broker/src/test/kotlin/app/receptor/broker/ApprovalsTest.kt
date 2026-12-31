@@ -52,6 +52,21 @@ class ApprovalsTest : ApprovalsFixture() {
         assertEquals(Approvals.Ended.Outcome.RAN_OUT, approvals.ended("s-timeout")?.outcome)
     }
 
+    @Test fun `asking to sign in again takes the place of the same app's earlier request`() = runBlocking {
+        val approvals = buildApprovals(signInTimeoutMs = 5_000L)
+        val asks = listOf(
+            pendingSignIn("first"), pendingSignIn("other-app").copy(clientName = "ChatGPT"), pendingSignIn("again"),
+        ).map { pending -> async { approvals.signIn(pending) }.also { while (approvals.find(pending.id) == null) delay(5) } }
+        asks.first().await()
+
+        assertEquals(listOf("other-app", "again"), approvals.pending().map { it.id })
+        assertEquals("again", approvals.findSignIn { it == "Claude" }?.id)
+        assertEquals(SignInOutcome.NO_ANSWER.text, auditEntries.single().third)
+        assertEquals(null, createdConnection)
+        approvals.denyAll()
+        asks.forEach { it.await() }
+    }
+
     @Test fun `signIn owner decline is audited as declined`() = runBlocking {
         val approvals = buildApprovals(signInTimeoutMs = 500L)
         val job = async { approvals.signIn(pendingSignIn("s-decline")) }

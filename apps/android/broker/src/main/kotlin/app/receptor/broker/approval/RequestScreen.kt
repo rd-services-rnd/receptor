@@ -134,7 +134,7 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     if (showsModes) {
                         val app = BrokerApp.of(this@RequestScreen)
                         SignInMode(app.features, r.who, draft, shared, { findSignInSandboxRefusal(app, it) }, r.offer, r.retry?.mode ?: AgentMode.AT_SIGN_IN) { draft = it }
-                        if (mustBeToldToReturn(app)) Para(stringResource(R.string.connect_finish_return_line), top = Dimens.labelGap)
+                        if (mustBeToldToReturn(app, r)) Para(stringResource(R.string.connect_finish_return_line), top = Dimens.labelGap)
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {

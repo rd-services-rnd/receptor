@@ -347,7 +347,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         var opened = false
         hooks.withAgentPauseLock {
             if (hooks.isAgentPaused(request.connectionId)) return@withAgentPauseLock
-            pool.addOpen(request.id, request, request.createdAt, request.answer)
+            openInPlaceOfEarlier(pool, request)
             opened = true
         }
         if (!opened) return ApprovalAskResult(Reply(false, isAgentPaused = true), isAnsweredByOwner = false, isTimedOut = false)

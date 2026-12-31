@@ -35,6 +35,7 @@ import app.receptor.broker.approval.findNextRequest
 import app.receptor.broker.approval.firstPaintBar
 import app.receptor.broker.approval.firstPaintPage
 import app.receptor.broker.approval.hasRanOut
+import app.receptor.broker.approval.isAskedAgainBy
 import app.receptor.uikit.fingerprint.FingerprintPrompt
 import app.receptor.uikit.fingerprint.FingerprintProof
 import app.receptor.broker.ui.BrokerTheme
@@ -180,13 +181,13 @@ class ApprovalActivity : ComponentActivity() {
     private fun current(): Approvals.Request? = requestId.value?.let { BrokerApp.of(this).approvals.find(it) }
 
     @Composable
-    private fun RequestHost(@Suppress("UNUSED_PARAMETER") t: Long) {
+    private fun RequestHost(changedAt: Long) {
         val app = BrokerApp.of(this)
         val id = requestId.value
-        val request = id?.let { app.approvals.find(it) }
+        val request = remember(id, changedAt) { id?.let(app.approvals::find) }
         var ranOut by remember(id) { mutableStateOf(false) }
         val nowMs = System.currentTimeMillis()
-        val ended = id?.let { app.approvals.ended(it) }
+        val ended = remember(id, changedAt) { id?.let(app.approvals::ended) }
         val isOver = ranOut || hasRanOut(request, ended, wasOnScreen = shown?.id == id, nowMs)
         val active = request?.takeIf { !isOver }
         val actionable = active.takeIf { isResumed }
@@ -205,7 +206,10 @@ class ApprovalActivity : ComponentActivity() {
                 RanOut(id, result.toHeading(lockedScreenHidesRequestDetail(), this::getStringWithArgs),
                     isAnotherWaiting = findNextRequest(app.approvals.pending(), id, nowMs) != null, onEnd = { showNextOrFinish(result) })
             }
-            else -> Gone(ended)
+            else -> {
+                val next = shown?.takeIf { it.id == id }?.let { app.approvals.pending().lastOrNull(it::isAskedAgainBy) }
+                if (next == null) Gone(ended) else androidx.compose.runtime.LaunchedEffect(next.id) { showNext(next, result = null) }
+            }
         }
     }
 
@@ -297,20 +301,23 @@ class ApprovalActivity : ComponentActivity() {
 
     private fun showNextOrFinish(result: RequestResult?) {
         val next = findNextRequest(BrokerApp.of(this).approvals.pending(), requestId.value, System.currentTimeMillis())
+        if (next != null) return showNext(next, result)
         ApprovalGuard.showRequest(this, null)
         cancelActivePrompt()
-        if (next != null) {
-            actingRequestId = null
-            lastResult = result
-            requestId.value = next.id
-            setIntent((intent?.let(::Intent) ?: Intent()).putExtra(EXTRA_ID, next.id))
-            shown = next
-            BrokerNotifications.quietWhileShown(this, next)
-        } else {
-            result?.takeIf { it.isAnswer }?.let { toast(getString(it.text)) }
-            shown = null
-            finish()
-        }
+        result?.takeIf { it.isAnswer }?.let { toast(getString(it.text)) }
+        shown = null
+        finish()
+    }
+
+    private fun showNext(next: Approvals.Request, result: RequestResult?) {
+        ApprovalGuard.showRequest(this, null)
+        cancelActivePrompt()
+        actingRequestId = null
+        lastResult = result
+        requestId.value = next.id
+        setIntent((intent?.let(::Intent) ?: Intent()).putExtra(EXTRA_ID, next.id))
+        shown = next
+        BrokerNotifications.quietWhileShown(this, next)
     }
 
     private fun toast(text: String) = Toast.makeText(applicationContext, text, Toast.LENGTH_SHORT).show()
