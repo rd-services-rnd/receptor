@@ -1,6 +1,7 @@
 package receptor.core.setup
 
 import receptor.core.auth.Connection
+import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
@@ -85,9 +86,24 @@ class SetupPlaceTest {
         assertEquals(SetupPlace(), SetupPlace().goingByAccount())
     }
 
-    @Test fun `an app that only runs on a computer is always connected there`() {
-        assertEquals(true, asked.choosing(ConnectClient.CLAUDE_CODE).isOnComputer)
-        assertEquals(false, asked.choosing(ConnectClient.OTHER).isOnComputer)
+    @Test fun `the computer is where an app is connected only when that was chosen`() {
+        for (client in listOf(ConnectClient.CLAUDE_CODE, ConnectClient.OTHER)) assertEquals(false, asked.choosing(client).isOnComputer)
+        assertEquals(true, asked.connecting(ConnectStep.AddClient(ConnectClient.CLAUDE, isOnComputer = true)).isOnComputer)
+    }
+
+    @Test fun `pressing Done ends set-up and its question, and keeps a question that waits for another app`() {
+        val waiting = WaitingQuestion("b", FirstQuestion.SCREEN_TIME)
+        assertEquals(SetupPlace(), chosen.done(claude))
+        assertEquals(SetupPlace(waitingQuestion = waiting), SetupPlace(SetupAttempt(start = SetupStart.AnotherApp(20)), waitingQuestion = waiting).done(claude))
+    }
+
+    @Test fun `the owner is told when the app they chose or asked about is connected`() {
+        val another = SetupPlace(waitingQuestion = WaitingQuestion("b", FirstQuestion.SCREEN_TIME)).choosingApp(listOf(claude), nowMs = 20).choosing(ConnectClient.CHATGPT)
+        val chatGpt = claude.copy(id = "c", clientName = "ChatGPT", createdAt = 30, path = SignInPath.ReceptorAddress)
+        assertEquals(chatGpt, another.findToTell(listOf(claude, chatGpt)))
+        assertEquals("b", another.findToTell(listOf(claude, claude.copy(id = "b")))?.id)
+        assertNull(another.findToTell(listOf(claude)))
+        assertNull(SetupPlace().findToTell(listOf(claude)))
     }
 }
 

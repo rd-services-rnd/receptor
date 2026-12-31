@@ -57,7 +57,7 @@ internal fun OrAddPhone(
     val actions = AgentPhonesActions(
         agentName = client.agentName,
         progress = progress,
-        request = remember(tick) { app.approvals.findSignIn()?.takeIf { it.addition != null } },
+        isAsking = remember(tick) { app.approvals.findSignIn { false } != null },
         onUp = onUp,
         onAdd = { agent, replaces -> phones.add(agent, PhoneAddition(client.agentName, replaces)) },
         onCheckAgain = checkAgain,

@@ -9,7 +9,7 @@ enum class SignInPlace {
     companion object {
         fun find(client: ConnectClient, isOnComputer: Boolean): SignInPlace = when {
             !isOnComputer -> THIS_PHONE
-            client.opensOnPhone || client.steps is ClientSteps.Command -> COMPUTER
+            client.opensOnPhone -> COMPUTER
             else -> UNKNOWN
         }
     }

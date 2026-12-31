@@ -44,6 +44,7 @@ fun Page(
                 .pageColumn()
                 .padding(start = Dimens.margin, end = Dimens.margin, bottom = Dimens.section),
         ) {
+            PageNotice(LocalPageNotice.current)
             content()
             if (buttons != null && pinned == null) {
                 Gap()

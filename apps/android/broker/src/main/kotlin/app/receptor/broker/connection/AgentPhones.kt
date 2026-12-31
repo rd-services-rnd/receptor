@@ -95,6 +95,6 @@ class AgentPhones internal constructor(
 
     private fun markCollected(approved: Connection) {
         val ref = app.auth.connection(approved.id)?.let { ConnectionRef.find(it.hostedRef()) } ?: return
-        app.auth.recordCollected(setOf(ref)).forEach(app.sharedFiles.owner::recordCollected)
+        app.connectedNotice.record(setOf(ref))
     }
 }

@@ -34,7 +34,7 @@ data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean =
 
     fun findShown(isSetUp: Boolean, connections: List<Connection>): SetupAttempt? = when {
         attempt == null -> SetupAttempt().takeUnless { isSetUp || connections.isNotEmpty() }
-        else -> attempt.takeUnless { isPutOff || it.findSignedIn(connections) != null }
+        else -> attempt.takeUnless { isPutOff || it.findSignedIn(connections)?.let(SignInCollection::isCollected) == true }
     }
 
     fun findQuestion(connectionId: String): FirstQuestion? = question ?: waitingQuestion?.takeIf { it.connectionId == connectionId }?.question
@@ -69,6 +69,11 @@ data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean =
         }
         return ending(waiting)
     }
+
+    fun done(connection: Connection): SetupPlace = ending(finishing(connection).waitingQuestion).forgettingQuestion(connection.id)
+
+    fun findToTell(collected: List<Connection>): Connection? =
+        collected.find { attempt?.isFor(it) == true || waitingQuestion?.connectionId == it.id }
 
     fun settling(connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): SetupPlace {
         val connected = attempt?.findSignedIn(connections)?.takeIf { SignInCollection.decide(it, ready, nowMs) == SignInCollection.COLLECTED }

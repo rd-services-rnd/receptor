@@ -19,8 +19,10 @@ import app.receptor.broker.ui.screens.SetupConsent
 import app.receptor.broker.ui.screens.connect.AddClientScreen
 import app.receptor.broker.ui.screens.connect.AskedQuestion
 import app.receptor.broker.ui.screens.connect.ConnectMoves
+import app.receptor.broker.ui.screens.connect.HoldPairingWindow
 import app.receptor.broker.ui.screens.connect.OtherWayScreen
 import app.receptor.broker.ui.screens.connect.QuestionAccess
+import app.receptor.broker.ui.screens.connect.ShowWaitingSignIn
 import app.receptor.broker.ui.screens.connect.TurnOnNotifications
 import app.receptor.broker.ui.screens.connect.isNotificationPageDue
 import app.receptor.broker.ui.screens.connect.rememberAskedQuestion
@@ -44,7 +46,6 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var place by remember(tick) { mutableStateOf(app.prefs.findSetupPlace()) }
     var isSeeingEverything by rememberSaveable { mutableStateOf(false) }
     val asked = rememberAskedQuestion(app, tick)
-    val isSignedIn = remember(tick, place) { (place.attempt ?: SetupAttempt()).findSignedIn(app.auth.connections()) != null }
     val facts = findSetupFacts(app, place, asked, tick)
     val saved = rememberSaveableStateHolder()
 
@@ -54,7 +55,8 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
         app.changed()
     }
 
-    val stops = facts.stops.mapIndexed(::SetupStop).let { if (isSignedIn) it.takeLast(1) else it }
+    if (facts.isAwaitingSignIn || facts.signIn != null) HoldPairingWindow(app, facts.attempt.toConnectStep(), isConnected = facts.signIn != null)
+    val stops = facts.stops.mapIndexed(::SetupStop)
     val pages = if (isSeeingEverything) stops + SetupStop(stops.size, facts, isSeeingEverything = true) else stops
     val goBack: () -> Unit = {
         if (isSeeingEverything) isSeeingEverything = false
@@ -71,10 +73,12 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
         onBack = goBack,
         isFading = { from, to -> to.index < from.index },
     ) { stop ->
-        val up = if (stop.index == 0 || isSignedIn) leave else goBack
-        if (stop.isSeeingEverything) EverythingItCanDoPage(app, tick, goBack)
-        else OfferFinishLater(finishLater.takeIf { stop.facts.canFinishLater && !isSignedIn }) {
-            SetupStopPage(app, nav, stop.facts, asked, tick, up, { isSeeingEverything = true }, ::change)
+        val up = if (stop.index == 0) leave else goBack
+        ShowWaitingSignIn(app, tick, facts.attempt::isAskedBy) {
+            if (stop.isSeeingEverything) EverythingItCanDoPage(app, tick, goBack)
+            else OfferFinishLater(finishLater.takeIf { stop.facts.canFinishLater }) {
+                SetupStopPage(app, nav, stop.facts, asked, tick, up, { isSeeingEverything = true }, ::change)
+            }
         }
     }
 }
@@ -88,13 +92,15 @@ internal fun OfferFinishLater(onFinishLater: (() -> Unit)?, content: @Composable
 @Composable
 private fun findSetupFacts(app: BrokerApp, place: SetupPlace, asked: AskedQuestion, tick: Long): SetupFacts {
     val resumed = rememberResumeCount()
+    val attempt = place.attempt ?: SetupAttempt()
     return SetupFacts(
-        attempt = place.attempt ?: SetupAttempt(),
+        attempt = attempt,
         link = remember(tick, resumed, place) { findPhoneLink(app) },
         needsTerms = remember(tick, place) { !app.prefs.hasAcceptedTerms },
         isPaused = remember(tick, resumed) { app.access.isPaused() },
         needsAccess = asked.step != QuestionStep.READY,
         areNoticesUndecided = remember(tick, resumed, place) { isNotificationPageDue(app) },
+        signIn = rememberSetupSignIn(app, attempt, tick),
     )
 }
 
@@ -127,7 +133,7 @@ internal fun SetupStopPage(
             app.changed()
         }
         SetupPage.OTHER_WAYS, SetupPage.OTHER_WAY -> OtherWayScreen(
-            app, nav, attempt.otherWay ?: ConnectStep.OtherWays, tick, needsWebAddress = client.appHost != null, onUp = up, onOpen = goBy,
+            app, nav, attempt.otherWay ?: ConnectStep.OtherWays, signedIn = null, tick, needsWebAddress = client.appHost != null, onUp = up, onOpen = goBy,
         )
         SetupPage.PAUSED -> PausedPage(onUp, app::resume)
         SetupPage.SIGN_IN -> SignInPage(app, client, onUp) { goBy(ConnectStep.OtherWays) }
@@ -143,5 +149,8 @@ internal fun SetupStopPage(
             )
             AddClientScreen(app, nav, attempt.toConnectStep(client), tick, moves)
         }
+        SetupPage.FINISH -> facts.signIn?.let { FinishPage(attempt, it, onUp) }
+        SetupPage.NOT_FINISHED -> facts.signIn?.let { NotFinishedPage(app, attempt, it, onUp, change) }
+        SetupPage.CONNECTED -> facts.signIn?.let { ConnectedPage(app, nav, it, tick) }
     }
 }

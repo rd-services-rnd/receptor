@@ -64,6 +64,8 @@ data class SetupAttempt(
         return app.addedBefore(step.saysAdded || step.isReconnect && usesReconnectSteps(step.client)).switching(Computer, step.isOnComputer)
     }
 
+    fun toConnectStep(): ConnectStep = otherWay ?: toConnectStep(client ?: ConnectClient.OTHER)
+
     fun toConnectStep(client: ConnectClient): ConnectStep.AddClient {
         val isReconnect = usesReconnectSteps(client)
         return ConnectStep.AddClient(client, isAlreadyAdded && isReconnect, isOnComputer = isMovedToComputer, saysAdded = isAlreadyAdded && !isReconnect)
@@ -72,10 +74,11 @@ data class SetupAttempt(
     fun findSignedIn(connections: List<Connection>): Connection? = connections.filter(::isFor).maxByOrNull(SignInTargets::toLastSignInMs)
 
     fun isFor(connection: Connection): Boolean = isFirstSetUp ||
-        SignInTargets.toLastSignInMs(connection) >= start.openedAtMs && isAskedBy(connection.clientName)
+        SignInTargets.toLastSignInMs(connection) >= start.openedAtMs && isAskedBy(connection.clientName) && takenWay?.isAwaitingSignInFrom(connection.path) != false
 
-    fun isAskedBy(clientName: String): Boolean =
-        client == null || client == ConnectClient.OTHER || client == ConnectClient.fromClientName(clientName)
+    fun isAskedBy(clientName: String): Boolean = takenWay != null || client?.isNamed(clientName) != false
+
+    private val takenWay: ConnectStep? get() = otherWay.takeUnless { it == ConnectStep.OtherWays }
 
     fun openingFromHome(): SetupAttempt = if (isOpenedFromHome) this else copy(start = SetupStart.FirstFromHome)
 

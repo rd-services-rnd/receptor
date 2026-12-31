@@ -12,6 +12,8 @@ import receptor.core.auth.SignInPath
 import receptor.core.auth.TokenRecord
 import receptor.core.connect.ConnectClient
 import receptor.core.connection.HostedKind
+import receptor.core.policy.AgentMode
+import receptor.core.policy.AgentRecord
 import receptor.core.policy.PausedBy
 import receptor.core.prefs.SetupStep
 
@@ -121,8 +123,7 @@ class SetupPagesInstrumentation : Instrumentation() {
             }
         }
         run.check("another AI app keeps its own place, and Back leaves nothing to finish") {
-            store.putConnection(claude)
-            store.putToken(TokenRecord("token", TokenRecord.Kind.REFRESH, claude.id, resource = "", expiresAt = Long.MAX_VALUE))
+            connect(claude)
             withReceptor { activity ->
                 waitForHome(activity)
                 runOnMainSync { connectAgent(app, activity.nav) }
@@ -159,9 +160,40 @@ class SetupPagesInstrumentation : Instrumentation() {
             }
             check(app.prefs.findSetupPlace().attempt == null) { "The reconnect was left to finish" }
         }
+        run.check("an approved app says where to finish, also after Receptor was closed, and is connected only once it has its sign-in") {
+            val chatGpt = claude.copy(id = "chatgpt", clientName = "ChatGPT", name = "ChatGPT", lastUsedAt = 0)
+            val finish = targetContext.getString(R.string.connect_finish_elsewhere, ConnectClient.CHATGPT.agentName)
+            withReceptor { activity ->
+                runOnMainSync { connectAgent(app, activity.nav, ConnectClient.CHATGPT) }
+                driver.waitForText(addToChatGpt)
+                connect(chatGpt.copy(createdAt = System.currentTimeMillis()))
+                driver.waitForText(finish)
+            }
+            withReceptor { activity ->
+                driver.waitForText(finish)
+                tap(R.string.setup_finish_later)
+                driver.waitForText(targetContext.getString(R.string.home_finish_connecting, ConnectClient.CHATGPT.agentName))
+                driver.tap(continueSetup)
+                driver.waitForText(finish)
+                store.markCollected(chatGpt.id, System.currentTimeMillis() + 1)
+                app.changed()
+                driver.waitForText(targetContext.getString(R.string.connect_is_connected, chatGpt.name))
+                tap(R.string.connect_done)
+                waitForHome(activity)
+            }
+            check(app.prefs.findSetupPlace().attempt == null) { "The connected app was left to finish" }
+            store.deleteConnection(chatGpt.id)
+        }
         store.deleteConnection(claude.id)
         app.connectionHost.stop()
         run.finish()
+    }
+
+    private fun connect(connection: Connection) {
+        store.putConnection(connection)
+        store.putToken(TokenRecord("token-${connection.id}", TokenRecord.Kind.REFRESH, connection.id, resource = "", expiresAt = Long.MAX_VALUE))
+        check(app.prefs.saveAgent(connection.id, AgentRecord.build(AgentMode.READ_ONLY)))
+        app.changed()
     }
 
     private fun chooseClaude() {

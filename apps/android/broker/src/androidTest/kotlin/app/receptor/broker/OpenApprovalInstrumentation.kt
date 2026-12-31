@@ -8,6 +8,7 @@ import app.receptor.broker.ui.screens.setup.connectAgent
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.check.DeviceCheckRun
 import java.net.URLEncoder
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import receptor.core.ReceptorJson
@@ -15,6 +16,9 @@ import receptor.core.agents.AdditionTicket
 import receptor.core.agents.AgentPhonesReply
 import receptor.core.agents.ConnectedAgent
 import receptor.core.agents.ConnectedPhone
+import receptor.core.auth.MatchNumber
+import receptor.core.auth.PendingAuthorization
+import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
 import receptor.core.connection.HostedKind
 import receptor.core.sha256B64Url
@@ -67,6 +71,22 @@ class OpenApprovalInstrumentation : Instrumentation() {
                 driver.tap(cancel)
                 driver.waitForText(targetContext.getString(R.string.agent_phones_not_added))
                 driver.waitForText(addPhone)
+            }
+        }
+        run.check("another app's request is a card on the page being used, and never opens by itself") {
+            val activity = driver.launch()
+            try {
+                runOnMainSync { connectAgent(app, activity.nav, ConnectClient.CLAUDE) }
+                driver.waitForText(addPhone)
+                val asked = PendingAuthorization("other", "other-app", "ChatGPT", "https://chatgpt.com/callback", System.currentTimeMillis(), MatchNumber.build(app.ids), path = SignInPath.ReceptorAddress)
+                app.scope.launch { app.approvals.signIn(asked) }
+                driver.waitForText(targetContext.getString(R.string.home_request_waiting, "ChatGPT"))
+                driver.settle()
+                check(cancel !in driver.listTexts()) { "Another app's request can be cancelled from this page" }
+                driver.waitForText(addPhone)
+            } finally {
+                app.approvals.denyAll()
+                driver.close(activity)
             }
         }
         run.check("an approval that ran out while Receptor was away says so on the page that asked") {

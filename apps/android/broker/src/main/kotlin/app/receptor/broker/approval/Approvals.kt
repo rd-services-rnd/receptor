@@ -160,11 +160,13 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
 
     fun pending(): List<Request> = pool.pending()
     fun find(id: String): Request? = pool.find(id)
-    fun findSignIn(): Request? = pool.pending().firstOrNull { it.kind == Kind.SIGN_IN }
+    fun findSignIn(isAskedBy: (clientName: String) -> Boolean = { true }): Request? =
+        pool.pending().firstOrNull { it.kind == Kind.SIGN_IN && (it.addition != null || isAskedBy(it.clientName)) }
     fun closeUnanswered(id: String) = pool.closeUnanswered(id)
     fun isClosedByOwner(id: String): Boolean = pool.isClosedByOwner(id)
     fun ended(id: String): Ended? = pool.ended(id)
-    fun findLastEndedSignIn(sinceMs: Long): Ended? = pool.findLastEnded { it.kind == Kind.SIGN_IN && !it.isAddition && it.at >= sinceMs }
+    fun findLastEndedSignIn(sinceMs: Long, isAskedBy: (who: String) -> Boolean): Ended? =
+        pool.findLastEnded { it.kind == Kind.SIGN_IN && !it.isAddition && it.at >= sinceMs && isAskedBy(it.who) }
     fun anyWaiting(): Boolean = pool.anyOpen()
 
     fun waitingFor(connectionId: String, callId: String? = null): String? {
