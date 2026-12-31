@@ -92,7 +92,7 @@ private fun AddAgent(
     val hasLeft = rememberHasLeft()
     val listenState = rememberListenState(app)
     val title = when {
-        isReconnect -> stringResource(R.string.agent_reconnect_title, client.agentName)
+        isReconnect -> stringResource(R.string.agent_reconnect_title, moves.agentName)
         client == ConnectClient.OTHER -> stringResource(R.string.connect_add_address)
         isOnComputer && client.opensOnPhone -> stringResource(R.string.connect_add_on_computer)
         else -> stringResource(R.string.connect_add_to, client.displayName)
@@ -109,19 +109,23 @@ private fun AddAgent(
     val content: @Composable ColumnScope.() -> Unit = {
         Waiting(app, step, client, tick, listenState, startsNow = isOnComputer && (client.opensOnPhone || client.appLink == null), hasLeft = hasLeft)
         Gap(Dimens.itemGap)
-        if (isReconnect) ReconnectInstructions(client.reconnectSteps, address, step.isOnComputer)
+        if (isReconnect) ReconnectInstructions(client.reconnectSteps, moves.agentName, address, step.isOnComputer)
         else ClientInstructions(client.steps, address, isOnComputer)
         Gap(Dimens.section)
         if (!isReconnect && client.opensOnPhone) {
             QuietButton(stringResource(if (isOnComputer) R.string.connect_use_phone else R.string.connect_use_computer), { moves.onChange(step.copy(isOnComputer = !isOnComputer)) }, edge = QuietEdge.START)
         }
-        QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), onSwap, edge = QuietEdge.START)
+        QuietButton(if (isReconnect) toFirstStepsLabel(client) else stringResource(R.string.connect_already_added), onSwap, edge = QuietEdge.START)
         if (isReconnect && client.appHost != null) OpenAgentsButton(app)
         moves.onChangeApp?.let { QuietButton(stringResource(R.string.connect_change_app), it, edge = QuietEdge.START) }
         moves.onManageAddress?.let { QuietButton(stringResource(R.string.connections_manage_address), it, edge = QuietEdge.START) }
     }
     DecisionPage(title, moves.onUp, actions = {}, facts = content)
 }
+
+@Composable
+private fun toFirstStepsLabel(client: ConnectClient): String =
+    if (client == ConnectClient.CLAUDE_CODE) stringResource(R.string.connect_add_to, client.displayName) else stringResource(R.string.connect_not_listed)
 
 @Composable
 private fun AddOnThisPhone(
@@ -140,12 +144,12 @@ private fun AddOnThisPhone(
 }
 
 @Composable
-internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, address: String, isOnComputer: Boolean = false) {
+internal fun ColumnScope.ReconnectInstructions(steps: ReconnectSteps, agentName: String, address: String, isOnComputer: Boolean = false) {
     if (!isOnComputer) steps.link?.let {
         OpenApp(it, address)
         Gap(Dimens.section)
     }
-    val lines = listOfNotNull(steps.link?.takeIf { isOnComputer }?.let { stringResource(R.string.connect_open_on_computer, it.page.substringAfter("://")) }) + steps.steps
+    val lines = listOfNotNull(steps.link?.takeIf { isOnComputer }?.let { stringResource(R.string.connect_open_on_computer, it.page.substringAfter("://")) }) + steps.toLines(agentName)
     if (lines.size == 1) {
         Para(lines.single())
     } else {
@@ -193,13 +197,13 @@ internal fun ColumnScope.ClientInstructions(steps: ClientSteps, address: String,
 private fun ColumnScope.WalkthroughSteps(steps: ClientSteps.Walkthrough, address: String, opensHere: Boolean) {
     SectionLabel(stringResource(R.string.common_receptor_address), top = 0.dp)
     AddressToCopy(address)
-    if (opensHere) {
-        Gap(Dimens.itemGap)
-        OpenApp(steps.link, address)
-    }
     (steps.steps + steps.finishOnComputer).forEachIndexed { i, text ->
         Gap(Dimens.itemGap)
         Numbered(i + 1, text)
+        if (i == 0 && opensHere) {
+            Gap(Dimens.stackGap)
+            OpenApp(steps.link, address)
+        }
     }
 }
 

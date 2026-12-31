@@ -32,7 +32,7 @@ class PhoneToAskTest {
 
     @Test fun `a signed-out phone does not count`() = assertEquals(PhoneToAsk.OnlyPhone, find(own, other.copy(isSignedOut = true)))
 
-    @Test fun `a name the owner chose is quoted`() =
+    @Test fun `a name the owner chose is quoted in the question sent to the AI app`() =
         assertEquals("on the phone called 'Work phone'", (find(own.copy(name = "Work phone"), other) as PhoneToAsk.Named).phrase)
 
     @Test fun `two phones with one name are told apart by their handles`() =

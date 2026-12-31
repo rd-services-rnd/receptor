@@ -177,6 +177,18 @@ class SetupPagesInstrumentation : Instrumentation() {
             }
             check(app.prefs.findSetupPlace().attempt == null) { "The reconnect was left to finish" }
         }
+        run.check("reconnecting an app without steps of its own says the app's own name") {
+            val helper = claude.copy(id = "helper", clientName = "Garden helper", name = "Garden helper")
+            withReceptor { activity ->
+                runOnMainSync {
+                    connect(helper)
+                    reconnect(app, activity.nav, helper)
+                }
+                driver.waitForText(targetContext.getString(R.string.agent_reconnect_title, helper.name))
+                driver.waitForText(ConnectClient.OTHER.reconnectSteps.toLines(helper.name).single())
+                driver.waitForText(targetContext.getString(R.string.connect_not_listed))
+            }
+        }
         run.check("an approved app says where to finish, also after Receptor was closed, and is connected only once it has its sign-in") {
             val chatGpt = claude.copy(id = "chatgpt", clientName = "ChatGPT", name = "ChatGPT", lastUsedAt = 0)
             val finish = targetContext.getString(R.string.connect_finish_elsewhere, ConnectClient.CHATGPT.agentName)

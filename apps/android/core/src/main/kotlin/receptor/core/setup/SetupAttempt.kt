@@ -71,6 +71,9 @@ data class SetupAttempt(
         return ConnectStep.AddClient(client, isAlreadyAdded && isReconnect, isOnComputer = isMovedToComputer, saysAdded = isAlreadyAdded && !isReconnect)
     }
 
+    fun findReconnected(connections: List<Connection>): Connection? =
+        (start as? SetupStart.Reconnect)?.let { reconnect -> connections.find { it.id == reconnect.connectionId } }
+
     fun findSignedIn(connections: List<Connection>): Connection? = connections.filter(::isFor).maxByOrNull(SignInTargets::toLastSignInMs)
 
     fun isFor(connection: Connection): Boolean = isFirstSetUp ||

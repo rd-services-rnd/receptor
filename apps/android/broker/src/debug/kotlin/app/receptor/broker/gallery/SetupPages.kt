@@ -51,7 +51,7 @@ internal fun listSetupPages(): List<GalleryPage> = listOf(
     buildSetupPage("notifications", SetupFacts(chosen, PhoneLink.READY, areNoticesUndecided = true)),
     buildSetupPage("finish", buildSignedIn(chosen, SignInCollection.WAITING)),
     buildSetupPage("finish-on-computer", buildSignedIn(onComputer, SignInCollection.WAITING)),
-    buildSetupPage("finish-elsewhere", buildSignedIn(chosen.choosing(ConnectClient.CHATGPT, isAlreadyAdded = false), SignInCollection.WAITING, claude.copy(clientName = "ChatGPT"))),
+    buildSetupPage("finish-elsewhere", buildSignedIn(chosen.choosing(ConnectClient.CHATGPT, isAlreadyAdded = false), SignInCollection.WAITING, claude.copy(clientName = "ChatGPT", name = "ChatGPT"))),
     buildSetupPage("not-finished", buildSignedIn(chosen, SignInCollection.MISSED)),
     buildSetupPage("connected", buildSignedIn(chosen, SignInCollection.COLLECTED)),
     buildSetupPage("approved", buildSignedIn(chosen, SignInCollection.UNREPORTED)),

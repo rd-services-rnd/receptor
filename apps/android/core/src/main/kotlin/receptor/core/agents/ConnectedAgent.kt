@@ -50,7 +50,7 @@ data class ConnectedPhone(
 ) {
     val shownName: String get() = name.filterNot(Char::isISOControl)
     val handle: String get() = if (isRepeated) " ($device)" else ""
-    val label: String get() = (if (hasPlainName) name else "“$shownName”") + handle
+    val label: String get() = shownName + handle
     val rowName: String get() = if (isRepeated) device.filterNot(Char::isISOControl) else shownName
     val hasPlainName: Boolean get() = PLAIN_NAME.matches(name)
 

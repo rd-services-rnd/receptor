@@ -82,7 +82,7 @@ internal fun needsYou(
         val cancel = BannerAction(context.getString(KitR.string.common_cancel)) { app.approvals.answer(r.id, Approvals.Reply(false)) }
         val actions = listOfNotNull(fixes.toBannerAction(fix, context), cancel.takeIf { r.kind == Approvals.Kind.SIGN_IN })
         val question = askedBy?.takeIf { place.attempt?.isAskedBy(it) == true }?.let { place.question?.title }
-        out += NeedsYou(r.toWaitingTitle(context::getStringWithArgs), listOfNotNull(r.act, question).joinToString("\n"), actions = actions, fix = fix)
+        out += NeedsYou(r.toWaitingTitle(context::getStringWithArgs), listOfNotNull(r.waitingLine, question).joinToString("\n").ifEmpty { null }, actions = actions, fix = fix)
     }
     app.sharedFiles.owner.listOpenRequests().mapTo(out) { request ->
         NeedsYou(

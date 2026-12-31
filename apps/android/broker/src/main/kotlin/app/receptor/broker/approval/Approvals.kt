@@ -117,7 +117,8 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
             if (hasPrivateTitle) context.getString(R.string.approval_title_private, who) else title
         val endsAt get() = createdAt + timeoutMs
         fun toWaitingTitle(getText: (Int, List<Any>) -> String): String =
-            getText(R.string.home_request_waiting, listOf(if (addition == null) who else getText(R.string.common_receptor, emptyList())))
+            addition?.let { getText(R.string.home_add_phone_waiting, listOf(it.agentName)) } ?: getText(R.string.home_request_waiting, listOf(who))
+        val waitingLine: String? get() = act.takeIf { addition == null }
     }
 
     data class Reply(

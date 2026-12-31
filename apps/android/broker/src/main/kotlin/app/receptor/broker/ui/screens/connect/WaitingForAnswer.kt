@@ -29,5 +29,5 @@ internal fun WaitingForAnswer(request: Approvals.Request, canCancel: Boolean) {
     val context = LocalContext.current
     val review = BannerAction(stringResource(R.string.common_review)) { openRequest(context, request.id) }
     val cancel = BannerAction(stringResource(KitR.string.common_cancel)) { BrokerApp.of(context).approvals.answer(request.id, Approvals.Reply(false)) }
-    Banner(title = request.toWaitingTitle(context::getStringWithArgs), text = request.act, actions = listOfNotNull(review, cancel.takeIf { canCancel }))
+    Banner(title = request.toWaitingTitle(context::getStringWithArgs), text = request.waitingLine, actions = listOfNotNull(review, cancel.takeIf { canCancel }))
 }
