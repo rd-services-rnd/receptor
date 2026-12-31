@@ -8,6 +8,31 @@ public enum VersionedFileError: Error, Equatable {
 public protocol VersionedFileContent: Codable, Sendable, Equatable {
     static var currentVersion: Int { get }
     static var empty: Self { get }
+    static func upgrade(_ file: EarlierVersionedFile) throws -> Self?
+}
+
+extension VersionedFileContent {
+    public static func upgrade(_ file: EarlierVersionedFile) throws -> Self? {
+        nil
+    }
+}
+
+public struct EarlierVersionedFile {
+    private struct Stored<Content: Decodable>: Decodable {
+        let content: Content
+    }
+
+    public let version: Int
+    private let data: Data
+
+    init(version: Int, data: Data) {
+        self.version = version
+        self.data = data
+    }
+
+    public func parseContent<Content: Decodable>(as type: Content.Type) throws -> Content {
+        try JSONDecoder().decode(Stored<Content>.self, from: data).content
+    }
 }
 
 public enum VersionedFile {
@@ -26,7 +51,10 @@ public enum VersionedFile {
             throw VersionedFileError.newerVersion(version)
         }
         guard version == Content.currentVersion else {
-            throw VersionedFileError.unknownVersion(version)
+            guard let upgraded = try Content.upgrade(EarlierVersionedFile(version: version, data: data)) else {
+                throw VersionedFileError.unknownVersion(version)
+            }
+            return upgraded
         }
         return try JSONDecoder().decode(Envelope<Content>.self, from: data).content
     }
