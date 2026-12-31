@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
+import app.receptor.broker.ui.screens.connect.AccountToLink
 import app.receptor.broker.ui.screens.connect.GatewayConfirm
 import app.receptor.broker.ui.screens.connect.GatewayGiveUp
 import app.receptor.broker.ui.screens.connect.GatewayLayout
@@ -29,13 +30,7 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
     val view = rememberGatewayView(app, tick)
     val ownServerHost = app.relayChoice.findOwnServerHost()
     val confirming = view.confirming
-    if (confirming != null) {
-        return ShortPage(stringResource(R.string.connect_gateway_confirm, confirming.account.value), onUp, actions = {}) {
-            WhoRunsTheAddress(ownServerHost, stringResource(R.string.connect_requests_pass_through))
-            Gap(Dimens.inset)
-            GatewayConfirm(app, confirming)
-        }
-    }
+    if (confirming != null) return ConfirmAccountPage(app, confirming, ownServerHost, onUp)
     val layout = GatewayLayout.decide(isSettingUp = true, view.progress, view.isReady, view.isGivingUp, view.linkCodeState)
     DecisionPage(stringResource(if (ownServerHost == null) R.string.common_receptor_address else R.string.relay_title), onUp, actions = {}) {
         WhoRunsTheAddress(ownServerHost)
@@ -48,6 +43,15 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
         if (layout.isGiveUpOffered) GatewayGiveUp(app, view.status, view.isPaused)
     }
 }
+
+@Composable
+internal fun ConfirmAccountPage(app: BrokerApp, confirming: GatewaySignIn.Confirming, ownServerHost: String?, onUp: (() -> Unit)?) =
+    ShortPage(stringResource(R.string.connect_gateway_confirm), onUp, actions = {}) {
+        AccountToLink(confirming.account)
+        WhoRunsTheAddress(ownServerHost, stringResource(R.string.connect_requests_pass_through))
+        Gap(Dimens.inset)
+        GatewayConfirm(app, confirming)
+    }
 
 @Composable
 internal fun PausedPage(onUp: (() -> Unit)?, onResume: () -> Unit) = ShortPage(stringResource(R.string.notify_status_title_paused), onUp, actions = {

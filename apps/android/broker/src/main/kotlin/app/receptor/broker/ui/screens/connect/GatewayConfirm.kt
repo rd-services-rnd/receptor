@@ -14,7 +14,14 @@ import app.receptor.uikit.page.Gap
 import app.receptor.uikit.control.OutlinedButton
 import app.receptor.uikit.page.Para
 import app.receptor.broker.ui.rememberFingerprint
+import receptor.core.gateway.GatewayAccount
 import receptor.core.gateway.GatewaySignIn
+
+@Composable
+internal fun AccountToLink(account: GatewayAccount) {
+    Para(account.value)
+    Gap(Dimens.inset)
+}
 
 @Composable
 internal fun ColumnScope.GatewayConfirm(app: BrokerApp, confirming: GatewaySignIn.Confirming) {

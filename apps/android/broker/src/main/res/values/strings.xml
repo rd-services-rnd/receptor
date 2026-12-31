@@ -739,7 +739,7 @@
     <string name="connect_gateway_declined">This phone wasn\'t linked to that account.</string>
     <string name="connect_requests_pass_through">Requests pass through Receptor\'s servers.</string>
     <string name="connect_privacy">Privacy</string>
-    <string name="connect_gateway_confirm">Link this phone to %1$s?</string>
+    <string name="connect_gateway_confirm">Link this phone to this account?</string>
     <string name="connect_gateway_confirm_about">Only continue if this is the account you just signed in with.</string>
     <string name="connect_gateway_confirm_link">Link with fingerprint</string>
     <string name="connect_gateway_confirm_decline">Not my account</string>

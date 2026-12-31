@@ -5,18 +5,26 @@ import androidx.compose.ui.platform.LocalContext
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.screens.connect.AskedQuestion
+import app.receptor.broker.ui.screens.setup.ConfirmAccountPage
 import app.receptor.broker.ui.screens.setup.EverythingItCanDoPage
 import app.receptor.broker.ui.screens.setup.OfferFinishLater
 import app.receptor.broker.ui.screens.setup.SetupStopPage
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.FirstQuestion
 import receptor.core.connect.QuestionStep
+import receptor.core.gateway.GatewayAccount
+import receptor.core.gateway.GatewayGrant
+import receptor.core.gateway.GatewaySignIn
 import receptor.core.setup.PhoneLink
 import receptor.core.setup.SetupAttempt
 import receptor.core.setup.SetupFacts
 
 private val asked = SetupAttempt().asking(FirstQuestion.SCREEN_TIME)
 private val chosen = asked.choosing(ConnectClient.CLAUDE, isAlreadyAdded = false)
+private val confirming = GatewaySignIn.Confirming(
+    checkNotNull(GatewayGrant.parse("sample." + "0".repeat(64))), verifier = "",
+    checkNotNull(GatewayAccount.parse("someone.with-a-long-name@mail.example.com")), startedAtMs = 0,
+)
 
 internal fun listSetupPages(): List<GalleryPage> = listOf(
     GalleryPage("setup-everything") { EverythingItCanDoPage(BrokerApp.of(LocalContext.current), tick = 0) {} },
@@ -24,6 +32,9 @@ internal fun listSetupPages(): List<GalleryPage> = listOf(
     buildSetupPage("paused", SetupFacts(chosen, PhoneLink.SIGNED_OUT, isPaused = true)),
     buildSetupPage("sign-in", SetupFacts(chosen, PhoneLink.SIGNED_OUT)),
     buildSetupPage("sign-in-first", SetupFacts(SetupAttempt().signingInFirst(shown = null), PhoneLink.SIGNED_OUT)),
+    GalleryPage("setup-link") {
+        OfferFinishLater({}) { ConfirmAccountPage(BrokerApp.of(LocalContext.current), confirming, ownServerHost = null, onUp = {}) }
+    },
     buildSetupPage("give-access", SetupFacts(chosen, PhoneLink.READY, needsAccess = true)),
     buildSetupPage("notifications", SetupFacts(chosen, PhoneLink.READY, areNoticesUndecided = true)),
 )
