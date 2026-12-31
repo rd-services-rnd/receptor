@@ -95,8 +95,8 @@ struct SignInAccessView: View {
     private var actions: some View {
         ProofErrorAboveAction(message: message, identifier: ScreenIds.signInProofError)
         Button(action: connect) {
-            if isRefused {
-                Text("Let my AI app help me choose instead")
+            if isRefused, let question {
+                Text("\(verb) without \(question.ability.label)")
             } else {
                 ProofLabel(verb: verb, biometry: model.biometry)
             }

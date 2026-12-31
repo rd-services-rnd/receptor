@@ -29,7 +29,7 @@ public struct AddPhoneText: Sendable {
         if choice.isReplaceFirst {
             return "Is this the same \(model)?"
         }
-        return isThisModel(first) ? "\(app) is already connected" : "\(app) already uses \(Self.buildOwned(first))"
+        return isThisModel(first) ? "\(app) is connected to another phone" : "\(app) already uses \(Self.buildOwned(first))"
     }
 
     public func buildLinked(_ phone: AgentPhone) -> String {

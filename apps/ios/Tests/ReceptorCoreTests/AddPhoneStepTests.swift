@@ -101,7 +101,7 @@ import Testing
         ])
         #expect(Self.read([Fixture.buildPhone("work", name: "Work phone")]).first == "Claude already uses Work phone")
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone")]) == [
-            "Claude is already connected", "Add this iPhone", "Keep both phones connected",
+            "Claude is connected to another phone", "Add this iPhone", "Keep both phones connected",
             "Replace the old connection", "iPhone. \(Self.seen)",
         ])
     }
