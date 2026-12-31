@@ -167,7 +167,7 @@ class SqlOAuthStore(
 
     override fun markSignedIn(id: String, at: Long) = change(id) { if (it.signedInAt == null) it.copy(signedInAt = at) else it }
 
-    override fun markCollected(id: String, at: Long) = change(id) { if (it.collectedAt == null) it.copy(collectedAt = at) else it }
+    override fun markCollected(id: String, at: Long) = change(id) { it.copy(collectedAt = at) }
 
     private fun change(id: String, toChanged: (Connection) -> Connection) {
         db.transaction {

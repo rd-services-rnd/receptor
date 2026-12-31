@@ -43,7 +43,7 @@ enum class SignInCollection {
 
         fun record(ready: Set<ConnectionRef>, store: OAuthStore, nowMs: Long): List<Connection> {
             val collected = store.connections().filter { isReady(it, ready) }
-            collected.forEach { store.markCollected(it.id, nowMs) }
+            collected.filterNot(::isCollected).forEach { store.markCollected(it.id, nowMs) }
             return collected.filterNot(::hasEverCollected)
         }
 
