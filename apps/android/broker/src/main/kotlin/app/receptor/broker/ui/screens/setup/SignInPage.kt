@@ -30,7 +30,7 @@ internal fun SignInPage(app: BrokerApp, client: ConnectClient, onUp: (() -> Unit
         ConsentAgreement()
         FilledButton(stringResource(if (ownServerHost != null) R.string.relay_continue else R.string.connect_gateway_sign_in), {
             app.prefs.acceptTerms()
-            val signInUrl = if (findPhoneLink(app) == PhoneLink.SIGNED_OUT) app.shell.startGatewaySignIn(destination = null) else null
+            val signInUrl = if (findPhoneLink(app) == PhoneLink.SIGNED_OUT) app.shell.startGatewaySignIn(isInSetup = true) else null
             startServer(app)
             app.changed()
             signInUrl?.let { openUrl(context, it) }

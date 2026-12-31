@@ -37,7 +37,7 @@ internal fun listScreenPages(): List<GalleryPage> = listOf(
     buildScreenPage("agent-signed-out", Route.Connection(GalleryAgents.SIGNED_OUT)),
     buildScreenPage("mode", Route.Mode(GalleryAgents.SIGNED_IN)),
     buildScreenPage("custom", Route.Custom(GalleryAgents.SIGNED_IN)),
-    buildScreenPage("connect", Route.Connect()),
+    buildScreenPage("address", Route.Connect(ConnectStep.ManageAddress)),
     buildScreenPage("connect-other-ways", Route.Connect(ConnectStep.OtherWays)),
     buildScreenPage("add-relay", Route.AddRelay()),
     buildScreenPage("abilities", Route.Abilities),

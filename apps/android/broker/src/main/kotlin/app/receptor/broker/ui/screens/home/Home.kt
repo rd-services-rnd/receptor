@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens.home
 
 import app.receptor.broker.agents.listSignedOutAgentIds
+import app.receptor.broker.ui.screens.setup.connectAgent
 import app.receptor.uikit.page.pageColumn
 import app.receptor.uikit.control.Pill
 import app.receptor.uikit.control.QuietButton
@@ -106,7 +107,6 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var clock by remember { mutableIntStateOf(0) }
     RepeatWhileResumed(SILENT_CARD_RECHECK_MS) { clock++ }
     val conns = remember(tick, resumed, clock) { app.auth.connections() }
-    ForgetAnsweredQuestion(app, conns)
     val modes = remember(tick, resumed) { listModeTitles(app) }
     val pausedIds = remember(tick, resumed, conns) { listPausedAgentIds(app, conns) }
     val signedOutIds = remember(tick, resumed, clock, conns) { listSignedOutAgentIds(app, conns) }
@@ -126,7 +126,8 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val facts = remember(tick, resumed, clock) { Abilities.getGrantFacts(app) }
     val chosen = remember(tick, resumed, clock) { Abilities.listChosen(app) }
     val grants = rememberGrantActions(app)
-    val unfinished = remember(tick, resumed, clock, shellStatus, conns) { findUnfinishedSetup(app, conns, shellStatus.readyConnections) }
+    val unfinished = remember(tick, resumed, clock, shellStatus, conns) { listUnfinishedSetup(app, conns, shellStatus.readyConnections) }
+    SettleSetup(app, conns, shellStatus.readyConnections, tick)
     val connectingLines = remember(tick, resumed, clock, shellStatus, conns) { listConnectingLines(conns, shellStatus.readyConnections, app.clock.now()) }
     val saved = remember(unfinished, facts, chosen, paused, pausedIds, signedOutIds) { if (paused) null else findSavedQuestion(app, unfinished, pausedIds + signedOutIds) }
     val cards = remember(tick, resumed, clock, shellStatus, conns, signedOutIds, unfinished, linkStatus) {

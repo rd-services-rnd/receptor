@@ -9,7 +9,6 @@ import receptor.core.connect.SignInCollection
 import receptor.core.remote.ConnectionRef
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -20,7 +19,7 @@ class UnfinishedSetupTest {
     private val hosted = fresh.copy(path = SignInPath.ReceptorAddress)
 
     private fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>? = null, nowMs: Long = 11) =
-        UnfinishedSetup.find(toPlace(question, client), isSetUp = true, connections, ready, nowMs)
+        UnfinishedSetup.list(toPlace(question, client), isSetUp = true, connections, ready, nowMs).also { assertTrue(it.size <= 1, "$it") }.singleOrNull()
 
     private fun toPlace(question: FirstQuestion?, client: ConnectClient?): SetupPlace {
         val asked = question?.let(SetupPlace()::asking) ?: SetupPlace()
@@ -34,8 +33,9 @@ class UnfinishedSetupTest {
     }
 
     @Test fun `someone who never chose anything is asked to finish only until they are set up`() {
-        assertEquals(UnfinishedSetup.Connect(null), UnfinishedSetup.find(SetupPlace(), isSetUp = false, emptyList(), ready = null, nowMs = 11))
-        assertNull(UnfinishedSetup.find(SetupPlace(), isSetUp = true, emptyList(), ready = null, nowMs = 11))
+        assertEquals(listOf(UnfinishedSetup.Connect(null)), UnfinishedSetup.list(SetupPlace(), isSetUp = false, emptyList(), ready = null, nowMs = 11))
+        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = true, emptyList(), ready = null, nowMs = 11))
+        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = false, listOf(fresh), ready = null, nowMs = 11))
     }
 
     @Test fun `a connected app that hasn't been asked still has the question waiting`() {
@@ -44,11 +44,10 @@ class UnfinishedSetupTest {
         assertEquals(ConnectClient.CLAUDE, (waiting as UnfinishedSetup.Ask).client)
     }
 
-    @Test fun `nothing is left to do once an app has used the phone or no question was picked`() {
+    @Test fun `nothing is left to do once the app has used the phone or no question was picked`() {
         assertNull(find(question, ConnectClient.CLAUDE, listOf(used)))
         assertNull(find(null, ConnectClient.CLAUDE, listOf(fresh)))
         assertNull(find(null, null, emptyList()))
-        assertNull(find(question, ConnectClient.CLAUDE, listOf(fresh, used.copy(id = "b"))))
     }
 
     @Test fun `the question waits for the app that connected last`() {
@@ -63,20 +62,14 @@ class UnfinishedSetupTest {
         assertEquals(UnfinishedSetup.Ask(question, hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), setOf(checkNotNull(ConnectionRef.find(hosted.hostedRef())))))
     }
 
-    @Test fun `the question is answered by the first use, not by connecting`() {
-        assertFalse(UnfinishedSetup.isAnswered(emptyList()))
-        assertFalse(UnfinishedSetup.isAnswered(listOf(fresh)))
-        assertTrue(UnfinishedSetup.isAnswered(listOf(fresh, used)))
-    }
-
     @Test fun `the owner is told once their app has its sign-in and a question is waiting`() {
         val connected = hosted.copy(collectedAt = 12)
         val waiting = UnfinishedSetup.Ask(question, connected)
-        assertEquals(waiting, UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), waiting, isReceptorOpen = true))
-        assertNull(UnfinishedSetup.findToTell(emptyList(), waiting, isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted.copy(id = "b")), waiting, isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), null, isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), UnfinishedSetup.Finish(hosted), isReceptorOpen = false))
+        assertEquals(waiting, UnfinishedSetup.findToTell(listOf(hosted), listOf(waiting), isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), listOf(waiting), isReceptorOpen = true))
+        assertNull(UnfinishedSetup.findToTell(emptyList(), listOf(waiting), isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted.copy(id = "b")), listOf(waiting), isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), emptyList(), isReceptorOpen = false))
+        assertNull(UnfinishedSetup.findToTell(listOf(hosted), listOf(UnfinishedSetup.Finish(hosted)), isReceptorOpen = false))
     }
 }

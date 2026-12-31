@@ -6,17 +6,11 @@ import receptor.core.auth.SignInPath
 
 @Serializable
 sealed interface ConnectStep {
-    @Serializable @SerialName("choose")
-    data object Choose : ConnectStep
-
     @Serializable @SerialName("other_ways")
     data object OtherWays : ConnectStep
 
     @Serializable @SerialName("local_address")
     data object LocalAddress : ConnectStep
-
-    @Serializable @SerialName("set_up_address")
-    data class SetUpAddress(val client: ConnectClient, val isReconnect: Boolean = false) : ConnectStep
 
     @Serializable @SerialName("manage_address")
     data object ManageAddress : ConnectStep
@@ -34,28 +28,28 @@ sealed interface ConnectStep {
         }
     }
 
-    @Serializable @SerialName("choose_gateway_client")
-    data object GatewayClient : ConnectStep
-
     @Serializable @SerialName("web_address")
     data object WebAddress : ConnectStep
 
     @Serializable @SerialName("tailscale")
     data object Tailscale : ConnectStep
 
-    val isSignInDestination: Boolean get() = this == Choose || isAddressStep
-
-    val isAddressStep: Boolean get() = this is SetUpAddress || this is ManageAddress
-
-    val isClientStep: Boolean get() = this is SetUpAddress || this is AddClient
-
     fun isAwaitingSignInFrom(path: SignInPath): Boolean = when (this) {
         is AddClient -> path == SignInPath.ReceptorAddress
         WebAddress -> path == SignInPath.WebAddress
         Tailscale -> path is SignInPath.Tailnet
         LocalAddress -> path == SignInPath.ThisPhone
-        Choose, OtherWays, GatewayClient, ManageAddress, is SetUpAddress -> false
+        OtherWays, ManageAddress -> false
     }
 
-    val shouldHoldPairingWindow: Boolean get() = isClientStep || this == WebAddress || this == Tailscale || this == LocalAddress
+    val shouldHoldPairingWindow: Boolean get() = this != OtherWays && this != ManageAddress
+
+    companion object {
+        fun findReconnect(path: SignInPath): ConnectStep? = when (path) {
+            SignInPath.WebAddress -> WebAddress
+            is SignInPath.Tailnet -> Tailscale
+            SignInPath.ThisPhone -> LocalAddress
+            SignInPath.ReceptorAddress, SignInPath.Unknown -> null
+        }
+    }
 }

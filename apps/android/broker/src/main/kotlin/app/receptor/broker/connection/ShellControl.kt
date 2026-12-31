@@ -80,7 +80,7 @@ class ShellControl(private val app: BrokerApp) {
     val linkCode get() = hosted.linkCode
 
     fun giveUpHostedAddress() = hosted.giveUpHostedAddress()
-    fun startGatewaySignIn(destination: receptor.core.connect.ConnectStep?) = hosted.startGatewaySignIn(destination)
+    fun startGatewaySignIn(isInSetup: Boolean) = hosted.startGatewaySignIn(isInSetup)
     fun finishGatewaySignIn(link: GatewayEnrolLink) = hosted.finishGatewaySignIn(link)
     fun refuseUnreadableGatewaySignInLink() = hosted.refuseUnreadableGatewaySignInLink()
     fun confirmGatewaySignIn(shown: GatewaySignIn.Confirming) = hosted.confirmGatewaySignIn(shown)

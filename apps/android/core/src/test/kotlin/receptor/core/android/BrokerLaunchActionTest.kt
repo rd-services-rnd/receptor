@@ -37,10 +37,6 @@ class BrokerLaunchActionTest {
             BrokerLaunchAction.resolve(null, BrokerOpenInput.OPEN_HOME, null, null, isRecreated = false, isFromHistory = false),
         )
         assertEquals(
-            BrokerLaunchAction.Open(BrokerOpenInput.FIRST_QUESTION),
-            BrokerLaunchAction.resolve(null, BrokerOpenInput.OPEN_FIRST_QUESTION, null, null, isRecreated = false, isFromHistory = false),
-        )
-        assertEquals(
             BrokerLaunchAction.Unchanged,
             BrokerLaunchAction.resolve(null, "unknown", null, null, isRecreated = false, isFromHistory = false),
         )

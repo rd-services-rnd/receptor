@@ -14,15 +14,13 @@ import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.abilities.toRequestTitle
 import app.receptor.broker.ui.screens.activity.FixActions
 import app.receptor.broker.ui.screens.agent.EndedAccess
-import app.receptor.broker.ui.screens.connect.ReconnectFacts
-import app.receptor.broker.ui.screens.connect.getReconnectFacts
-import app.receptor.broker.ui.screens.connect.handleReconnect
 import app.receptor.broker.ui.screens.module.ModuleUpdate
 import app.receptor.broker.ui.screens.module.ModuleUpdateWords
 import app.receptor.broker.ui.screens.module.findModuleUpdatesRoute
 import app.receptor.broker.ui.screens.module.listModuleUpdates
 import app.receptor.broker.ui.screens.setup.batteryFree
 import app.receptor.broker.ui.screens.setup.notificationsOn
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.fingerprint.FingerprintProblem
 import app.receptor.uikit.fingerprint.findFingerprintProblem
@@ -69,7 +67,7 @@ internal data class HomeNeeds(val shown: List<NeedsYou>, val risk: RiskCardConte
 
 internal fun needsYou(
     app: BrokerApp, nav: Nav, fixes: FixActions, requestNotifications: () -> Unit, context: Context, s: ShellControl.Status, conns: List<Connection>, signedOutIds: Set<String>,
-    unfinished: UnfinishedSetup?, link: HomeLinkStatus, abilitiesNeedingAccess: List<Abilities.Ability>,
+    unfinished: List<UnfinishedSetup>, link: HomeLinkStatus, abilitiesNeedingAccess: List<Abilities.Ability>,
     disconnect: (Connection) -> Unit,
 ): List<NeedsYou> {
     val out = mutableListOf<NeedsYou>()
@@ -96,7 +94,7 @@ internal fun needsYou(
             need = Need.REQUEST,
         )
     }
-    if (unfinished != null) findUnfinishedSetupCard(app, nav, context, unfinished)?.let(out::add)
+    unfinished.mapNotNullTo(out) { findUnfinishedSetupCard(app, nav, context, it) }
     notices.filter { it.kind == NoticeKind.Known.TRIED }.mapNotNullTo(out) { notice ->
         val agent = conns.firstOrNull { it.id == notice.connectionId } ?: return@mapNotNullTo null
         findTriedAbilityCard(app, fixes, context, agent, notice)
@@ -128,7 +126,7 @@ internal fun needsYou(
         )
     }
     conns.filter { it.id in signedOutIds }.forEach { conn ->
-        out += buildSignedOutBanner(conn, nav, { getReconnectFacts(app) }, context::getStringWithArgs) { disconnect(conn) }
+        out += buildSignedOutBanner(conn, { reconnect(app, nav, conn) }, context::getStringWithArgs) { disconnect(conn) }
     }
     abilitiesNeedingAccess.forEach { a ->
         out += buildNeedsAccessCard(a.name, { nav.pushAndroidAccess(a.id) }, context::getStringWithArgs)
@@ -197,8 +195,7 @@ internal fun buildModuleUpdatesBanner(
 
 internal fun buildSignedOutBanner(
     conn: Connection,
-    nav: Nav,
-    getReconnectFacts: () -> ReconnectFacts,
+    renew: () -> Unit,
     getText: (Int, List<Any>) -> String,
     disconnect: () -> Unit = {},
 ): NeedsYou {
@@ -208,7 +205,7 @@ internal fun buildSignedOutBanner(
         words.text,
         tone = BannerTone.Danger,
         actions = EndedAccess.toEndedAccess(conn).buildActions(
-            renew = { handleReconnect(conn, nav, getReconnectFacts()) },
+            renew = renew,
             disconnect = disconnect,
             getText = getText,
         ),

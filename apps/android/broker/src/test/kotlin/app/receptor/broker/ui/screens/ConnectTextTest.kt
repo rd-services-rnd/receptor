@@ -88,7 +88,6 @@ class ConnectTextTest {
     }
 
     @Test fun connectOffersAnAddressBeforeTheAlternatives() {
-        assertEquals("Get a Receptor address", StringsXml.getText(R.string.connect_get_address))
         assertEquals("Sign in or sign up", StringsXml.getText(R.string.connect_gateway_sign_in))
         assertEquals("Other ways to connect", StringsXml.getText(R.string.connect_other_ways))
         assertTrue("connect_local_address" !in StringsXml.texts)

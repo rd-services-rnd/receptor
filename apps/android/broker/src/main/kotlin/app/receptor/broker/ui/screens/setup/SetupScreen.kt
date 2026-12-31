@@ -15,9 +15,9 @@ import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.PageStack
 import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.connect.AddClientScreen
 import app.receptor.broker.ui.screens.connect.AskedQuestion
 import app.receptor.broker.ui.screens.connect.ConnectMoves
-import app.receptor.broker.ui.screens.connect.ConnectScreen
 import app.receptor.broker.ui.screens.connect.QuestionAccess
 import app.receptor.broker.ui.screens.connect.TurnOnNotifications
 import app.receptor.broker.ui.screens.connect.isNotificationPageDue
@@ -42,7 +42,7 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
     var place by remember(tick) { mutableStateOf(app.prefs.findSetupPlace()) }
     var isSeeingEverything by rememberSaveable { mutableStateOf(false) }
     val asked = rememberAskedQuestion(app, tick)
-    val hasAgent = remember(tick) { app.auth.connections().isNotEmpty() }
+    val isSignedIn = remember(tick, place) { (place.attempt ?: SetupAttempt()).findSignedIn(app.auth.connections()) != null }
     val facts = findSetupFacts(app, place, asked, tick)
     val saved = rememberSaveableStateHolder()
 
@@ -52,7 +52,7 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
         app.changed()
     }
 
-    val stops = facts.stops.mapIndexed(::SetupStop).let { if (hasAgent) it.takeLast(1) else it }
+    val stops = facts.stops.mapIndexed(::SetupStop).let { if (isSignedIn) it.takeLast(1) else it }
     val pages = if (isSeeingEverything) stops + SetupStop(stops.size, facts, isSeeingEverything = true) else stops
     val goBack: () -> Unit = {
         if (isSeeingEverything) isSeeingEverything = false
@@ -69,9 +69,9 @@ fun SetupScreen(app: BrokerApp, nav: Nav, tick: Long) {
         onBack = goBack,
         isFading = { from, to -> to.index < from.index },
     ) { stop ->
-        val up = if (stop.index == 0 || hasAgent) leave else goBack
+        val up = if (stop.index == 0 || isSignedIn) leave else goBack
         if (stop.isSeeingEverything) EverythingItCanDoPage(app, tick, goBack)
-        else OfferFinishLater(finishLater.takeIf { stop.facts.page.canFinishLater && !hasAgent }) {
+        else OfferFinishLater(finishLater.takeIf { stop.facts.canFinishLater && !isSignedIn }) {
             SetupStopPage(app, nav, stop.facts, asked, tick, up, { isSeeingEverything = true }, ::change)
         }
     }
@@ -123,19 +123,12 @@ internal fun SetupStopPage(
             val moves = ConnectMoves(
                 onUp = up,
                 onChange = { step -> change { it.connecting(step) } },
-                onChangeApp = { change { it.showing(attempt.withoutApp()) } },
+                onChangeApp = if (attempt.isReconnecting) null else ({ change { it.showing(attempt.withoutApp()) } }),
+                onManageAddress = if (attempt.isFirstSetUp) null else nav::pushAddress,
             )
-            ConnectScreen(app, nav, attempt.toConnectStep(client), tick, moves)
+            AddClientScreen(app, nav, attempt.toConnectStep(client), tick, moves)
         }
     }
-}
-
-internal fun canLeaveSetup(app: BrokerApp): Boolean =
-    app.prefs.findSetupPlace().attempt?.isOpenedFromHome == true || app.auth.connections().isNotEmpty()
-
-internal fun closeSetup(app: BrokerApp, nav: Nav) {
-    if (app.auth.connections().isEmpty()) app.prefs.changeSetupPlace(SetupPlace::puttingOff)
-    nav.pop()
 }
 
 private fun openOtherWay(app: BrokerApp, nav: Nav, step: ConnectStep) {

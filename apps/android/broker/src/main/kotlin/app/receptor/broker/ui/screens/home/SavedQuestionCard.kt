@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,9 +21,9 @@ import app.receptor.broker.notify.BrokerNotifications
 import app.receptor.broker.notify.clearConnected
 import app.receptor.broker.ui.LocalIsPreviewBeneath
 import app.receptor.broker.ui.Nav
-import app.receptor.broker.ui.Route
 import app.receptor.broker.ui.screens.connect.askInApp
 import app.receptor.broker.ui.screens.connect.toAskLabel
+import app.receptor.broker.ui.screens.setup.connectAgent
 import app.receptor.uikit.control.Pill
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.page.Card
@@ -35,8 +36,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import receptor.core.abilities.AbilityId
 import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
-import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
+import receptor.core.remote.ConnectionRef
 import receptor.core.setup.UnfinishedSetup
 
 private const val PHONE_CHECK_MS = 3_000L
@@ -44,11 +45,11 @@ private const val PHONE_CHECK_MS = 3_000L
 internal fun canAskNow(question: FirstQuestion, sharedAbilities: Set<AbilityId>, hasOffer: Boolean): Boolean =
     question.ability == null || question.ability in sharedAbilities && hasOffer
 
-internal fun findSavedQuestion(app: BrokerApp, unfinished: UnfinishedSetup?, unreachableIds: Set<String>): UnfinishedSetup.Ask? {
-    if (unfinished !is UnfinishedSetup.Ask || unfinished.connection.id in unreachableIds) return null
-    val agentId = unfinished.connection.id
-    val hasOffer = SignInOffer.findShared(app, unfinished.question, agentId) != null
-    return unfinished.takeIf { canAskNow(it.question, Abilities.listChosenForAgent(app, agentId), hasOffer) }
+internal fun findSavedQuestion(app: BrokerApp, unfinished: List<UnfinishedSetup>, unreachableIds: Set<String>): UnfinishedSetup.Ask? {
+    val saved = unfinished.firstNotNullOfOrNull { it as? UnfinishedSetup.Ask }?.takeUnless { it.connection.id in unreachableIds } ?: return null
+    val agentId = saved.connection.id
+    val hasOffer = SignInOffer.findShared(app, saved.question, agentId) != null
+    return saved.takeIf { canAskNow(it.question, Abilities.listChosenForAgent(app, agentId), hasOffer) }
 }
 
 @Composable
@@ -63,7 +64,7 @@ internal fun SavedQuestionCard(app: BrokerApp, nav: Nav, saved: UnfinishedSetup.
             verticalArrangement = Arrangement.spacedBy(Dimens.stackGap),
         ) {
             QuietButton(stringResource(R.string.common_dismiss), {
-                app.prefs.forgetFirstQuestion()
+                app.prefs.changeSetupPlace { it.finishing(saved.connection).forgettingQuestion(saved.connection.id) }
                 app.changed()
             })
             Pill(toAskLabel(saved.client, context::getString), { askOnThisPhone(app, nav, context, saved) })
@@ -77,15 +78,16 @@ private fun askOnThisPhone(app: BrokerApp, nav: Nav, context: Context, unfinishe
         if (unfinished.client.appHost != null) withTimeoutOrNull(PHONE_CHECK_MS) { phones.check() }
         val phone = phones.findPhoneToAsk(unfinished.client)
         withContext(Dispatchers.Main) {
-            if (phone == PhoneToAsk.NotIdentified) nav.push(Route.Connect(ConnectStep.AddClient(unfinished.client)))
+            if (phone == PhoneToAsk.NotIdentified) connectAgent(app, nav, unfinished.client)
             else askInApp(context, unfinished.client, unfinished.question.toPrompt(phone))
         }
     }
 }
 
 @Composable
-internal fun ForgetAnsweredQuestion(app: BrokerApp, connections: List<Connection>) {
+internal fun SettleSetup(app: BrokerApp, connections: List<Connection>, ready: Set<ConnectionRef>?, tick: Long) {
     if (LocalIsPreviewBeneath.current) return
-    val isAnswered = UnfinishedSetup.isAnswered(connections)
-    LaunchedEffect(isAnswered) { if (isAnswered) app.prefs.forgetFirstQuestion() }
+    val place = remember(tick) { app.prefs.findSetupPlace() }
+    val settled = place.settling(connections, ready, app.clock.now())
+    LaunchedEffect(place, settled) { if (settled != place) app.prefs.changeSetupPlace { if (it == place) settled else it } }
 }

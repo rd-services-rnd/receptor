@@ -1,6 +1,8 @@
 package app.receptor.broker.ui.screens.agent
 
 import app.receptor.broker.agents.listSignedOutAgentIds
+import app.receptor.broker.ui.screens.setup.connectAgent
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.page.GroupScope
 import app.receptor.uikit.control.ButtonPair
 import app.receptor.uikit.control.DestructiveButton
@@ -24,7 +26,6 @@ import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.apps.openIntentOrAppInfo
 import app.receptor.broker.ui.*
-
 import app.receptor.broker.ui.screens.connect.TakenPortLine
 import receptor.core.connection.ListenPort
 import receptor.core.wire.TrafficPath
@@ -63,9 +64,8 @@ import java.time.LocalTime
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
 import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
 import app.receptor.broker.ui.screens.connect.getAddressWords
-import app.receptor.broker.ui.screens.connect.pushReconnect
-import app.receptor.broker.ui.screens.home.connectAgent
 import app.receptor.broker.ui.screens.home.connectionLine
+
 
 private const val FRESH_MS = 3L * 86_400_000
 
@@ -119,7 +119,7 @@ internal fun GroupScope.connectionRows(
                 singleLineSubtitle = singleLineSubtitle,
                 trailing = when {
                     conn.id in signedOutIds && conn.path == receptor.core.auth.SignInPath.ReceptorAddress ->
-                        Trailing.Pill(stringResource(R.string.agent_reconnect)) { pushReconnect(app, nav, conn) }
+                        Trailing.Pill(stringResource(R.string.agent_reconnect)) { reconnect(app, nav, conn) }
                     agentPaused -> Trailing.Pill(stringResource(R.string.connections_resume)) { resume(conn) }
                     else -> null
                 },

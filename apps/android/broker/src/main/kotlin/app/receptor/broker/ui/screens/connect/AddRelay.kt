@@ -23,7 +23,6 @@ import app.receptor.broker.BuildConfig
 import app.receptor.broker.R
 import app.receptor.broker.ui.*
 import kotlinx.coroutines.launch
-import receptor.core.connect.ConnectStep
 import receptor.core.connection.RelayChoice
 import receptor.core.connection.RelayProposal
 import receptor.server.hosted.RelayDiscovery
@@ -79,12 +78,10 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
                             val verified = proposal == null || RelayDiscovery.check(proposal, BrokerLog::recordFailure)
                             if (nav.current != route) return@launch
                             if (verified && app.relays.select(current, proposal)) {
-                                val destination = if (nav.isInSetup()) null else if (nav.stack.any { it is Route.Connect && it.step == ConnectStep.Choose }) {
-                                    ConnectStep.Choose
-                                } else ConnectStep.ManageAddress
+                                val isInSetup = nav.isInSetup()
                                 nav.pop()
-                                nav.pushOrReturnTo(destination?.let(Route::Connect) ?: Route.Setup)
-                                app.shell.startGatewaySignIn(destination)?.let { openUrl(context, it) }
+                                if (isInSetup) nav.pushOrReturnTo(Route.Setup) else nav.pushAddress()
+                                app.shell.startGatewaySignIn(isInSetup)?.let { openUrl(context, it) }
                             } else failed = true
                         } finally {
                             checking = false

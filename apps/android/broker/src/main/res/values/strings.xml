@@ -20,7 +20,6 @@
     <string name="common_diagnostics">Diagnostics</string>
     <string name="common_connect_agent">Connect an agent</string>
     <string name="common_receptor_address">Receptor address</string>
-    <string name="connect_get_address">Get a Receptor address</string>
     <string name="connect_other_ways">Other ways to connect</string>
     <string name="connect_other_ways_lead">These options work without a Receptor account.</string>
     <string name="connect_tailscale_for">For Claude Code on a computer that uses Tailscale</string>
@@ -706,7 +705,6 @@
     <string name="connect_is_connected">%1$s is connected</string>
     <string name="connect_try_it">Try asking %1$s</string>
     <string name="connect_sample_prompt">What can you do on my phone?</string>
-    <string name="connect_which_app">Which app?</string>
     <string name="connect_first_time">Add Receptor for the first time</string>
     <string name="connect_out_of_reach">Can\'t reach Receptor\'s servers</string>
     <string name="connect_out_of_reach_line">This page carries on by itself once it can connect.</string>

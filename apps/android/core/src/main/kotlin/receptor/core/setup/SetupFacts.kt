@@ -11,7 +11,11 @@ data class SetupFacts(
 
     val isSignedIn: Boolean get() = link == PhoneLink.READY
 
-    val stops: List<SetupFacts> get() = shownChoices().let { shown -> List(shown.size) { keeping(shown.take(it)) } + this }
+    val canFinishLater: Boolean get() = page.canFinishLater && !attempt.isReconnecting
+
+    val stops: List<SetupFacts> get() = shownChoices().let { shown -> List(shown.size) { keeping(shown.take(it)) }.drop(firstStop) + this }
+
+    private val firstStop: Int get() = if (attempt.isReconnecting) 1 else 0
 
     fun goBack(): SetupAttempt? = stops.dropLast(1).lastOrNull()?.attempt
 

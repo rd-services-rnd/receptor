@@ -10,12 +10,12 @@ enum class SetupPage {
             val attempt = facts.attempt
             val isSigningInFirst = attempt.isSigningInFirst && facts.link != PhoneLink.READY
             return when {
-                !isSigningInFirst && attempt.client == null -> if (attempt.question == null) QUESTION else CHOOSE_APP
+                !isSigningInFirst && attempt.client == null -> if (attempt.asksForAQuestion) QUESTION else CHOOSE_APP
                 facts.isPaused -> PAUSED
                 facts.link == PhoneLink.SIGNED_OUT -> SIGN_IN
                 facts.link == PhoneLink.WORKING -> LINK
                 facts.needsAccess -> GIVE_ACCESS
-                facts.areNoticesUndecided -> OFFER_NOTICES
+                facts.areNoticesUndecided && !attempt.isReconnecting -> OFFER_NOTICES
                 else -> CONNECT
             }
         }

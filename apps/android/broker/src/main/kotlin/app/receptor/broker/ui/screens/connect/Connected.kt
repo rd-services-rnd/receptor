@@ -44,12 +44,10 @@ import receptor.core.connect.SignInCollection
 import receptor.core.connect.SignInPlace
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
-import receptor.core.setup.UnfinishedSetup
 
 private const val COLLECTION_RECHECK_MS = 2_000L
 
-internal fun finishConnect(nav: Nav, newConnectionId: String, forgetQuestion: () -> Unit, hasConnection: (String) -> Boolean) {
-    forgetQuestion()
+internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (String) -> Boolean) {
     nav.leaveConnect()
     val showing = nav.current as? Route.Connection
     if (showing != null && !hasConnection(showing.connectionId)) {
@@ -73,13 +71,14 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         Abilities.listUsable(Abilities.getGrantFacts(app), shared).any { it.id == AbilityId.NOTIFICATIONS }
     }
     val isFirstUse = rememberSaveable(conn.id) { conn.findLastUsedAt() == null }
-    val question = remember(tick) { app.prefs.findSetupPlace().question.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
+    val question = remember(tick) { app.prefs.findSetupPlace().finishing(conn).findQuestion(conn.id).takeIf { isFirstUse } }
     val phone = remember(tick) { app.shell.agentPhones.findPhoneToAsk(client) }
     if (client.appHost != null) LaunchedEffect(conn.id) { app.shell.agentPhones.check() }
     val resumed = rememberResumeCount()
     if (!LocalIsPreviewBeneath.current) LaunchedEffect(conn.id, resumed) { BrokerNotifications.clearConnected(app, conn.id) }
     val finish = {
-        finishConnect(nav, conn.id, app.prefs::forgetFirstQuestion) { id -> app.auth.connections().any { it.id == id } }
+        app.prefs.changeSetupPlace { it.finishing(conn).forgettingQuestion(conn.id) }
+        finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
     }
     val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     DecisionPage(

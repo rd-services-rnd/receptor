@@ -12,6 +12,7 @@ import app.receptor.broker.ui.AskStepDown
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.BrokerTheme
 import app.receptor.broker.ui.Route
+import app.receptor.broker.ui.screens.setup.isSetupShown
 import app.receptor.broker.ui.screens.setup.startServer
 import app.receptor.broker.ui.screens.module.findModulesToCheckRoute
 import kotlinx.coroutines.Job
@@ -33,11 +34,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
         BrokerService.start(this)
         val app = BrokerApp.of(this)
         val restored = nav.restoreState(savedInstanceState)
-        val hasAgent = app.auth.connections().isNotEmpty()
-        if (hasAgent && !app.prefs.setupDone) {
+        if (app.auth.connections().isNotEmpty() && !app.prefs.setupDone) {
             startServer(app)
             nav.reset(Route.Home)
-        } else if (!restored && app.prefs.findSetupPlace().findShown(app.prefs.setupDone, hasAgent) != null) nav.reset(Route.Setup)
+        } else if (!restored && isSetupShown(app)) nav.reset(Route.Setup)
         handle(intent, isRecreated = savedInstanceState != null)
         setContent {
             BrokerTheme {
@@ -75,10 +75,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
             is BrokerLaunchAction.GatewayAddress -> {
                 val app = BrokerApp.of(this)
                 val shell = app.shell
-                val destination = app.prefs.findSetupPlace().findSignInReturn()
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
-                nav.returnFromSignIn(destination)
+                nav.returnFromSignIn(isSetupShown(app))
             }
             is BrokerLaunchAction.StepDown -> {
                 nav.pushOrReturnTo(Route.Connection(action.connectionId))
@@ -93,7 +92,6 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 BrokerOpenInput.ADDRESS -> nav.pushAddress()
                 BrokerOpenInput.MODULES -> nav.pushOrReturnTo(findModulesToCheckRoute(BrokerApp.of(this)))
                 BrokerOpenInput.HOME -> nav.openHomeUnlessInSetup()
-                BrokerOpenInput.FIRST_QUESTION -> nav.openFirstQuestion()
                 BrokerOpenInput.UNCHANGED -> Unit
             }
         }
@@ -129,6 +127,5 @@ class MainActivity : androidx.activity.ComponentActivity() {
         const val OPEN_ADDRESS = BrokerOpenInput.OPEN_ADDRESS
         const val OPEN_MODULES = BrokerOpenInput.OPEN_MODULES
         const val OPEN_HOME = BrokerOpenInput.OPEN_HOME
-        const val OPEN_FIRST_QUESTION = BrokerOpenInput.OPEN_FIRST_QUESTION
     }
 }

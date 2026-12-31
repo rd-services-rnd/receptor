@@ -8,6 +8,7 @@ import app.receptor.broker.remote.LinkCodeState
 import app.receptor.broker.remote.LinkCodeTracker
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
+import receptor.core.setup.SetupPlace
 import receptor.core.wire.HostedGiveUpAsk
 import receptor.core.wire.HostedGiveUpClaims
 import receptor.core.wire.HostedGiveUpDecision
@@ -115,10 +116,10 @@ internal class ShellHostedAddress(
     @Volatile internal var gatewaySignInNotice: Int? = null
         private set
 
-    fun startGatewaySignIn(destination: receptor.core.connect.ConnectStep?): String? {
+    fun startGatewaySignIn(isInSetup: Boolean): String? {
         if (app.access.isPaused()) return null
         val started = GatewaySignIn.start(app.ids.token(GatewaySignIn.VERIFIER_BYTES), app.clock.now())
-        if (destination != null) app.prefs.changeSetupPlace { it.signingInFor(destination) }
+        if (!isInSetup) app.prefs.changeSetupPlace(SetupPlace::puttingOff)
         app.prefs.gatewaySignIn = started
         gatewaySignInNotice = null
         isHostedGiveUpStartFailed = false

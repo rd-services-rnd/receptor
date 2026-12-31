@@ -1,6 +1,7 @@
 package app.receptor.broker.ui.screens.settings
 
 import app.receptor.broker.agents.listSignedOutAgentIds
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.control.ButtonPair
 import app.receptor.uikit.control.OutlinedButton
 import app.receptor.uikit.control.TonalButton
@@ -47,10 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.receptor.broker.ui.screens.agent.EndedAccess
-import app.receptor.broker.ui.screens.connect.ReconnectFacts
 import app.receptor.broker.ui.screens.connect.buildListeningChecks
-import app.receptor.broker.ui.screens.connect.getReconnectFacts
-import app.receptor.broker.ui.screens.connect.handleReconnect
 import app.receptor.broker.ui.screens.connect.isGatewayAddressChosen
 import app.receptor.broker.commands.Status
 import receptor.core.doctor.ChildProcessLimit
@@ -104,22 +102,20 @@ private fun buildAgentSignInChecks(app: BrokerApp, context: android.content.Cont
     val signedOutIds = listSignedOutAgentIds(app, conns)
     if (signedOutIds.isEmpty()) return listOf(Check(context.getString(R.string.settings_check_agents_signed_in), Tone.Ok))
     return conns.filter { it.id in signedOutIds }.map { conn ->
-        buildSignedOutCheck(conn, nav, { getReconnectFacts(app) }, context::getStringWithArgs)
+        buildSignedOutCheck(conn, { reconnect(app, nav, conn) }, context::getStringWithArgs)
     }
 }
 
 internal fun buildSignedOutCheck(
     conn: Connection,
-    nav: Nav,
-    getReconnectFacts: () -> ReconnectFacts,
+    renew: () -> Unit,
     getText: (Int, List<Any>) -> String,
 ): Check = Check(
     getText(EndedAccess.toEndedAccess(conn).check, listOf(conn.name)),
     Tone.Danger,
     getText(EndedAccess.toEndedAccess(conn).action, emptyList()),
-) {
-    handleReconnect(conn, nav, getReconnectFacts())
-}
+    renew,
+)
 
 private fun buildLastStopText(context: android.content.Context, last: ProcessExits.Last): String {
     val why = last.exit?.ownerText ?: R.string.settings_stop_other

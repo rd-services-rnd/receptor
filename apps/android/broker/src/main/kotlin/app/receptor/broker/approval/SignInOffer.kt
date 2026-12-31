@@ -30,7 +30,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
         internal fun findShared(app: BrokerApp, question: FirstQuestion, connectionId: String): SignInOffer? =
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { it.isSharedWith(connectionId) }
 
-        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.findSetupPlace().question?.let { question ->
+        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.findSetupPlace().findQuestion(connectionId)?.let { question ->
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { isNotShared(it) || it.isSharedWith(connectionId) }
         }
 

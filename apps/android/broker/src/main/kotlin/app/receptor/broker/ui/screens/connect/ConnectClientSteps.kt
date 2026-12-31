@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.connect
 
+import app.receptor.uikit.page.WorkingRow
 import app.receptor.uikit.page.isRowStacked
 import app.receptor.uikit.page.SectionLabel
 import androidx.compose.ui.platform.LocalDensity
@@ -18,7 +19,6 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.ui.*
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,13 +47,13 @@ import receptor.core.auth.Connection
 import receptor.core.connect.AppLink
 import receptor.core.connect.ClientSteps
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.ReconnectSteps
 import receptor.core.connect.SignInPlace
 import app.receptor.uikit.page.IconButton
 import app.receptor.uikit.page.ShortPage
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
+
 
 @Composable
 internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, adding: AddingMoves) {
@@ -71,9 +70,9 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
     }
     if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav, moves.onUp)
     if (address == null) {
-        if (!LocalIsPreviewBeneath.current) LaunchedEffect(Unit) { moves.onAddressLost(step) }
-        OpeningNextStep(stringResource(R.string.connect_add_to, client.displayName), nav)
-        return
+        return DecisionPage(stringResource(R.string.connect_add_to, client.displayName), moves.onUp, actions = {}) {
+            WorkingRow(stringResource(R.string.connect_opening_next))
+        }
     }
     if (step.isReconnect || adding.isAddedInApp) return AddAgent(app, step, tick, address.url, isReconnect = true, isOnComputer, moves) {
         adding.onAddedInApp(false)
@@ -103,8 +102,8 @@ private fun AddAgent(
     val hasLeft = rememberHasLeft()
     val listenState = rememberListenState(app)
     val title = when {
+        isReconnect -> stringResource(R.string.agent_reconnect_title, client.agentName)
         client == ConnectClient.OTHER -> stringResource(R.string.connect_add_address)
-        isReconnect && client.appHost != null -> stringResource(R.string.agent_reconnect_title, client.agentName)
         isOnComputer && client.opensOnPhone -> stringResource(R.string.connect_add_on_computer)
         else -> stringResource(R.string.connect_add_to, client.displayName)
     }
@@ -113,7 +112,7 @@ private fun AddAgent(
         return AddOnThisPhone(title, moves.onUp, walkthrough, address, waiting = { Waiting(app, step, client, tick, listenState, startsNow = false, hasLeft = hasLeft) }) {
             QuietButton(stringResource(R.string.connect_use_computer), { moves.onChange(step.copy(isOnComputer = true)) }, edge = QuietEdge.START)
             QuietButton(stringResource(R.string.connect_already_added), onSwap, edge = QuietEdge.START)
-            QuietButton(stringResource(R.string.connect_change_app), moves.onChangeApp, edge = QuietEdge.START)
+            moves.onChangeApp?.let { QuietButton(stringResource(R.string.connect_change_app), it, edge = QuietEdge.START) }
             moves.onManageAddress?.let { QuietButton(stringResource(R.string.connections_manage_address), it, edge = QuietEdge.START) }
         }
     }
@@ -128,7 +127,7 @@ private fun AddAgent(
         }
         QuietButton(stringResource(if (isReconnect) R.string.connect_first_time else R.string.connect_already_added), onSwap, edge = QuietEdge.START)
         if (isReconnect && client.appHost != null) OpenAgentsButton(app)
-        QuietButton(stringResource(R.string.connect_change_app), moves.onChangeApp, edge = QuietEdge.START)
+        moves.onChangeApp?.let { QuietButton(stringResource(R.string.connect_change_app), it, edge = QuietEdge.START) }
         moves.onManageAddress?.let { QuietButton(stringResource(R.string.connections_manage_address), it, edge = QuietEdge.START) }
     }
     DecisionPage(title, moves.onUp, actions = {}, facts = content)

@@ -1,19 +1,13 @@
 package app.receptor.broker.ui.screens.connect
 
-import receptor.core.auth.SignInPath
 import app.receptor.uikit.control.TonalButton
-import app.receptor.uikit.page.CodeBlock
 import app.receptor.uikit.page.Gap
-import app.receptor.uikit.page.Group
-import app.receptor.uikit.page.ListRow
 import app.receptor.uikit.page.Para
-import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.StatusLine
 import app.receptor.uikit.page.Tone
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
 import app.receptor.broker.ui.*
-
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,11 +32,11 @@ import app.receptor.broker.R
 import kotlinx.coroutines.delay
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.ConnectFlow
 import receptor.core.connect.ConnectSignIns
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.WaitState
 import receptor.core.gateway.GatewayProgress
+
 
 internal fun toTryItLine(template: String, connection: Connection, chosen: ConnectClient): String =
     template.format(chosen.toAskedName(connection.clientName))
@@ -54,22 +48,6 @@ internal fun findWaitingHint(client: ConnectClient, asksToKeepOpen: Boolean, has
     client.appLink != null && hasLeft -> null
     asksToKeepOpen -> R.string.connect_keep_open
     else -> null
-}
-
-internal class ReconnectFacts(val hasAddress: Boolean)
-
-internal fun getReconnectFacts(app: BrokerApp) = ReconnectFacts(hasAddress = app.shell.findPublicAddress() != null)
-
-internal fun toReconnectRoute(connection: Connection, facts: ReconnectFacts): Route =
-    if (facts.hasAddress && connection.path == SignInPath.ReceptorAddress) Route.ReconnectInApp(connection.id)
-    else Route.Connect(ConnectFlow.toReconnectStep(connection.clientName, connection.path, facts.hasAddress))
-
-internal fun pushReconnect(app: BrokerApp, nav: Nav, connection: Connection) {
-    handleReconnect(connection, nav, getReconnectFacts(app))
-}
-
-internal fun handleReconnect(connection: Connection, nav: Nav, facts: ReconnectFacts) {
-    nav.push(toReconnectRoute(connection, facts))
 }
 
 internal data class ShellListenState(val waitedMs: Long = 0L, val isReportStartFailed: Boolean = false) {
@@ -168,55 +146,33 @@ private fun WaitingLines(client: ConnectClient, hasLeft: Boolean, @StringRes hin
 }
 
 @Composable
-fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) = ConnectScreen(app, nav, step, tick, buildRouteMoves(app, nav))
+fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
+    val signedIn = rememberSignedInConnection(app, step, tick)
+    HoldPairingWindow(app, step, isConnected = signedIn != null)
+    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) {
+        when (step) {
+            ConnectStep.OtherWays -> OtherWays(app, nav)
+            ConnectStep.ManageAddress -> Gateway(app, nav, tick)
+            ConnectStep.LocalAddress -> OrQuestionAccess(app, nav, tick) { TerminalApp(app, nav, signedIn, tick) }
+            ConnectStep.WebAddress -> OrQuestionAccess(app, nav, tick) { WebAddress(app, nav, signedIn, tick) }
+            ConnectStep.Tailscale -> OrQuestionAccess(app, nav, tick) { TailscaleSteps(app, nav, signedIn, tick) }
+            is ConnectStep.AddClient -> Unit
+        }
+    }
+}
 
 @Composable
-internal fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, moves: ConnectMoves) {
-    val awaited = findAwaited(step)
-    var attempt by rememberSaveable(awaited) { mutableIntStateOf(0) }
+internal fun AddClientScreen(app: BrokerApp, nav: Nav, step: ConnectStep.AddClient, tick: Long, moves: ConnectMoves) {
+    var attempt by rememberSaveable(step.client) { mutableIntStateOf(0) }
     val signedIn = rememberSignedInConnection(app, step, tick, attempt)
-    var isAddedInApp by rememberSaveable(awaited) { mutableStateOf(false) }
+    var isAddedInApp by rememberSaveable(step.client) { mutableStateOf(false) }
     val tryAgain = { again: ConnectStep.AddClient ->
         attempt++
         isAddedInApp = again.isReconnect
         moves.onChange(again)
     }
     HoldPairingWindow(app, step, isConnected = signedIn != null)
-    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick, tryAgain) { ConnectPage(app, nav, step, signedIn, tick, AddingMoves(moves, isAddedInApp, { isAddedInApp = it }, tryAgain)) }
-}
-
-@Composable
-private fun ConnectPage(app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long, moves: AddingMoves) {
-    when (step) {
-        ConnectStep.Choose -> Gateway(app, nav, tick, step)
-        ConnectStep.OtherWays -> OtherWays(app, nav)
-        ConnectStep.LocalAddress -> OrQuestionAccess(app, nav, tick) { TerminalApp(app, nav, signedIn, tick) }
-        ConnectStep.GatewayClient -> ChooseClient(app, nav)
-        ConnectStep.WebAddress -> OrQuestionAccess(app, nav, tick) { WebAddress(app, nav, signedIn, tick) }
-        is ConnectStep.SetUpAddress, ConnectStep.ManageAddress -> Gateway(app, nav, tick, step)
-        is ConnectStep.AddClient -> AddClient(app, nav, signedIn, tick, step, moves)
-        ConnectStep.Tailscale -> OrQuestionAccess(app, nav, tick) { TailscaleSteps(app, nav, signedIn, tick) }
-    }
-}
-
-@Composable
-private fun ChooseClient(app: BrokerApp, nav: Nav) {
-    Page(stringResource(R.string.connect_which_app), nav) {
-        app.shell.findPublicAddress()?.let {
-            SectionLabel(getAddressWords(app).name)
-            CodeBlock(it.url)
-            Gap(Dimens.stackGap)
-        }
-        Group {
-            ConnectClient.entries.forEach { client ->
-                item {
-                    ListRow(
-                        client.displayName,
-                        subtitle = client.planNote,
-                        onClick = { nav.push(Route.Connect(ConnectFlow.toNextStep(client, hasAddress = app.shell.findPublicAddress() != null, isReconnect = false))) },
-                    )
-                }
-            }
-        }
+    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick, tryAgain) {
+        AddClient(app, nav, signedIn, tick, step, AddingMoves(moves, isAddedInApp, { isAddedInApp = it }, tryAgain))
     }
 }

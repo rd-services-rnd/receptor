@@ -66,7 +66,6 @@ class AndroidEntryInputTest {
         BrokerOpenInput.ADDRESS -> "address"
         BrokerOpenInput.MODULES -> "modules"
         BrokerOpenInput.HOME -> "home"
-        BrokerOpenInput.FIRST_QUESTION -> "first_question"
         BrokerOpenInput.UNCHANGED -> "unchanged"
     }
 

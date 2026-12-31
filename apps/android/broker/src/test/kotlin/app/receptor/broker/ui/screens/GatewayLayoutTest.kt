@@ -3,7 +3,6 @@ package app.receptor.broker.ui.screens
 import app.receptor.broker.remote.LinkCodeState
 import app.receptor.broker.R
 import app.receptor.broker.StringsXml
-import receptor.core.connect.ConnectStep
 import receptor.core.connection.RelayChoice
 import receptor.core.gateway.GatewayLinkCode
 import receptor.core.gateway.GatewayProgress
@@ -53,45 +52,16 @@ class GatewayLayoutTest {
     )
 
     private fun decide(
-        isSettingUp: Boolean,
         progress: GatewayProgress,
         isReady: Boolean,
         linkCodeState: LinkCodeState = LinkCodeState.None,
         isGivingUp: Boolean = false,
-    ) = GatewayLayout.decide(isSettingUp, progress, isReady, isGivingUp, linkCodeState)
-
-    @Test fun `setting up a ready address hides link code and give up`() {
-        assertEquals(
-            GatewayLayout(LinkCodeOffer.Hidden, isGiveUpOffered = false),
-            decide(isSettingUp = true, GatewayProgress.Ready, isReady = true),
-        )
-    }
-
-    @Test fun `setting up an address that is still getting one offers give up`() {
-        assertTrue(decide(isSettingUp = true, GatewayProgress.GettingAddress, isReady = true).isGiveUpOffered)
-        assertTrue(decide(isSettingUp = true, GatewayProgress.GettingAddress, isReady = false).isGiveUpOffered)
-    }
-
-    @Test fun `setting up an address whose shell failed to start offers give up`() {
-        assertTrue(decide(isSettingUp = true, GatewayProgress.ShellStartFailed, isReady = true).isGiveUpOffered)
-    }
-
-    @Test fun `setting up an address in any state but ready offers give up and hides link code`() {
-        for (progress in notReady) {
-            for (isReady in listOf(true, false)) {
-                assertEquals(
-                    GatewayLayout(LinkCodeOffer.Hidden, isGiveUpOffered = true),
-                    decide(isSettingUp = true, progress, isReady),
-                    "$progress, isReady=$isReady",
-                )
-            }
-        }
-    }
+    ) = GatewayLayout.decide(progress, isReady, isGivingUp, linkCodeState)
 
     @Test fun `managing a ready address offers collapsed link code and give up`() {
         assertEquals(
             GatewayLayout(LinkCodeOffer.Disclosure(isCollapsed = true), isGiveUpOffered = true),
-            decide(isSettingUp = false, GatewayProgress.Ready, isReady = true),
+            decide(GatewayProgress.Ready, isReady = true),
         )
     }
 
@@ -104,14 +74,14 @@ class GatewayLayoutTest {
         for (state in activeStates) {
             assertEquals(
                 GatewayLayout(LinkCodeOffer.Disclosure(isCollapsed = false), isGiveUpOffered = true),
-                decide(isSettingUp = false, GatewayProgress.Ready, isReady = true, linkCodeState = state),
+                decide(GatewayProgress.Ready, isReady = true, linkCodeState = state),
             )
         }
     }
 
     @Test fun `a server with one account offers no other account, but keeps a code that is already open`() {
         fun decideOnOneAccount(state: LinkCodeState) =
-            GatewayLayout.decide(isSettingUp = false, GatewayProgress.Ready, isReady = true, isGivingUp = false, state, hasSeparateAccounts = false).linkCode
+            GatewayLayout.decide(GatewayProgress.Ready, isReady = true, isGivingUp = false, state, hasSeparateAccounts = false).linkCode
         assertEquals(LinkCodeOffer.Hidden, decideOnOneAccount(LinkCodeState.None))
         assertEquals(LinkCodeOffer.Disclosure(isCollapsed = false), decideOnOneAccount(LinkCodeState.Asking))
     }
@@ -120,32 +90,26 @@ class GatewayLayoutTest {
         for (progress in notReady) {
             assertEquals(
                 GatewayLayout(LinkCodeOffer.Hidden, isGiveUpOffered = true),
-                decide(isSettingUp = false, progress, isReady = false),
+                decide(progress, isReady = false),
                 progress.toString(),
             )
         }
     }
 
     @Test fun `an address that is not chosen never offers give up`() {
-        for (isSettingUp in listOf(true, false)) {
-            assertFalse(decide(isSettingUp, GatewayProgress.Hidden, isReady = false).isGiveUpOffered)
-        }
+        assertFalse(decide(GatewayProgress.Hidden, isReady = false).isGiveUpOffered)
     }
 
     @Test fun `an address that failed or stalled before it had a URL still offers give up`() {
         val beforeAnyUrl = listOf(GatewayProgress.GettingAddress, GatewayProgress.Failed("boom"), GatewayProgress.Off, GatewayProgress.ShellStopped)
-        for (isSettingUp in listOf(true, false)) {
-            for (progress in beforeAnyUrl) {
-                assertTrue(decide(isSettingUp, progress, isReady = false).isGiveUpOffered, "$progress")
-            }
+        for (progress in beforeAnyUrl) {
+            assertTrue(decide(progress, isReady = false).isGiveUpOffered, "$progress")
         }
     }
 
     @Test fun `a give up already under way hides give up`() {
-        for (isSettingUp in listOf(true, false)) {
-            for (progress in notReady) {
-                assertFalse(decide(isSettingUp, progress, isReady = false, isGivingUp = true).isGiveUpOffered, "$progress")
-            }
+        for (progress in notReady) {
+            assertFalse(decide(progress, isReady = false, isGivingUp = true).isGiveUpOffered, "$progress")
         }
     }
 
@@ -158,23 +122,14 @@ class GatewayLayoutTest {
         assertFalse(GatewayLayout.isReady(isChosen = true, isGivingUp = false, hasUrl = true, RuntimeHeartbeat.HOSTED_FAILED))
     }
 
-    @Test fun `an address the relay says is not linked offers linking again and give up, whether setting up or managing`() {
-        for (isSettingUp in listOf(true, false)) {
-            for (linkCodeState in listOf(LinkCodeState.None, LinkCodeState.Asking)) {
-                assertEquals(
-                    GatewayLayout(LinkCodeOffer.LinkAgain, isGiveUpOffered = true),
-                    decide(isSettingUp, GatewayProgress.NotLinked, isReady = false, linkCodeState),
-                    "isSettingUp=$isSettingUp, $linkCodeState",
-                )
-            }
+    @Test fun `an address the relay says is not linked offers linking again and give up`() {
+        for (linkCodeState in listOf(LinkCodeState.None, LinkCodeState.Asking)) {
+            assertEquals(
+                GatewayLayout(LinkCodeOffer.LinkAgain, isGiveUpOffered = true),
+                decide(GatewayProgress.NotLinked, isReady = false, linkCodeState),
+                "$linkCodeState",
+            )
         }
-    }
-
-    @Test fun `Connect links to managing an address that isn't working, and only the address page removes it`() {
-        val notLinked = decide(isSettingUp = false, GatewayProgress.NotLinked, isReady = false)
-        assertTrue(notLinked.isManageOffered(ConnectStep.Choose))
-        assertFalse(notLinked.isManageOffered(ConnectStep.ManageAddress))
-        assertFalse(decide(isSettingUp = false, GatewayProgress.Hidden, isReady = false).isManageOffered(ConnectStep.Choose))
     }
 
     @Test fun `an address the relay says is not linked is never ready, even with a URL`() {

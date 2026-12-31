@@ -1,5 +1,6 @@
 package app.receptor.broker.ui.screens.agent
 
+import app.receptor.broker.ui.screens.setup.reconnect
 import app.receptor.uikit.control.ButtonPair
 import app.receptor.uikit.control.DestructiveButton
 import app.receptor.uikit.control.TonalButton
@@ -38,7 +39,6 @@ import receptor.core.auth.SignInPath
 import receptor.core.connect.SignInCollection
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
-import app.receptor.broker.ui.screens.connect.pushReconnect
 
 private const val AGENT_PHONES_PATH = "/devices"
 private const val AGENTS_PATH = "/agents"
@@ -104,7 +104,7 @@ fun ConnectionScreen(app: BrokerApp, nav: Nav, id: String, tick: Long) {
                 text = stringResource(ended.text),
                 tone = BannerTone.Danger,
                 actions = ended.buildActions(
-                    renew = { pushReconnect(app, nav, conn) },
+                    renew = { reconnect(app, nav, conn) },
                     disconnect = { removing = true },
                     getText = res::getStringWithArgs,
                 ),

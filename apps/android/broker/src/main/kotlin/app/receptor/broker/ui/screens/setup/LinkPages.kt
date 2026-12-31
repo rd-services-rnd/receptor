@@ -22,6 +22,7 @@ import app.receptor.uikit.page.Para
 import app.receptor.uikit.page.SectionLabel
 import app.receptor.uikit.page.ShortPage
 import app.receptor.uikit.theme.Dimens
+import receptor.core.gateway.GatewayProgress
 import receptor.core.gateway.GatewaySignIn
 import receptor.core.setup.PhoneLink
 
@@ -31,7 +32,7 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
     val ownServerHost = app.relayChoice.findOwnServerHost()
     val confirming = view.confirming
     if (confirming != null) return ConfirmAccountPage(app, confirming, ownServerHost, onUp)
-    val layout = GatewayLayout.decide(isSettingUp = true, view.progress, view.isReady, view.isGivingUp, view.linkCodeState)
+    val layout = GatewayLayout.decide(view.progress, view.isReady, view.isGivingUp, view.linkCodeState)
     DecisionPage(stringResource(if (ownServerHost == null) R.string.common_receptor_address else R.string.relay_title), onUp, actions = {}) {
         WhoRunsTheAddress(ownServerHost)
         Gap(Dimens.inset)
@@ -40,7 +41,7 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
             SectionLabel(stringResource(R.string.connect_gateway_link_again), top = Dimens.stackGap)
             LinkThisPhone(app, view.linkCodeState, view.isPaused)
         }
-        if (layout.isGiveUpOffered) GatewayGiveUp(app, view.status, view.isPaused)
+        if (layout.isGiveUpOffered && view.progress != GatewayProgress.Ready) GatewayGiveUp(app, view.status, view.isPaused)
     }
 }
 

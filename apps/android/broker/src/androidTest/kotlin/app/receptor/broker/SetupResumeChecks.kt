@@ -2,6 +2,7 @@ package app.receptor.broker
 
 import app.receptor.broker.storage.Db
 import app.receptor.broker.storage.Prefs
+import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.FirstQuestion
 import receptor.core.features.Features
@@ -16,6 +17,7 @@ import receptor.core.setup.UnfinishedSetup
 
 object SetupResumeChecks {
     private val verifier = "v".repeat(43)
+    private val connection = Connection("a", "", "ChatGPT", "", "", createdAt = 1, lastUsedAt = 1)
     private val grant = checkNotNull(GatewayGrant.parse("grant." + "0".repeat(64)))
 
     fun verify(db: Db) {
@@ -31,13 +33,14 @@ object SetupResumeChecks {
             reopen().gatewaySignIn = signIn
             check(reopen().findSetupPlace() == chosen) { "The chosen app was lost after $signIn" }
         }
-        check(UnfinishedSetup.find(chosen, isSetUp = true, emptyList(), ready = null, nowMs = 0) == UnfinishedSetup.Connect(ConnectClient.CHATGPT))
+        check(UnfinishedSetup.list(chosen, isSetUp = true, emptyList(), ready = null, nowMs = 0) == listOf(UnfinishedSetup.Connect(ConnectClient.CHATGPT)))
         reopen().changeSetupPlace(SetupPlace::puttingOff)
-        check(reopen().findSetupPlace().findShown(isSetUp = false, hasAgent = false) == null)
+        check(reopen().findSetupPlace().findShown(isSetUp = false, emptyList()) == null)
         reopen().changeSetupPlace(SetupPlace::continuing)
         check(findPage() == SetupPage.SIGN_IN)
-        reopen().changeSetupPlace { chosen }
-        reopen().forgetFirstQuestion()
+        reopen().changeSetupPlace { chosen.finishing(connection) }
+        check(reopen().findSetupPlace().findQuestion(connection.id) == FirstQuestion.RECENT_STEPS)
+        reopen().changeSetupPlace { it.forgettingQuestion(connection.id) }
         check(reopen().findSetupPlace() == SetupPlace())
         reopen().acceptTerms()
         check(!reopen().setupDone) { "Accepting the terms alone must not let the server start" }

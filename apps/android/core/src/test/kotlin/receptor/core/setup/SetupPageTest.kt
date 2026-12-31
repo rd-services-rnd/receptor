@@ -14,13 +14,13 @@ class SetupPageTest {
     private fun toExpected(facts: SetupFacts): SetupPage {
         val hasApp = facts.attempt.choices.any { it is SetupChoice.App }
         val isSigningInFirst = SetupChoice.SignInFirst in facts.attempt.choices && facts.link != PhoneLink.READY
-        if (!hasApp && !isSigningInFirst) return if (facts.attempt.choices.any { it is SetupChoice.Asked }) SetupPage.CHOOSE_APP else SetupPage.QUESTION
+        if (!hasApp && !isSigningInFirst) return if (facts.attempt.start != SetupStart.FirstLaunch || facts.attempt.choices.any { it is SetupChoice.Asked }) SetupPage.CHOOSE_APP else SetupPage.QUESTION
         return listOf(
             SetupPage.PAUSED to facts.isPaused,
             SetupPage.SIGN_IN to (facts.link == PhoneLink.SIGNED_OUT),
             SetupPage.LINK to (facts.link == PhoneLink.WORKING),
             SetupPage.GIVE_ACCESS to facts.needsAccess,
-            SetupPage.OFFER_NOTICES to facts.areNoticesUndecided,
+            SetupPage.OFFER_NOTICES to (facts.areNoticesUndecided && facts.attempt.start !is SetupStart.Reconnect),
         ).firstOrNull { it.second }?.first ?: SetupPage.CONNECT
     }
 
@@ -29,7 +29,7 @@ class SetupPageTest {
         assertEquals(SetupPage.entries.toSet(), pages.toSet())
     }
 
-    @Test fun `back always undoes one choice and ends at the question`() {
+    @Test fun `back always undoes one choice and ends where set-up was opened`() {
         for (start in listFacts()) {
             var facts = start
             while (true) {
@@ -37,7 +37,11 @@ class SetupPageTest {
                 assertTrue(earlier.choices.size < facts.attempt.choices.size, "Back changed nothing on ${facts.page}: $start")
                 facts = facts.copy(attempt = earlier)
             }
-            assertEquals(SetupPage.QUESTION, facts.page, "$start")
+            when (start.attempt.start) {
+                SetupStart.FirstLaunch, SetupStart.FirstFromHome -> assertEquals(SetupPage.QUESTION, facts.page, "$start")
+                is SetupStart.AnotherApp -> assertEquals(SetupPage.CHOOSE_APP, facts.page, "$start")
+                is SetupStart.Reconnect -> assertEquals(start.attempt.client, facts.attempt.client, "$start")
+            }
         }
     }
 

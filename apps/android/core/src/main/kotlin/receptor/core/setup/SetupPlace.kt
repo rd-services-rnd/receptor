@@ -3,65 +3,87 @@ package receptor.core.setup
 import kotlinx.serialization.Serializable
 import receptor.core.FailureRecorder
 import receptor.core.ReceptorJson
+import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
+import receptor.core.connect.SignInCollection
+import receptor.core.remote.ConnectionRef
 
 @Serializable
-data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean = false) {
+data class SetupPlace(val attempt: SetupAttempt? = null, val isPutOff: Boolean = false, val waitingQuestion: WaitingQuestion? = null) {
     val question: FirstQuestion? get() = attempt?.question
 
     val client: ConnectClient? get() = attempt?.client
 
     val isOnComputer: Boolean get() = attempt?.isOnComputer == true
 
-    fun findSignInReturn(): ConnectStep? {
-        val shown = attempt?.takeUnless { isPutOff } ?: return null
-        return shown.client?.let { ConnectStep.SetUpAddress(it, shown.isAlreadyAdded) } ?: ConnectStep.Choose.takeIf { shown.isSigningInFirst }
-    }
-
     fun asking(question: FirstQuestion): SetupPlace = changing { it.asking(question) }
 
     fun choosing(client: ConnectClient, isAlreadyAdded: Boolean = false): SetupPlace = changing { it.choosing(client, isAlreadyAdded) }
-
-    fun moving(client: ConnectClient, toComputer: Boolean): SetupPlace = when {
-        this.client == client -> copy(attempt = attempt?.moving(toComputer))
-        toComputer -> choosing(client).moving(client, toComputer = true)
-        else -> this
-    }
-
-    fun signingInFor(step: ConnectStep): SetupPlace = when (step) {
-        is ConnectStep.SetUpAddress -> choosing(step.client, step.isReconnect)
-        ConnectStep.Choose -> signingInFirst(shown = null)
-        else -> copy(isPutOff = attempt != null)
-    }
-
-    fun findShown(isSetUp: Boolean, hasAgent: Boolean): SetupAttempt? = when {
-        hasAgent || isPutOff -> null
-        attempt == null -> SetupAttempt().takeUnless { isSetUp }
-        else -> attempt
-    }
-
-    fun puttingOff(): SetupPlace = SetupPlace(openedFromHome(), isPutOff = true)
-
-    fun continuing(): SetupPlace = SetupPlace(openedFromHome())
-
-    fun showing(attempt: SetupAttempt): SetupPlace = copy(attempt = attempt)
 
     fun connecting(step: ConnectStep.AddClient): SetupPlace = changing { it.connecting(step) }
 
     fun signingInFirst(shown: FirstQuestion?): SetupPlace = changing { it.signingInFirst(shown) }
 
-    fun forgettingQuestion(isSigningIn: Boolean): SetupPlace {
-        val app = client?.takeIf { isSigningIn } ?: return SetupPlace()
-        return copy(attempt = SetupAttempt().choosing(app, attempt?.isAlreadyAdded == true))
+    fun showing(attempt: SetupAttempt): SetupPlace = copy(attempt = attempt)
+
+    fun findShown(isSetUp: Boolean, connections: List<Connection>): SetupAttempt? = when {
+        attempt == null -> SetupAttempt().takeUnless { isSetUp || connections.isNotEmpty() }
+        else -> attempt.takeUnless { isPutOff || it.findSignedIn(connections) != null }
     }
 
+    fun findQuestion(connectionId: String): FirstQuestion? = question ?: waitingQuestion?.takeIf { it.connectionId == connectionId }?.question
+
+    fun choosingApp(connections: List<Connection>, nowMs: Long): SetupPlace {
+        val finished = finishingSignedIn(connections)
+        val unfinished = finished.attempt?.takeIf { it.isFirstSetUp }?.withoutApp()?.openingFromHome()
+        return finished.opening(unfinished ?: SetupAttempt(start = SetupStart.AnotherApp(nowMs)))
+    }
+
+    fun reconnecting(connection: Connection, connections: List<Connection>, nowMs: Long): SetupPlace {
+        val again = SetupAttempt(start = SetupStart.Reconnect(connection.id, nowMs)).choosing(ConnectClient.fromClientName(connection.clientName), isAlreadyAdded = true)
+        return finishingSignedIn(connections).opening(again.moving(toComputer = attempt?.isFor(connection) == true && attempt.isMovedToComputer))
+    }
+
+    fun continuing(): SetupPlace = opening((attempt ?: SetupAttempt()).openingFromHome())
+
+    fun puttingOff(): SetupPlace = if (attempt == null) this else continuing().copy(isPutOff = true)
+
+    fun leaving(connections: List<Connection>): SetupPlace = when {
+        attempt?.isFirstSetUp == false && attempt.findSignedIn(connections) == null -> ending(waitingQuestion)
+        else -> puttingOff()
+    }
+
+    fun finishing(connection: Connection): SetupPlace {
+        val finished = attempt?.takeIf { it.isFor(connection) } ?: return this
+        val start = finished.start
+        val waiting = when {
+            finished.isFirstSetUp -> finished.question?.let { WaitingQuestion(connection.id, it) }
+            start is SetupStart.Reconnect && start.connectionId == waitingQuestion?.connectionId -> waitingQuestion.copy(connectionId = connection.id)
+            else -> waitingQuestion
+        }
+        return ending(waiting)
+    }
+
+    fun settling(connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): SetupPlace {
+        val connected = attempt?.findSignedIn(connections)?.takeIf { SignInCollection.decide(it, ready, nowMs) == SignInCollection.COLLECTED }
+        val settled = connected?.let(::finishing) ?: this
+        return settled.copy(waitingQuestion = settled.waitingQuestion?.takeIf { it.findConnection(connections) != null })
+    }
+
+    fun forgettingQuestion(connectionId: String): SetupPlace =
+        if (waitingQuestion?.connectionId == connectionId) copy(waitingQuestion = null) else this
+
+    private fun finishingSignedIn(connections: List<Connection>): SetupPlace = attempt?.findSignedIn(connections)?.let(::finishing) ?: this
+
+    private fun opening(attempt: SetupAttempt) = copy(attempt = attempt, isPutOff = false)
+
+    private fun ending(waitingQuestion: WaitingQuestion?) = SetupPlace(waitingQuestion = waitingQuestion)
+
+    private fun changing(change: (SetupAttempt) -> SetupAttempt) = opening(change(attempt ?: SetupAttempt()))
+
     fun toJson(): String = ReceptorJson.encodeToString(serializer(), this)
-
-    private fun changing(change: (SetupAttempt) -> SetupAttempt) = SetupPlace(change(attempt ?: SetupAttempt()))
-
-    private fun openedFromHome() = (attempt ?: SetupAttempt()).copy(isOpenedFromHome = true)
 
     companion object {
         fun parse(stored: String?, recordFailure: FailureRecorder): SetupPlace {
