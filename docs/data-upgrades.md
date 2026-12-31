@@ -20,7 +20,7 @@ An update keeps the owner's data. Connections, tokens, the audit log, settings, 
 
 ## Where set-up was left
 
-`setup_place` holds what the owner has chosen so far in set-up: the question, the AI app, and whether that app is on a computer. `SetupPage.decide` works out the page from it, so no page is stored. `start` says what opened set-up: the first launch, Home, another AI app or a reconnect. `isPutOff` means the owner is doing something else and set-up waits for them. `waitingQuestion` is the first question, kept with the connection it was picked for until that agent has used the phone. When there is no value, nothing has been chosen.
+`setup_place` holds what the owner has chosen so far in set-up: the question, the AI app, whether that app is on a computer, and any way of connecting without an account. `SetupPage.decide` works out the page from it, so no page is stored. `start` says what opened set-up: the first launch, Home, another AI app or a reconnect. `isPutOff` means the owner is doing something else and set-up waits for them. `waitingQuestion` is the first question, kept with the connection it was picked for until that agent has used the phone. When there is no value, nothing has been chosen.
 
 The step to version 26 writes it from `first_question`, `gateway_sign_in_return` and `connecting_on_computer`, then removes those three. `setup_done` stays. It only says whether the server may start.
 

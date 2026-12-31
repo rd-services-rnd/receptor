@@ -10,6 +10,7 @@ import app.receptor.broker.ui.screens.setup.EverythingItCanDoPage
 import app.receptor.broker.ui.screens.setup.OfferFinishLater
 import app.receptor.broker.ui.screens.setup.SetupStopPage
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
 import receptor.core.connect.QuestionStep
 import receptor.core.gateway.GatewayAccount
@@ -25,6 +26,7 @@ private val confirming = GatewaySignIn.Confirming(
     checkNotNull(GatewayGrant.parse("sample." + "0".repeat(64))), verifier = "",
     checkNotNull(GatewayAccount.parse("someone.with-a-long-name@mail.example.com")), startedAtMs = 0,
 )
+private val withoutAccount = chosen.goingBy(ConnectStep.OtherWays)
 
 internal fun listSetupPages(): List<GalleryPage> = listOf(
     GalleryPage("setup-everything") { EverythingItCanDoPage(BrokerApp.of(LocalContext.current), tick = 0) {} },
@@ -35,6 +37,9 @@ internal fun listSetupPages(): List<GalleryPage> = listOf(
     GalleryPage("setup-link") {
         OfferFinishLater({}) { ConfirmAccountPage(BrokerApp.of(LocalContext.current), confirming, ownServerHost = null, onUp = {}) }
     },
+    buildSetupPage("terms", SetupFacts(withoutAccount, PhoneLink.SIGNED_OUT, needsTerms = true)),
+    buildSetupPage("other-ways", SetupFacts(withoutAccount, PhoneLink.SIGNED_OUT)),
+    buildSetupPage("web-address", SetupFacts(withoutAccount.goingBy(ConnectStep.WebAddress), PhoneLink.SIGNED_OUT)),
     buildSetupPage("give-access", SetupFacts(chosen, PhoneLink.READY, needsAccess = true)),
     buildSetupPage("notifications", SetupFacts(chosen, PhoneLink.READY, areNoticesUndecided = true)),
 )

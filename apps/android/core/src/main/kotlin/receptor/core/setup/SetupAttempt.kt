@@ -12,6 +12,7 @@ import receptor.core.setup.SetupChoice.App
 import receptor.core.setup.SetupChoice.Asked
 import receptor.core.setup.SetupChoice.Computer
 import receptor.core.setup.SetupChoice.FirstTime
+import receptor.core.setup.SetupChoice.OtherWay
 import receptor.core.setup.SetupChoice.SignInFirst
 
 @Serializable
@@ -23,6 +24,8 @@ data class SetupAttempt(
     val question: FirstQuestion? get() = choices.firstNotNullOfOrNull { (it as? Asked)?.question }
 
     val client: ConnectClient? get() = choices.firstNotNullOfOrNull { (it as? App)?.client }
+
+    val otherWay: ConnectStep? get() = choices.filterIsInstance<OtherWay>().lastOrNull()?.step
 
     val isSigningInFirst: Boolean get() = SignInFirst in choices
 
@@ -51,6 +54,10 @@ data class SetupAttempt(
     fun signingInFirst(shown: FirstQuestion?): SetupAttempt = copy(choices = onlyQuestion() + SignInFirst, shownQuestion = shown ?: shownQuestion)
 
     fun moving(toComputer: Boolean): SetupAttempt = switching(Computer, toComputer)
+
+    fun goingBy(way: ConnectStep): SetupAttempt = if (way == otherWay) this else copy(choices = choices + OtherWay(way))
+
+    fun goingByAccount(): SetupAttempt = copy(choices = choices.filterNot { it is OtherWay })
 
     fun connecting(step: ConnectStep.AddClient): SetupAttempt {
         val app = if (client == step.client) this else choosing(step.client, isAlreadyAdded = false)

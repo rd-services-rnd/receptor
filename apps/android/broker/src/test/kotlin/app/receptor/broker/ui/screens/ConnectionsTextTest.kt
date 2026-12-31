@@ -24,7 +24,7 @@ class ConnectionsTextTest {
         listOf("WaysToReach.kt", "Connections.kt").forEach { file ->
             assertEquals(1, Regex("""R\.string\.common_tailscale\b""").findAll(sourceOf(file)).count(), file)
         }
-        assertTrue("Page(stringResource(R.string.common_tailscale), nav)" in sourceOf("ConnectTailscale.kt"))
+        assertTrue("Page(stringResource(R.string.common_tailscale), onUp, " in sourceOf("ConnectTailscale.kt"))
     }
 
     @Test

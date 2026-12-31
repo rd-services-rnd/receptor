@@ -3,6 +3,7 @@ package receptor.core.setup
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
 
 @Serializable
@@ -26,4 +27,7 @@ sealed interface SetupChoice {
 
     @Serializable @SerialName("computer")
     data object Computer : SetupChoice
+
+    @Serializable @SerialName("other_way")
+    data class OtherWay(val step: ConnectStep) : SetupChoice
 }
