@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class PhoneSocketHeadersTest {
     @Test fun `a clean version and name are sent as they are`() {
         val headers = PhoneSocketHeaders.of("0.3.975", "Pixel 9")
-        assertEquals(listOf("receptor-app-version" to "0.3.975", "receptor-device-name" to "Pixel 9"), headers.toPairs())
+        assertEquals(listOf("receptor-platform" to "android", "receptor-app-version" to "0.3.975", "receptor-device-name" to "Pixel 9"), headers.toPairs())
     }
 
     @Test fun `a name keeps only printable ASCII, single spaces and 64 characters`() {
@@ -20,6 +20,6 @@ class PhoneSocketHeadersTest {
         for (bad in listOf("", " 0.3", "0.3 beta", "x".repeat(33), "1.0\n")) {
             assertEquals(null, PhoneSocketHeaders.of(bad, null).appVersion, bad)
         }
-        assertEquals(emptyList(), PhoneSocketHeaders.of(null, null).toPairs())
+        assertEquals(listOf("receptor-platform" to "android"), PhoneSocketHeaders.of(null, null).toPairs())
     }
 }

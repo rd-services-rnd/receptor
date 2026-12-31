@@ -12,6 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.jsonPrimitive
 import receptor.core.gateway.PhoneSocketHeaders
 import receptor.core.protocol.ProtocolRelay
 import java.io.File
@@ -26,12 +27,13 @@ class HostedLinkHeadersTest : TemporaryHomes() {
     private val home: File = createTestFolder("receptor-link-headers")
     private val scope = CoroutineScope(Dispatchers.IO)
 
-    @Test fun `the phone's socket carries its app version and device name in the headers the protocol file names`() = testApplication {
+    @Test fun `the phone's socket carries its platform, app version and device name in the headers the protocol file names`() = testApplication {
         val seen = CompletableDeferred<Map<String, String?>>()
         application { install(ServerWebSockets) }
         routing {
             webSocket("/v1/phone") {
-                val names = ProtocolRelay.listTexts(ProtocolRelay.getSection("control").getValue("phoneSocketHeaders"))
+                val names = ProtocolRelay.listTexts(ProtocolRelay.getSection("control").getValue("phoneSocketHeaders")) +
+                    ProtocolRelay.getSection("pushWake").getValue("platformHeader").jsonPrimitive.content
                 seen.complete(names.associateWith { call.request.headers[it] })
                 close(CloseReason(HostedLink.RELAY_DELETED_CLOSE, "deleted"))
             }
@@ -44,7 +46,7 @@ class HostedLinkHeadersTest : TemporaryHomes() {
         link.start()
         try {
             assertEquals(
-                mapOf(PhoneSocketHeaders.APP_VERSION to "0.3.975", PhoneSocketHeaders.DEVICE_NAME to "Pixel 9"),
+                mapOf(PhoneSocketHeaders.PLATFORM to PhoneSocketHeaders.ANDROID, PhoneSocketHeaders.APP_VERSION to "0.3.975", PhoneSocketHeaders.DEVICE_NAME to "Pixel 9"),
                 withTimeout(10_000) { seen.await() },
             )
         } finally {
