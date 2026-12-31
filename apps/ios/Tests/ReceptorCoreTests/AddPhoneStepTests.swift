@@ -111,7 +111,7 @@ import Testing
         let older = Fixture.buildPhone("iphone-2", name: "iPhone", mayBeReplaced: true)
         let choice = Fixture.buildChoice([Self.pixel, old, older])
         #expect(Self.read([Self.pixel, old, older]) == [
-            "Have you used Claude with this iPhone before?", "This is another phone", "Keep your other phones connected", nil, nil,
+            "Was this iPhone linked to Claude before?", "This is another phone", "Keep your other phones connected", nil, nil,
         ])
         #expect(Self.text.buildLine(choice) == "If you reset it or reinstalled Receptor, choose its old connection.")
         #expect(choice.possiblyThisPhone == [old, older])

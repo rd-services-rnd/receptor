@@ -23,7 +23,7 @@ public struct AddPhoneText: Sendable {
         }
         guard choice.others.count == 1 else {
             return choice.isReplaceFirst
-                ? "Have you used \(app) with this \(model) before?"
+                ? "Was this \(model) linked to \(app) before?"
                 : "\(app) already uses \(choice.others.count) phones"
         }
         if choice.isReplaceFirst {
