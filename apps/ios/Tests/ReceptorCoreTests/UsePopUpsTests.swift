@@ -58,13 +58,6 @@ struct UsePopUpsTests {
         #expect(use(&popUps))
     }
 
-    @Test func offMeansNoPopUpUntilItIsOnAgain() {
-        var popUps = UsePopUps.empty.with(isOn: false)
-        #expect(!use(&popUps))
-        popUps = popUps.with(isOn: true)
-        #expect(use(&popUps))
-    }
-
     @Test func aFinishedConversationIsForgotten() {
         var popUps = UsePopUps.empty
         _ = use(&popUps)
@@ -78,21 +71,26 @@ struct UsePopUpsTests {
         #expect(use(&popUps, atMs: Self.nowMs - 1))
     }
 
-    @Test func aRestartKeepsTheConversationAndTheChoice() throws {
+    @Test func aRestartKeepsTheConversation() throws {
         var popUps = UsePopUps.empty
         _ = use(&popUps)
         var stored = try VersionedFile.parse(try VersionedFile.build(popUps), as: UsePopUps.self)
         #expect(stored == popUps)
         #expect(!use(&stored, atMs: Self.nowMs + 1))
-        let off = try VersionedFile.parse(try VersionedFile.build(popUps.with(isOn: false)), as: UsePopUps.self)
-        #expect(!off.isOn)
     }
 
-    @Test func theStoredShapeHoldsOnlyTheChoiceTheConnectionAndItsTimes() throws {
+    @Test func aFileFromBeforeKeepsItsConversationsAndPopsUpEvenIfItWasTurnedOff() throws {
+        var popUps = try VersionedFile.parse(VectorFiles.loadData("use-pop-ups-v1.json"), as: UsePopUps.self)
+        #expect(popUps.conversations.keys.sorted() == ["quiet", "told"])
+        #expect(!use(&popUps, .view(.calendar, connectionId: "told"), atMs: Self.nowMs + 1))
+        #expect(use(&popUps, .view(.calendar, connectionId: "quiet"), atMs: Self.nowMs + 1))
+    }
+
+    @Test func theStoredShapeHoldsOnlyTheConnectionAndItsTimes() throws {
         var popUps = UsePopUps.empty
         _ = use(&popUps)
         let text = String(decoding: try VersionedFile.build(popUps), as: UTF8.self)
-        #expect(text == #"{"content":{"conversations":{"a":{"hasPoppedUp":true,"lastUsedAtMs":50000000}},"isOn":true},"version":1}"#)
+        #expect(text == #"{"content":{"conversations":{"a":{"hasPoppedUp":true,"lastUsedAtMs":50000000}}},"version":2}"#)
     }
 
     @Test func aRequestForAFileNeverPopsUpBecauseItsNoticeAlreadyTellsTheOwner() throws {

@@ -20,16 +20,16 @@ struct UsePopUpModelTests {
         )
     }
 
-    @Test func popUpsAreOnUntilTheOwnerTurnsThemOffAndTheChoiceIsKept() throws {
+    @Test func anUpdateFromTurnedOffPopsUpOncePerConversationAndDropsTheOldChoice() throws {
         let temporary = try TemporaryFolder()
         defer { temporary.delete() }
-        let model = build(temporary)
-        #expect(model.isOn)
-        model.turn(isOn: false)
-        #expect(!model.isOn)
-        let restarted = build(temporary)
-        #expect(!restarted.isOn)
-        #expect(!restarted.claim(use, hasPlace: true))
+        let file = temporary.folder.fileUrl(.usePopUps)
+        try Data(#"{"content":{"conversations":{"a":{"hasPoppedUp":false,"lastUsedAtMs":900000}},"isOn":false},"version":1}"#.utf8).write(to: file)
+        #expect(build(temporary).claim(use, hasPlace: true))
+        #expect(!build(temporary, nowMs: 1_500_000).claim(use, hasPlace: true))
+        let stored = String(decoding: try Data(contentsOf: file), as: UTF8.self)
+        #expect(stored == #"{"content":{"conversations":{"a":{"hasPoppedUp":true,"lastUsedAtMs":1500000}}},"version":2}"#)
+        #expect(!FileManager.default.fileExists(atPath: temporary.folder.fileUrl(.usePopUpsUnreadable).path(percentEncoded: false)))
     }
 
     @Test func aRestartInTheSameConversationDoesNotPopUpAgain() throws {
