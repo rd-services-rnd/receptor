@@ -26,7 +26,7 @@ struct SettingsView: View {
             }
             Section {
                 ToggleRow(isOn: Binding(get: { popUps.isOn }, set: { popUps.turn(isOn: $0) })) {
-                    IconRow(symbolName: "bell", title: SettingsText.popUps, detail: SettingsText.buildPopUpsLine(deviceName: DeviceWord.model))
+                    IconRow(symbolName: "bell", title: SettingsText.popUps, detail: SettingsText.popUpsLine)
                 }
                 .accessibilityIdentifier(ScreenIds.settingsPopUps)
             }
@@ -69,10 +69,6 @@ enum SettingsLinks {
 
 enum SettingsText {
     static let popUps = "AI app pop-ups"
-
-    static func buildPopUpsLine(deviceName: String) -> String {
-        "One per conversation, when an app uses this \(deviceName)"
-    }
-
+    static let popUpsLine = "One per conversation"
     static let limitations = "Agents can’t read other apps, messages or notifications, use the screen or run code."
 }
