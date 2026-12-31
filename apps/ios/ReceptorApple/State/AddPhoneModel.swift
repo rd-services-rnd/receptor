@@ -73,9 +73,13 @@ final class AddPhoneModel {
     private func refresh(_ app: ConnectApp) async {
         let answer = await findAgents()?.listAgents() ?? .lost
         guard !Task.isCancelled else { return }
-        step = .decide(answer, app: app)
-        switch step {
-        case .choose: owner.forgetUnusedAddition()
+        let next = AddPhoneStep.decide(answer, app: app)
+        guard next != .failed || step == nil else { return }
+        step = next
+        switch next {
+        case .choose(let choice):
+            owner.forgetUnusedAddition()
+            if !choice.offersAList { owner.stopPickingPhone() }
         case .isHere: showConnected(app)
         default: break
         }

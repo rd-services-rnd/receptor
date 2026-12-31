@@ -22,7 +22,9 @@ public struct AddPhoneText: Sendable {
             return "\(app) is connected"
         }
         guard choice.others.count == 1 else {
-            return "\(app) already uses \(choice.others.count) phones"
+            return choice.isReplaceFirst
+                ? "Have you used \(app) with this \(model) before?"
+                : "\(app) already uses \(choice.others.count) phones"
         }
         if choice.isReplaceFirst {
             return isThisModel(first) ? "Is this the same \(model)?" : "Is this the same phone?"
@@ -34,12 +36,16 @@ public struct AddPhoneText: Sendable {
         "\(Self.buildName(phone)) linked to \(app)"
     }
 
+    public func buildLine(_ choice: AddPhoneChoice) -> String? {
+        choice.isReplaceFirst && choice.onlyOther == nil ? "If you reset it or reinstalled Receptor, choose its old connection." : nil
+    }
+
     public func buildAdd(_ choice: AddPhoneChoice) -> Row {
-        switch choice.others.count {
-        case 0: Row(title: "Add this \(model)", detail: "Use \(app) with this \(model)")
-        case 1 where choice.isReplaceFirst: Row(title: "Add as another phone", detail: "Keep both phones connected")
-        case 1: Row(title: "Add this \(model)", detail: "Keep both phones connected")
-        default: Row(title: "Add this \(model)", detail: "Keep your other phones connected")
+        let title = choice.isReplaceFirst ? "This is another phone" : "Add this \(model)"
+        return switch choice.others.count {
+        case 0: Row(title: title, detail: "Use \(app) with this \(model)")
+        case 1: Row(title: title, detail: "Keep both phones connected")
+        default: Row(title: title, detail: "Keep your other phones connected")
         }
     }
 
@@ -48,7 +54,7 @@ public struct AddPhoneText: Sendable {
             return nil
         }
         guard choice.others.count == 1 else {
-            return Row(title: "Replace a phone", detail: nil)
+            return choice.offersAList ? Row(title: "Replace a phone", detail: nil) : nil
         }
         if choice.isReplaceFirst {
             return Row(title: "Replace the old connection", detail: "If you reset this phone or reinstalled Receptor")

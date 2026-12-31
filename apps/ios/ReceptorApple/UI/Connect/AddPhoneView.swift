@@ -16,6 +16,11 @@ struct AddPhoneView: View {
                         TwoLineText(title: text.buildLinked(phone), detail: LastSeenText.build(phone))
                             .accessibilityElement(children: .combine)
                     }
+                    if let line = text.buildLine(choice) {
+                        Text(line)
+                            .font(ReceptorType.body)
+                            .foregroundStyle(ReceptorPalette.text)
+                    }
                 }
                 .bareRow()
             }
@@ -61,6 +66,9 @@ struct AddPhoneView: View {
 
     @ViewBuilder
     private var replaceRow: some View {
+        if choice.onlyOther == nil {
+            ForEach(choice.possiblyThisPhone) { ReplacePhoneRow(phone: $0, choice: choice) }
+        }
         if let row = text.buildReplace(choice, lastSeen: choice.onlyOther.map(LastSeenText.build) ?? "") {
             AddPhoneRow(symbolName: "arrow.triangle.2.circlepath", row: row) { replace() }
                 .accessibilityIdentifier(ScreenIds.addPhoneReplace)
@@ -95,13 +103,7 @@ struct ReplacePhoneView: View {
             }
             Section {
                 ForEach(choice.others) { phone in
-                    AddPhoneRow(symbolName: "iphone", row: buildRow(phone)) {
-                        Task {
-                            await addPhone.add(replacing: phone)
-                            stopPicking()
-                        }
-                    }
-                    .accessibilityIdentifier(ScreenIds.replacePhoneRow(phone.device))
+                    ReplacePhoneRow(phone: phone, choice: choice, onAnswer: stopPicking)
                 }
             }
             .disabled(addPhone.isAdding)
@@ -123,9 +125,23 @@ struct ReplacePhoneView: View {
     private func stopPicking() {
         setup.change { $0.undoing(.replacePhone) }
     }
+}
 
-    private func buildRow(_ phone: AgentPhone) -> AddPhoneText.Row {
-        AddPhoneText(app: choice.app, model: DeviceWord.model)
+private struct ReplacePhoneRow: View {
+    @Environment(AddPhoneModel.self) private var addPhone
+    let phone: AgentPhone
+    let choice: AddPhoneChoice
+    var onAnswer: () -> Void = {}
+
+    var body: some View {
+        let row = AddPhoneText(app: choice.app, model: DeviceWord.model)
             .buildPick(phone, among: choice.others, lastSeen: LastSeenText.build(phone))
+        AddPhoneRow(symbolName: "iphone", row: row) {
+            Task {
+                await addPhone.add(replacing: phone)
+                onAnswer()
+            }
+        }
+        .accessibilityIdentifier(ScreenIds.replacePhoneRow(phone.device))
     }
 }

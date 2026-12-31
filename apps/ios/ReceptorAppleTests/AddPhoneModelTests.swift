@@ -72,6 +72,32 @@ struct AddPhoneModelTests {
         #expect(fixture.owner.model.setupPlace.waitingQuestion?.question == question)
     }
 
+    @Test func comingBackChecksAgainAndAFailedCheckKeepsThePage() async throws {
+        let fixture = try Fixture(PretendPhoneAgents(lists: [
+            Fixture.buildList([Fixture.old]), .lost, Fixture.buildList([Fixture.old, Fixture.this]),
+        ]))
+        await fixture.addPhone.check(.claude)
+        let before = fixture.addPhone.step
+        await fixture.addPhone.check(.claude)
+        #expect(fixture.addPhone.step == before)
+        await fixture.addPhone.check(.claude)
+        #expect(fixture.addPhone.step == .isHere)
+    }
+
+    @Test func theListOfPhonesClosesOnceThereIsNoLongerAListToOffer() async throws {
+        let plain = AgentPhone(device: "pixel", name: "Pixel", lastSeenAtMs: nil)
+        let fixture = try Fixture(PretendPhoneAgents(lists: [
+            Fixture.buildList([plain, Fixture.tablet]), Fixture.buildList([Fixture.tablet]),
+        ]))
+        let model = fixture.owner.model
+        fixture.owner.startSetup(nil, app: .claude)
+        await fixture.addPhone.check(.claude)
+        model.changeSetup(try #require(model.shownSetup).choosing(.replacePhone))
+        await fixture.addPhone.check(.claude)
+        #expect(model.shownSetup?.isPickingPhone == false)
+        #expect(model.shownSetup?.app == .claude)
+    }
+
     @Test func addingThisPhoneIsAnnouncedOnce() async throws {
         let agents = PretendPhoneAgents(lists: [Fixture.buildList([Fixture.old])])
         let fixture = try Fixture(agents)

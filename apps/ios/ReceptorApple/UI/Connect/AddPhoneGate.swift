@@ -2,14 +2,22 @@ import ReceptorCore
 import SwiftUI
 
 struct AddPhoneGate: View {
+    private struct Moment: Equatable {
+        let app: ConnectApp
+        let isActive: Bool
+    }
+
     @Environment(AddPhoneModel.self) private var addPhone
+    @Environment(\.scenePhase) private var scenePhase
     let app: ConnectApp
     let url: String
     let attempt: SetupAttempt
 
     var body: some View {
         content
-            .task(id: app) { await addPhone.check(app) }
+            .task(id: Moment(app: app, isActive: scenePhase == .active)) {
+                if scenePhase == .active { await addPhone.check(app) }
+            }
     }
 
     @ViewBuilder
