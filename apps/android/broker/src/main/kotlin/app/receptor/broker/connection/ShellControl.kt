@@ -87,6 +87,7 @@ class ShellControl(private val app: BrokerApp) {
     fun refuseUnreadableGatewaySignInLink() = hosted.refuseUnreadableGatewaySignInLink()
     fun confirmGatewaySignIn(shown: GatewaySignIn.Confirming) = hosted.confirmGatewaySignIn(shown)
     fun declineGatewaySignIn() = hosted.declineGatewaySignIn()
+    fun dropUnfinishedLink() = hosted.dropUnfinishedLink()
     fun currentLinkCode() = hosted.currentLinkCode()
     fun startLinkCodeRequest() = hosted.startLinkCodeRequest()
     fun handleLinkCode(code: GatewayLinkCode) = hosted.handleLinkCode(code)
@@ -150,6 +151,8 @@ class ShellControl(private val app: BrokerApp) {
     fun findPublicAddress(): PublicAddress? = PublicAddress.find(getAddressSources())
 
     fun isAddressOutOfReach(): Boolean = PublicAddress.isOutOfReach(getAddressSources())
+
+    fun hasAddress(): Boolean = findPublicAddress() != null || isAddressOutOfReach()
 
     fun publicAddress(): String? = findPublicAddress()?.url
 

@@ -18,6 +18,7 @@ import app.receptor.broker.notify.BrokerNotifications
 import app.receptor.broker.notify.clearConnected
 import app.receptor.broker.ui.*
 import app.receptor.broker.ui.screens.agent.AgentSandboxStatus
+import app.receptor.broker.ui.screens.agent.PausedAgentBanner
 import app.receptor.broker.ui.screens.setup.notificationsOn
 import app.receptor.broker.ui.screens.toSharedAbilityNames
 import app.receptor.uikit.R as KitR
@@ -80,6 +81,7 @@ internal fun Connected(
             }
         },
     ) {
+        PauseInForce(app, conn, tick)
         if (question != null) {
             if (!isReported) Para(stringResource(R.string.connect_approved_line, conn.name))
             if (shared.isEmpty()) Para(stringResource(R.string.common_nothing_shared))
@@ -99,6 +101,14 @@ internal fun Connected(
         SectionLabel(toTryItLine(stringResource(R.string.connect_try_it), conn, client))
         QuoteBlock(stringResource(if (canReadNotifications) R.string.setup_connected_example else R.string.connect_sample_prompt))
     }
+}
+
+@Composable
+private fun PauseInForce(app: BrokerApp, conn: Connection, tick: Long) {
+    val isPhonePaused = remember(tick) { app.access.isPaused() }
+    val isAgentPaused = remember(conn.id, tick) { app.agentPauses.isPaused(conn.id) }
+    if (isPhonePaused) PausedNotice(app)
+    else if (isAgentPaused) PausedAgentBanner(app, conn, stringResource(R.string.notify_agent_paused_title, conn.name))
 }
 
 internal fun toAskLabel(client: ConnectClient, getText: (Int) -> String): String = client.askLink?.label ?: getText(R.string.setup_ask_copy)

@@ -67,7 +67,7 @@ internal fun findPhoneLink(app: BrokerApp): PhoneLink {
     return PhoneLink.decide(
         hasAcceptedTerms = app.prefs.hasAcceptedTerms,
         isConfirming = isConfirming,
-        hasAddress = app.shell.findPublicAddress() != null || app.shell.isAddressOutOfReach(),
+        hasAddress = app.shell.hasAddress(),
         isSignInOffered = app.shell.status().let {
             GatewaySignIn.isOffered(app.prefs.parseHostedKind(), it.hostedState, it.hostedUrl != null, signIn, app.shell.isHostedGiveUpPending)
         },

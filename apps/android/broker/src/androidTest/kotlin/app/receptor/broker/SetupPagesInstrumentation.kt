@@ -30,6 +30,7 @@ class SetupPagesInstrumentation : Instrumentation() {
     private val addToChatGpt by lazy { targetContext.getString(R.string.connect_add_to, ConnectClient.CHATGPT.displayName) }
     private val store by lazy { SqlOAuthStore(app.db, app.sandboxes) }
     private val claude = Connection("claude", "claude", "Claude", redirectUri = "", grant = "grant", createdAt = 1, lastUsedAt = 2, path = SignInPath.ReceptorAddress)
+    private val granted = GatewaySignIn.Granted(checkNotNull(GatewayGrant.parse("sample." + "0".repeat(64))), "v".repeat(43))
     private val otherWays by lazy { targetContext.getString(R.string.connect_other_ways) }
     private val continueSetup by lazy { targetContext.getString(R.string.home_continue) }
 
@@ -125,6 +126,23 @@ class SetupPagesInstrumentation : Instrumentation() {
             }
             app.prefs.gatewaySignIn = GatewaySignIn.None
         }
+        run.check("going on without an account drops an account link that never finished") {
+            app.prefs.acceptTerms()
+            app.prefs.hostedKind = HostedKind.GATEWAY
+            app.prefs.gatewayUrl = GATEWAY
+            app.prefs.gatewayAccount = GatewayAccount.parse("someone@example.com")
+            app.prefs.gatewaySignIn = granted
+            withReceptor {
+                driver.goBack()
+                tap(R.string.setup_which_app_another)
+                tap(R.string.setup_where_phone)
+                driver.waitUntil("The account link was kept") { app.prefs.gatewaySignIn == GatewaySignIn.None }
+                check(app.prefs.parseHostedKind() == HostedKind.Off && app.prefs.gatewayAccount == null) { "The phone would still link by itself" }
+                driver.goBack()
+                driver.tap(ConnectClient.CLAUDE.displayName)
+                driver.waitForText(signIn)
+            }
+        }
         run.check("Use a computer is undone by Back") {
             app.prefs.acceptTerms()
             app.prefs.skipStep(SetupStep.NOTIFICATIONS)
@@ -138,6 +156,12 @@ class SetupPagesInstrumentation : Instrumentation() {
                 driver.goBack()
                 driver.waitForText(targetContext.getString(R.string.connect_use_computer))
             }
+        }
+        run.check("a phone that is already linked keeps its account link") {
+            app.prefs.gatewaySignIn = granted
+            app.shell.dropUnfinishedLink()
+            check(app.prefs.gatewaySignIn == granted && app.prefs.parseHostedKind() is HostedKind.Gateway) { "The account link was dropped" }
+            app.prefs.gatewaySignIn = GatewaySignIn.None
         }
         run.check("another AI app keeps its own place, and Back leaves nothing to finish") {
             connect(claude)
@@ -207,6 +231,12 @@ class SetupPagesInstrumentation : Instrumentation() {
                 store.markCollected(chatGpt.id, System.currentTimeMillis() + 1)
                 app.changed()
                 driver.waitForText(targetContext.getString(R.string.connect_is_connected, chatGpt.name))
+                app.agentPauses.pause(chatGpt.id)
+                driver.waitForText(targetContext.getString(R.string.notify_agent_paused_title, chatGpt.name))
+                app.agentPauses.resumeFromOwner(chatGpt.id)
+                app.pause(PausedBy.HERE)
+                driver.waitForText(targetContext.getString(R.string.notify_status_title_paused))
+                tap(R.string.connections_resume)
                 tap(R.string.connect_done)
                 waitForHome(activity)
             }

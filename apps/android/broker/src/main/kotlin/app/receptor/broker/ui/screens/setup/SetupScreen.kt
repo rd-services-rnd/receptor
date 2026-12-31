@@ -113,6 +113,7 @@ internal fun SetupStopPage(
     val client = attempt.client ?: ConnectClient.OTHER
     val up = onUp ?: {}
     val goBy: (ConnectStep) -> Unit = { way ->
+        app.shell.dropUnfinishedLink()
         if (!facts.needsTerms) startServer(app)
         change { it.goingBy(way) }
     }

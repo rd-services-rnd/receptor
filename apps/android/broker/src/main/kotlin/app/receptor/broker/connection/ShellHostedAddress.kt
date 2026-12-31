@@ -184,6 +184,14 @@ internal class ShellHostedAddress(
         app.changed()
     }
 
+    fun dropUnfinishedLink() {
+        if (app.shell.hasAddress() || app.prefs.gatewaySignIn !is GatewaySignIn.Granted) return
+        app.prefs.gatewayAccount?.let { app.audit.record(AuditActor.OWNER, AuditAction.GATEWAY_SIGN_IN, it.value, GatewaySignIn.DECLINED_OUTCOME) }
+        app.prefs.gatewaySignIn = GatewaySignIn.None
+        app.prefs.gatewayAccount = null
+        deleteHostedAddress()
+    }
+
     private val hostedReloadLock = Any()
     private var hostedConfigSeq = 0L
     private var hostedConfigReadSeq = 0L
