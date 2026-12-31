@@ -4,6 +4,7 @@ import android.app.Instrumentation
 import android.os.Bundle
 import app.receptor.broker.approval.ApprovalHooks
 import app.receptor.broker.approval.Approvals
+import app.receptor.broker.approval.findPendingQuestion
 import app.receptor.broker.ui.screens.setup.connectAgent
 import app.receptor.uikit.R as KitR
 import app.receptor.uikit.check.DeviceCheckRun
@@ -20,6 +21,7 @@ import receptor.core.auth.MatchNumber
 import receptor.core.auth.PendingAuthorization
 import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.FirstQuestion
 import receptor.core.connection.HostedKind
 import receptor.core.sha256B64Url
 import receptor.server.hosted.PhoneAdditions
@@ -78,8 +80,7 @@ class OpenApprovalInstrumentation : Instrumentation() {
             try {
                 runOnMainSync { connectAgent(app, activity.nav, ConnectClient.CLAUDE) }
                 driver.waitForText(addPhone)
-                val asked = PendingAuthorization("other", "other-app", "ChatGPT", "https://chatgpt.com/callback", System.currentTimeMillis(), MatchNumber.build(app.ids), path = SignInPath.ReceptorAddress)
-                app.scope.launch { app.approvals.signIn(asked) }
+                app.scope.launch { app.approvals.signIn(buildSignIn("other", "ChatGPT")) }
                 driver.waitForText(targetContext.getString(R.string.home_request_waiting, "ChatGPT"))
                 driver.settle()
                 check(cancel !in driver.listTexts()) { "Another app's request can be cancelled from this page" }
@@ -87,6 +88,29 @@ class OpenApprovalInstrumentation : Instrumentation() {
             } finally {
                 app.approvals.denyAll()
                 driver.close(activity)
+            }
+        }
+        run.check("asking again shows the new number in place of the old one") {
+            val activity = driver.launch()
+            try {
+                val asked = List(2) { buildSignIn("claude-$it", "Claude") }
+                asked.forEach { pending ->
+                    app.scope.launch { app.approvals.signIn(pending) }
+                    pending.match.choices.forEach(driver::waitForText)
+                }
+                check(app.approvals.pending().map { it.id } == listOf(asked.last().id)) { "The earlier request is still open" }
+            } finally {
+                app.approvals.denyAll()
+                driver.close(activity)
+            }
+        }
+        run.check("adding this phone never says to finish in a browser") {
+            withOpenApproval {
+                app.prefs.changeSetupPlace { it.asking(FirstQuestion.entries.first()) }
+                app.changed()
+                driver.settle()
+                check(findPendingQuestion(app) != null) { "No question is waiting" }
+                check(targetContext.getString(R.string.connect_finish_return_line) !in driver.listTexts()) { "There is nothing to finish in a browser" }
             }
         }
         run.check("an approval that ran out while Receptor was away says so on the page that asked") {
@@ -109,6 +133,10 @@ class OpenApprovalInstrumentation : Instrumentation() {
         app.prefs.hostedUrl = "$GATEWAY/mcp"
         replaceAgentPhones(app, OneOtherPhone, METADATA)
     }
+
+    private fun buildSignIn(id: String, clientName: String) = PendingAuthorization(
+        id, "client-$id", clientName, "https://app.example/callback", System.currentTimeMillis(), MatchNumber.build(app.ids), path = SignInPath.ReceptorAddress,
+    )
 
     private fun withOpenApproval(verify: () -> Unit) {
         val activity = driver.launch()
