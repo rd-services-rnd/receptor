@@ -25,9 +25,10 @@ private struct NoWaitSleeper: GatewaySleeper {
         return await outcome
     }
 
-    private func waitForPending() async -> PendingAuthorization? {
+    private func waitForPending(number: Int = 1) async -> PendingAuthorization? {
         for _ in 1...500 {
-            if let pending = harness.state.listPendings().last { return pending }
+            let pendings = harness.state.listPendings()
+            if pendings.count >= number { return pendings.last }
             try? await Task.sleep(for: .milliseconds(10))
         }
         return nil
@@ -67,6 +68,25 @@ private struct NoWaitSleeper: GatewaySleeper {
         await agents.waitForFinish()
         #expect(await agents.finishes.allSatisfy { $0.location.contains("error=access_denied") })
         #expect(harness.auth.listConnections().isEmpty)
+    }
+
+    @Test(arguments: [2, 6])
+    func aRequestLeftOpenPastItsTimeEndsByItselfSoonAfterTheReturn(minutesAway: Int64) async throws {
+        let agents = FakePhoneAgents()
+        let addition = PhoneAddition(agents: agents, router: harness.router, base: PhoneHttpHarness.base, sleeper: NoWaitSleeper())
+        async let outcome = addition.run(PhoneAgentsFixture.buildChoice([]), replacing: nil)
+        let pending = try #require(await waitForPending())
+        harness.state.advance(by: minutesAway * 60_000)
+        let isStillOpen = harness.state.currentNow() < pending.deadlineMs
+        if isStillOpen {
+            harness.auth.decide(pendingId: pending.id, approve: true)
+        }
+
+        #expect(await outcome == (isStillOpen ? .added : .cancelled))
+        #expect(harness.auth.listConnections().count == (isStillOpen ? 1 : 0))
+        async let again = addition.run(PhoneAgentsFixture.buildChoice([]), replacing: nil)
+        harness.auth.decide(pendingId: try #require(await waitForPending(number: 2)).id, approve: true)
+        #expect(await again == .added)
     }
 
     @Test func aPhoneThatDropsOutHandsTheSameTicketBackAgain() async {
