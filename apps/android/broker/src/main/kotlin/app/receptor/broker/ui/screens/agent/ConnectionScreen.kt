@@ -5,7 +5,6 @@ import app.receptor.uikit.control.ButtonPair
 import app.receptor.uikit.control.DestructiveButton
 import app.receptor.uikit.control.TonalButton
 import app.receptor.uikit.page.Banner
-import app.receptor.uikit.page.BannerAction
 import app.receptor.uikit.page.BannerTone
 import app.receptor.uikit.page.BarAction
 import app.receptor.uikit.page.EmptyState
@@ -73,7 +72,6 @@ fun ConnectionScreen(app: BrokerApp, nav: Nav, id: String, tick: Long) {
     var renaming by rememberSaveable { mutableStateOf(false) }
     var removing by rememberSaveable { mutableStateOf(false) }
     var openTrigger by rememberSaveable { mutableStateOf<String?>(null) }
-    val resume = rememberAgentResume(app)
 
     if (conn == null) {
         Page(stringResource(R.string.connections_connection), nav) {
@@ -110,14 +108,7 @@ fun ConnectionScreen(app: BrokerApp, nav: Nav, id: String, tick: Long) {
                 ),
             )
         }
-        if (agentPaused) {
-            Banner(
-                stringResource(R.string.common_paused),
-                modifier = Modifier.padding(top = Dimens.labelGap),
-                tone = BannerTone.Info,
-                actions = listOf(BannerAction(stringResource(R.string.connections_resume)) { resume(conn) }),
-            )
-        }
+        if (agentPaused) PausedAgentBanner(app, conn, stringResource(R.string.common_paused))
         record?.let { r ->
             SectionLabel(stringResource(R.string.connections_mode))
             Group {
