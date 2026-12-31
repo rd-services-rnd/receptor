@@ -26,7 +26,8 @@ extension OwnerModel {
 
     func waitForSignInCompletion() async {
         guard let approved = approvedSignIn else { return }
-        while case .waiting(let checkAgainInMs) = findCompletion(of: approved) {
+        let returnedAtMs = clock.nowMs()
+        while case .waiting(let checkAgainInMs) = findCompletion(of: approved, returnedAtMs: returnedAtMs) {
             do {
                 try await Task.sleep(for: .milliseconds(checkAgainInMs))
             } catch {
@@ -34,7 +35,7 @@ extension OwnerModel {
             }
         }
         checkSignInCompletion()
-        if findCompletion(of: approved) == .unfinished {
+        if !Task.isCancelled, findCompletion(of: approved, returnedAtMs: returnedAtMs) == .unfinished {
             unfinishedSignIn = approved.pendingId
             changeSetupRequest(approved.pendingId) { $0.ending(.notFinished) }
         }
@@ -55,11 +56,26 @@ extension OwnerModel {
         refresh()
     }
 
-    private func findCompletion(of approved: ApprovedSignIn) -> SignInCompletion {
-        SignInCompletion.decide(
-            isSignedIn: approved.approval.isSignedIn(oauthStore.findConnection(id: approved.connectionId)),
+    func isStillConnecting(_ connectionId: String) -> Bool {
+        guard let approved = approvedSignIn, approved.connectionId == connectionId else { return false }
+        return findProgress(of: approved) != .connected
+    }
+
+    private func findProgress(of approved: ApprovedSignIn) -> SignInProgress {
+        readyConnections.findProgress(
+            of: approved.approval,
+            connection: oauthStore.findConnection(id: approved.connectionId),
+            addsThisPhone: approved.isStartedHere
+        )
+    }
+
+    private func findCompletion(of approved: ApprovedSignIn, returnedAtMs: Int64? = nil) -> SignInCompletion {
+        let nowMs = clock.nowMs()
+        return SignInCompletion.decide(
+            findProgress(of: approved),
             approvedAtMs: approved.approval.atMs,
-            nowMs: clock.nowMs()
+            returnedAtMs: returnedAtMs ?? nowMs,
+            nowMs: nowMs
         )
     }
 }

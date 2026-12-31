@@ -74,8 +74,9 @@ public struct SetupRequest: Codable, Equatable, Hashable, Sendable {
             return isStillOpen ? self : with(.ended(.ranOut))
         case .approved(let approval):
             let completion = SignInCompletion.decide(
-                isSignedIn: approval.isSignedIn(connection),
+                ReadyConnections().findProgress(of: approval, connection: connection, addsThisPhone: addsThisPhone),
                 approvedAtMs: approval.atMs,
+                returnedAtMs: nowMs,
                 nowMs: nowMs
             )
             return switch completion {

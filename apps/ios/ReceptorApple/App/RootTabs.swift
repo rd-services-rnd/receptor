@@ -55,8 +55,8 @@ struct RootTabs: View {
         .task(id: model.soonestSignInDeadlineMs) {
             await model.waitForSignInDeadline()
         }
-        .task(id: model.approvedSignIn?.pendingId) {
-            await model.waitForSignInCompletion()
+        .task(id: SignInWait(id: model.approvedSignIn?.pendingId, isActive: scenePhase == .active)) {
+            if scenePhase == .active { await model.waitForSignInCompletion() }
         }
         .onChange(of: scenePhase) { _, phase in
             handleScenePhase(phase)
@@ -68,6 +68,7 @@ struct RootTabs: View {
             await model.recheckRefusals()
             while !Task.isCancelled {
                 model.refreshAgents()
+                model.checkSignInCompletion()
                 try? await Task.sleep(for: .seconds(30))
             }
         }
@@ -139,6 +140,11 @@ struct RootTabs: View {
             set: { model[keyPath: shownId] = $0?.id }
         )
     }
+}
+
+private struct SignInWait: Equatable {
+    let id: String?
+    let isActive: Bool
 }
 
 struct ShownOwnerRequest: Identifiable {

@@ -6,11 +6,16 @@ extension OwnerModel {
     }
 
     func loadSetup() {
-        finishWelcomeOnceConnected()
         setupPlace = setupStore?.find() ?? .empty
+        approvedSignIn = findSavedApproval()
+        finishWelcomeOnceConnected()
         let checked = setupPlace.checkingRequest(findConnection: { oauthStore.findConnection(id: $0) }, nowMs: clock.nowMs())
         saveSetup(checked.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
-        approvedSignIn = setupPlace.attempt?.request.flatMap { request in
+        approvedSignIn = findSavedApproval()
+    }
+
+    private func findSavedApproval() -> ApprovedSignIn? {
+        setupPlace.attempt?.request.flatMap { request in
             request.approval.map {
                 ApprovedSignIn(
                     pendingId: request.id, approval: $0, question: setupPlace.attempt?.question, isStartedHere: request.addsThisPhone
@@ -122,7 +127,7 @@ extension OwnerModel {
             SetupAgent(
                 connectionId: agent.id,
                 app: .find(clientName: agent.clientName),
-                isSignedIn: oauthStore.findConnection(id: agent.id)?.signedInAt != nil
+                isSignedIn: oauthStore.findConnection(id: agent.id)?.signedInAt != nil && !isStillConnecting(agent.id)
             )
         }
     }

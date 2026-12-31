@@ -69,10 +69,12 @@ enum SetupFixture {
         SetupRequest.Approval(connectionId: connectionId, grant: grant, atMs: nowMs)
     }
 
-    static func buildConnection(id: String = "c1", grant: String = "g1", signedInAt: Int64?) -> Connection {
+    static func buildConnection(
+        id: String = "c1", grant: String = "g1", signedInAt: Int64?, lastUsedAt: Int64 = nowMs, path: SignInPath = .unknown
+    ) -> Connection {
         Connection(
             id: id, clientId: "client", clientName: "Claude", redirectUri: "https://claude.ai/callback",
-            grant: grant, createdAt: nowMs, lastUsedAt: nowMs, signedInAt: signedInAt
+            grant: grant, createdAt: nowMs, lastUsedAt: lastUsedAt, signedInAt: signedInAt, path: path
         )
     }
 }

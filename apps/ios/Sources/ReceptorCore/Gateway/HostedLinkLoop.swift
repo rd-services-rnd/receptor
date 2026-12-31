@@ -231,7 +231,7 @@ extension HostedLink {
         case .ignored, .invalid:
             break
         case .connectionReady(let ref):
-            onConnectionReady?(ref)
+            onReadyReport?(.ready(ref))
         case .request(let request):
             await gateway.start(request, phone: phone, confirm: session.confirmFrames, send: send)
         case .awaitsBody(let awaiting):
@@ -244,8 +244,9 @@ extension HostedLink {
             await gateway.grantCredit(id: id, bytes: bytes)
         case .usageLimit(let limit):
             await gateway.startUsageLimitReport(limit)
-        case .route(let route):
+        case .route(let route, let reportsReady):
             setRoute(route)
+            if !reportsReady { onReadyReport?(.unsupported) }
         case .owner(let owner):
             guard case .asleep(let host, _) = state else { return }
             isLinked = owner.isLinked

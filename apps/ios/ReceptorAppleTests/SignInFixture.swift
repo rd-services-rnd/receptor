@@ -56,10 +56,10 @@ final class SignInFixture {
         return pending
     }
 
-    func redeem(pending: PendingAuthorization, verifier: String) async throws -> AuthReply {
+    func redeem(pending: PendingAuthorization, verifier: String, isCollected: Bool = true) async throws -> AuthReply {
         let redirect = try #require(await authority.poll(pendingId: pending.id).redirect)
         let code = try #require(URLComponents(string: redirect)?.queryItems?.first { $0.name == "code" }?.value)
-        return await authority.token(
+        let reply = await authority.token(
             form: [
                 "grant_type": "authorization_code",
                 "code": code,
@@ -69,5 +69,12 @@ final class SignInFixture {
             basic: nil,
             resource: "https://phone.example/mcp"
         )
+        if isCollected, let ref = findRef(pending) { _ = model.readyConnections.insert(ref) }
+        return reply
+    }
+
+    func findRef(_ pending: PendingAuthorization) -> ConnectionRef? {
+        guard let approved = model.approvedSignIn, approved.pendingId == pending.id else { return nil }
+        return model.oauthStore.findConnection(id: approved.connectionId)?.hostedRef
     }
 }

@@ -16,7 +16,7 @@ struct HostedLinkOnDemandTests {
     private func makeLink(
         webSocket: FakeWebSocketPort,
         sleeper: FakeSleeper,
-        onConnectionReady: (@Sendable (ConnectionRef) -> Void)? = nil
+        onReadyReport: (@Sendable (ReadyReport) -> Void)? = nil
     ) -> HostedLink {
         HostedLink(
             control: "https://relay.example.test/",
@@ -29,7 +29,7 @@ struct HostedLinkOnDemandTests {
             clock: TestClock(),
             recordFailure: { _ in },
             reconnect: .onDemand,
-            onConnectionReady: onConnectionReady
+            onReadyReport: onReadyReport
         )
     }
 
@@ -75,14 +75,31 @@ struct HostedLinkOnDemandTests {
     func readyConnectionIsPassedOn() async throws {
         let ref = try ConnectionRef.parse(String(repeating: "a", count: 32))
         let session = FakeWebSocketSession()
-        let (refs, sink) = AsyncStream.makeStream(of: ConnectionRef.self)
+        let (reports, sink) = AsyncStream.makeStream(of: ReadyReport.self)
         let link = makeLink(webSocket: FakeWebSocketPort { _, _ in session }, sleeper: FakeSleeper()) { sink.yield($0) }
         await link.start()
         await session.push(.frame(.text(#"{"t":"connection_ready"}"#)))
         await session.push(.frame(.text(#"{"t":"connection_ready","ref":"\#(ref.value)"}"#)))
 
-        #expect(await refs.first { _ in true } == ref)
+        #expect(await reports.first { _ in true } == .ready(ref))
         await link.stop()
+    }
+
+    @Test("Only a relay that doesn't report ready connections is passed on as such")
+    func aRelayWithoutReadyReportsIsPassedOn() async throws {
+        let ref = try ConnectionRef.parse(String(repeating: "a", count: 32))
+        let prefix = "0123456789ab.\(String(repeating: "c", count: 32))."
+        for (field, expected) in [(#","connectionReady":true"#, ReadyReport.ready(ref)), ("", .unsupported)] {
+            let session = FakeWebSocketSession()
+            let (reports, sink) = AsyncStream.makeStream(of: ReadyReport.self)
+            let link = makeLink(webSocket: FakeWebSocketPort { _, _ in session }, sleeper: FakeSleeper()) { sink.yield($0) }
+            await link.start()
+            await session.push(.frame(.text(#"{"t":"route","prefix":"\#(prefix)"\#(field)}"#)))
+            await session.push(.frame(.text(#"{"t":"connection_ready","ref":"\#(ref.value)"}"#)))
+
+            #expect(await reports.first { _ in true } == expected)
+            await link.stop()
+        }
     }
 
     @Test("A socket the relay closes stays closed until start")
