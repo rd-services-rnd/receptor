@@ -8,6 +8,7 @@ enum SignInStage: Equatable {
 }
 
 struct SignInResult: Hashable {
+    let connectionId: String
     let name: String
     let app: ConnectApp
     let abilities: [IosAbility]
@@ -43,6 +44,7 @@ extension SignInResult {
             return nil
         }
         self.init(
+            connectionId: agent.id,
             name: agent.name,
             app: .find(clientName: agent.clientName),
             abilities: AbilityGroup.sort(agent.access.abilities),

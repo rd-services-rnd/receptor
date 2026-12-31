@@ -6,11 +6,16 @@ extension OwnerModel {
     }
 
     func loadSetup() {
-        finishWelcomeOnceConnected()
         setupPlace = setupStore?.find() ?? .empty
+        approvedSignIn = findSavedApproval()
+        finishWelcomeOnceConnected()
         let checked = setupPlace.checkingRequest(findConnection: { oauthStore.findConnection(id: $0) }, nowMs: clock.nowMs())
         saveSetup(checked.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
-        approvedSignIn = setupPlace.attempt?.request.flatMap { request in
+        approvedSignIn = findSavedApproval()
+    }
+
+    private func findSavedApproval() -> ApprovedSignIn? {
+        setupPlace.attempt?.request.flatMap { request in
             request.approval.map {
                 ApprovedSignIn(
                     pendingId: request.id, approval: $0, question: setupPlace.attempt?.question, isStartedHere: request.addsThisPhone
@@ -92,8 +97,9 @@ extension OwnerModel {
         finishSetup(with: agent.id)
     }
 
-    func finishQuestion() {
-        saveSetup(setupPlace.forgettingQuestion())
+    func finishQuestion(of connectionId: String) {
+        saveSetup(setupPlace.forgettingQuestion(of: connectionId))
+        guard approvedSignIn?.connectionId == connectionId else { return }
         approvedSignIn?.isQuestionWaiting = false
     }
 
@@ -114,7 +120,7 @@ extension OwnerModel {
     func forgetSetupOnceAnswered() {
         guard let waiting = setupPlace.waitingQuestion,
               activity.contains(where: { ActivityEntries.isAnswer($0) && $0.actor == waiting.connectionId }) else { return }
-        saveSetup(setupPlace.forgettingQuestion())
+        saveSetup(setupPlace.forgettingQuestion(of: waiting.connectionId))
     }
 
     private func listSetupAgents() -> [SetupAgent] {
@@ -122,7 +128,7 @@ extension OwnerModel {
             SetupAgent(
                 connectionId: agent.id,
                 app: .find(clientName: agent.clientName),
-                isSignedIn: oauthStore.findConnection(id: agent.id)?.signedInAt != nil
+                isSignedIn: oauthStore.findConnection(id: agent.id)?.signedInAt != nil && !isStillConnecting(agent.id)
             )
         }
     }

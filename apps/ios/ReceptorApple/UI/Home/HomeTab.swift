@@ -15,8 +15,8 @@ struct HomeTab: View {
             }
         }
         .onChange(of: address.returnRoute, initial: true) { _, route in
-            guard let route else { return }
-            path = NavigationPath([route])
+            guard route != nil else { return }
+            path = openedPath
             address.returnRoute = nil
         }
         .onHomeOpening {
@@ -24,17 +24,22 @@ struct HomeTab: View {
         }
     }
 
+    private var openedPath: NavigationPath {
+        address.returnRoute.map { NavigationPath([$0]) } ?? path
+    }
+
     private var shownPath: Binding<NavigationPath> {
         let stops = setup.pushedStops
+        let opened = openedPath
         return Binding(
             get: {
-                stops.reduce(into: path) { shown, stop in
+                stops.reduce(into: opened) { shown, stop in
                     shown.append(HomeRoute.setup(stop: stop))
                 }
             },
             set: { next in
-                setup.keepPushed(max(0, next.count - path.count))
-                if stops.isEmpty || next.count < path.count { path = next }
+                setup.keepPushed(max(0, next.count - opened.count))
+                if stops.isEmpty || next.count < opened.count { path = next }
             }
         )
     }

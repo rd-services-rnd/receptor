@@ -6,7 +6,7 @@ struct HostedAddressContext: Sendable {
     let handler: EnrolledGatewayHandler
     let endpoint: RelayEndpoint
     let recordUsageLimit: @Sendable (GatewayUsageLimit) async -> Void
-    let markConnectionReady: @Sendable (ConnectionRef) -> Void
+    let handleReadyReport: @Sendable (ReadyReport) -> Void
 
     @MainActor
     static func build(
@@ -44,7 +44,7 @@ struct HostedAddressContext: Sendable {
             ),
             endpoint: endpoint,
             recordUsageLimit: recordUsageLimit,
-            markConnectionReady: { ref in Task { @MainActor in model.markConnectionReady(ref) } }
+            handleReadyReport: { report in Task { @MainActor in model.handleReadyReport(report) } }
         )
     }
 }

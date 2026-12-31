@@ -1,9 +1,19 @@
 import ReceptorCore
 
 extension OwnerModel {
+    func handleReadyReport(_ report: ReadyReport) {
+        switch report {
+        case .ready(let ref): markConnectionReady(ref)
+        case .unsupported:
+            readyConnections.markUnsupported()
+            checkSignInCompletion()
+        }
+    }
+
     func markConnectionReady(_ ref: ConnectionRef) {
-        guard let connection = authority?.findHostedConnection(ref), readyConnections.insert(ref).inserted else { return }
+        guard let connection = authority?.findHostedConnection(ref), readyConnections.insert(ref) else { return }
         refreshAgents()
+        checkSignInCompletion()
         guard connection.hasJustSignedIn(nowMs: clock.nowMs()), let question = findWaitingQuestion(connection.id) else { return }
         onAgentReady?(connection.id, question.name)
     }

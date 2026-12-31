@@ -107,7 +107,7 @@ struct AddPhoneModelTests {
         model.onAgentReady = { _, name in told.append(name) }
         _ = try await addAndApprove(fixture) { pending in
             await agents.setBeforeFinish {
-                let reply = try? await signIn.redeem(pending: pending, verifier: SignInFixture.verifier)
+                let reply = try? await signIn.redeem(pending: pending, verifier: SignInFixture.verifier, isCollected: false)
                 #expect(reply?.status == 200)
             }
         }
@@ -150,7 +150,7 @@ struct AddPhoneModelTests {
         _ = try await addAndApprove(fixture) { pending in
             guard isCollected else { return }
             await agents.setBeforeFinish {
-                let reply = try? await signIn.redeem(pending: pending, verifier: SignInFixture.verifier)
+                let reply = try? await signIn.redeem(pending: pending, verifier: SignInFixture.verifier, isCollected: false)
                 #expect(reply?.status == 200)
             }
         }

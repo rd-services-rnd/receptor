@@ -77,7 +77,7 @@ public enum GatewayInput: Equatable, Sendable {
     case cancel(id: String)
     case credit(id: String, bytes: Int64)
     case usageLimit(GatewayUsageLimit)
-    case route(GatewayRoute)
+    case route(GatewayRoute, reportsReady: Bool)
     case owner(GatewayOwner)
     case connectionReady(ConnectionRef)
 
@@ -144,7 +144,7 @@ public enum GatewayInput: Equatable, Sendable {
                   let route = GatewayRoute.find(prefix) else {
                 return .invalid
             }
-            return .route(route)
+            return .route(route, reportsReady: fields[GatewayConstants.routeReadyField]?.boolValue == true)
         case .owner:
             guard let isLinked = fields[linkedField]?.boolValue else {
                 return .invalid

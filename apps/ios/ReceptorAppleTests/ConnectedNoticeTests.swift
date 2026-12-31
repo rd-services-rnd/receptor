@@ -76,7 +76,7 @@ struct ConnectedNoticeTests {
         #expect(await fixture.model.approveSignIn(
             id: pending.id, mode: ModeOption.atSignIn.mode, abilities: [], turningOn: nil
         ) == .proven)
-        #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
+        #expect(try await signIn.redeem(pending: pending, verifier: SignInFixture.verifier, isCollected: false).status == 200)
         fixture.model.checkSignInCompletion()
         let id = try #require(fixture.model.approvedSignIn?.connectionId)
         return try #require(fixture.model.oauthStore.findConnection(id: id)?.hostedRef)

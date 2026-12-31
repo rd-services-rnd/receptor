@@ -169,7 +169,7 @@ struct GatewayCodecTests {
             #expect(limit.used == expected.used)
             #expect(limit.allowed == expected.allowed)
             #expect(limit.resetsInSeconds == expected.resetsInSeconds)
-        case (.route(let route), "route"):
+        case (.route(let route, _), "route"):
             #expect(route.prefix == expected.prefix)
         case (.owner(let owner), "owner"):
             #expect(owner.isLinked == expected.isLinked)

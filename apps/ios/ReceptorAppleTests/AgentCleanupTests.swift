@@ -236,6 +236,48 @@ struct AgentCleanupTests {
         #expect(fixture.model.unfinishedSignIn == nil)
     }
 
+    @Test func anAppThatNeverCollectsItsSignInIsNotConnected() async throws {
+        let fixture = try CleanupFixture()
+        defer { fixture.delete() }
+        #expect(fixture.model.ownerStore.save(.initial))
+        fixture.model.refresh()
+        let client = try await fixture.signIn.registerClient()
+        fixture.model.changeSetup(.home.choosing(.app(.claude)))
+        let pending = try await fixture.signIn.askToSignIn(client: client)
+        #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
+        #expect(try await fixture.signIn.redeem(
+            pending: pending, verifier: SignInFixture.verifier, isCollected: false
+        ).status == 200)
+
+        fixture.model.checkSignInCompletion()
+        fixture.model.finishWelcomeOnceConnected()
+
+        #expect(fixture.model.redeemedSignIn == nil)
+        #expect(!fixture.model.state.hasFinishedWelcome)
+        #expect(fixture.model.setupPlace.attempt?.currentRequest?.approval != nil)
+
+        fixture.model.handleReadyReport(.ready(try #require(fixture.signIn.findRef(pending))))
+
+        #expect(fixture.model.redeemedSignIn == pending.id)
+        #expect(fixture.model.state.hasFinishedWelcome)
+        #expect(fixture.model.setupPlace.attempt == nil)
+    }
+
+    @Test func aServerThatNeverReportsReadyConnectionsConnectsAsBefore() async throws {
+        let fixture = try CleanupFixture()
+        defer { fixture.delete() }
+        let client = try await fixture.signIn.registerClient()
+        let pending = try await fixture.signIn.askToSignIn(client: client)
+        #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
+        #expect(try await fixture.signIn.redeem(
+            pending: pending, verifier: SignInFixture.verifier, isCollected: false
+        ).status == 200)
+
+        fixture.model.handleReadyReport(.unsupported)
+
+        #expect(fixture.model.redeemedSignIn == pending.id)
+    }
+
     @Test func aSignInCodeWithTheWrongVerifierCleansUpItsConnection() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }

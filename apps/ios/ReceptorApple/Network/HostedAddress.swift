@@ -92,7 +92,7 @@ final class HostedAddress {
             socketHeaders: readSocketHeaders(),
             reconnect: .onDemand,
             onStateChange: { state, change in stateSink.yield((state, change)) },
-            onConnectionReady: context.markConnectionReady
+            onReadyReport: context.handleReadyReport
         )
         let driver = PushWakeDriver(
             machine: PushWakeMachine(isForeground: isForeground),

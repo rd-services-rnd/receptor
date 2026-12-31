@@ -100,8 +100,9 @@ public struct SetupPlace: VersionedFileContent {
         SetupPlace(attempt: nil, isPutOff: false, waitingQuestion: waitingQuestion)
     }
 
-    public func forgettingQuestion() -> SetupPlace {
-        SetupPlace(attempt: attempt, isPutOff: isPutOff, waitingQuestion: nil)
+    public func forgettingQuestion(of connectionId: String) -> SetupPlace {
+        guard waitingQuestion?.connectionId == connectionId else { return self }
+        return SetupPlace(attempt: attempt, isPutOff: isPutOff, waitingQuestion: nil)
     }
 
     public func settling(isSetUp: Bool, agents: [SetupAgent]) -> SetupPlace {
