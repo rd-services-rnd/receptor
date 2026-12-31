@@ -41,6 +41,6 @@ struct SetupRequestSection: View {
     }
 
     private func buildFinishLine(_ request: SetupRequest) -> String? {
-        request.addsThisPhone ? nil : request.app.buildFinishLine(isOnComputer: attempt.isOnComputer)
+        request.addsThisPhone ? nil : request.app.buildFinishLine(isOnComputer: attempt.isOnComputer, agentName: request.name)
     }
 }

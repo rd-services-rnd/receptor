@@ -11,7 +11,6 @@ struct WaitingSignInCard: View {
         OwnerRequestBanner(
             title: pending.waitingTitle,
             symbolName: "questionmark.circle",
-            text: pending.isStartedHere ? "Add this \(DeviceWord.model)" : nil,
             question: question.map { "“\($0.text)”" },
             id: ScreenIds.signInWaiting,
             reviewId: ScreenIds.signInReview,

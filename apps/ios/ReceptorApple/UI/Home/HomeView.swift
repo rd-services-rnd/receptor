@@ -101,7 +101,7 @@ struct HomeView: View {
         if let result = model.firstQuestion {
             let isNamed = model.isOneOfSeveralApps(result.connectionId)
             ProblemCard(title: result.buildAskLabel(isNamed: isNamed), text: result.askLine, tone: .calm) {
-                Button("Show question") { open(.firstQuestion(result)) }
+                Button("How to ask") { open(.firstQuestion(result)) }
                     .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
                 Button("Dismiss") { model.finishQuestion(of: result.connectionId) }
                     .accessibilityIdentifier(ScreenIds.homeDismissQuestion)

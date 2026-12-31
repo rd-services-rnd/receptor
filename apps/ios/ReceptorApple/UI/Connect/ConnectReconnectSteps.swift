@@ -5,9 +5,10 @@ struct ConnectReconnectSteps: View {
     @Environment(AddPhoneModel.self) private var addPhone
     let app: ConnectApp
     let url: String
+    let agentName: String?
 
     var body: some View {
-        let reconnect = app.buildReconnectSteps(deviceNoun: DeviceWord.model)
+        let reconnect = app.buildReconnectSteps(deviceNoun: DeviceWord.model, agentName: agentName)
         let link = app.reconnectLink
         if let link {
             ConnectLinkRow(link: link)

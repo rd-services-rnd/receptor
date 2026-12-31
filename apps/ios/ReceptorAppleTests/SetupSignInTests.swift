@@ -14,11 +14,13 @@ struct SetupSignInTests {
     private var request: SetupRequest? { model.setupPlace.attempt?.currentRequest }
 
     @discardableResult
-    private func ask(_ name: String, id: String, leftMs: Int64 = 60_000) -> PendingAuthorization {
+    private func ask(
+        _ name: String, id: String, leftMs: Int64 = 60_000, isStartedHere: Bool = false
+    ) -> PendingAuthorization {
         let pending = PendingAuthorization(
             id: id, clientId: "client", clientName: name, redirectUri: "https://example.org",
             createdAt: model.clock.nowMs(), match: MatchNumber.build(ids: SystemIds.shared),
-            path: .receptorAddress, expiresAtMs: model.clock.nowMs() + leftMs
+            path: .receptorAddress, expiresAtMs: model.clock.nowMs() + leftMs, isStartedHere: isStartedHere
         )
         model.showSignIn(pending)
         return pending
@@ -52,6 +54,12 @@ struct SetupSignInTests {
 
         model.declineSignIn(id: "first")
         #expect(model.setupToContinue?.app == .claude)
+    }
+
+    @Test func aWaitingRequestSaysWhatItIsFor() {
+        defer { fixture.temporary.delete() }
+        #expect(ask("Claude", id: "first").waitingTitle == "Claude is waiting for you")
+        #expect(ask("Claude", id: "own", isStartedHere: true).waitingTitle == "Add this \(DeviceWord.model) to Claude?")
     }
 
     @Test func anotherAppWaitsWithoutPushingTheStepAside() {

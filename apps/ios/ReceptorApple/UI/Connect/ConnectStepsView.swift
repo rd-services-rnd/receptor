@@ -39,7 +39,7 @@ struct ConnectStepsView: View {
     private var steps: some View {
         Section {
             if isAlreadyAdded {
-                ConnectReconnectSteps(app: app, url: url)
+                ConnectReconnectSteps(app: app, url: url, agentName: reconnectingName)
             } else {
                 ConnectFirstSteps(app: app, url: url, link: shownLink)
             }
@@ -55,7 +55,7 @@ struct ConnectStepsView: View {
     private var history: some View {
         Section {
             ChevronButton(action: { setup.change { $0.switchingHistory(asServerSays: isAdded) } }) {
-                Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
+                Text(isAlreadyAdded ? app.notListedLabel : "I’ve already added Receptor")
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
             }
@@ -88,7 +88,7 @@ struct ConnectStepsView: View {
     }
 
     private var returnLine: String? {
-        shownLink == nil ? nil : app.buildFinishLine(isOnComputer: false)
+        shownLink == nil ? nil : app.buildFinishLine(isOnComputer: false, agentName: nil)
     }
 
     private var intro: String? {

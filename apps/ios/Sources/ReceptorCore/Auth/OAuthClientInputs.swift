@@ -95,6 +95,7 @@ public enum ClientIdInput: Equatable, Hashable, Sendable {
 
 public enum ClientName {
     public static let limit = 80
+    static let unnamed = "Unnamed client"
 
     public static func parse(_ raw: String?) -> String? {
         guard let raw else {
@@ -213,7 +214,7 @@ public enum RegistrationInput: Equatable, Sendable {
         }
         let name = ClientName.parse(metadata.oauthText("client_name"))
             ?? redirects.first?.receiver
-            ?? "Unnamed client"
+            ?? ClientName.unnamed
         return .client(redirectUris: redirects.map(\.value), authMethod: method, name: name)
     }
 
