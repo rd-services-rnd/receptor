@@ -13,9 +13,9 @@ struct ScreenHeading: View {
 }
 
 extension View {
-    func titledByHeading(_ title: String, isTitleShown: Bool = false) -> some View {
+    func titledByHeading(_ title: String) -> some View {
         navigationTitle(title)
             .toolbarTitleDisplayMode(.inline)
-            .toolbar(removing: isTitleShown ? nil : .title)
+            .toolbar(removing: .title)
     }
 }

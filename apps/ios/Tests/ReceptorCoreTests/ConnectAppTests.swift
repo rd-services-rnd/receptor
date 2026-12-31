@@ -11,9 +11,11 @@ import Testing
         #expect(ConnectApp.allCases.map(\.heading) == [
             "Add Receptor to Claude", "Add Receptor to ChatGPT", "Add Receptor to Claude Code", "Add Receptor to your app",
         ])
-        #expect(ConnectApp.allCases.map(\.reconnectHeading) == [
-            "Connect Claude again", "Connect ChatGPT again", "Connect Claude Code again", "Connect your app again",
+        #expect(ConnectApp.allCases.map { $0.buildReconnectHeading(agentName: nil) } == [
+            "Reconnect Claude", "Reconnect ChatGPT", "Reconnect Claude Code", "Reconnect your AI app",
         ])
+        #expect(ConnectApp.other.buildReconnectHeading(agentName: "Garden helper") == "Reconnect Garden helper")
+        #expect(ConnectApp.other.buildReconnectHeading(agentName: "Unnamed client") == "Reconnect your AI app")
         #expect(ConnectApp.allCases.map(\.signInHeading) == [
             "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
         ])
@@ -129,7 +131,7 @@ import Testing
         for app in ConnectApp.allCases {
             #expect(app.buildSteps().afterValue.last == Self.matchNumber)
         }
-        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad").note?.contains("add this iPad in Agents") == true)
+        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "iPad", agentName: nil).note?.contains("add this iPad in Agents") == true)
     }
 
     @Test func onlyAnAppReceptorCanFindByItsAddressHasAgentsToOpen() {
@@ -139,20 +141,29 @@ import Testing
     }
 
     @Test func everyAppSaysHowToSignInAgainWithTheServerItAlreadyHas() {
-        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
+        #expect(ConnectApp.claude.buildReconnectSteps(deviceNoun: "phone", agentName: nil) == ReconnectSteps(
             steps: ["Choose your Receptor connector, then Connect.", Self.matchNumber],
             note: "If Claude still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
-        #expect(ConnectApp.chatGpt.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
+        #expect(ConnectApp.chatGpt.buildReconnectSteps(deviceNoun: "phone", agentName: nil) == ReconnectSteps(
             steps: ["In ChatGPT, open your Receptor plugin and sign in again when asked."],
             note: "If ChatGPT still works with another phone, add this phone in Agents instead. Nothing needs disconnecting."
         ))
-        #expect(ConnectApp.claudeCode.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
+        #expect(ConnectApp.claudeCode.buildReconnectSteps(deviceNoun: "phone", agentName: nil) == ReconnectSteps(
             steps: ["In Claude Code, run /mcp and choose phone to sign in again."]
         ))
-        #expect(ConnectApp.other.buildReconnectSteps(deviceNoun: "phone") == ReconnectSteps(
-            steps: ["Open the Receptor server in your app and sign in again."]
+        #expect(ConnectApp.other.buildReconnectSteps(deviceNoun: "phone", agentName: nil) == ReconnectSteps(
+            steps: ["In your AI app, open connection settings, choose Receptor and sign in again."]
         ))
+        #expect(ConnectApp.other.buildReconnectSteps(deviceNoun: "phone", agentName: "Garden helper") == ReconnectSteps(
+            steps: ["In Garden helper, open connection settings, choose Receptor and sign in again."]
+        ))
+    }
+
+    @Test func theWayBackToTheFirstStepsSaysWhenToTakeIt() {
+        #expect(ConnectApp.allCases.map(\.notListedLabel) == [
+            "Receptor isn’t listed", "Receptor isn’t listed", "Add Receptor to Claude Code", "Receptor isn’t listed",
+        ])
     }
 
     @Test func theNotificationsPageNamesTheChosenApp() {
@@ -162,9 +173,13 @@ import Testing
 
     @Test func whereToFinishIsAlwaysSaid() {
         let line = "Finish in your browser, then come back to Receptor."
-        #expect(ConnectApp.allCases.map { $0.buildFinishLine(isOnComputer: false) } == [
+        #expect(ConnectApp.allCases.map { $0.buildFinishLine(isOnComputer: false, agentName: nil) } == [
             line, line, "Go back to Claude Code to finish.", "Go back to your AI app to finish.",
         ])
-        #expect(Set(ConnectApp.allCases.map { $0.buildFinishLine(isOnComputer: true) }) == ["Finish on your computer"])
+        #expect(ConnectApp.allCases.map { $0.buildFinishLine(isOnComputer: false, agentName: "Garden helper") } == [
+            line, line, "Go back to Claude Code to finish.", "Go back to Garden helper to finish.",
+        ])
+        #expect(ConnectApp.other.buildFinishLine(isOnComputer: false, agentName: "Unnamed client") == "Go back to your AI app to finish.")
+        #expect(Set(ConnectApp.allCases.map { $0.buildFinishLine(isOnComputer: true, agentName: "Garden helper") }) == ["Finish on your computer"])
     }
 }

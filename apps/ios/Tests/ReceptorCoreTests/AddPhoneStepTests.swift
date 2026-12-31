@@ -88,10 +88,10 @@ import Testing
     @Test func aPossibleReinstallAsksWhetherItIsTheSamePhone() {
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone", mayBeReplaced: true)]) == [
             "Is this the same iPhone?", "This is another phone", "Keep both phones connected",
-            "Replace the old connection", "If you reset this phone or reinstalled Receptor",
+            "Replace the old connection", "If you reset this iPhone or reinstalled Receptor",
         ])
-        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same phone?")
-        #expect(Self.text.buildLinked(Fixture.buildPhone("work", name: "Work phone")) == "“Work phone” linked to Claude")
+        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone", mayBeReplaced: true)]).first == "Is this the same iPhone?")
+        #expect(Self.text.buildLinked(Fixture.buildPhone("work", name: "Work phone")) == "Work phone linked to Claude")
         #expect(Self.text.buildLinked(Self.pixel) == "Pixel linked to Claude")
     }
 
@@ -99,9 +99,9 @@ import Testing
         #expect(Self.read([Self.pixel]) == [
             "Claude already uses your Pixel", "Add this iPhone", "Keep both phones connected", "Replace your Pixel", Self.seen,
         ])
-        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone")]).first == "Claude already uses “Work phone”")
+        #expect(Self.read([Fixture.buildPhone("work", name: "Work phone")]).first == "Claude already uses Work phone")
         #expect(Self.read([Fixture.buildPhone("iphone", name: "iPhone")]) == [
-            "Claude is already connected", "Add this iPhone", "Keep both phones connected",
+            "Claude is connected to another phone", "Add this iPhone", "Keep both phones connected",
             "Replace the old connection", "iPhone. \(Self.seen)",
         ])
     }
@@ -111,7 +111,7 @@ import Testing
         let older = Fixture.buildPhone("iphone-2", name: "iPhone", mayBeReplaced: true)
         let choice = Fixture.buildChoice([Self.pixel, old, older])
         #expect(Self.read([Self.pixel, old, older]) == [
-            "Have you used Claude with this iPhone before?", "This is another phone", "Keep your other phones connected", nil, nil,
+            "Was this iPhone linked to Claude before?", "This is another phone", "Keep your other phones connected", nil, nil,
         ])
         #expect(Self.text.buildLine(choice) == "If you reset it or reinstalled Receptor, choose its old connection.")
         #expect(choice.possiblyThisPhone == [old, older])
@@ -133,7 +133,7 @@ import Testing
             "Replace a phone", nil,
         ])
         #expect(twins.map { Self.text.buildPick($0, among: twins, lastSeen: Self.seen) } == [
-            .init(title: "iPhone", detail: "iphone. \(Self.seen)"), .init(title: "iPhone", detail: "iphone-2. \(Self.seen)"),
+            .init(title: "iphone", detail: Self.seen), .init(title: "iphone-2", detail: Self.seen),
         ])
         #expect(Self.text.buildPick(Self.pixel, among: twins + [Self.pixel], lastSeen: Self.seen) == .init(title: "Pixel", detail: Self.seen))
     }
@@ -155,7 +155,7 @@ import Testing
         #expect(replacing.replacing?.phone == "iPhone · \(Self.seen)")
         #expect(replacing.replacing?.line == "Claude will use this iPhone instead. Your other AI apps won’t change.")
         let twin = Fixture.buildPhone("iphone-2", name: "iPhone")
-        #expect(build([old, twin], replacing: twin).replacing?.phone == "iPhone · iphone-2. \(Self.seen)")
+        #expect(build([old, twin], replacing: twin).replacing?.phone == "iphone-2 · \(Self.seen)")
         #expect(build([Self.pixel], replacing: Self.pixel).verb == "Replace")
     }
 

@@ -52,6 +52,14 @@ public struct SetupPlace: VersionedFileContent {
         isPutOff ? attempt : nil
     }
 
+    public func findAttemptToContinue(waitingClients: [String]) -> SetupAttempt? {
+        laterAttempt.flatMap { later in waitingClients.contains(where: later.isFor(clientName:)) ? nil : later }
+    }
+
+    public func isSettingUp(besides connectionId: String) -> Bool {
+        attempt.map { $0.app != nil && $0.reconnectingId != connectionId } ?? false
+    }
+
     public func opening(_ attempt: SetupAttempt) -> SetupPlace {
         SetupPlace(attempt: attempt, isPutOff: false, waitingQuestion: waitingQuestion)
     }

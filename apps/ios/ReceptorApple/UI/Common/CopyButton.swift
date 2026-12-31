@@ -31,13 +31,12 @@ struct CopyButton: View {
 }
 
 struct CodeText: View {
-    private static let unhyphenated = Locale.Language(identifier: "zxx")
     let value: String
 
     var body: some View {
         Text(value)
             .font(ReceptorType.mono)
-            .typesettingLanguage(Self.unhyphenated)
+            .wrapsWithoutHyphens()
             .foregroundStyle(ReceptorPalette.text)
             .textSelection(.enabled)
             .padding(Dimens.itemGap)

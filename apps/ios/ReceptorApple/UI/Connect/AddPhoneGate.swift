@@ -24,9 +24,7 @@ struct AddPhoneGate: View {
     private var content: some View {
         switch addPhone.step {
         case nil:
-            ProgressView("Checking \(app.label)…")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(ReceptorPalette.bg)
+            SetupCheckingView(app: app)
         case .choose(let choice) where attempt.isPickingPhone:
             ReplacePhoneView(choice: choice, attempt: attempt)
         case .choose(let choice):
@@ -44,7 +42,7 @@ struct AddPhoneGate: View {
             AddPhoneCheckPage(
                 app: app,
                 title: "Choose \(app.label) in Agents",
-                line: "\(app.label) is connected more than once. In Agents, choose the one to use with this \(DeviceWord.noun)."
+                line: "\(app.label) is connected more than once. In Agents, choose the one to use with this \(DeviceWord.model)."
             )
         }
     }

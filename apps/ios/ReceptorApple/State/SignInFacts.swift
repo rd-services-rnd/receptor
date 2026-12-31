@@ -9,7 +9,7 @@ struct SignInFacts: Equatable {
     @MainActor
     init(_ pending: PendingAuthorization) {
         clientName = RequestText.toVisibleLine(pending.clientName)
-        title = SignInTitle.build(clientName: clientName, deviceNoun: DeviceWord.noun)
+        title = SignInTitle.build(clientName: clientName, device: DeviceWord.model)
         returnsTo = OAuthUriInput.parse(pending.redirectUri, recordInputFailure: AppLog.failureRecorder)
             .receiver.map(RequestText.toVisibleLine)
     }

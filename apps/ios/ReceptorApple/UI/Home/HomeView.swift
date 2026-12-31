@@ -65,10 +65,12 @@ struct HomeView: View {
         if access == .unreachable(.notLinked) {
             NotLinkedCard { open(.address) }
         }
-        if let later = model.setupPlace.laterAttempt {
+        ForEach(model.waitingSignIns.reversed()) {
+            WaitingSignInCard(pending: $0.pending, question: model.findSetup(for: $0.pending)?.question)
+        }
+        if let later = model.setupToContinue {
             SetupCard(attempt: later, onContinue: model.continueSetup)
         }
-        ForEach(model.openSignIns.reversed()) { WaitingSignInCard(pending: $0.pending) }
         if let ask = model.pendingAsk {
             RequestBanner(ask: ask, onReview: actions.showRequest)
         }
@@ -97,8 +99,9 @@ struct HomeView: View {
         }
         ProblemCards(showActivity: actions.showActivity)
         if let result = model.firstQuestion {
-            ProblemCard(title: result.askLabel, text: result.askLine, tone: .calm) {
-                Button("Show question") { open(.firstQuestion(result)) }
+            let isNamed = model.isOneOfSeveralApps(result.connectionId)
+            ProblemCard(title: result.buildAskLabel(isNamed: isNamed), text: result.askLine, tone: .calm) {
+                Button("How to ask") { open(.firstQuestion(result)) }
                     .accessibilityIdentifier(ScreenIds.homeFirstQuestion)
                 Button("Dismiss") { model.finishQuestion(of: result.connectionId) }
                     .accessibilityIdentifier(ScreenIds.homeDismissQuestion)

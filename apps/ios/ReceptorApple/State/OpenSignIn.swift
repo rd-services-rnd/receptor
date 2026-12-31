@@ -25,6 +25,6 @@ extension PendingAuthorization {
 
     @MainActor
     var waitingTitle: String {
-        "\(isStartedHere ? AppTab.appName : facts.clientName) is waiting for you"
+        isStartedHere ? "Add this \(DeviceWord.model) to \(facts.clientName)?" : "\(facts.clientName) is waiting for you"
     }
 }

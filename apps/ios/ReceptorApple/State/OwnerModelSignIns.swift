@@ -6,6 +6,10 @@ extension OwnerModel {
         openSignIns.last?.pending
     }
 
+    var waitingSignIns: [OpenSignIn] {
+        shownSignIn == nil ? openSignIns : []
+    }
+
     var soonestSignInDeadlineMs: Int64? {
         openSignIns.map(\.pending.deadlineMs).min()
     }

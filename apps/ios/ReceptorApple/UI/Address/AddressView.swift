@@ -15,6 +15,7 @@ struct AddressView: View {
 
     var body: some View {
         List {
+            SetupWaitingSection()
             content
             if isStartingConnect {
                 ListActionsAtLargeText { signInActions }
@@ -140,9 +141,15 @@ struct AddressView: View {
     private func confirmSection(_ confirming: GatewaySignIn.Confirming) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Dimens.itemGap) {
-                Text(AddressText.confirm(confirming.account.value))
+                Text(AddressText.confirmTitle)
                     .font(ReceptorType.bannerTitle)
                     .foregroundStyle(ReceptorPalette.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: confirming.account.value)
+                    .font(ReceptorType.body)
+                    .foregroundStyle(ReceptorPalette.text)
+                    .wrapsWithoutHyphens()
                     .accessibilityIdentifier(ScreenIds.addressAccount)
                 Text(AddressText.confirmAbout)
                     .font(ReceptorType.body)

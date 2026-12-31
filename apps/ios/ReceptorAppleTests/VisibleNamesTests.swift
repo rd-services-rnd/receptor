@@ -25,7 +25,7 @@ struct VisibleNamesTests {
         )
 
         #expect(pending.facts.clientName == Self.shownName)
-        #expect(pending.facts.title == "Connect \(Self.shownName) to this \(DeviceWord.noun)?")
+        #expect(pending.facts.title == "Connect \(Self.shownName) to this \(DeviceWord.model)?")
         #expect(pending.facts.returnsTo == nil)
     }
 
@@ -68,7 +68,7 @@ struct VisibleNamesTests {
             createdAt: 0, match: MatchNumber.build(ids: SystemIds.shared), phoneName: "Pix\u{200B}el"
         )
 
-        #expect(pending.facts.title == "Connect Claude⟨U+2066⟩ to this \(DeviceWord.noun)?")
+        #expect(pending.facts.title == "Connect Claude⟨U+2066⟩ to this \(DeviceWord.model)?")
         #expect(pending.facts.returnsTo == "example.org")
     }
 

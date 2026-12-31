@@ -6,6 +6,7 @@ struct ChooseAppView: View {
 
     var body: some View {
         List {
+            SetupWaitingSection()
             Section {
                 ScreenHeading(title: "Which AI app do you use?")
                     .bareRow()

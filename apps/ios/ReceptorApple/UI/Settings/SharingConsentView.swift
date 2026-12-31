@@ -9,6 +9,7 @@ struct SharingConsentView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Dimens.section) {
+                SetupWaitingCard()
                 ReceptorMark()
                 Text(Self.title)
                     .font(ReceptorType.screenTitle)

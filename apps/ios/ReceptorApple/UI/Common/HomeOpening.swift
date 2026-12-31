@@ -12,7 +12,7 @@ extension View {
     }
 }
 
-private extension UnitPoint {
+extension UnitPoint {
     static let stoppedByTopEdge = UnitPoint.center
 }
 

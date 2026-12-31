@@ -14,8 +14,10 @@ struct SignInResult: Hashable {
     let abilities: [IosAbility]
     let question: SetupQuestion?
 
-    var askLabel: String {
-        abilities.isEmpty ? "Let \(name) help you choose" : asked?.askLabel ?? "Ask your first question"
+    func buildAskLabel(isNamed: Bool) -> String {
+        abilities.isEmpty
+            ? "Let \(name) help you choose"
+            : SetupQuestion.buildAskLabel(asked, agentName: isNamed ? name : nil)
     }
 
     @MainActor

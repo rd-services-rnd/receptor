@@ -7,7 +7,7 @@ struct LinkedAccountSection: View {
         if let account = address.account {
             Section {
                 Text(verbatim: account.value)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .wrapsWithoutHyphens()
                     .accessibilityIdentifier(ScreenIds.addressAccount)
             } header: {
                 SectionTitle(title: "Linked account")

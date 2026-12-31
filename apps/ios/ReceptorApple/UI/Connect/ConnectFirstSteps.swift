@@ -8,13 +8,12 @@ struct ConnectFirstSteps: View {
 
     var body: some View {
         let steps = link?.steps ?? app.buildSteps()
-        NumberedSteps(lines: steps.beforeValue, isNumbered: steps.isNumbered)
+        NumberedSteps(lines: steps.beforeValue, isNumbered: steps.isNumbered, site: app.siteLink)
         if link == nil {
             ConnectValue(
                 value: app.buildValue(address: url),
                 copyTitle: app == .claudeCode ? "Copy command" : AddressText.copyAddress,
-                copyKind: app.buildAddLink(address: url) == nil ? .ink : .outline,
-                site: app.siteLink
+                copyKind: app.buildAddLink(address: url) == nil ? .ink : .outline
             )
         } else {
             ConnectValue(value: url)
@@ -27,18 +26,12 @@ struct ConnectValue: View {
     let value: String
     var copyTitle: String?
     var copyKind = CapsuleKind.outline
-    var site: ConnectLink?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Dimens.itemGap) {
             CodeText(value: value)
                 .accessibilityIdentifier(ScreenIds.connectAddress)
-            if let copyTitle, let site {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Dimens.itemGap) { copyAndOpen(copyTitle, site) }
-                    VStack(alignment: .leading, spacing: Dimens.itemGap) { copyAndOpen(copyTitle, site) }
-                }
-            } else if let copyTitle {
+            if let copyTitle {
                 CopyButton(value: value, title: copyTitle, capsule: copyKind)
             }
         }
@@ -46,29 +39,30 @@ struct ConnectValue: View {
         .listRowSeparator(.hidden, edges: .top)
         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
-
-    @ViewBuilder
-    private func copyAndOpen(_ copyTitle: String, _ site: ConnectLink) -> some View {
-        CopyButton(value: value, title: copyTitle)
-        AiAppLinkButton(link: site, identifier: ScreenIds.connectOpenSite)
-            .buttonStyle(PillButtonStyle())
-    }
 }
 
 struct NumberedSteps: View {
     let lines: [String]
     let isNumbered: Bool
     var firstNumber = 1
+    var site: ConnectLink?
 
     var body: some View {
         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-            HStack(alignment: .firstTextBaseline, spacing: Dimens.itemGap) {
-                if isNumbered {
-                    Text(String(firstNumber + index)).monospacedDigit().foregroundStyle(ReceptorPalette.text2)
+            VStack(alignment: .leading, spacing: Dimens.itemGap) {
+                HStack(alignment: .firstTextBaseline, spacing: Dimens.itemGap) {
+                    if isNumbered {
+                        Text(String(firstNumber + index)).monospacedDigit().foregroundStyle(ReceptorPalette.text2)
+                    }
+                    Text(line)
                 }
-                Text(line)
+                .font(ReceptorType.body)
+                if index == 0, let site {
+                    AiAppLinkButton(link: site, identifier: ScreenIds.connectOpenSite)
+                        .buttonStyle(PillButtonStyle())
+                        .wrapsWithoutHyphens()
+                }
             }
-            .font(ReceptorType.body)
         }
     }
 }

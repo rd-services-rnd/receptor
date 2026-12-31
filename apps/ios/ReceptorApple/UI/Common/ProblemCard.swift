@@ -40,10 +40,12 @@ struct ProblemCard<Actions: View>: View {
             Text(verbatim: title)
                 .font(ReceptorType.bannerTitle)
                 .foregroundStyle(tone.titleColour)
+                .fixedSize(horizontal: false, vertical: true)
             if let text {
                 Text(verbatim: text)
                     .font(ReceptorType.body)
                     .foregroundStyle(ReceptorPalette.text)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Dimens.labelGap) { actions }

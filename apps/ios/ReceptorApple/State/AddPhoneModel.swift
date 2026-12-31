@@ -9,10 +9,6 @@ final class AddPhoneModel {
     private(set) var isAdding = false
     @ObservationIgnored private var checkedApp: ConnectApp?
 
-    var isChoosing: Bool {
-        if case .choose = step { true } else { false }
-    }
-
     @ObservationIgnored private let owner: OwnerModel
     @ObservationIgnored private let router: PhoneHttpRouter
     @ObservationIgnored private let base: String

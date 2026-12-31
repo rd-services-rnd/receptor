@@ -31,17 +31,30 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Sign in to connect your app" : "Sign in to connect \(label)"
     }
 
-    public var reconnectHeading: String {
-        self == .other ? "Connect your app again" : "Connect \(label) again"
+    private var nameInSentence: String {
+        self == .other ? "your AI app" : label
+    }
+
+    private func buildName(_ agentName: String?) -> String {
+        agentName.flatMap { $0 == ClientName.unnamed ? nil : $0 } ?? nameInSentence
+    }
+
+    public func buildReconnectHeading(agentName: String?) -> String {
+        "Reconnect \(buildName(agentName))"
+    }
+
+    public var notListedLabel: String {
+        self == .claudeCode ? heading : "Receptor isn’t listed"
     }
 
     public var noticesLine: String {
-        "Receptor will tell you when \(self == .other ? "your AI app" : label) is connected and when it needs your OK."
+        "Receptor will tell you when \(nameInSentence) is connected and when it needs your OK."
     }
 
-    public func buildFinishLine(isOnComputer: Bool) -> String {
+    public func buildFinishLine(isOnComputer: Bool, agentName: String?) -> String {
         guard !isOnComputer else { return ConnectSteps.finishOnComputer }
-        return host == nil ? "Go back to \(self == .other ? "your AI app" : label) to finish." : ConnectSteps.finishInBrowser
+        guard host == nil else { return ConnectSteps.finishInBrowser }
+        return "Go back to \(self == .other ? buildName(agentName) : label) to finish."
     }
 
     public var planNote: String? {
@@ -77,7 +90,7 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    public func buildReconnectSteps(deviceNoun: String) -> ReconnectSteps {
+    public func buildReconnectSteps(deviceNoun: String, agentName: String?) -> ReconnectSteps {
         switch self {
         case .claude:
             ReconnectSteps(
@@ -92,7 +105,9 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         case .claudeCode:
             ReconnectSteps(steps: [ClaudeCodeCommand.reconnectStep])
         case .other:
-            ReconnectSteps(steps: ["Open the Receptor server in your app and sign in again."])
+            ReconnectSteps(steps: [
+                "In \(buildName(agentName)), open connection settings, choose Receptor and sign in again."
+            ])
         }
     }
 

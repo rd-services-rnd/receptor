@@ -5,21 +5,17 @@ struct SetupPageView: View {
     static let title = "Connect your AI app"
     @Environment(SetupModel.self) private var setup
     @Environment(OwnerModel.self) private var model
-    @Environment(AddPhoneModel.self) private var addPhone
     let facts: SetupFacts
 
     var body: some View {
         buildPage(SetupPage.decide(facts))
-            .safeAreaInset(edge: .top) { waitingSignIn }
+            .startsWithWaiting(waiting, ending: facts.attempt.currentRequest?.ending)
     }
 
-    @ViewBuilder
-    private var waitingSignIn: some View {
+    private var waiting: SetupWaiting? {
         let ownId = facts.attempt.request?.id
-        if let waiting = model.openSignIns.last(where: { $0.id == ownId }) ?? model.openSignIns.last {
-            WaitingSignInCard(pending: waiting.pending, isCancelOffered: waiting.id == ownId || facts.attempt.app == nil)
-                .padding(.horizontal, Dimens.inset)
-        }
+        let shown = model.waitingSignIns.last { $0.id == ownId } ?? model.waitingSignIns.last
+        return shown.map { SetupWaiting(pending: $0.pending, isCancelOffered: $0.id == ownId || facts.attempt.app == nil) }
     }
 
     @ViewBuilder
@@ -28,7 +24,7 @@ struct SetupPageView: View {
             WelcomeQuestionsView(attempt: facts.attempt, isSignedIn: facts.progress.isLinked)
         } else {
             buildContent(page)
-                .titledByHeading(Self.title, isTitleShown: addPhone.isChoosing && setup.isConnecting)
+                .titledByHeading(Self.title)
                 .toolbar {
                     if facts.canFinishLater {
                         ToolbarItem(placement: .topBarTrailing) {
