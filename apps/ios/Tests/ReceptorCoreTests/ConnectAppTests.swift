@@ -14,13 +14,6 @@ import Testing
         #expect(ConnectApp.allCases.map(\.reconnectHeading) == [
             "Connect Claude again", "Connect ChatGPT again", "Connect Claude Code again", "Connect your app again",
         ])
-        #expect(ConnectApp.allCases.map(\.waiting) == [
-            "Waiting for Claude", "Waiting for ChatGPT", "Waiting for Claude Code", "Waiting for sign-in",
-        ])
-        #expect(ConnectApp.allCases.map(\.unfinished) == [
-            "Claude didn’t connect. Try again.", "ChatGPT didn’t connect. Try again.",
-            "Claude Code didn’t connect. Try again.", "Your app didn’t connect. Try again.",
-        ])
         #expect(ConnectApp.allCases.map(\.signInHeading) == [
             "Sign in to connect Claude", "Sign in to connect ChatGPT", "Sign in to connect Claude Code", "Sign in to connect your app",
         ])

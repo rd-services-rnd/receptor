@@ -68,6 +68,7 @@ struct HomeView: View {
         if let later = model.setupPlace.laterAttempt {
             SetupCard(attempt: later, onContinue: model.continueSetup)
         }
+        ForEach(model.openSignIns.reversed()) { WaitingSignInCard(pending: $0.pending) }
         if let ask = model.pendingAsk {
             RequestBanner(ask: ask, onReview: actions.showRequest)
         }
@@ -75,7 +76,7 @@ struct HomeView: View {
             OwnerRequestBanner(
                 title: "\(findName(request.connectionId)) asks for a folder or file",
                 symbolName: "questionmark.folder",
-                words: request.words,
+                text: request.words.quoted,
                 id: ScreenIds.fileRequestBanner,
                 reviewId: ScreenIds.fileRequestReview,
                 onReview: { actions.showFileRequest(request.id) }
@@ -85,7 +86,7 @@ struct HomeView: View {
             OwnerRequestBanner(
                 title: "\(findName(request.connectionId)) asks to use \(NameList.build(request.abilities.map(\.label)))",
                 symbolName: request.abilities.first?.symbolName ?? AppTab.abilities.symbolName,
-                words: request.words,
+                text: request.words.quoted,
                 id: ScreenIds.permissionRequestBanner,
                 reviewId: ScreenIds.permissionRequestReview,
                 onReview: { actions.showPermissionRequest(request.id) }

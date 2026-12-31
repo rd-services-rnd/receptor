@@ -49,7 +49,9 @@ final class AddPhoneModel {
         switch outcome {
         case .added: showConnected(choice.app)
         case .cancelled: break
-        case .refused, .unsupported, .lost: await refresh(choice.app)
+        case .refused, .unsupported, .lost:
+            owner.forgetSetupRequest()
+            await refresh(choice.app)
         }
         if step != .isHere {
             notice = AddPhoneText(app: choice.app, model: DeviceWord.model).buildNotice(outcome)

@@ -9,7 +9,21 @@ struct SetupPageView: View {
     let facts: SetupFacts
 
     var body: some View {
-        let page = SetupPage.decide(facts)
+        buildPage(SetupPage.decide(facts))
+            .safeAreaInset(edge: .top) { waitingSignIn }
+    }
+
+    @ViewBuilder
+    private var waitingSignIn: some View {
+        let ownId = facts.attempt.request?.id
+        if let waiting = model.openSignIns.last(where: { $0.id == ownId }) ?? model.openSignIns.last {
+            WaitingSignInCard(pending: waiting.pending, isCancelOffered: waiting.id == ownId || facts.attempt.app == nil)
+                .padding(.horizontal, Dimens.inset)
+        }
+    }
+
+    @ViewBuilder
+    private func buildPage(_ page: SetupPage) -> some View {
         if page == .question {
             WelcomeQuestionsView(attempt: facts.attempt, isSignedIn: facts.progress.isLinked)
         } else {

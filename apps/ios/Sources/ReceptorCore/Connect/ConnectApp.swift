@@ -35,14 +35,6 @@ public enum ConnectApp: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .other ? "Connect your app again" : "Connect \(label) again"
     }
 
-    public var waiting: String {
-        self == .other ? "Waiting for sign-in" : "Waiting for \(label)"
-    }
-
-    public var unfinished: String {
-        "\(self == .other ? "Your app" : label) didn’t connect. Try again."
-    }
-
     public var noticesLine: String {
         "Receptor will tell you when \(self == .other ? "your AI app" : label) is connected and when it needs your OK."
     }

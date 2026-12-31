@@ -17,7 +17,7 @@ public struct SetupRequest: Codable, Equatable, Hashable, Sendable {
             self.atMs = atMs
         }
 
-        func isSignedIn(_ connection: Connection?) -> Bool {
+        public func isSignedIn(_ connection: Connection?) -> Bool {
             connection?.id == connectionId && connection?.grant == grant && connection?.signedInAt != nil
         }
     }
@@ -31,16 +31,30 @@ public struct SetupRequest: Codable, Equatable, Hashable, Sendable {
 
     public let id: String
     public let app: ConnectApp
+    public let name: String
+    public let addsThisPhone: Bool
     public let state: State
 
-    private init(id: String, app: ConnectApp, state: State) {
+    private init(id: String, app: ConnectApp, name: String, addsThisPhone: Bool, state: State) {
         self.id = id
         self.app = app
+        self.name = name
+        self.addsThisPhone = addsThisPhone
         self.state = state
     }
 
-    public static func open(id: String, app: ConnectApp) -> SetupRequest {
-        SetupRequest(id: id, app: app, state: .open)
+    public static func open(id: String, app: ConnectApp, name: String, addsThisPhone: Bool = false) -> SetupRequest {
+        SetupRequest(id: id, app: app, name: name, addsThisPhone: addsThisPhone, state: .open)
+    }
+
+    public var ending: SetupEnding? {
+        guard case .ended(let ending) = state else { return nil }
+        return ending
+    }
+
+    public var approval: Approval? {
+        guard case .approved(let approval) = state else { return nil }
+        return approval
     }
 
     public func approving(_ approval: Approval) -> SetupRequest {
@@ -75,6 +89,6 @@ public struct SetupRequest: Codable, Equatable, Hashable, Sendable {
     }
 
     private func with(_ state: State) -> SetupRequest {
-        SetupRequest(id: id, app: app, state: state)
+        SetupRequest(id: id, app: app, name: name, addsThisPhone: addsThisPhone, state: state)
     }
 }

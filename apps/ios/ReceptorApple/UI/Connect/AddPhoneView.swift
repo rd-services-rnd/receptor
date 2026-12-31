@@ -5,6 +5,7 @@ struct AddPhoneView: View {
     @Environment(AddPhoneModel.self) private var addPhone
     @Environment(SetupModel.self) private var setup
     let choice: AddPhoneChoice
+    let attempt: SetupAttempt
 
     var body: some View {
         List {
@@ -18,6 +19,7 @@ struct AddPhoneView: View {
                 }
                 .bareRow()
             }
+            ending
             AddPhoneNotice(app: choice.app)
             Section {
                 if choice.isReplaceFirst {
@@ -33,6 +35,13 @@ struct AddPhoneView: View {
         }
         .receptorList(startsWith: .bareRow)
         .screenId(ScreenIds.addPhone)
+    }
+
+    @ViewBuilder
+    private var ending: some View {
+        if !addPhone.isAdding {
+            SetupRequestSection(attempt: attempt, startsHere: true)
+        }
     }
 
     private var text: AddPhoneText {
@@ -71,6 +80,7 @@ struct ReplacePhoneView: View {
     @Environment(AddPhoneModel.self) private var addPhone
     @Environment(SetupModel.self) private var setup
     let choice: AddPhoneChoice
+    let attempt: SetupAttempt
 
     var body: some View {
         List {
@@ -79,6 +89,9 @@ struct ReplacePhoneView: View {
                     AddPhoneHeading(title: "Which phone are you replacing?", drawnPhones: 2)
                 }
                 .bareRow()
+            }
+            if !addPhone.isAdding {
+                SetupRequestSection(attempt: attempt, startsHere: true)
             }
             Section {
                 ForEach(choice.others) { phone in

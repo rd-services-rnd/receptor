@@ -20,7 +20,8 @@ final class OwnerModel {
     }
     private(set) var agents: [AgentSummary] = []
     private(set) var activity: [AuditEntry] = []
-    var pendingSignIn: PendingAuthorization?
+    var openSignIns: [OpenSignIn] = []
+    var shownSignIn: PendingAuthorization?
     var pendingAsk: CommandAsk? {
         didSet {
             publishStatus()
@@ -32,9 +33,7 @@ final class OwnerModel {
         }
     }
     var shownAskId: String?
-    var pendingApp: ConnectApp?
     var phoneAsk: AddPhoneAsk?
-    @ObservationIgnored var pendingTarget: SignInTarget = .newAgent
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?

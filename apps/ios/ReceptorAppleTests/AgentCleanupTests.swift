@@ -201,7 +201,7 @@ struct AgentCleanupTests {
 
         let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
-        #expect(fixture.model.setupPlace.laterAttempt?.app == .other)
+        #expect(fixture.model.shownSetup?.app == .other)
         #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
@@ -217,27 +217,23 @@ struct AgentCleanupTests {
         let approval = try #require(fixture.model.approvedSignIn)
         fixture.model.approvedSignIn = ApprovedSignIn(
             pendingId: approval.pendingId,
-            connectionId: approval.connectionId,
-            grant: approval.grant,
-            app: .claude,
-            approvedAtMs: approval.approvedAtMs - AuthServer.codeTtlMs - 1
+            approval: SetupRequest.Approval(
+                connectionId: approval.connectionId,
+                grant: approval.approval.grant,
+                atMs: approval.approval.atMs - AuthServer.codeTtlMs - 1
+            )
         )
-
-        #expect(fixture.model.isFinishing(for: .claude))
-        #expect(!fixture.model.isFinishing(for: .chatGpt))
 
         await fixture.model.waitForSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == nil)
-        #expect(fixture.model.isUnfinished(for: .claude))
-        #expect(!fixture.model.isUnfinished(for: .chatGpt))
-        #expect(!fixture.model.isFinishing(for: .claude))
+        #expect(fixture.model.unfinishedSignIn == pending.id)
 
         #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
         #expect(fixture.model.redeemedSignIn == pending.id)
-        #expect(!fixture.model.isUnfinished(for: .claude))
+        #expect(fixture.model.unfinishedSignIn == nil)
     }
 
     @Test func aSignInCodeWithTheWrongVerifierCleansUpItsConnection() async throws {
@@ -265,8 +261,8 @@ struct AgentCleanupTests {
         let agent = fixture.saveAgent(id: "c1", clientId: client)
         try fixture.giveEverything(to: [agent.id])
 
+        fixture.model.changeSetup(.reconnect(agentId: agent.id, app: .claude))
         let pending = try await fixture.signIn.askToSignIn(client: client)
-        fixture.model.pendingTarget = .forApproval(reconnecting: agent, clientName: agent.clientName)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
 
         #expect(fixture.model.agents.map(\.id) == [agent.id])
