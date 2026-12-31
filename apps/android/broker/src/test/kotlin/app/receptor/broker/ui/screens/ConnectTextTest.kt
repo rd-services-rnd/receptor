@@ -6,9 +6,10 @@ import app.receptor.broker.StringsXml
 import receptor.core.auth.Connection
 import receptor.core.auth.SignInTitle
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.SignInWait
+import receptor.core.agents.PhoneAddition
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import app.receptor.broker.ui.screens.connect.toTryItLine
 import app.receptor.broker.ui.screens.connect.findWaitingHint
@@ -79,7 +80,8 @@ class ConnectTextTest {
     }
 
     @Test fun aWaitThatCannotEndSaysWhy() {
-        assertEquals("Receptor is paused, so agents can't sign in.", StringsXml.getText(R.string.connect_waiting_paused))
+        assertEquals("Receptor is paused", StringsXml.getText(R.string.notify_status_title_paused))
+        assertEquals("AI apps can't reach this phone until you resume.", StringsXml.getText(R.string.setup_paused_line))
         assertEquals("Receptor has stopped, so agents can't sign in.", StringsXml.getText(R.string.connect_waiting_stopped))
     }
 
@@ -88,7 +90,6 @@ class ConnectTextTest {
     }
 
     @Test fun connectOffersAnAddressBeforeTheAlternatives() {
-        assertEquals("Get a Receptor address", StringsXml.getText(R.string.connect_get_address))
         assertEquals("Sign in or sign up", StringsXml.getText(R.string.connect_gateway_sign_in))
         assertEquals("Other ways to connect", StringsXml.getText(R.string.connect_other_ways))
         assertTrue("connect_local_address" !in StringsXml.texts)
@@ -130,18 +131,18 @@ class ConnectTextTest {
         )
     }
 
-    @Test fun thePendingSignInBannerNamesTheAgentAndOffersReview() {
-        val outbound = Approvals.Request("o1", Approvals.Kind.OUTBOUND, "c1", "Other", "Send?", null, null, "", null, null, 1_000L)
+    @Test fun theWaitingLineNamesWhoeverAsked() {
+        val getText = { id: Int, args: List<Any> -> StringsXml.getText(id).format(*args.toTypedArray()) }
         val signIn = Approvals.Request("s1", Approvals.Kind.SIGN_IN, "", "Claude", SignInTitle.build("Claude"), null, null, "", null, null, 1_000L)
-        val picked = SignInWait.findPending(listOf(outbound, signIn)) { it.kind == Approvals.Kind.SIGN_IN }
-        assertEquals(signIn, picked)
-        assertEquals("Claude is waiting for you", StringsXml.getText(R.string.home_request_waiting).format(picked!!.who))
-        assertEquals("Connect Claude to this phone", picked.act)
-        assertEquals("Review", StringsXml.getText(R.string.common_review))
+        val addition = Approvals.Request("s2", Approvals.Kind.SIGN_IN, "", "Claude", StringsXml.getText(R.string.approval_add_phone), null, null, "", null, null, 1_000L, addition = PhoneAddition("Claude"))
+        assertEquals("Claude is waiting for you", signIn.toWaitingTitle(getText))
+        assertEquals("Connect Claude to this phone", signIn.waitingLine)
+        assertEquals("Add this phone to Claude?", addition.toWaitingTitle(getText))
+        assertNull(addition.waitingLine)
     }
 
     @Test fun theReconnectAndTailscaleDiscoverabilityCopyIsShortAndPlain() {
-        assertEquals("Add Receptor for the first time", StringsXml.getText(R.string.connect_first_time))
+        assertEquals("Receptor isn't listed", StringsXml.getText(R.string.connect_not_listed))
         assertEquals("I've already added Receptor", StringsXml.getText(R.string.connect_already_added))
         assertEquals("Need the address?", StringsXml.getText(R.string.connect_need_address))
         assertTrue("connect_tailscale_instead" !in StringsXml.texts)

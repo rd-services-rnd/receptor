@@ -13,7 +13,7 @@ class GatewaySignInNoticeTest {
     private val started = GatewaySignIn.start("v".repeat(43), 1000L)
     private val confirming = GatewaySignIn.Confirming(
         checkNotNull(GatewayGrant.parse("grant." + "0".repeat(64))), started.verifier,
-        checkNotNull(GatewayAccount.parse("test@example.com")), started.startedAtMs,
+        checkNotNull(GatewayAccount.parse("test@example.com")), started.startedAtMs, receivedAtMs = started.startedAtMs,
     )
     private val deadline = started.startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS
     private val refused = "That sign-in couldn't be used. Sign in again."
@@ -34,9 +34,15 @@ class GatewaySignInNoticeTest {
         }
     }
 
+    @Test fun aConfirmationLeftTooLongSaysSoWithoutBeingAnswered() {
+        assertEquals(null, GatewaySignInNotice.findExpired(confirming, confirming.endsAtMs - 1))
+        assertEquals(expired, GatewaySignInNotice.findExpired(confirming, confirming.endsAtMs)?.let(StringsXml::getText))
+        for (other in listOf(GatewaySignIn.None, started, confirming.toGranted())) assertEquals(null, GatewaySignInNotice.findExpired(other, deadline))
+    }
+
     @Test fun confirmationDistinguishesTimeoutFromClockRollback() {
         val reason = SignInConfirmationCheck.Refusal.WINDOW_PASSED
-        assertEquals(expired, StringsXml.getText(GatewaySignInNotice.confirmation(reason, confirming, deadline)))
+        assertEquals(expired, StringsXml.getText(GatewaySignInNotice.confirmation(reason, confirming, confirming.endsAtMs)))
         assertEquals(refused, StringsXml.getText(GatewaySignInNotice.confirmation(reason, confirming, started.startedAtMs - 1)))
     }
 }

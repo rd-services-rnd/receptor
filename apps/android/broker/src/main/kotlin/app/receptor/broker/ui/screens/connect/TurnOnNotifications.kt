@@ -33,17 +33,12 @@ import receptor.core.prefs.SetupStep
 
 internal fun isNotificationPageDue(isOn: Boolean, wasAnswered: Boolean, hasQuestion: Boolean): Boolean = hasQuestion && !isOn && !wasAnswered
 
-@Composable
-internal fun OrTurnOnNotifications(app: BrokerApp, nav: Nav, client: ConnectClient, tick: Long, content: @Composable () -> Unit) {
-    val resumed = rememberResumeCount()
-    val isDue = remember(tick, resumed) {
-        isNotificationPageDue(notificationsOn(app), app.prefs.isStepSkipped(SetupStep.NOTIFICATIONS), findPendingQuestion(app) != null)
-    }
-    if (isDue) TurnOnNotifications(app, client, resumed) { nav.pop() } else content()
-}
+internal fun isNotificationPageDue(app: BrokerApp): Boolean =
+    isNotificationPageDue(notificationsOn(app), app.prefs.isStepSkipped(SetupStep.NOTIFICATIONS), findPendingQuestion(app) != null)
 
 @Composable
-private fun TurnOnNotifications(app: BrokerApp, client: ConnectClient, resumed: Int, onUp: () -> Unit) {
+internal fun TurnOnNotifications(app: BrokerApp, client: ConnectClient, onUp: () -> Unit) {
+    val resumed = rememberResumeCount()
     val actions = rememberGrantActions(app)
     var wasAsked by rememberSaveable { mutableStateOf(false) }
     val finish = {

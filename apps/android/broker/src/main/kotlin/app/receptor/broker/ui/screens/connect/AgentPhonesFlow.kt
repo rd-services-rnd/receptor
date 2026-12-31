@@ -28,19 +28,19 @@ import receptor.core.connect.ConnectClient
 
 @Composable
 internal fun OrAddPhone(
-    app: BrokerApp, client: ConnectClient, tick: Long, onUp: () -> Unit, onReconnect: () -> Unit,
+    app: BrokerApp, client: ConnectClient, saysAdded: Boolean, tick: Long, onUp: () -> Unit,
+    onSaysAdded: (Boolean) -> Unit, onReconnect: () -> Unit,
     resume: @Composable (Connection) -> Unit, addAgent: @Composable (alreadyAdded: () -> Unit) -> Unit,
 ) {
     val openAgents = rememberOpenAgents(app)
     val appHost = client.appHost ?: return addAgent(onReconnect)
     val phones = app.shell.agentPhones
     var isFresh by rememberSaveable(client) { mutableStateOf(false) }
-    var saysAdded by rememberSaveable(client) { mutableStateOf(false) }
     val listed = remember(tick) { phones.listed }
     val progress = remember(tick) { phones.progress }
     var checks by rememberSaveable(client) { mutableIntStateOf(0) }
     val checkAgain = {
-        phones.forgetProblem()
+        phones.forgetResult()
         isFresh = false
         checks += 1
     }
@@ -57,21 +57,22 @@ internal fun OrAddPhone(
     val actions = AgentPhonesActions(
         agentName = client.agentName,
         progress = progress,
+        isAsking = remember(tick) { app.approvals.findSignIn { false } != null },
         onUp = onUp,
         onAdd = { agent, replaces -> phones.add(agent, PhoneAddition(client.agentName, replaces)) },
         onCheckAgain = checkAgain,
         onOpenAgents = {
-            phones.forgetProblem()
+            phones.forgetResult()
             openAgents()
         },
     )
     when (step) {
         AddPhoneStep.AddAgent ->
             addAgent {
-                saysAdded = true
+                onSaysAdded(true)
                 checkAgain()
             }
-        AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { saysAdded = false }
+        AddPhoneStep.NotOnAccount -> NotOnAccount(actions) { onSaysAdded(false) }
         AddPhoneStep.AddInAgents -> AddInAgents(actions)
         AddPhoneStep.Reconnect -> LaunchedEffect(Unit) { onReconnect() }
         is AddPhoneStep.Resume -> findConnection(app, client)?.let { resume(it) } ?: CheckFailed(actions)
@@ -80,7 +81,8 @@ internal fun OrAddPhone(
         is AddPhoneStep.Waiting -> WaitingForPhone(step.agent, actions)
         is AddPhoneStep.MaybeSamePhone -> MaybeSamePhone(step.agent, step.phone, findOwnName(), actions)
         is AddPhoneStep.AnotherPhone -> AnotherPhone(step.agent, step.phone, findOwnName(), actions)
-        is AddPhoneStep.SeveralPhones -> SeveralPhones(step.agent, step.replacesFirst, actions)
+        is AddPhoneStep.MaybeOneOfPhones -> MaybeOneOfPhones(step.agent, step.phones, actions)
+        is AddPhoneStep.SeveralPhones -> SeveralPhones(step.agent, actions)
     }
 }
 

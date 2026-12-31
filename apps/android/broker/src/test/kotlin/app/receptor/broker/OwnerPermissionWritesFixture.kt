@@ -33,7 +33,7 @@ abstract class OwnerPermissionWritesFixture {
         override fun getPlan(code: CodeAccess) = sandboxPlan(code)
         override fun startSetup(plan: SandboxPlan.Ready, write: AgentWrite) {
             events += "setup ${plan.slot.key}"
-            if (setupSucceeds) finishSetup(write) else pendingSetups += write
+            if (setupSucceeds) startServer(write) else pendingSetups += write
         }
         override fun cancelSetup() {
             if (pendingSetups.isNotEmpty()) events += "cancel setup"
@@ -115,7 +115,7 @@ abstract class OwnerPermissionWritesFixture {
         afterWriteCount = 0
     }
 
-    protected fun finishSetup(write: AgentWrite) {
+    protected fun startServer(write: AgentWrite) {
         if (write.saveIfUnchanged()) write.onSaved()
     }
 }

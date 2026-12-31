@@ -30,9 +30,6 @@ data class NavStack<R : Any>(
     val routes: List<R> get() = entries.map { it.route }
     val canPop: Boolean get() = entries.size > 1
 
-    fun canSystemBack(isSetupDone: Boolean, isSetupRoute: (R) -> Boolean): Boolean =
-        canPop && !(isSetupRoute(current) && !isSetupDone)
-
     fun push(route: R): NavStack<R> {
         if (current == route) return copy(isBack = false)
         return copy(

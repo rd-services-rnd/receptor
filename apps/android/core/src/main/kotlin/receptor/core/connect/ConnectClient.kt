@@ -33,7 +33,7 @@ enum class ConnectClient(
         ReconnectSteps(
             steps = listOf(
                 "Choose your Receptor connector.",
-                "Choose Connect. If you don't see it, choose Disconnect first.",
+                "Choose Connect. If you don't see it, choose Disconnect, then Connect.",
             ),
             link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
         ),
@@ -45,13 +45,15 @@ enum class ConnectClient(
         "ChatGPT",
         ClientSteps.Walkthrough(
             steps = listOf(
-                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.",
-                "Name it Receptor and paste the address you copied.",
+                "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.",
+                "Name it Receptor, then paste this address:",
                 "Choose OAuth. Read the warning and check the address before continuing.",
                 "Choose Create as a plugin, then install it.",
             ),
             finish = "Come back here when you see a number.",
             link = AppLink("Open chatgpt.com", "https://chatgpt.com/"),
+            addressStep = 2,
+            whoCanAdd = "On a Business plan, only an admin or owner can add Receptor.",
         ),
         ReconnectSteps(steps = listOf("In ChatGPT, open your Receptor plugin and sign in again when asked.")),
         registeredNames = listOf("ChatGPT", "OpenAI"),
@@ -73,7 +75,7 @@ enum class ConnectClient(
     OTHER(
         "An app that accepts an MCP address",
         ClientSteps.Address("Paste this address into your app."),
-        ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
+        ReconnectSteps(steps = listOf("In %s, open connection settings, choose Receptor and sign in again.")),
         registeredNames = emptyList(),
         agentName = "your AI app",
     ),
@@ -84,6 +86,8 @@ enum class ConnectClient(
     val opensOnPhone: Boolean get() = (steps as? ClientSteps.Walkthrough)?.opensOnPhone == true
 
     fun toAskedName(connectionClientName: String): String = connectionClientName.ifBlank { agentName }
+
+    fun isNamed(clientName: String): Boolean = this == OTHER || this == fromClientName(clientName)
 
     companion object {
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")

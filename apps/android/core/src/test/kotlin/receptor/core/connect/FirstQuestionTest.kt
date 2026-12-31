@@ -4,11 +4,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import receptor.core.ReceptorJson
 import receptor.core.abilities.AbilityId
 
 class FirstQuestionTest {
-    private val failures = mutableListOf<String>()
-
     @Test fun `questions come in the owner's order, each with the prompt for the AI app`() {
         assertEquals(
             listOf(
@@ -30,12 +29,8 @@ class FirstQuestionTest {
         assertEquals("Help me set up Receptor. Ask what I'd like help with, then suggest up to three things I could turn on.", FirstQuestion.HELP_ME_CHOOSE.prompt)
     }
 
-    @Test fun `a stored question reads back, and an unknown one is logged and dropped`() {
-        assertEquals(listOf("recent_pets", "recent_steps", "screen_time", "help_me_choose"), FirstQuestion.entries.map { it.key })
-        FirstQuestion.entries.forEach { assertEquals(it, FirstQuestion.parse(it.key, failures::add)) }
-        assertNull(FirstQuestion.parse(null, failures::add))
-        assertTrue(failures.isEmpty())
-        assertNull(FirstQuestion.parse("same_job", failures::add))
-        assertEquals(listOf("Unknown first question"), failures)
+    @Test fun `each question keeps the name it is stored under`() {
+        val names = FirstQuestion.entries.map { ReceptorJson.encodeToString(FirstQuestion.serializer(), it) }
+        assertEquals(listOf("recent_pets", "recent_steps", "screen_time", "help_me_choose").map { "\"$it\"" }, names)
     }
 }

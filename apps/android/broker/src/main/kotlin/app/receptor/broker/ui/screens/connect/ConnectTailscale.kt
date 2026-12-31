@@ -2,6 +2,8 @@ package app.receptor.broker.ui.screens.connect
 
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.page.Gap
+import app.receptor.uikit.page.LocalPageAction
+import app.receptor.uikit.page.Page
 import app.receptor.uikit.page.Para
 import app.receptor.uikit.sheet.rememberResumeCount
 import app.receptor.uikit.theme.Dimens
@@ -30,7 +32,7 @@ import app.receptor.broker.ui.screens.agent.rememberTailscaleStatus
 import receptor.core.connection.ListenPort
 
 @Composable
-internal fun TailscaleSteps(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long) {
+internal fun TailscaleSteps(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, onUp: () -> Unit) {
     val context = LocalContext.current
     val resumed = rememberResumeCount()
     val listenState = rememberListenState(app, 4000)
@@ -41,7 +43,7 @@ internal fun TailscaleSteps(app: BrokerApp, nav: Nav, signedIn: Connection?, tic
         Connected(app, nav, signedIn, ConnectClient.OTHER, tick)
         return
     }
-    Page(stringResource(R.string.common_tailscale), nav) {
+    Page(stringResource(R.string.common_tailscale), onUp, LocalPageAction.current) {
         Gap(8.dp)
         TailscaleState(tailscale)
         if (ListenPort.TAILNET in status.takenPorts) TakenPortLine(ListenPort.TAILNET)

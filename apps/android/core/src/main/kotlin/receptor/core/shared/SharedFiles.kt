@@ -28,6 +28,8 @@ data class SharedFiles(
 
     fun listItemsFor(connectionId: String): List<SharedItem> = items.filter { it.isSharedWith(connectionId) }
 
+    fun listUncollectedItemsFor(connectionId: String): List<SharedItem> = items.filter { connectionId in it.uncollectedIds }
+
     fun listOpenRequests(nowMs: Long): List<FileRequest> = requests.listOpen(nowMs)
 
     fun decideRequest(words: RequestWords, connectionId: String, nowMs: Long): FileRequestDecision {
@@ -66,16 +68,23 @@ data class SharedFiles(
 
     fun withAccess(itemId: String, connectionId: String, isShared: Boolean): SharedFiles {
         val item = findItem(itemId) ?: return this
-        val others = item.connectionIds - connectionId
-        return replaceItem(item.copy(connectionIds = if (isShared) others + connectionId else others))
+        return replaceItem(if (isShared) item.withAgent(connectionId) else item.withoutAgent(connectionId))
     }
+
+    fun withApprovedAccess(itemId: String, connectionId: String): SharedFiles {
+        val item = findItem(itemId)?.takeUnless { it.isSharedWith(connectionId) } ?: return this
+        return replaceItem(item.withAgent(connectionId).copy(uncollectedIds = item.uncollectedIds + connectionId))
+    }
+
+    fun withCollectedAccess(connectionId: String): SharedFiles =
+        copy(items = items.map { it.copy(uncollectedIds = it.uncollectedIds - connectionId) })
 
     fun withoutItem(id: String): SharedFiles = copy(items = items.filterNot { it.id == id })
 
     fun withoutPhotos(ids: Set<String>): SharedFiles = copy(photos = photos.filterNot { it.id in ids })
 
     fun withoutConnection(id: String): SharedFiles =
-        copy(items = items.map { it.copy(connectionIds = it.connectionIds - id) }, requests = requests.filterNot { it.connectionId == id })
+        copy(items = items.map { it.withoutAgent(id) }, requests = requests.filterNot { it.connectionId == id })
 
     private fun replaceItem(item: SharedItem) = copy(items = items.map { if (it.id == item.id) item else it })
 

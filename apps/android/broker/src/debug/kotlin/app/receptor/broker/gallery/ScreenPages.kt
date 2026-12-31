@@ -10,6 +10,9 @@ import app.receptor.broker.ui.screens.SetupConsent
 import app.receptor.broker.ui.screens.settings.HealthPrivacyPage
 import receptor.core.abilities.AbilityId
 import receptor.core.connect.ConnectStep
+import receptor.core.setup.PhoneLink
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupFacts
 import receptor.core.wire.Wire
 
 object GalleryAgents {
@@ -29,7 +32,7 @@ object GallerySharedFiles {
 internal fun listScreenPages(): List<GalleryPage> = listOf(
     GalleryPage("screen-consent") { SetupConsent(isWithoutAccount = true, onUp = {}) {} },
     GalleryPage("screen-health-privacy") { HealthPrivacyPage {} },
-    buildScreenPage("setup", Route.Setup),
+    GalleryPage("screen-setup") { SetupPageOf(SetupFacts(SetupAttempt(), PhoneLink.SIGNED_OUT)) },
     buildScreenPage("home", Route.Home),
     buildScreenPage("activity", Route.Activity()),
     buildScreenPage("connections", Route.Connections),
@@ -37,7 +40,7 @@ internal fun listScreenPages(): List<GalleryPage> = listOf(
     buildScreenPage("agent-signed-out", Route.Connection(GalleryAgents.SIGNED_OUT)),
     buildScreenPage("mode", Route.Mode(GalleryAgents.SIGNED_IN)),
     buildScreenPage("custom", Route.Custom(GalleryAgents.SIGNED_IN)),
-    buildScreenPage("connect", Route.Connect()),
+    buildScreenPage("address", Route.Connect(ConnectStep.ManageAddress)),
     buildScreenPage("connect-other-ways", Route.Connect(ConnectStep.OtherWays)),
     buildScreenPage("add-relay", Route.AddRelay()),
     buildScreenPage("abilities", Route.Abilities),

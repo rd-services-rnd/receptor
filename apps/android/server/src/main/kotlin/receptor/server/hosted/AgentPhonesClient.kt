@@ -17,14 +17,14 @@ import receptor.core.agents.AgentPhonesReply
 import receptor.core.agents.ConnectedAgent
 import receptor.core.FailureRecorder
 
-class AgentPhonesClient(private val link: HostedLink, private val gatewayBase: String, private val recordFailure: FailureRecorder) {
-    suspend fun list(): AgentPhonesReply<List<ConnectedAgent>> =
+class AgentPhonesClient(private val link: HostedLink, private val gatewayBase: String, private val recordFailure: FailureRecorder) : PhoneAdditions {
+    override suspend fun list(): AgentPhonesReply<List<ConnectedAgent>> =
         call(ConnectedAgent::parseList) { bearer -> link.client.get(link.base + AgentPhonesCalls.LIST_PATH) { header(HttpHeaders.Authorization, bearer) } }
 
-    suspend fun start(agentId: String, replaces: String?): AgentPhonesReply<AdditionTicket> =
+    override suspend fun start(agentId: String, replaces: String?): AgentPhonesReply<AdditionTicket> =
         post(AgentPhonesCalls.toStartPath(agentId), AgentPhonesCalls.buildStart(replaces)) { AdditionTicket.parse(it, gatewayBase) }
 
-    suspend fun finish(agentId: String, ticket: String, location: String): AgentPhonesReply<String> =
+    override suspend fun finish(agentId: String, ticket: String, location: String): AgentPhonesReply<String> =
         post(AgentPhonesCalls.toFinishPath(agentId), AgentPhonesCalls.buildFinish(ticket, location), AgentPhonesCalls::parseFinish)
 
     private suspend fun <T> post(path: String, body: JsonObject, parseValue: (JsonObject) -> T?): AgentPhonesReply<T> =

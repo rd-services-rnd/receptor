@@ -46,12 +46,18 @@ class AddPhoneStepTest {
         assertEquals(AddPhoneStep.AnotherPhone(claude(pixel), pixel), decide(claude(pixel)))
     }
 
-    @Test fun `several phones are listed with likely old ones first`() {
+    @Test fun `a phone that may be this one is asked about however many phones there are, and only those are listed`() {
         val hinted = iphone.copy(mayBeReplaced = true)
-        val agent = claude(pixel, hinted)
-        assertEquals(AddPhoneStep.SeveralPhones(agent, replacesFirst = true), decide(agent))
-        assertEquals(listOf(hinted, pixel), agent.others)
-        assertEquals(AddPhoneStep.SeveralPhones(claude(pixel, iphone), replacesFirst = false), decide(claude(pixel, iphone)))
+        val alsoHinted = pixel.copy(device = "pixel-3", name = "Work phone", mayBeReplaced = true)
+        assertEquals(AddPhoneStep.MaybeOneOfPhones(claude(pixel, hinted), listOf(hinted)), decide(claude(pixel, hinted)))
+        assertEquals(AddPhoneStep.MaybeOneOfPhones(claude(hinted, pixel, alsoHinted), listOf(hinted, alsoHinted)), decide(claude(hinted, pixel, alsoHinted)))
+        assertEquals(AddPhoneStep.SeveralPhones(claude(pixel, iphone)), decide(claude(pixel, iphone)))
+    }
+
+    @Test fun `a row shows one name, and phones that share one show the name each was given on the account`() {
+        val twins = claude(here, pixel, pixel.copy(device = "pixel-3", name = "PIXEL"), iphone)
+        assertEquals(listOf("pixel", "pixel-3", "iPhone"), twins.others.map { it.rowName })
+        assertEquals(listOf("Work phone"), claude(pixel.copy(name = "Work phone")).others.map { it.rowName })
     }
 
     @Test fun `phones that share a name are told apart wherever they are named`() {
@@ -59,10 +65,10 @@ class AddPhoneStepTest {
         assertEquals(listOf("Pixel"), claude(here, pixel).others.map { it.label })
     }
 
-    @Test fun `a name the owner chose is quoted wherever it is shown`() {
+    @Test fun `a name the owner chose is shown without quote marks`() {
         val work = pixel.copy(name = "Work phone")
-        assertEquals(listOf("“Work phone”"), claude(work).others.map { it.label })
-        assertEquals(listOf("“Work phone” (pixel)", "“Work phone” (pixel-3)"), claude(work, work.copy(device = "pixel-3")).others.map { it.label })
+        assertEquals(listOf("Work phone"), claude(work).others.map { it.label })
+        assertEquals(listOf("Work phone (pixel)", "Work phone (pixel-3)"), claude(work, work.copy(device = "pixel-3")).others.map { it.label })
     }
 
     @Test fun `saying the app is already added never leads to connecting it again on a guess`() {

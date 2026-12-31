@@ -65,6 +65,29 @@ class SharedFilesTest {
         assertTrue(state.requests.isEmpty())
     }
 
+    @Test fun `access approved before an agent has its sign-in is owed one more line, once`() {
+        fun SharedFiles.listOwed() = listUncollectedItemsFor("a").map { it.id }
+        val state = SharedFiles().withItem(folder, "i1", listOf("b")).withItem(folder.copy(uri = "content://docs/2"), "i2", listOf("a"))
+        val approved = state.withApprovedAccess("i1", "a").withApprovedAccess("i2", "a")
+
+        assertEquals(listOf("i1", "i2"), approved.listItemsFor("a").map { it.id })
+        assertEquals(listOf("i1"), approved.listOwed(), "i2 was shared before")
+        assertEquals(state.withAccess("i1", "a", isShared = true), approved.withCollectedAccess("a"))
+        assertEquals(emptyList(), approved.withCollectedAccess("a").listOwed())
+        assertEquals(listOf("i1"), approved.withCollectedAccess("b").listOwed())
+        assertEquals(emptyList(), approved.withAccess("i1", "a", isShared = true).listOwed(), "shared by hand")
+        assertEquals(emptyList(), approved.withAccess("i1", "a", isShared = false).listOwed())
+        assertEquals(emptyList(), approved.withoutConnection("a").listOwed())
+        assertEquals(listOf("i1"), SharedFiles.parse(approved.toStored()) { error(it) }.listOwed())
+    }
+
+    @Test fun `items shared by an older build owe no line`() {
+        val stored = """{"items":[{"id":"i1","name":"Invoices","isFolder":true,"uri":"content://docs/1","connectionIds":["a"]}]}"""
+        val state = SharedFiles.parse(stored) { error(it) }
+        assertEquals(emptyList(), state.listUncollectedItemsFor("a"))
+        assertEquals(state, state.withCollectedAccess("a"))
+    }
+
     @Test fun `an old request is dropped when another is added`() {
         val next = request.copy(id = "r2", expiresAtMs = 3 * FileRequest.OPEN_MS)
         assertEquals(listOf(next), SharedFiles().withRequest(request, 0).withRequest(next, nowMs = 2 * FileRequest.OPEN_MS).requests)

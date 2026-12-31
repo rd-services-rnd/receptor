@@ -15,6 +15,9 @@ object InstrumentationChecks {
             SmokeInstrumentation::class.java.name,
             PictureInstrumentation::class.java.name,
             MainNavigationInstrumentation::class.java.name,
+            OpenApprovalInstrumentation::class.java.name,
+            ServerStartInstrumentation::class.java.name,
+            SetupPagesInstrumentation::class.java.name,
         )
         val actual = instrumentation.context.packageManager
             .queryInstrumentation(instrumentation.targetContext.packageName, 0)

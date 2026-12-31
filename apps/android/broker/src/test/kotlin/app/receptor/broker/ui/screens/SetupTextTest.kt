@@ -20,13 +20,15 @@ class SetupTextTest {
     fun `a refused, declined or first question is said plainly`() {
         assertEquals("Step access is off", StringsXml.getText(R.string.setup_health_off))
         assertEquals("Screen time access is off", StringsXml.getText(R.string.setup_usage_off))
-        assertEquals("The numbers didn't match", StringsXml.getText(R.string.connect_mismatch))
+        assertEquals("That number didn't match", StringsXml.getText(R.string.connect_mismatch))
         assertEquals("Claude wasn't connected", StringsXml.getText(R.string.connect_not_connected).format("Claude"))
-        assertEquals("Nothing was shared.", StringsXml.getText(R.string.connect_nothing_shared))
-        assertEquals("The connection timed out.", StringsXml.getText(R.string.connect_not_collected_line))
+        assertEquals("Go back to Claude Code to finish", StringsXml.getText(R.string.connect_finish_elsewhere).format("Claude Code"))
         assertEquals("Claude can read without asking again.", StringsXml.getText(R.string.approval_reads_without_asking).format("Claude"))
         assertEquals("To stop sharing, tap Claude in Receptor.", StringsXml.getText(R.string.approval_stop_sharing).format("Claude"))
         assertEquals("Help me choose with my AI app", StringsXml.getText(R.string.setup_help_me_choose))
+        assertEquals("Let my AI app help me choose instead", StringsXml.getText(R.string.setup_help_me_choose_instead))
+        assertEquals("Was this phone linked to Claude before?", StringsXml.getText(R.string.agent_phones_used_before).format("Claude"))
+        assertEquals("Claude is connected to another phone", StringsXml.getText(R.string.agent_phones_on_another).format("Claude"))
         assertEquals("If the chat is empty, just paste. Your question is copied.", StringsXml.getText(R.string.setup_ask_copied))
     }
 

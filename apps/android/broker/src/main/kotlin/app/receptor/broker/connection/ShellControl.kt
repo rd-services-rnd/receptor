@@ -43,7 +43,9 @@ class ShellControl(private val app: BrokerApp) {
         val hostedError: String?,
         val hostedConnectingSinceMs: Long? = null,
         val hostedLastFailure: HostedLinkFailure = HostedLinkFailure.None,
-    )
+    ) {
+        val isLinkOnline: Boolean get() = hostedState == RuntimeHeartbeat.HOSTED_ASLEEP
+    }
 
     fun status(): Status {
         val hb = app.shellHeartbeats.lastReport
@@ -80,7 +82,7 @@ class ShellControl(private val app: BrokerApp) {
     val linkCode get() = hosted.linkCode
 
     fun giveUpHostedAddress() = hosted.giveUpHostedAddress()
-    fun startGatewaySignIn(destination: receptor.core.connect.ConnectStep) = hosted.startGatewaySignIn(destination)
+    fun startGatewaySignIn(isInSetup: Boolean) = hosted.startGatewaySignIn(isInSetup)
     fun finishGatewaySignIn(link: GatewayEnrolLink) = hosted.finishGatewaySignIn(link)
     fun refuseUnreadableGatewaySignInLink() = hosted.refuseUnreadableGatewaySignInLink()
     fun confirmGatewaySignIn(shown: GatewaySignIn.Confirming) = hosted.confirmGatewaySignIn(shown)

@@ -12,8 +12,8 @@ import app.receptor.broker.ui.AskStepDown
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.BrokerTheme
 import app.receptor.broker.ui.Route
-import app.receptor.broker.ui.screens.setup.finishSetup
-import receptor.core.setup.SetupLaunch
+import app.receptor.broker.ui.screens.setup.isSetupShown
+import app.receptor.broker.ui.screens.setup.startServer
 import app.receptor.broker.ui.screens.module.findModulesToCheckRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -23,7 +23,7 @@ import receptor.core.android.BrokerOpenInput
 import receptor.core.gateway.GatewaySignIn
 
 class MainActivity : androidx.activity.ComponentActivity() {
-    private val nav = Nav()
+    internal val nav = Nav()
     private val tick = mutableLongStateOf(0L)
     private val stepDownId = mutableStateOf<String?>(null)
     private var watcher: Job? = null
@@ -34,14 +34,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
         BrokerService.start(this)
         val app = BrokerApp.of(this)
         val restored = nav.restoreState(savedInstanceState)
-        when (SetupLaunch.decide(restored, app.prefs.setupDone, hasAgent = app.auth.connections().isNotEmpty())) {
-            SetupLaunch.OPEN_SETUP -> nav.reset(Route.Setup)
-            SetupLaunch.FINISH_SETUP -> {
-                finishSetup(app)
-                nav.reset(Route.Home)
-            }
-            SetupLaunch.KEEP_PAGE -> Unit
-        }
+        if (app.auth.connections().isNotEmpty() && !app.prefs.setupDone) {
+            startServer(app)
+            nav.reset(Route.Home)
+        } else if (!restored && isSetupShown(app)) nav.reset(Route.Setup)
         handle(intent, isRecreated = savedInstanceState != null)
         setContent {
             BrokerTheme {
@@ -79,10 +75,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
             is BrokerLaunchAction.GatewayAddress -> {
                 val app = BrokerApp.of(this)
                 val shell = app.shell
-                val destination = app.prefs.signInReturn
                 val link = GatewaySignIn.parseAppAddress(action.dataString)
                 if (link == null) shell.refuseUnreadableGatewaySignInLink() else shell.finishGatewaySignIn(link)
-                nav.returnFromSignIn(destination, isRefused = app.prefs.gatewaySignIn !is GatewaySignIn.Confirming)
+                nav.returnFromSignIn(isSetupShown(app))
             }
             is BrokerLaunchAction.StepDown -> {
                 nav.pushOrReturnTo(Route.Connection(action.connectionId))
@@ -97,7 +92,6 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 BrokerOpenInput.ADDRESS -> nav.pushAddress()
                 BrokerOpenInput.MODULES -> nav.pushOrReturnTo(findModulesToCheckRoute(BrokerApp.of(this)))
                 BrokerOpenInput.HOME -> nav.openHomeUnlessInSetup()
-                BrokerOpenInput.FIRST_QUESTION -> nav.openFirstQuestion()
                 BrokerOpenInput.UNCHANGED -> Unit
             }
         }
@@ -133,6 +127,5 @@ class MainActivity : androidx.activity.ComponentActivity() {
         const val OPEN_ADDRESS = BrokerOpenInput.OPEN_ADDRESS
         const val OPEN_MODULES = BrokerOpenInput.OPEN_MODULES
         const val OPEN_HOME = BrokerOpenInput.OPEN_HOME
-        const val OPEN_FIRST_QUESTION = BrokerOpenInput.OPEN_FIRST_QUESTION
     }
 }

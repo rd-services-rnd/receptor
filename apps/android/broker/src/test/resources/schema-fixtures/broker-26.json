@@ -1,0 +1,379 @@
+{
+  "version": 26,
+  "schema": [
+    "CREATE TABLE clients(client_id TEXT PRIMARY KEY, json TEXT NOT NULL)",
+    "CREATE TABLE connections(id TEXT PRIMARY KEY, grant_token TEXT NOT NULL UNIQUE, json TEXT NOT NULL)",
+    "CREATE TABLE codes(hash TEXT PRIMARY KEY, connection_id TEXT NOT NULL, expires INTEGER NOT NULL, json TEXT NOT NULL)",
+    "CREATE TABLE tokens(hash TEXT PRIMARY KEY, connection_id TEXT NOT NULL, expires INTEGER NOT NULL, json TEXT NOT NULL)",
+    "CREATE TABLE audit(seq INTEGER PRIMARY KEY, ts INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL, outcome TEXT NOT NULL, prev TEXT NOT NULL, hash TEXT NOT NULL)",
+    "CREATE INDEX audit_actor ON audit(actor, seq)",
+    "CREATE TABLE kv(k TEXT PRIMARY KEY, v TEXT NOT NULL)",
+    "CREATE TABLE links(token TEXT PRIMARY KEY, kind TEXT NOT NULL, path TEXT NOT NULL, sandbox_assignment TEXT, expires INTEGER NOT NULL, once INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, max_bytes INTEGER NOT NULL DEFAULT 0, connection_id TEXT NOT NULL, created INTEGER NOT NULL, content_stamp TEXT)",
+    "CREATE TABLE events(seq INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, type TEXT NOT NULL, pkg TEXT, data TEXT NOT NULL, untrusted INTEGER NOT NULL, connection_id TEXT)",
+    "CREATE INDEX events_type ON events(type, seq)",
+    "CREATE TABLE triggers(id TEXT PRIMARY KEY, name TEXT NOT NULL, on_type TEXT NOT NULL, filter TEXT NOT NULL, cron TEXT, next_at INTEGER, action TEXT NOT NULL, target TEXT NOT NULL, secret TEXT, timeout_s INTEGER NOT NULL, connection_id TEXT NOT NULL, created INTEGER NOT NULL, last_run INTEGER, runs INTEGER NOT NULL DEFAULT 0, owner_approved INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE geofences(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, radius REAL NOT NULL, connection_id TEXT NOT NULL, UNIQUE(connection_id, name))",
+    "CREATE TABLE health_copies(type TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, fields TEXT NOT NULL, connection_id TEXT NOT NULL, PRIMARY KEY(type, id))",
+    "CREATE TABLE undo(id TEXT PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, items TEXT NOT NULL, undone INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE activity_items(seq INTEGER PRIMARY KEY, connection_id TEXT NOT NULL, item TEXT, link_id TEXT)",
+    "CREATE INDEX activity_items_link ON activity_items(connection_id, link_id)",
+    "CREATE TABLE activity_links(connection_id TEXT NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL, expires INTEGER NOT NULL, once INTEGER NOT NULL, device TEXT, ended_by TEXT, ended_at INTEGER, PRIMARY KEY(connection_id, id))"
+  ],
+  "tables": {
+    "clients": [
+      {
+        "client_id": "fixture-client",
+        "json": {
+          "clientId": "fixture-client",
+          "clientName": "Fixture Agent",
+          "redirectUris": [
+            "https://agent.example/callback"
+          ],
+          "createdAt": 1733700000000,
+          "metadataDocument": false,
+          "registration": "FINISHED"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c-fixture",
+        "grant_token": "fixture-grant",
+        "json": {
+          "id": "c-fixture",
+          "clientId": "fixture-client",
+          "clientName": "Fixture Agent",
+          "redirectUri": "https://agent.example/callback",
+          "grant": "fixture-grant",
+          "createdAt": 1733700000000,
+          "lastUsedAt": 1733700003000,
+          "signedInAt": 1733700001000,
+          "collectedAt": 1733700003000,
+          "name": "Fixture Agent",
+          "via": "",
+          "kind": { "type": "oauth" },
+          "path": {
+            "type": "receptor.core.auth.SignInPath.ThisPhone"
+          }
+        }
+      }
+    ],
+    "codes": [
+      {
+        "hash": "fixture-code-hash",
+        "connection_id": "c-fixture",
+        "expires": 4102444800000,
+        "json": {
+          "codeHash": "fixture-code-hash",
+          "connectionId": "c-fixture",
+          "clientId": "fixture-client",
+          "redirectUri": "https://agent.example/callback",
+          "codeChallenge": "fixture-challenge",
+          "expiresAt": 4102444800000
+        }
+      }
+    ],
+    "tokens": [
+      {
+        "hash": "fixture-access-hash",
+        "connection_id": "c-fixture",
+        "expires": 4102444800000,
+        "json": {
+          "tokenHash": "fixture-access-hash",
+          "kind": "ACCESS",
+          "connectionId": "c-fixture",
+          "resource": "https://phone.example/mcp",
+          "expiresAt": 4102444800000
+        }
+      },
+      {
+        "hash": "fixture-refresh-hash",
+        "connection_id": "c-fixture",
+        "expires": 4102444800000,
+        "json": {
+          "tokenHash": "fixture-refresh-hash",
+          "kind": "REFRESH",
+          "connectionId": "c-fixture",
+          "resource": "https://phone.example/mcp",
+          "expiresAt": 4102444800000
+        }
+      }
+    ],
+    "audit": [
+      {
+        "seq": 1,
+        "ts": 1733700001000,
+        "actor": "system",
+        "action": "boot",
+        "detail": "Receptor started",
+        "outcome": "ok",
+        "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hash": "f48c69934a20aa747654f53c7daca97f07f553bdd4a002ecf2a3646272e830dd"
+      },
+      {
+        "seq": 2,
+        "ts": 1733700002000,
+        "actor": "owner",
+        "action": "mode.set",
+        "detail": "Fixture Agent: Ask me first to Careful",
+        "outcome": "ok",
+        "prev": "f48c69934a20aa747654f53c7daca97f07f553bdd4a002ecf2a3646272e830dd",
+        "hash": "7cccbe7f5aa3314953d214c5844047d18a85ed998efdac31b9cead783bafde47"
+      },
+      {
+        "seq": 3,
+        "ts": 1733700003000,
+        "actor": "c-fixture",
+        "action": "exec",
+        "detail": "receptor battery",
+        "outcome": "ok",
+        "prev": "7cccbe7f5aa3314953d214c5844047d18a85ed998efdac31b9cead783bafde47",
+        "hash": "509e02f17ea765758ca62ee21a6700f6ce8dc669e024f8af4365dccefc643bf3"
+      }
+    ],
+    "kv": [
+      {
+        "k": "terms_accepted",
+        "v": "1"
+      },
+      {
+        "k": "direct_origin",
+        "v": ""
+      },
+      {
+        "k": "agent_c-fixture",
+        "v": {
+          "mode": "careful",
+          "asksEveryStep": false,
+          "acts": true,
+          "anyApp": false,
+          "asking": [
+            "texts",
+            "calls",
+            "answers",
+            "shares",
+            "webhooks",
+            "changes"
+          ],
+          "asksAfterReading": true,
+          "messaging": "always",
+          "code": "none",
+          "internet": "off",
+          "risky": false
+        }
+      },
+      {
+        "k": "agent_ability:c-fixture:location",
+        "v": "0"
+      },
+      {
+        "k": "ability_location",
+        "v": "1"
+      },
+      {
+        "k": "notices",
+        "v": [
+          {
+            "key": "tried:location",
+            "kind": "tried",
+            "connectionId": "c-fixture",
+            "subject": "location",
+            "text": "",
+            "at": 1733700005000
+          },
+          {
+            "key": "missed:1733700006000",
+            "kind": "missed",
+            "connectionId": "c-fixture",
+            "subject": "Send a text",
+            "text": "",
+            "at": 1733700006000
+          }
+        ]
+      },
+      {
+        "k": "apps",
+        "v": {
+          "com.example.declined": {
+            "allowed": false,
+            "decidedAt": 1733700002000,
+            "lastUsed": 0,
+            "canRead": true,
+            "canAct": true,
+            "canActWithoutAsking": true
+          },
+          "com.example.notes": {
+            "allowed": true,
+            "decidedAt": 1733700002000,
+            "lastUsed": 1733700004000,
+            "canRead": true,
+            "canAct": true,
+            "canActWithoutAsking": true
+          }
+        }
+      },
+      {
+        "k": "allowed_sites",
+        "v": [
+          "example.com"
+        ]
+      },
+      {
+        "k": "deny_list",
+        "v": [
+          "com.example.bank"
+        ]
+      },
+      {
+        "k": "owner_name",
+        "v": "Fixture Owner"
+      },
+      {
+        "k": "setup_done",
+        "v": "1"
+      },
+      {
+        "k": "setup_place",
+        "v": {
+          "attempt": {
+            "choices": [
+              {
+                "type": "asked",
+                "question": "recent_pets"
+              },
+              {
+                "type": "app",
+                "client": "CLAUDE"
+              },
+              {
+                "type": "computer"
+              }
+            ]
+          },
+          "isPutOff": true
+        }
+      },
+      {
+        "k": "log_check",
+        "v": "ok 3 1733700007000"
+      }
+    ],
+    "links": [
+      {
+        "token": "fixture-link",
+        "kind": "share",
+        "path": "/storage/emulated/0/Download/fixture.txt",
+        "sandbox_assignment": null,
+        "expires": 4102444800000,
+        "once": 1,
+        "used": 0,
+        "max_bytes": 0,
+        "connection_id": "c-fixture",
+        "created": 1733700008000,
+        "content_stamp": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "ts": 1733700009000,
+        "type": "power.connected",
+        "pkg": null,
+        "data": {},
+        "untrusted": 0,
+        "connection_id": null
+      },
+      {
+        "seq": 2,
+        "ts": 1733700010000,
+        "type": "notification.posted",
+        "pkg": "com.example.notes",
+        "data": {
+          "title": "Fixture"
+        },
+        "untrusted": 1,
+        "connection_id": null
+      }
+    ],
+    "triggers": [
+      {
+        "id": "tfixture",
+        "name": "Every weekday at 08:00",
+        "on_type": "cron:0 8 * * 1-5",
+        "filter": [],
+        "cron": "0 8 * * 1-5",
+        "next_at": 4102444800000,
+        "action": "run",
+        "target": "echo fixture",
+        "secret": null,
+        "timeout_s": 30,
+        "connection_id": "c-fixture",
+        "created": 1733700011000,
+        "last_run": null,
+        "runs": 0,
+        "owner_approved": 0
+      }
+    ],
+    "geofences": [
+      {
+        "id": 1,
+        "name": "home",
+        "lat": 51.5,
+        "lon": -0.12,
+        "radius": 150.0,
+        "connection_id": "c-fixture"
+      }
+    ],
+    "health_copies": [
+      {
+        "type": "steps",
+        "id": "fixture-steps",
+        "at": 1733700012000,
+        "fields": {
+          "count": "1000"
+        },
+        "connection_id": "c-fixture"
+      }
+    ],
+    "undo": [
+      {
+        "id": "u-fixture",
+        "at": 1733700013000,
+        "kind": "health",
+        "items": [
+          {
+            "type": "steps",
+            "id": "fixture-steps",
+            "connectionId": "c-fixture",
+            "known": true
+          }
+        ],
+        "undone": 0
+      }
+    ],
+    "activity_items": [
+      {
+        "seq": 3,
+        "connection_id": "c-fixture",
+        "item": {
+          "type": "file",
+          "path": "/storage/emulated/0/Download/fixture.txt",
+          "stamp": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d"
+        },
+        "link_id": "fixture-"
+      }
+    ],
+    "activity_links": [
+      {
+        "connection_id": "c-fixture",
+        "id": "fixture-",
+        "kind": "share",
+        "expires": 4102444800000,
+        "once": 1,
+        "device": null,
+        "ended_by": null,
+        "ended_at": null
+      }
+    ]
+  }
+}

@@ -30,11 +30,15 @@ sealed interface GatewaySignIn {
     data object None : GatewaySignIn
 
     data class Started(val verifier: String, val startedAtMs: Long) : GatewaySignIn {
-        fun isCurrentAt(nowMs: Long): Boolean = isWithinSignInWindow(startedAtMs, nowMs)
+        fun isCurrentAt(nowMs: Long): Boolean = nowMs - startedAtMs in 0 until SIGN_IN_WINDOW_MS
     }
 
-    data class Confirming(val grant: GatewayGrant, val verifier: String, val account: GatewayAccount, val startedAtMs: Long) : GatewaySignIn {
-        fun isCurrentAt(nowMs: Long): Boolean = isWithinSignInWindow(startedAtMs, nowMs)
+    data class Confirming(
+        val grant: GatewayGrant, val verifier: String, val account: GatewayAccount, val startedAtMs: Long, val receivedAtMs: Long,
+    ) : GatewaySignIn {
+        val endsAtMs: Long get() = minOf(startedAtMs + SIGN_IN_WINDOW_MS, receivedAtMs + CONFIRM_WINDOW_MS)
+
+        fun isCurrentAt(nowMs: Long): Boolean = nowMs in startedAtMs until endsAtMs
 
         fun toGranted(): Granted = Granted(grant, verifier)
     }
@@ -44,7 +48,7 @@ sealed interface GatewaySignIn {
     fun toStored(): String = when (this) {
         None -> ""
         is Started -> buildJsonObject { put(VERIFIER, verifier); put(STARTED_AT_MS, startedAtMs) }.toString()
-        is Confirming -> buildJsonObject { put(PENDING_GRANT, grant.value); put(VERIFIER, verifier); put(ACCOUNT, account.value); put(STARTED_AT_MS, startedAtMs) }.toString()
+        is Confirming -> buildJsonObject { put(PENDING_GRANT, grant.value); put(VERIFIER, verifier); put(ACCOUNT, account.value); put(STARTED_AT_MS, startedAtMs); put(RECEIVED_AT_MS, receivedAtMs) }.toString()
         is Granted -> buildJsonObject { put(GRANT, grant.value); put(VERIFIER, verifier) }.toString()
     }
 
@@ -56,6 +60,7 @@ sealed interface GatewaySignIn {
         const val APP_HOST = "enrol"
         const val VERIFIER_BYTES = 32
         const val SIGN_IN_WINDOW_MS = 30 * 60_000L
+        const val CONFIRM_WINDOW_MS = 10 * 60_000L
         const val DECLINED_OUTCOME = "declined"
         const val UNREADABLE_LINK_LOG_EVENT = "Gateway sign-in link refused: the link could not be read"
         private const val CHALLENGE = "challenge"
@@ -66,6 +71,7 @@ sealed interface GatewaySignIn {
         private const val SIGNATURE = "signature"
         private const val VERIFIER = "verifier"
         private const val STARTED_AT_MS = "startedAtMs"
+        private const val RECEIVED_AT_MS = "receivedAtMs"
         private val VERIFIER_SHAPE = Regex("^[A-Za-z0-9_-]{43}$")
         private val SIGN_IN_STATES = setOf(RuntimeHeartbeat.HOSTED_OFF, RuntimeHeartbeat.HOSTED_FAILED, RuntimeHeartbeat.HOSTED_GIVEN_UP)
 
@@ -135,9 +141,7 @@ sealed interface GatewaySignIn {
             val grant = GatewayGrant.parse(fields.findText(PENDING_GRANT)) ?: return null
             val account = GatewayAccount.parse(fields.findText(ACCOUNT)) ?: return null
             val startedAtMs = fields.findWholeNumber(STARTED_AT_MS) ?: return null
-            return Confirming(grant, verifier, account, startedAtMs)
+            return Confirming(grant, verifier, account, startedAtMs, receivedAtMs = fields.findWholeNumber(RECEIVED_AT_MS) ?: startedAtMs)
         }
     }
 }
-
-private fun isWithinSignInWindow(startedAtMs: Long, nowMs: Long): Boolean = nowMs - startedAtMs in 0 until GatewaySignIn.SIGN_IN_WINDOW_MS

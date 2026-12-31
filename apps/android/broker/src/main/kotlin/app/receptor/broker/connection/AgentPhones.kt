@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
 import receptor.core.agents.AdditionProgress
 import receptor.core.agents.AdditionProgress.Problem
 import receptor.core.agents.AgentPhonesReply
@@ -15,18 +16,22 @@ import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.auth.hostedRef
 import receptor.core.connect.ConnectClient
+import receptor.core.connect.SetupEnding
 import receptor.core.connect.SignInCollection
 import receptor.core.remote.ConnectionRef
-import receptor.server.hosted.AgentPhonesClient
 import receptor.server.hosted.PhoneAdding
+import receptor.server.hosted.PhoneAdditions
 import receptor.server.http.ClientMetadataFetch
 
 private const val CLIENT_WAIT_MS = 10_000L
 private const val CLIENT_RETRY_MS = 250L
 
-class AgentPhones internal constructor(private val app: BrokerApp, private val findClient: () -> AgentPhonesClient?) {
+class AgentPhones internal constructor(
+    private val app: BrokerApp,
+    private val fetchMetadata: suspend (url: String) -> JsonObject? = ClientMetadataFetch(BrokerLog::recordFailure)::fetch,
+    private val findClient: () -> PhoneAdditions?,
+) {
     private val isAdding = AtomicBoolean(false)
-    private val metadata by lazy { ClientMetadataFetch(BrokerLog::recordFailure) }
 
     @Volatile var listed: AgentPhonesReply<List<ConnectedAgent>>? = null
         private set
@@ -39,7 +44,7 @@ class AgentPhones internal constructor(private val app: BrokerApp, private val f
         app.changed()
     }
 
-    private suspend fun awaitClient(): AgentPhonesClient? = withTimeoutOrNull(CLIENT_WAIT_MS) {
+    private suspend fun awaitClient(): PhoneAdditions? = withTimeoutOrNull(CLIENT_WAIT_MS) {
         var client = findClient()
         while (client == null) {
             delay(CLIENT_RETRY_MS)
@@ -50,8 +55,8 @@ class AgentPhones internal constructor(private val app: BrokerApp, private val f
 
     fun findPhoneToAsk(client: ConnectClient): PhoneToAsk = PhoneToAsk.find(listed, client.appHost)
 
-    fun forgetProblem() {
-        if (progress is AdditionProgress.Failed) show(AdditionProgress.Idle)
+    fun forgetResult() {
+        if (progress is AdditionProgress.Failed || progress is AdditionProgress.Ended) show(AdditionProgress.Idle)
     }
 
     fun add(agent: ConnectedAgent, addition: PhoneAddition) {
@@ -74,11 +79,11 @@ class AgentPhones internal constructor(private val app: BrokerApp, private val f
 
     private suspend fun run(agent: ConnectedAgent, addition: PhoneAddition): AdditionProgress {
         val client = findClient() ?: return AdditionProgress.Failed(Problem.NOT_REACHED)
-        val outcome = PhoneAdding(client, app.auth, app.clock, metadata::fetch).add(agent, addition)
+        val outcome = PhoneAdding(client, app.auth, app.clock, fetchMetadata).add(agent, addition)
         when (outcome) {
             is PhoneAdding.Outcome.Added -> outcome.connection?.let(::markCollected)
             is PhoneAdding.Outcome.Failed -> outcome.unfinished?.takeUnless(SignInCollection::hasEverCollected)?.let { app.disconnect(it.id) }
-            PhoneAdding.Outcome.Declined -> return AdditionProgress.Idle
+            is PhoneAdding.Outcome.Unanswered -> return AdditionProgress.Ended(app.approvals.ended(outcome.pendingId)?.outcome?.toSetupEnding() ?: SetupEnding.RAN_OUT)
             PhoneAdding.Outcome.Unsupported -> {
                 listed = AgentPhonesReply.Unsupported
                 return AdditionProgress.Idle
@@ -90,6 +95,6 @@ class AgentPhones internal constructor(private val app: BrokerApp, private val f
 
     private fun markCollected(approved: Connection) {
         val ref = app.auth.connection(approved.id)?.let { ConnectionRef.find(it.hostedRef()) } ?: return
-        app.auth.recordCollected(setOf(ref)).forEach(app.sharedFiles.owner::recordCollected)
+        app.connectedNotice.record(setOf(ref))
     }
 }

@@ -23,7 +23,6 @@ import app.receptor.broker.BuildConfig
 import app.receptor.broker.R
 import app.receptor.broker.ui.*
 import kotlinx.coroutines.launch
-import receptor.core.connect.ConnectStep
 import receptor.core.connection.RelayChoice
 import receptor.core.connection.RelayProposal
 import receptor.server.hosted.RelayDiscovery
@@ -43,7 +42,7 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
     val title = stringResource(if (route.isReceptor) R.string.common_receptor_address else R.string.relay_title)
     Page(title, nav) {
         if (!canChange) {
-            Para(stringResource(if (app.access.isPaused()) R.string.relay_paused else R.string.relay_busy))
+            if (app.access.isPaused()) PausedNotice(app) else Para(stringResource(R.string.relay_busy))
             Gap(Dimens.section)
             FilledButton(stringResource(R.string.relay_manage), { nav.pushAddress() }, Modifier.fillMaxWidth())
         } else if (proposal == null && !route.isReceptor) {
@@ -79,12 +78,10 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
                             val verified = proposal == null || RelayDiscovery.check(proposal, BrokerLog::recordFailure)
                             if (nav.current != route) return@launch
                             if (verified && app.relays.select(current, proposal)) {
-                                val destination = if (nav.stack.any { it is Route.Connect && it.step == ConnectStep.Choose }) {
-                                    ConnectStep.Choose
-                                } else ConnectStep.ManageAddress
+                                val isInSetup = nav.isInSetup()
                                 nav.pop()
-                                nav.pushOrReturnTo(Route.Connect(destination))
-                                app.shell.startGatewaySignIn(destination)?.let { openUrl(context, it) }
+                                if (isInSetup) nav.pushOrReturnTo(Route.Setup) else nav.pushAddress()
+                                app.shell.startGatewaySignIn(isInSetup)?.let { openUrl(context, it) }
                             } else failed = true
                         } finally {
                             checking = false

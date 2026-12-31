@@ -33,10 +33,7 @@ sealed interface Route {
     data class Connection(val connectionId: String) : Route
 
     @Serializable @SerialName("connect")
-    data class Connect(val step: ConnectStep = ConnectStep.Choose) : Route
-
-    @Serializable @SerialName("reconnect_in_app")
-    data class ReconnectInApp(val connectionId: String) : Route
+    data class Connect(val step: ConnectStep) : Route
 
     @Serializable @SerialName("add_relay")
     data class AddRelay(val link: String? = null, val isReceptor: Boolean = false) : Route
@@ -150,7 +147,10 @@ class Nav private constructor(
 
     internal fun asPreview(): Nav = if (isReadOnly) this else Nav(stateHolder, isReadOnly = true)
 
-    fun canSystemBack(isSetupDone: Boolean): Boolean = state.canSystemBack(isSetupDone) { it == Route.Setup }
+    fun canSystemBack(canLeaveSetup: Boolean): Boolean = state.canPop && (canLeaveSetup || current != Route.Setup)
+
+    fun needsTerms(hasAccepted: Boolean, isServerAllowed: Boolean): Boolean =
+        !hasAccepted && current != Route.Setup && (isServerAllowed || current != Route.Home)
 
     fun push(r: Route) { state = state.push(r) }
 
@@ -174,42 +174,16 @@ class Nav private constructor(
         if (!isInSetup()) reset(Route.Home)
     }
 
-    internal fun openFirstQuestion() {
-        val page = stack.lastOrNull { it is Route.Connect && it.step is ConnectStep.AddClient }
-        if (page == null) openHomeUnlessInSetup() else pushOrReturnTo(page)
-    }
-
     internal fun leaveConnect() {
-        if (isInSetup()) reset(Route.Home)
-        else state = state.popWhile { it is Route.Connect }
+        state = state.popWhile { it is Route.Connect || it == Route.Setup }
     }
 
-    fun hasClientStep(): Boolean = state.entries.any { val r = it.route; r is Route.Connect && r.step.isClientStep }
-
-    fun changeClient() {
-        val picker = Route.Connect(ConnectStep.GatewayClient)
-        if (picker in stack.takeLastWhile { it is Route.Connect }) pushOrReturnTo(picker)
-        else replace(picker)
+    fun returnFromSignIn(isSetupShown: Boolean) {
+        val opener = stack.lastOrNull { it == Route.Setup || it == MANAGE_ADDRESS }
+        pushOrReturnTo(opener ?: if (isSetupShown) Route.Setup else MANAGE_ADDRESS)
     }
 
-    internal fun returnToSetupSignIn() {
-        val under = stack.dropLast(1).lastOrNull()
-        val step = (current as? Route.Connect)?.step
-        if (under == Route.Setup && step is ConnectStep.SetUpAddress) pop()
-    }
-
-    fun returnFromSignIn(destination: ConnectStep?, isRefused: Boolean = false) {
-        if (isRefused && current == Route.Setup) return
-        if (destination == null || !destination.isSignInDestination) pushAddress()
-        else pushOrReturnTo(Route.Connect(destination))
-    }
-
-    fun pushAddress() {
-        state = state.popToLastOrPush(
-            match = { it is Route.Connect && it.step.isAddressStep },
-            fallback = Route.Connect(ConnectStep.ManageAddress),
-        )
-    }
+    fun pushAddress() = pushOrReturnTo(MANAGE_ADDRESS)
 
     fun pop(): Boolean {
         if (isReadOnly) return false
@@ -254,6 +228,7 @@ class Nav private constructor(
 
     companion object {
         private const val STATE_KEY = "receptor.nav.state"
+        private val MANAGE_ADDRESS = Route.Connect(ConnectStep.ManageAddress)
 
         internal fun encodeRoute(route: Route): String = ReceptorJson.encodeToString(Route.serializer(), route)
 

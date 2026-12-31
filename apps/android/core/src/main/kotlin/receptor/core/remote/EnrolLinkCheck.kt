@@ -30,6 +30,6 @@ object EnrolLinkCheck {
         }
         val statement = EnrolStatement.build(GatewaySignIn.buildChallenge(started.verifier), link.grant, link.account)
         if (!builtIn.isSignedBy(statement, link.signature)) return Verdict.Refuse(Refusal.BAD_SIGNATURE)
-        return Verdict.Confirm(GatewaySignIn.Confirming(link.grant, started.verifier, link.account, started.startedAtMs))
+        return Verdict.Confirm(GatewaySignIn.Confirming(link.grant, started.verifier, link.account, started.startedAtMs, receivedAtMs = nowMs))
     }
 }

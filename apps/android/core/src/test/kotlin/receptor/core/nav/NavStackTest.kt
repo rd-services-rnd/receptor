@@ -148,18 +148,4 @@ class NavStackTest {
         assertEquals(TestRoute.Access(1), firstAccess.current)
         assertEquals(1, firstAccess.androidAccessVisits)
     }
-
-    @Test
-    fun `system back is blocked on incomplete setup but allowed once setup is done or covered`() {
-        val root = NavStack.initial<TestRoute>(TestRoute.Home)
-        assertFalse(root.canSystemBack(isSetupDone = false) { it == TestRoute.Setup })
-        assertFalse(root.canSystemBack(isSetupDone = true) { it == TestRoute.Setup })
-
-        val atSetup = root.reset(TestRoute.Setup)
-        assertFalse(atSetup.canSystemBack(isSetupDone = false) { it == TestRoute.Setup })
-        assertTrue(atSetup.canSystemBack(isSetupDone = true) { it == TestRoute.Setup })
-
-        val aboveSetup = atSetup.push(TestRoute.Detail("updates"))
-        assertTrue(aboveSetup.canSystemBack(isSetupDone = false) { it == TestRoute.Setup })
-    }
 }

@@ -5,11 +5,8 @@ import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -40,16 +37,10 @@ import receptor.core.abilities.AbilityId
 import receptor.core.agents.PhoneToAsk
 import receptor.core.auth.Connection
 import receptor.core.connect.ConnectClient
-import receptor.core.connect.SignInCollection
-import receptor.core.connect.SignInPlace
 import receptor.core.connection.findLastUsedAt
 import receptor.core.policy.ModeText
-import receptor.core.setup.UnfinishedSetup
 
-private const val COLLECTION_RECHECK_MS = 2_000L
-
-internal fun finishConnect(nav: Nav, newConnectionId: String, forgetQuestion: () -> Unit, hasConnection: (String) -> Boolean) {
-    forgetQuestion()
+internal fun finishConnect(nav: Nav, newConnectionId: String, hasConnection: (String) -> Boolean) {
     nav.leaveConnect()
     val showing = nav.current as? Route.Connection
     if (showing != null && !hasConnection(showing.connectionId)) {
@@ -58,30 +49,26 @@ internal fun finishConnect(nav: Nav, newConnectionId: String, forgetQuestion: ()
 }
 
 @Composable
-internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long, place: SignInPlace = SignInPlace.UNKNOWN, tryAgain: (Boolean) -> Unit = {}) {
-    var clock by remember { mutableIntStateOf(0) }
-    RepeatWhileResumed(COLLECTION_RECHECK_MS) { clock++ }
-    val collection = remember(conn, tick, clock) { SignInCollection.decide(conn, app.shell.status().readyConnections, app.clock.now()) }
-    when (collection) {
-        SignInCollection.WAITING -> return FinishConnecting(conn.name, place) { nav.pop() }
-        SignInCollection.MISSED -> return NotCollected(conn.name, place, tryAgain) { nav.pop() }
-        SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> Unit
-    }
+internal fun Connected(
+    app: BrokerApp, nav: Nav, conn: Connection, client: ConnectClient, tick: Long,
+    isReported: Boolean = true, isInSetup: Boolean = false,
+) {
     val record = remember(conn.id, tick) { OwnerPermissions.findAgent(app, conn.id) }
     val shared = remember(conn.id, tick) { Abilities.listChosenForAgent(app, conn.id) }
     val canReadNotifications = remember(conn.id, tick) {
         Abilities.listUsable(Abilities.getGrantFacts(app), shared).any { it.id == AbilityId.NOTIFICATIONS }
     }
     val isFirstUse = rememberSaveable(conn.id) { conn.findLastUsedAt() == null }
-    val question = remember(tick) { app.prefs.firstQuestion.takeIf { isFirstUse && !UnfinishedSetup.isAnswered(app.auth.connections().filter { it.id != conn.id }) } }
+    val question = remember(tick) { app.prefs.findSetupPlace().finishing(conn).findQuestion(conn.id).takeIf { isFirstUse } }
     val phone = remember(tick) { app.shell.agentPhones.findPhoneToAsk(client) }
     if (client.appHost != null) LaunchedEffect(conn.id) { app.shell.agentPhones.check() }
     val resumed = rememberResumeCount()
     if (!LocalIsPreviewBeneath.current) LaunchedEffect(conn.id, resumed) { BrokerNotifications.clearConnected(app, conn.id) }
     val finish = {
-        finishConnect(nav, conn.id, app.prefs::forgetFirstQuestion) { id -> app.auth.connections().any { it.id == id } }
+        app.prefs.changeSetupPlace { if (isInSetup) it.done(conn) else it.finishing(conn).forgettingQuestion(conn.id) }
+        finishConnect(nav, conn.id) { id -> app.auth.connections().any { it.id == id } }
     }
-    val outcome = stringResource(if (collection == SignInCollection.COLLECTED) R.string.connect_is_connected else R.string.connect_approved, conn.name)
+    val outcome = stringResource(if (isReported) R.string.connect_is_connected else R.string.connect_approved, conn.name)
     DecisionPage(
         outcome,
         onUp = null,
@@ -94,7 +81,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
         },
     ) {
         if (question != null) {
-            if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name))
+            if (!isReported) Para(stringResource(R.string.connect_approved_line, conn.name))
             if (shared.isEmpty()) Para(stringResource(R.string.common_nothing_shared))
             record?.let { AgentSandboxStatus(app, conn.id, conn.name, it, tick) }
             Gap(Dimens.itemGap)
@@ -102,7 +89,7 @@ internal fun Connected(app: BrokerApp, nav: Nav, conn: Connection, client: Conne
             QuoteBlock(question.toPrompt(phone))
             return@DecisionPage
         }
-        if (collection == SignInCollection.UNREPORTED) Para(stringResource(R.string.connect_approved_line, conn.name))
+        if (!isReported) Para(stringResource(R.string.connect_approved_line, conn.name))
         Gap(Dimens.labelGap)
         Group {
             record?.let { item { ListRow(stringResource(R.string.connections_mode), value = ModeText.toTitle(it.view)) } }

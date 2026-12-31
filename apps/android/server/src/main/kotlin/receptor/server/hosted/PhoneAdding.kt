@@ -17,14 +17,14 @@ import receptor.server.http.authorizeWithMetadata
 private const val FINISH_RETRY_MS = 2_000L
 
 class PhoneAdding(
-    private val client: AgentPhonesClient,
+    private val client: PhoneAdditions,
     private val auth: AuthServer,
     private val clock: Clock,
     private val fetchClientMetadata: suspend (url: String) -> JsonObject?,
 ) {
     sealed interface Outcome {
         data class Added(val connection: Connection?) : Outcome
-        data object Declined : Outcome
+        data class Unanswered(val pendingId: String) : Outcome
         data object Unsupported : Outcome
         data class Failed(val problem: Problem, val unfinished: Connection? = null) : Outcome
     }
@@ -37,7 +37,7 @@ class PhoneAdding(
         }
         val asked = auth.authorizeWithMetadata(ticket.authorizeParams, ticket.base, SignInSource.ofOwner(addition), fetchClientMetadata)
         val pendingId = asked.pendingId ?: return Outcome.Failed(Problem.NOT_REACHED)
-        val location = awaitApproval(pendingId, ticket.base) ?: return Outcome.Declined
+        val location = awaitApproval(pendingId, ticket.base) ?: return Outcome.Unanswered(pendingId)
         val finished = finish(agent, ticket, location)
         val approved = auth.findApproved(pendingId)
         if (finished is AgentPhonesReply.Answered) return Outcome.Added(approved)

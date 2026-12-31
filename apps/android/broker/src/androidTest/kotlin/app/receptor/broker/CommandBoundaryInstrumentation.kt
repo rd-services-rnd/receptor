@@ -71,6 +71,7 @@ class CommandBoundaryInstrumentation : Instrumentation() {
             run.check("Content queries") { ContentQueryChecks.verify() }
             run.check("Photo library") { PhotoLibraryChecks.verify(app) }
             run.check("Intent input") { check(IntentInputChecks.verify() == 39) }
+            run.check("Refused service starts") { check(ServiceStartChecks.verify(app) == 3) }
             run.check("Screen descriptions") { check(ScreenDescriptionChecks.verify(app) == 9) }
             run.check("Geofences") { check(GeofenceChecks.verify(app) == 3) }
             run.check("Event sequence") { check(EventSeqChecks.verify(app) == 5) }

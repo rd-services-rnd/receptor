@@ -42,14 +42,14 @@ import kotlinx.coroutines.launch
 import receptor.core.connect.FirstQuestion
 
 @Composable
-internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, onAsk: (FirstQuestion) -> Unit, onSeeEverything: () -> Unit, onSignIn: (() -> Unit)?) {
+internal fun QuestionPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?, shownQuestion: FirstQuestion?, onAsk: (FirstQuestion) -> Unit, onSeeEverything: () -> Unit, onSignIn: ((FirstQuestion?) -> Unit)?) {
     val resumed = rememberResumeCount()
     val questions = remember(tick, resumed) { FirstQuestion.listOffered(Abilities.listAvailable(app)) }
-    val pager = rememberPagerState(initialPage = questions.indexOf(app.prefs.firstQuestion).coerceAtLeast(0)) { questions.size }
+    val pager = rememberPagerState(initialPage = questions.indexOf(shownQuestion).coerceAtLeast(0)) { questions.size }
     val shown = questions.getOrNull(pager.currentPage)
     SpreadPage(
         stringResource(R.string.setup_question_title),
-        bar = { isScrolled -> SetupTopBar(onUp, onSignIn?.let { BarAction(label = stringResource(R.string.setup_sign_in), onClick = it) }, isScrolled) },
+        bar = { isScrolled -> SetupTopBar(onUp, onSignIn?.let { BarAction(label = stringResource(R.string.setup_sign_in)) { it(shown) } }, isScrolled) },
         actions = {
             shown?.let { FilledButton(stringResource(R.string.setup_question_start), { onAsk(it) }, Modifier.fillMaxWidth()) }
             QuietLinks {

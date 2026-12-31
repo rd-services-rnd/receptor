@@ -67,46 +67,45 @@ private val cameraFolder: Uri = DocumentsContract.buildDocumentUri("com.android.
 
 private val enoughDaysSaver = Saver<DaysCheck?, Boolean>(save = { days -> days?.hasEnough?.takeIf { it } }, restore = { DaysCheck(0, it) })
 
+internal class AskedQuestion(val question: FirstQuestion?, val step: QuestionStep, val visit: Int, val onDaysChecked: (DaysCheck) -> Unit)
+
 @Composable
-internal fun QuestionAccess(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, content: @Composable () -> Unit) {
+internal fun rememberAskedQuestion(app: BrokerApp, tick: Long): AskedQuestion {
     val resumed = rememberResumeCount()
-    val question = remember(tick, resumed) { findPendingQuestion(app) }
+    val question = findPendingQuestion(app)
     val hasAccess = remember(tick, resumed, question) { SignInOffer.find(app) != null }
     var days by rememberSaveable(question, stateSaver = enoughDaysSaver) { mutableStateOf(null) }
-    val stage = QuestionStep.decide(question, hasAccess, days, resumed)
-    if (stage == QuestionStep.READY || question == null) return content()
+    return AskedQuestion(question, QuestionStep.decide(question, hasAccess, days, resumed), resumed) { days = it }
+}
 
-    fun ask(next: FirstQuestion) {
-        app.prefs.firstQuestion = next
-        app.changed()
-    }
-
-    val up: () -> Unit = { nav.pop() }
-    when (stage) {
+@Composable
+internal fun QuestionAccess(app: BrokerApp, tick: Long, asked: AskedQuestion, onUp: () -> Unit, onAsk: (FirstQuestion) -> Unit) {
+    val question = asked.question ?: return
+    when (asked.step) {
         QuestionStep.GIVE_ACCESS -> when (question.ability) {
-            AbilityId.FILES -> ChoosePhotos(app, up) { ask(FirstQuestion.HELP_ME_CHOOSE) }
-            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, up, ::ask)
-            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, up, ::ask)
+            AbilityId.FILES -> ChoosePhotos(app, onUp) { onAsk(FirstQuestion.HELP_ME_CHOOSE) }
+            AbilityId.HEALTH -> AllowAccess(app, tick, AskedAccess.STEPS, question, onUp, onAsk)
+            else -> AllowAccess(app, tick, AskedAccess.SCREEN_TIME, question, onUp, onAsk)
         }
         QuestionStep.CHECK_DAYS -> {
-            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, resumed) {
+            if (!LocalIsPreviewBeneath.current) LaunchedEffect(question, asked.visit) {
                 val hasEnough = BrokerLog.catchAndRecordFailureRethrowingCancellation("Recent days could not be counted") {
                     hasEnoughDays(app, question.healthType.orEmpty())
                 }.getOrDefault(true)
-                days = DaysCheck(resumed, hasEnough)
+                asked.onDaysChecked(DaysCheck(asked.visit, hasEnough))
             }
-            DecisionPage(stringResource(R.string.setup_days_checking_title), up, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
+            DecisionPage(stringResource(R.string.setup_days_checking_title), onUp, actions = {}) { WorkingRow(stringResource(R.string.setup_days_checking)) }
         }
-        else -> TooFewDays(app, tick, question, up, ::ask)
+        else -> TooFewDays(app, tick, question, onUp, onAsk)
     }
 }
 
 @Composable
-private fun ChoosePhotos(app: BrokerApp, onUp: () -> Unit, onConnectWithout: () -> Unit) {
+private fun ChoosePhotos(app: BrokerApp, onUp: () -> Unit, onHelpMeChoose: () -> Unit) {
     val folder = rememberItemPicker(app, cameraFolder) { app.sharedFiles.owner.addItem(it) }
     val photos = rememberPhotoPicker(app) { app.sharedFiles.owner.addPhotos(it) }
     DecisionPage(stringResource(R.string.setup_photos_title), onUp, actions = {
-        QuietButton(stringResource(R.string.setup_photos_without), onConnectWithout, edge = QuietEdge.START)
+        QuietButton(stringResource(R.string.setup_help_me_choose_instead), onHelpMeChoose, edge = QuietEdge.START)
     }) {
         PickFailure(folder.outcome)
         PickFailure(photos.outcome)
@@ -143,7 +142,7 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (isHealthRefused && Abilities.listHeldHealthPermissions(app).containsAll(wanted)) addHealthChosen(app, wanted)
     }
     AccessPage(
-        stringResource(if (isRefused) access.off else access.title), access.without, isShort = isHealthRefused, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
+        stringResource(if (isRefused) access.off else access.title), isShort = isHealthRefused, onUp, { onAsk(FirstQuestion.HELP_ME_CHOOSE) },
         onAnother = if (isRefused) { { isChoosing = true } } else null,
         button = {
             FilledButton(
@@ -183,14 +182,14 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
 
 @Composable
 private fun AccessPage(
-    title: String, @StringRes without: Int, isShort: Boolean, onUp: () -> Unit, onConnectWithout: () -> Unit, onAnother: (() -> Unit)?,
+    title: String, isShort: Boolean, onUp: () -> Unit, onHelpMeChoose: () -> Unit, onAnother: (() -> Unit)?,
     button: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
     val actions: @Composable ColumnScope.() -> Unit = {
         button()
         QuietLinks {
             onAnother?.let { QuietButton(stringResource(R.string.setup_another_question), it, edge = QuietEdge.START) }
-            QuietButton(stringResource(without), onConnectWithout, edge = QuietEdge.START)
+            QuietButton(stringResource(R.string.setup_help_me_choose_instead), onHelpMeChoose, edge = QuietEdge.START)
         }
     }
     if (isShort) ShortPage(title, onUp, actions, content) else DecisionPage(title, onUp, actions, content)

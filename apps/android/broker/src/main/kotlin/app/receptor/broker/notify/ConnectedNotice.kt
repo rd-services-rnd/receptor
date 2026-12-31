@@ -5,10 +5,9 @@ import android.content.Context
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.MainActivity
 import app.receptor.broker.R
-import app.receptor.broker.ui.screens.home.findUnfinishedSetup
 import receptor.core.auth.Connection
 import receptor.core.notifications.NotificationIds
-import receptor.core.setup.UnfinishedSetup
+import receptor.core.remote.ConnectionRef
 
 class ConnectedNotice(private val app: BrokerApp) {
     @Volatile
@@ -17,12 +16,18 @@ class ConnectedNotice(private val app: BrokerApp) {
     @Volatile
     private var toldId: String? = null
 
-    fun tell(collected: List<Connection>) {
-        if (collected.isEmpty()) return
-        val unfinished = findUnfinishedSetup(app, app.auth.connections(), app.shell.status().readyConnections)
-        val agent = UnfinishedSetup.findToTell(collected, unfinished, isReceptorOpen)?.connection ?: return
+    fun record(ready: Set<ConnectionRef>) {
+        val collected = app.auth.recordCollected(ready)
+        collected.forEach(app.sharedFiles.owner::recordCollected)
+        tell(collected)
+    }
+
+    private fun tell(collected: List<Connection>) {
+        if (isReceptorOpen) return
+        val place = app.prefs.findSetupPlace()
+        val agent = place.findToTell(collected) ?: return
         toldId = agent.id
-        BrokerNotifications.showConnected(app, agent)
+        BrokerNotifications.showConnected(app, agent, hasQuestion = place.finishing(agent).findQuestion(agent.id) != null)
     }
 
     fun clearOnceUsed(connectionId: String) {
@@ -32,7 +37,7 @@ class ConnectedNotice(private val app: BrokerApp) {
     }
 }
 
-private fun BrokerNotifications.showConnected(context: Context, agent: Connection) {
+private fun BrokerNotifications.showConnected(context: Context, agent: Connection, hasQuestion: Boolean) {
     createChannels(context)
     val id = NotificationIds.agentConnected(agent.id)
     nm(context).notify(
@@ -40,10 +45,10 @@ private fun BrokerNotifications.showConnected(context: Context, agent: Connectio
         Notification.Builder(context, BrokerNotifications.REQUESTS)
             .setSmallIcon(R.drawable.ic_receptor)
             .setContentTitle(context.getString(R.string.connect_is_connected, agent.name))
-            .setContentText(context.getString(R.string.notify_connected_text))
+            .setContentText(if (hasQuestion) context.getString(R.string.notify_connected_text) else null)
             .setCategory(Notification.CATEGORY_STATUS)
             .setAutoCancel(true)
-            .setContentIntent(openApp(context, id, MainActivity.OPEN_FIRST_QUESTION))
+            .setContentIntent(openApp(context, id, MainActivity.OPEN_HOME))
             .build(),
     )
 }

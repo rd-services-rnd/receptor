@@ -14,6 +14,7 @@ class GatewayProgressTest {
         "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
         GatewayAccount.parse("owner@example.com")!!,
         1_000L,
+        1_000L,
     ).toGranted()
 
     private fun decide(

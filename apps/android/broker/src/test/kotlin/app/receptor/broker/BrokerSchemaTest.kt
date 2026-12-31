@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BrokerSchemaTest {
-    private val versionsThatChangedOnlyStoredValues = emptySet<Int>()
+    private val versionsThatChangedOnlyStoredValues = setOf(25, 26)
 
     @Test fun theSchemaMatchesTheHashPinnedForItsVersion() {
         assertEquals(

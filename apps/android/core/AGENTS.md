@@ -17,7 +17,7 @@ Pure Kotlin on the JVM. Everything here is testable without a phone.
 - `items/` reads calendar events and contacts (`CalendarEvents`, `ContactsSearch`). `changes/` adds, edits and deletes them. `shared/` lists and requests the photos and files the owner picked. The broker's side of each is in its `changes/` and `shared/`.
 - `events/`: cron, event filters, webhooks.
 - `files/`: link kinds, the choice of the address a share or upload link is built on (`FileLinkAddress`), and what `view` found (`ViewOutcome`).
-- `connect/`: the apps the Connect screen offers, one registry (`ConnectClient`) with each app's kind of steps (`ClientSteps`), the rule for the next Connect step (`ConnectFlow`), and which connection signed in while the steps waited (`ConnectSignIns`).
+- `connect/`: the apps the Connect screen offers, one registry (`ConnectClient`) with each app's kind of steps (`ClientSteps`), the ways to connect without set-up and which of them an agent reconnects by (`ConnectStep`), and which connection signed in while the steps waited (`ConnectSignIns`).
 - `gateway/` defines the phone’s relay protocol, including enrolment, frames, routes and reply credits.
 - `remote/` checks signed enrolment statements and remote requests to narrow access. See `RemoteNarrowingCheck` for verification and `StoredRemoteSeq` for sequence numbers.
 - `activity/`: the fix a refusal offers on Home and in Activity (`Fix`, `findFix`).

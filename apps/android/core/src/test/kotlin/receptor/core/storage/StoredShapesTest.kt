@@ -14,6 +14,10 @@ import receptor.core.prefs.StoredModuleAbility
 import receptor.core.prefs.StoredPerson
 import receptor.core.prefs.StoredSandbox
 import receptor.core.prefs.StoredWideAccess
+import receptor.core.setup.SetupAttempt
+import receptor.core.setup.SetupChoice
+import receptor.core.setup.SetupPlace
+import receptor.core.shared.SharedItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,6 +33,11 @@ class StoredShapesTest {
         StoredShape(StoredAgent.serializer(), setOf("mode", "asksEveryStep", "acts", "anyApp", "asking", "asksAfterReading", "code", "internet")),
         StoredShape(StoredWideAccess.serializer(), setOf("checkInAtMs")),
         StoredShape(StoredSandbox.serializer(), setOf("slot", "uid", "id")),
+        StoredShape(SharedItem.serializer(), setOf("id", "name", "isFolder", "uri", "connectionIds")),
+        StoredShape(SetupPlace.serializer(), emptySet()),
+        StoredShape(SetupAttempt.serializer(), emptySet()),
+        StoredShape(SetupChoice.Asked.serializer(), setOf("question")),
+        StoredShape(SetupChoice.App.serializer(), setOf("client")),
         StoredShape(StoredPerson.serializer(), setOf("name", "number")),
         StoredShape(StoredModule.serializer(), setOf("packageName", "installedAtMs", "moduleId", "signerDigests", "declarationHash", "interfaces", "abilities", "state")),
         StoredShape(StoredModuleAbility.serializer(), setOf("id", "target", "tier")),

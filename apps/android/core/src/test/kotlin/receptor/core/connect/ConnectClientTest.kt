@@ -74,11 +74,13 @@ class ConnectClientTest {
         val steps = ConnectClient.CHATGPT.steps as ClientSteps.Walkthrough
         assertEquals(
             listOf(
-                "In ChatGPT, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor and paste the address you copied.",
+                "In ChatGPT on the web, open Plugins, then choose + and Add custom MCP server.", "Name it Receptor, then paste this address:",
                 "Choose OAuth. Read the warning and check the address before continuing.", "Choose Create as a plugin, then install it.",
             ),
             steps.steps,
         )
+        assertEquals("Name it Receptor, then paste this address:", steps.steps[checkNotNull(steps.addressStep) - 1])
+        assertEquals("On a Business plan, only an admin or owner can add Receptor.", steps.whoCanAdd)
         assertEquals("Open chatgpt.com", steps.link.label)
         assertEquals("https://chatgpt.com/", steps.link.toUrl("https://mcp.receptor.sh/mcp"))
     }
@@ -101,7 +103,7 @@ class ConnectClientTest {
     @Test fun theSignInIsOnAComputerOnlyWhenTheRouteSaysSo() {
         assertEquals(List(ConnectClient.entries.size) { SignInPlace.THIS_PHONE }, ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = false) })
         assertEquals(
-            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.COMPUTER, SignInPlace.UNKNOWN),
+            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.UNKNOWN, SignInPlace.UNKNOWN),
             ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = true) },
         )
     }
@@ -149,7 +151,7 @@ class ConnectClientTest {
             ReconnectSteps(
                 steps = listOf(
                     "Choose your Receptor connector.",
-                    "Choose Connect. If you don't see it, choose Disconnect first.",
+                    "Choose Connect. If you don't see it, choose Disconnect, then Connect.",
                 ),
                 link = AppLink("Open Claude connectors", "https://claude.ai/customize/connectors"),
             ),
@@ -164,12 +166,13 @@ class ConnectClientTest {
             ConnectClient.CLAUDE_CODE.reconnectSteps,
         )
         assertEquals(
-            ReconnectSteps(steps = listOf("Open the Receptor server in your app and sign in again.")),
-            ConnectClient.OTHER.reconnectSteps,
+            listOf("In Garden helper, open connection settings, choose Receptor and sign in again."),
+            ConnectClient.OTHER.reconnectSteps.toLines("Garden helper"),
         )
         ConnectClient.entries.forEach { client ->
             assertTrue(client.reconnectSteps.steps.all { it.isNotBlank() }, client.name)
             if (client != ConnectClient.CLAUDE) assertNull(client.reconnectSteps.link, client.name)
+            if (client != ConnectClient.OTHER) assertEquals(client.reconnectSteps.steps, client.reconnectSteps.toLines("Garden helper"), client.name)
         }
     }
 

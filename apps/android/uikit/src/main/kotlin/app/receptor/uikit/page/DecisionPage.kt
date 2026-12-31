@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -22,9 +23,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineBreak
 import app.receptor.uikit.R
+import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
+
+val LocalPageAction = compositionLocalOf<BarAction?> { null }
+
+val LocalPageNotice = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
 @Composable
 fun DecisionPage(
@@ -59,12 +65,14 @@ private fun PlacedPage(
     facts: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
+    val notice = LocalPageNotice.current
     Column(Modifier.fillMaxSize().background(ReceptorTheme.colors.bg)) {
         bar(scroll.scrolled)
         Column(
             Modifier.weight(1f).navigationBarsPadding().verticalScroll(scroll).pageColumn().padding(Dimens.margin),
-            verticalArrangement = placed,
+            verticalArrangement = if (notice == null) placed else Arrangement.Top,
         ) {
+            PageNotice(notice)
             DecisionHeading(title)
             Gap(Dimens.itemGap)
             facts()
@@ -75,9 +83,21 @@ private fun PlacedPage(
 }
 
 @Composable
+internal fun PageNotice(notice: (@Composable () -> Unit)?) {
+    if (notice == null) return
+    notice()
+    Gap(Dimens.inset)
+}
+
+@Composable
 private fun UpBar(isScrolled: Boolean, onUp: (() -> Unit)?) {
-    if (onUp == null) return Spacer(Modifier.statusBarsPadding())
-    BarFrame(isScrolled, Modifier, start = Dimens.unit) { IconButton(Glyphs.back, stringResource(R.string.common_back), onUp) }
+    val action = LocalPageAction.current
+    if (onUp == null && action == null) return Spacer(Modifier.statusBarsPadding())
+    BarFrame(isScrolled, Modifier, start = Dimens.unit) {
+        onUp?.let { IconButton(Glyphs.back, stringResource(R.string.common_back), it) }
+        Spacer(Modifier.weight(1f))
+        action?.let { QuietButton(it.label, it.onClick) }
+    }
 }
 
 @Composable

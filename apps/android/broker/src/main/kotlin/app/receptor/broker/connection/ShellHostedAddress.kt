@@ -8,6 +8,7 @@ import app.receptor.broker.remote.LinkCodeState
 import app.receptor.broker.remote.LinkCodeTracker
 import receptor.core.audit.AuditAction
 import receptor.core.audit.AuditActor
+import receptor.core.setup.SetupPlace
 import receptor.core.wire.HostedGiveUpAsk
 import receptor.core.wire.HostedGiveUpClaims
 import receptor.core.wire.HostedGiveUpDecision
@@ -112,15 +113,16 @@ internal class ShellHostedAddress(
 
     private fun deleteHostedAddress() = saveHostedAddress(hostedKind = "", gatewayUrl = "", control = "")
 
-    @Volatile internal var gatewaySignInNotice: Int? = null
-        private set
+    @Volatile private var signInNotice: Int? = null
 
-    fun startGatewaySignIn(destination: receptor.core.connect.ConnectStep): String? {
+    internal val gatewaySignInNotice: Int? get() = signInNotice ?: GatewaySignInNotice.findExpired(app.prefs.gatewaySignIn, app.clock.now())
+
+    fun startGatewaySignIn(isInSetup: Boolean): String? {
         if (app.access.isPaused()) return null
         val started = GatewaySignIn.start(app.ids.token(GatewaySignIn.VERIFIER_BYTES), app.clock.now())
-        app.prefs.signInReturn = destination
+        app.prefs.changeSetupPlace(if (isInSetup) SetupPlace::goingByAccount else SetupPlace::puttingOff)
         app.prefs.gatewaySignIn = started
-        gatewaySignInNotice = null
+        signInNotice = null
         isHostedGiveUpStartFailed = false
         isHostedGiveUpFailed = false
         app.changed()
@@ -137,7 +139,7 @@ internal class ShellHostedAddress(
             )
             is EnrolLinkCheck.Verdict.Confirm -> {
                 app.prefs.gatewaySignIn = verdict.confirming
-                gatewaySignInNotice = null
+                signInNotice = null
                 app.changed()
             }
         }
@@ -146,7 +148,7 @@ internal class ShellHostedAddress(
     fun refuseUnreadableGatewaySignInLink() = refuseGatewaySignIn(GatewaySignIn.UNREADABLE_LINK_LOG_EVENT)
 
     private fun refuseGatewaySignIn(logEvent: String, notice: Int = R.string.connect_gateway_sign_in_refused) {
-        gatewaySignInNotice = notice
+        signInNotice = notice
         BrokerLog.recordFailure(logEvent)
         app.changed()
     }
@@ -170,7 +172,7 @@ internal class ShellHostedAddress(
         BrokerLog.recordFailure(refusal.logEvent)
         if (!refusal.dropsSignIn) return
         app.prefs.gatewaySignIn = GatewaySignIn.None
-        gatewaySignInNotice = GatewaySignInNotice.confirmation(refusal, shown, nowMs)
+        signInNotice = GatewaySignInNotice.confirmation(refusal, shown, nowMs)
         app.changed()
     }
 
@@ -178,7 +180,7 @@ internal class ShellHostedAddress(
         val confirming = app.prefs.gatewaySignIn as? GatewaySignIn.Confirming ?: return
         app.audit.record(AuditActor.OWNER, AuditAction.GATEWAY_SIGN_IN, confirming.account.value, GatewaySignIn.DECLINED_OUTCOME)
         app.prefs.gatewaySignIn = GatewaySignIn.None
-        gatewaySignInNotice = R.string.connect_gateway_declined
+        signInNotice = R.string.connect_gateway_declined
         app.changed()
     }
 

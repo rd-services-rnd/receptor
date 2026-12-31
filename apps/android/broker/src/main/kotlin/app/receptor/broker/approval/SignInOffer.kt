@@ -3,7 +3,6 @@ package app.receptor.broker.approval
 import androidx.annotation.StringRes
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
-import app.receptor.broker.ui.screens.setup.notificationsOn
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.abilities.GrantFacts
 import app.receptor.broker.health.HealthAccess
@@ -30,7 +29,7 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
         internal fun findShared(app: BrokerApp, question: FirstQuestion, connectionId: String): SignInOffer? =
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { it.isSharedWith(connectionId) }
 
-        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.firstQuestion?.let { question ->
+        internal fun findAgain(app: BrokerApp, connectionId: String): SignInOffer? = app.prefs.findSetupPlace().findQuestion(connectionId)?.let { question ->
             build(question, Abilities.getGrantFacts(app), app.sharedFiles.owner.get(), app::getStringWithArgs) { isNotShared(it) || it.isSharedWith(connectionId) }
         }
 
@@ -73,7 +72,8 @@ data class SignInOffer(val ability: AbilityId, val items: List<SharedItem> = emp
     }
 }
 
-internal fun mustBeToldToReturn(app: BrokerApp): Boolean = findPendingQuestion(app) != null && !app.prefs.isConnectingOnComputer && !notificationsOn(app)
+internal fun mustBeToldToReturn(app: BrokerApp, request: Approvals.Request): Boolean =
+    request.addition == null && findPendingQuestion(app) != null && !app.prefs.findSetupPlace().isOnComputer
 
 internal fun findPendingQuestion(app: BrokerApp): FirstQuestion? =
-    app.prefs.firstQuestion.takeIf { app.auth.connections().isEmpty() }
+    app.prefs.findSetupPlace().question.takeIf { app.auth.connections().isEmpty() }

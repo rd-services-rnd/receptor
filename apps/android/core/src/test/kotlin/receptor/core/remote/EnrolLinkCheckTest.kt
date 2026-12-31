@@ -37,7 +37,7 @@ class EnrolLinkCheckTest {
     private fun refusal(verdict: EnrolLinkCheck.Verdict) = assertIs<EnrolLinkCheck.Verdict.Refuse>(verdict).refusal
 
     @Test fun `a link the relay signed for this phone's own challenge asks the owner to confirm the account`() {
-        assertEquals(EnrolLinkCheck.Verdict.Confirm(GatewaySignIn.Confirming(grant, verifier, account, startedAtMs)), check())
+        assertEquals(EnrolLinkCheck.Verdict.Confirm(GatewaySignIn.Confirming(grant, verifier, account, startedAtMs, receivedAtMs = startedAtMs)), check())
     }
 
     @Test fun `the confirmation keeps the sign-in's verifier, never one from the link`() {
@@ -56,6 +56,7 @@ class EnrolLinkCheckTest {
     @Test fun `the confirmation keeps the time its sign-in started, so waiting does not extend the window`() {
         val confirming = assertIs<EnrolLinkCheck.Verdict.Confirm>(check(nowMs = startedAtMs + 60_000L)).confirming
         assertEquals(startedAtMs, confirming.startedAtMs)
+        assertEquals(startedAtMs + 60_000L, confirming.receivedAtMs)
     }
 
     @Test fun `no sign-in or one already granted refuses the link as no sign-in started`() {
@@ -65,10 +66,10 @@ class EnrolLinkCheckTest {
     }
 
     @Test fun `a link that arrives while a confirmation is waiting is refused as such, and an expired confirmation is no sign-in`() {
-        val waiting = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs)
+        val waiting = GatewaySignIn.Confirming(grant, verifier, account, startedAtMs, receivedAtMs = startedAtMs)
         assertEquals(EnrolLinkCheck.Refusal.CONFIRMATION_ALREADY_WAITING, refusal(check(signIn = waiting)))
-        assertEquals(EnrolLinkCheck.Refusal.CONFIRMATION_ALREADY_WAITING, refusal(check(signIn = waiting, nowMs = startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS - 1)))
-        assertEquals(EnrolLinkCheck.Refusal.NO_SIGN_IN_WITHIN_WINDOW, refusal(check(signIn = waiting, nowMs = startedAtMs + GatewaySignIn.SIGN_IN_WINDOW_MS)))
+        assertEquals(EnrolLinkCheck.Refusal.CONFIRMATION_ALREADY_WAITING, refusal(check(signIn = waiting, nowMs = waiting.endsAtMs - 1)))
+        assertEquals(EnrolLinkCheck.Refusal.NO_SIGN_IN_WITHIN_WINDOW, refusal(check(signIn = waiting, nowMs = waiting.endsAtMs)))
     }
 
     @Test fun `a signature made for another account, grant or challenge is refused`() {

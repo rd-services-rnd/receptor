@@ -128,7 +128,9 @@ class BrokerService : Service() {
         const val ACTION_STEP_DOWN = BrokerServiceInput.ACTION_STEP_DOWN
 
         fun start(context: Context) {
-            context.startForegroundService(Intent(context, BrokerService::class.java))
+            BrokerLog.runOrLetRecorderHandleFailure("Broker service start failed") {
+                context.startForegroundService(Intent(context, BrokerService::class.java))
+            }
         }
     }
 }

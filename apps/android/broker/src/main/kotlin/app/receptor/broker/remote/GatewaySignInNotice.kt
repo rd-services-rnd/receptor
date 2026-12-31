@@ -8,6 +8,10 @@ import receptor.core.remote.EnrolLinkCheck
 
 internal object GatewaySignInNotice {
     @StringRes
+    fun findExpired(state: GatewaySignIn, nowMs: Long): Int? =
+        if (state is GatewaySignIn.Confirming && nowMs >= state.endsAtMs) R.string.connect_gateway_sign_in_expired else null
+
+    @StringRes
     fun link(reason: EnrolLinkCheck.Refusal, state: GatewaySignIn, nowMs: Long): Int {
         if (reason != EnrolLinkCheck.Refusal.NO_SIGN_IN_WITHIN_WINDOW) return R.string.connect_gateway_sign_in_refused
         val startedAtMs = when (state) {
@@ -25,6 +29,6 @@ internal object GatewaySignInNotice {
 
     @StringRes
     private fun windowNotice(startedAtMs: Long, nowMs: Long): Int =
-        if (nowMs - startedAtMs >= GatewaySignIn.SIGN_IN_WINDOW_MS) R.string.connect_gateway_sign_in_expired
+        if (nowMs >= startedAtMs) R.string.connect_gateway_sign_in_expired
         else R.string.connect_gateway_sign_in_refused
 }
