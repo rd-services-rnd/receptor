@@ -39,19 +39,19 @@ struct ConnectFlowTests {
     }
 
     @Test func approvalAloneAndOtherConnectionsCannotFinishSignIn() {
-        let approval = ApprovedSignIn(pendingId: "pending", connectionId: "new", grant: "grant", app: .claude, approvedAtMs: 1)
+        let approval = SetupRequest.Approval(connectionId: "new", grant: "grant", atMs: 1)
         let connection = Connection(id: "new", clientId: "client", clientName: "Claude", redirectUri: "https://example.org",
                                     grant: "grant", createdAt: 1, lastUsedAt: 1)
         let older = Connection(id: "old", clientId: "client", clientName: "Claude", redirectUri: "https://example.org",
                                grant: "old", createdAt: 1, lastUsedAt: 1, signedInAt: 2)
-        #expect(!approval.isComplete(nil))
-        #expect(!approval.isComplete(older))
-        #expect(!approval.isComplete(connection))
-        let reconnect = ApprovedSignIn(pendingId: "pending", connectionId: "old", grant: "staged", app: .claude, approvedAtMs: 1)
-        #expect(!reconnect.isComplete(older))
+        #expect(!approval.isSignedIn(nil))
+        #expect(!approval.isSignedIn(older))
+        #expect(!approval.isSignedIn(connection))
+        let reconnect = SetupRequest.Approval(connectionId: "old", grant: "staged", atMs: 1)
+        #expect(!reconnect.isSignedIn(older))
         let store = InMemoryOAuthStore()
         store.saveConnection(connection)
         store.markSignedIn(id: connection.id, atMs: 2)
-        #expect(approval.isComplete(store.findConnection(id: connection.id)))
+        #expect(approval.isSignedIn(store.findConnection(id: connection.id)))
     }
 }

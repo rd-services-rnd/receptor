@@ -18,6 +18,8 @@ enum SetupFixture {
     static let asked = first.choosing(.pickedQuestion)
     static let claude = asked.choosing(.app(.claude))
 
+    static let request = SetupRequest.open(id: "p1", app: .claude, name: "Claude")
+
     static let attempts: [SetupAttempt] = {
         let questions = [first, first.openingFromHome()]
         let answered = questions.flatMap { [$0.choosing(.helpMeChoose), $0.choosing(.pickedQuestion)] } + [.home]

@@ -182,7 +182,7 @@ extension OwnerModelAskTests {
         model.declineSignIn(id: "other")
         #expect((model.pendingSignIn == nil) == expired)
         model.declineSignIn(id: pending.id)
-        model.expireSignInIfNeeded()
+        model.expireSignIns()
         let entries = model.audit.recent(limit: 10)
         #expect(entries.count == 2)
         #expect(entries.last?.detail == "Add Pixel to Claude?")

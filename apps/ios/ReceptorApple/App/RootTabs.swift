@@ -14,9 +14,9 @@ struct RootTabs: View {
     let openAccess: OpenAccessRound
     @State private var tab: AppTab = .home
     @State private var reviewedAsk: CommandAsk?
-    @State private var signIn: SignInPresentation?
 
     var body: some View {
+        @Bindable var model = model
         content
         .environment(\.rootLayout, rootLayout)
         .environment(\.openAccess, openAccess)
@@ -35,8 +35,8 @@ struct RootTabs: View {
             model.finishSetupLater()
             tab = .home
         }
-        .sheet(item: $signIn) { presentation in
-            SignInSheet(pending: presentation.pending) { signIn = nil }
+        .sheet(item: $model.shownSignIn) { pending in
+            SignInSheet(pending: pending) { model.shownSignIn = nil }
         }
         .sheet(item: $reviewedAsk) { request in
             RequestSheet(request: request)
@@ -47,21 +47,13 @@ struct RootTabs: View {
         .sheet(item: buildBinding(permissionRequests, \.shownRequestId)) { shown in
             PermissionRequestSheet(requestId: shown.id)
         }
-        .onChange(of: model.pendingSignIn, initial: true) { _, pending in
-            if let pending {
-                signIn = SignInPresentation(pending: pending)
-            }
-        }
         .onChange(of: model.pendingAsk?.id, initial: true) { _, id in
             if id != nil {
                 reviewedAsk = model.pendingAsk
             }
         }
-        .task(id: model.pendingSignIn?.id) {
-            guard let pending = model.pendingSignIn else { return }
-            let remainingMs = max(0, pending.deadlineMs - model.clock.nowMs())
-            try? await Task.sleep(for: .milliseconds(remainingMs))
-            model.expireSignInIfNeeded()
+        .task(id: model.soonestSignInDeadlineMs) {
+            await model.waitForSignInDeadline()
         }
         .task(id: model.approvedSignIn?.pendingId) {
             await model.waitForSignInCompletion()
@@ -120,7 +112,7 @@ struct RootTabs: View {
         guard phase == .active else {
             return
         }
-        model.expireSignInIfNeeded()
+        model.expireSignIns()
         model.checkSignInCompletion()
         sharedFiles.refresh()
         if let request = model.pendingAsk {
@@ -151,12 +143,4 @@ struct RootTabs: View {
 
 struct ShownOwnerRequest: Identifiable {
     let id: String
-}
-
-struct SignInPresentation: Identifiable {
-    let pending: PendingAuthorization
-
-    var id: String {
-        pending.id
-    }
 }

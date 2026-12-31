@@ -192,7 +192,7 @@ public struct TokenRecord: Codable, Sendable, Equatable, Hashable {
     }
 }
 
-public struct PendingAuthorization: Codable, Sendable, Equatable, Hashable {
+public struct PendingAuthorization: Identifiable, Codable, Sendable, Equatable, Hashable {
     public let phoneName: String?
     public let expiresAtMs: Int64?
 

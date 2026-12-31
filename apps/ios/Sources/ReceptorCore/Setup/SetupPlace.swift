@@ -69,9 +69,25 @@ public struct SetupPlace: VersionedFileContent {
         return SetupPlace(attempt: kept, isPutOff: kept != nil, waitingQuestion: waitingQuestion)
     }
 
-    public func leaving(isSetUp: Bool) -> SetupPlace {
-        guard isSetUp else { return puttingOff() }
-        return SetupPlace(attempt: nil, isPutOff: false, waitingQuestion: waitingQuestion)
+    public func leaving() -> SetupPlace {
+        attempt?.isFirstSetUp == false ? withoutAttempt : puttingOff()
+    }
+
+    public func asking(_ request: SetupRequest?) -> SetupPlace {
+        SetupPlace(attempt: attempt?.withRequest(request), isPutOff: isPutOff, waitingQuestion: waitingQuestion)
+    }
+
+    public func changingRequest(_ id: String, _ change: (SetupRequest) -> SetupRequest) -> SetupPlace {
+        guard let request = attempt?.request, request.id == id else { return self }
+        return asking(change(request))
+    }
+
+    public func checkingRequest(findConnection: (String) -> Connection?, nowMs: Int64) -> SetupPlace {
+        guard let request = attempt?.request else { return self }
+        let connection = request.approval.flatMap { findConnection($0.connectionId) }
+        let checked = request.checking(isStillOpen: false, connection: connection, nowMs: nowMs)
+        guard case .connected(let connectionId) = checked.state else { return asking(checked) }
+        return finishing(connectionId: connectionId)
     }
 
     public func finishing(connectionId: String) -> SetupPlace {
@@ -80,13 +96,17 @@ public struct SetupPlace: VersionedFileContent {
         return SetupPlace(attempt: nil, isPutOff: false, waitingQuestion: next)
     }
 
+    private var withoutAttempt: SetupPlace {
+        SetupPlace(attempt: nil, isPutOff: false, waitingQuestion: waitingQuestion)
+    }
+
     public func forgettingQuestion() -> SetupPlace {
         SetupPlace(attempt: attempt, isPutOff: isPutOff, waitingQuestion: nil)
     }
 
     public func settling(isSetUp: Bool, agents: [SetupAgent]) -> SetupPlace {
-        guard isSetUp, let attempt, attempt.isFirstSetUp else { return self }
-        guard let agent = agents.last(where: { $0.app == attempt.app }) else { return leaving(isSetUp: true) }
+        guard isSetUp, let attempt, attempt.isFirstSetUp, attempt.request == nil else { return self }
+        guard let agent = agents.last(where: { $0.app == attempt.app }) else { return withoutAttempt }
         return agent.isSignedIn ? finishing(connectionId: agent.connectionId) : puttingOff()
     }
 }

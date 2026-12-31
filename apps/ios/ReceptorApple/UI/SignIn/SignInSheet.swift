@@ -3,7 +3,6 @@ import SwiftUI
 
 struct SignInSheet: View {
     @Environment(OwnerModel.self) private var model
-    @Environment(OwnerProblems.self) private var problems
     let pending: PendingAuthorization
     let onClose: () -> Void
     @State private var stage: SignInStage
@@ -20,107 +19,68 @@ struct SignInSheet: View {
                 .toolbarTitleDisplayMode(.inline)
         }
         .tint(ReceptorPalette.text)
-        .interactiveDismissDisabled()
+        .presentationDragIndicator(.visible)
+        .accessibilityAction(.escape, onClose)
     }
 
     @ViewBuilder
     private var content: some View {
+        let question = model.findSetup(for: pending)?.question
         switch stage {
         case .match where isLive:
             SignInMatchView(pending: pending, onMatch: { stage = .access }, onMismatch: mismatch, onDecline: decline)
         case .access where isLive:
             SignInAccessView(
                 pending: pending,
-                question: setup?.question,
+                question: question,
                 ask: pending.isStartedHere ? model.phoneAsk : nil,
-                onApproved: approved,
+                onApproved: { stage = .approved($0) },
                 onDecline: decline,
-                abilities: Set([setup?.question?.ability].compactMap(\.self))
+                abilities: Set([question?.ability].compactMap(\.self))
             )
         case .approved(let result) where model.redeemedSignIn == pending.id:
             SignInConnectedView(result: result, onDone: onClose)
         case .approved where model.unfinishedSignIn == pending.id:
-            endedView(
-                title: approvedApp.unfinished,
-                identifier: ScreenIds.signInUnfinished
-            )
+            endedView(.notFinished)
         case .approved:
             VStack(spacing: Dimens.itemGap) {
                 ProgressView()
-                Text(approvedApp.waiting)
+                Text("Waiting for \(name)")
                 Button("Close", action: onClose)
             }
         case .mismatch:
-            endedView(
-                title: SignInEndedText.mismatchTitle,
-                line: SignInEndedText.buildMismatchLine(canTryAgain: isConnecting),
-                identifier: ScreenIds.signInMismatch
-            )
-        case .declined:
-            endedView(
-                title: SignInEndedText.buildDeclinedTitle(pending.facts.clientName),
-                line: SignInEndedText.nothingShared,
-                identifier: ScreenIds.signInDeclined
-            )
+            endedView(.wrongNumber)
         case .match, .access:
-            endedView(
-                title: SignInEndedText.endedTitle,
-                line: SignInEndedText.nothingConnected,
-                identifier: ScreenIds.signInEnded
-            )
+            endedView(.ranOut)
         }
     }
 
-    private func approved(_ result: SignInResult) {
-        if pending.isStartedHere || (setup != nil && model.shownSetup != nil) {
-            onClose()
-        } else {
-            stage = .approved(result)
-        }
-    }
-
-    private var approvedApp: ConnectApp {
-        model.approvedSignIn?.app ?? .other
-    }
-
-    private var setup: SetupAttempt? {
-        model.findSetup(for: pending)
+    private var name: String {
+        pending.facts.clientName
     }
 
     private var isLive: Bool {
-        model.pendingSignIn?.id == pending.id
-    }
-
-    private var isConnecting: Bool {
-        model.shownSetup?.app != nil
+        model.findOpenSignIn(pending.id) != nil
     }
 
     private func mismatch() {
-        model.declineSignIn(id: pending.id)
         stage = .mismatch
+        model.declineSignIn(id: pending.id, ending: .wrongNumber)
     }
 
     private func decline() {
         model.declineSignIn(id: pending.id)
-        if isConnecting {
-            stage = .declined
-        } else {
-            onClose()
-        }
+        onClose()
     }
 
-    private var onHome: (() -> Void)? {
-        guard isConnecting else {
-            return nil
-        }
-        return {
-            onClose()
-            problems.openHome()
-        }
-    }
-
-    private func endedView(title: String, line: String? = nil, identifier: String) -> some View {
-        EndedPage(symbolName: "nosign", title: title, line: line, onHome: onHome, onClose: onClose)
-            .screenId(identifier)
+    private func endedView(_ ending: SetupEnding) -> some View {
+        let request = SetupRequest.open(id: pending.id, app: .other, name: name, addsThisPhone: pending.isStartedHere)
+        return EndedPage(
+            symbolName: "nosign",
+            title: SetupEndingText.buildTitle(ending, of: request, device: DeviceWord.model),
+            line: SetupEndingText.buildLine(of: request, startsHere: false),
+            onClose: onClose
+        )
+        .screenId(ScreenIds.signInEnded)
     }
 }

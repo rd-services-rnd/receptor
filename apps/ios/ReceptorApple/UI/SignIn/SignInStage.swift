@@ -5,7 +5,6 @@ enum SignInStage: Equatable {
     case access
     case approved(SignInResult)
     case mismatch
-    case declined
 }
 
 struct SignInResult: Hashable {

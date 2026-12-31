@@ -6,9 +6,28 @@ extension OwnerModel {
     }
 
     func loadSetup() {
-        let stored = setupStore?.find() ?? .empty
-        setupPlace = stored
-        saveSetup(stored.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
+        setupPlace = setupStore?.find() ?? .empty
+        let checked = setupPlace.checkingRequest(findConnection: { oauthStore.findConnection(id: $0) }, nowMs: clock.nowMs())
+        saveSetup(checked.settling(isSetUp: state.isSetUp, agents: listSetupAgents()))
+        approvedSignIn = setupPlace.attempt?.request.flatMap { request in
+            request.approval.map {
+                ApprovedSignIn(
+                    pendingId: request.id, approval: $0, question: setupPlace.attempt?.question, isStartedHere: request.addsThisPhone
+                )
+            }
+        }
+    }
+
+    func askForSetup(_ request: SetupRequest) {
+        saveSetup(setupPlace.asking(request))
+    }
+
+    func forgetSetupRequest() {
+        saveSetup(setupPlace.asking(nil))
+    }
+
+    func changeSetupRequest(_ id: String, _ change: (SetupRequest) -> SetupRequest) {
+        saveSetup(setupPlace.changingRequest(id, change))
     }
 
     func changeSetup(_ attempt: SetupAttempt) {
@@ -37,7 +56,7 @@ extension OwnerModel {
     }
 
     func leaveSetup() {
-        saveSetup(setupPlace.leaving(isSetUp: state.isSetUp))
+        saveSetup(setupPlace.leaving())
     }
 
     func findSetup(for pending: PendingAuthorization) -> SetupAttempt? {

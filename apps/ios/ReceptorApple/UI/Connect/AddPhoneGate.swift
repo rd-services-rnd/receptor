@@ -20,9 +20,9 @@ struct AddPhoneGate: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(ReceptorPalette.bg)
         case .choose(let choice) where attempt.isPickingPhone:
-            ReplacePhoneView(choice: choice)
+            ReplacePhoneView(choice: choice, attempt: attempt)
         case .choose(let choice):
-            AddPhoneView(choice: choice)
+            AddPhoneView(choice: choice, attempt: attempt)
         case .isHere, .connectAgain:
             buildSteps(isAdded: true)
         case .notAdded, .unsupported:

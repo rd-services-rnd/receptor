@@ -12,7 +12,7 @@ import Testing
     }
 
     @Test func everyPlaceIsTheSameAfterARestart() throws {
-        let request = SetupRequest.open(id: "p1", app: .claude)
+        let request = SetupFixture.request
         let requests = [
             request, request.approving(SetupFixture.buildApproval()), request.ending(.wrongNumber),
         ]
@@ -66,8 +66,52 @@ import Testing
     }
 
     @Test func leavingKeepsAFirstSetUpAndDropsALaterOne() {
-        #expect(SetupPlace.empty.opening(SetupFixture.first).leaving(isSetUp: false).attempt != nil)
-        #expect(SetupPlace.empty.opening(.home).leaving(isSetUp: true) == .empty)
+        #expect(SetupPlace.empty.opening(SetupFixture.first).leaving().laterAttempt != nil)
+        #expect(SetupPlace.empty.opening(.home).leaving() == .empty)
+    }
+
+    @Test func onlyTheCurrentRequestChangesThePlace() {
+        let place = SetupPlace.empty.opening(SetupFixture.claude).asking(SetupFixture.request)
+        #expect(place.changingRequest("earlier") { $0.ending(.refused) } == place)
+        #expect(place.changingRequest("p1") { $0.ending(.refused) }.attempt?.currentRequest?.ending == .refused)
+        let again = place.asking(.open(id: "p2", app: .claude, name: "Claude"))
+        #expect(again.changingRequest("p1") { $0.ending(.refused) } == again)
+    }
+
+    @Test func choosingAnotherAppLeavesTheEarlierRequestBehind() {
+        let asked = SetupFixture.claude.withRequest(SetupFixture.request)
+        #expect(asked.choosing(.computer).currentRequest == SetupFixture.request)
+        #expect(asked.choosing(.app(.chatGpt)).request == nil)
+    }
+
+    @Test(arguments: [false, true])
+    func aRequestLeftOpenWhenReceptorClosedHasEndedAndKeepsItsPage(isSetUp: Bool) throws {
+        let place = try restore(SetupPlace.empty.opening(SetupFixture.claude).asking(SetupFixture.request))
+        let checked = place.checkingRequest(findConnection: { _ in nil }, nowMs: SetupFixture.nowMs)
+            .settling(isSetUp: isSetUp, agents: [])
+        let shown = try #require(checked.findShownAttempt(isSetUp: isSetUp))
+        #expect(shown.currentRequest?.ending == .ranOut)
+        #expect(shown.choices == SetupFixture.claude.choices)
+    }
+
+    @Test(arguments: [Int64(0), AuthServer.codeTtlMs + 1])
+    func anApprovedAppThatHasNotSignedInKeepsItsPageAndThenSaysSo(afterMs: Int64) throws {
+        let request = SetupFixture.request.approving(SetupFixture.buildApproval())
+        let place = try restore(SetupPlace.empty.opening(SetupFixture.claude).asking(request))
+        let agents = [SetupAgent(connectionId: "c1", app: .claude, isSignedIn: false)]
+        let checked = place.checkingRequest(findConnection: { _ in nil }, nowMs: SetupFixture.nowMs + afterMs)
+            .settling(isSetUp: true, agents: agents)
+        #expect(checked.findShownAttempt(isSetUp: true)?.currentRequest?.ending == (afterMs == 0 ? nil : .notFinished))
+    }
+
+    @Test func anAppThatSignedInWhileReceptorWasClosedIsConnected() throws {
+        let request = SetupFixture.request.approving(SetupFixture.buildApproval())
+        let place = try restore(SetupPlace.empty.opening(SetupFixture.claude).asking(request))
+        let checked = place.checkingRequest(
+            findConnection: { SetupFixture.buildConnection(id: $0, signedInAt: 1) }, nowMs: SetupFixture.nowMs
+        )
+        #expect(checked.attempt == nil)
+        #expect(checked.waitingQuestion?.connectionId == "c1")
     }
 
     @Test func aLaterAppKeepsTheFirstAppsQuestion() {

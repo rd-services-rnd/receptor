@@ -3,7 +3,6 @@ import SwiftUI
 
 struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
-    @Environment(OwnerModel.self) private var model
     @Environment(OwnerProblems.self) private var problems
     @Environment(SetupModel.self) private var setup
     let app: ConnectApp
@@ -24,6 +23,7 @@ struct ConnectStepsView: View {
                 }
                 .bareRow()
             }
+            SetupRequestSection(attempt: attempt, startsHere: shownLink != nil)
             Section {
                 if isAlreadyAdded {
                     ConnectReconnectSteps(app: app, url: url)
@@ -37,7 +37,7 @@ struct ConnectStepsView: View {
                         .foregroundStyle(ReceptorPalette.text2)
                 }
             }
-            waiting
+            trouble
             Section {
                 ChevronButton(action: { setup.change { $0.switchingHistory(asServerSays: isAdded) } }) {
                     Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
@@ -90,36 +90,13 @@ struct ConnectStepsView: View {
     }
 
     @ViewBuilder
-    private var waiting: some View {
-        if model.isUnfinished(for: app) {
-            Section {
-                IconRow(symbolName: "exclamationmark.triangle", title: app.unfinished)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier(ScreenIds.connectUnfinished)
-            }
-        }
-        if hosted.canPair {
-            if model.isFinishing(for: app) {
-                waitingRow
-            }
-        } else if case .ready(_, _, let problem?) = hosted.progress {
-            ProofErrorRow(message: problem)
-        } else {
-            ProgressView()
-        }
-    }
-
-    private var waitingRow: some View {
-        Section {
-            MarkBeside {
+    private var trouble: some View {
+        if !hosted.canPair {
+            if case .ready(_, _, let problem?) = hosted.progress {
+                ProofErrorRow(message: problem)
+            } else {
                 ProgressView()
-            } content: {
-                Text(app.waiting)
-                    .font(ReceptorType.body)
-                    .foregroundStyle(ReceptorPalette.text)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier(ScreenIds.connectWaiting)
         }
     }
 }
