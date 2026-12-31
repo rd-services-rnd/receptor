@@ -6,6 +6,7 @@ import app.receptor.uikit.check.DeviceCheckRun
 import receptor.core.connect.ConnectClient
 import receptor.core.connection.HostedKind
 import receptor.core.policy.PausedBy
+import receptor.core.prefs.SetupStep
 
 class SetupPagesInstrumentation : Instrumentation() {
     private val run = DeviceCheckRun(this)
@@ -72,6 +73,7 @@ class SetupPagesInstrumentation : Instrumentation() {
         }
         run.check("Use a computer is undone by Back") {
             app.prefs.acceptTerms()
+            app.prefs.skipStep(SetupStep.NOTIFICATIONS)
             app.prefs.hostedKind = HostedKind.GATEWAY
             app.prefs.gatewayUrl = GATEWAY
             app.prefs.hostedUrl = "$GATEWAY/mcp"
