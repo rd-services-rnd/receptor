@@ -183,7 +183,7 @@ private fun Progress(actions: AgentPhonesActions) {
         AdditionProgress.Working -> actions.request?.let { WaitingForAnswer(it) } ?: WorkingRow(stringResource(R.string.agent_phones_adding))
         is AdditionProgress.Ended -> Banner(
             stringResource(if (progress.ending == SetupEnding.RAN_OUT) R.string.approval_ran_out_addition else R.string.agent_phones_not_added),
-            text = stringResource(R.string.connect_start_again_below),
+            text = stringResource(R.string.connect_choose_again_below),
         )
         is AdditionProgress.Failed -> {
             Para(stringResource(toProblemText(progress.problem), actions.agentName))

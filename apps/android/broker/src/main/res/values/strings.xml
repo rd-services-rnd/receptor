@@ -700,8 +700,9 @@
     <string name="connections_trigger_event">Event</string>
     <string name="connections_trigger_conditions">Conditions</string>
     <string name="connect_not_connected">%1$s wasn\'t connected</string>
-    <string name="connect_start_again_below">Nothing was connected. You can start again below.</string>
-    <string name="connect_start_again_in">Nothing was connected. Start again in %1$s.</string>
+    <string name="connect_start_again_below">You can start again below.</string>
+    <string name="connect_start_again_in">Start again in %1$s.</string>
+    <string name="connect_choose_again_below">Choose again below.</string>
     <string name="connect_nothing_shared">Nothing was shared.</string>
     <string name="connect_go_home">Go to Home</string>
     <string name="connect_is_connected">%1$s is connected</string>
