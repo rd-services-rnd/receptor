@@ -4,10 +4,15 @@ import SwiftUI
 struct WelcomeQuestionsView: View {
     @Environment(OwnerModel.self) private var model
     @Environment(\.dynamicTypeSize) private var textSize
-    let onStart: (SetupQuestion?) -> Void
-    let onShowAbilities: () -> Void
-    let onSignIn: () -> Void
-    @State private var shownId = SetupQuestion.all.first?.id
+    @Environment(SetupModel.self) private var setup
+    let isSignedIn: Bool
+    @State private var shownId: SetupQuestion.ID?
+    @State private var areAbilitiesShown = false
+
+    init(attempt: SetupAttempt, isSignedIn: Bool) {
+        self.isSignedIn = isSignedIn
+        _shownId = State(initialValue: attempt.shownQuestion?.id ?? SetupQuestion.all.first?.id)
+    }
 
     var body: some View {
         CardScreen {
@@ -26,10 +31,16 @@ struct WelcomeQuestionsView: View {
         }
         .brandTitle("Receptor")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Sign in", action: onSignIn)
-                    .accessibilityIdentifier(ScreenIds.welcomeSignIn)
+            if !isSignedIn {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Sign in") { setup.change { $0.choosing(.signInFirst) } }
+                        .accessibilityIdentifier(ScreenIds.welcomeSignIn)
+                }
             }
+        }
+        .navigationDestination(isPresented: $areAbilitiesShown) { WelcomeAbilitiesView() }
+        .onChange(of: shownId) { _, id in
+            setup.change { $0.showing(SetupQuestion.find(id: id)) }
         }
         .actionsAtStandardText { actions }
         .screenId(ScreenIds.welcome)
@@ -52,14 +63,14 @@ struct WelcomeQuestionsView: View {
     @ViewBuilder
     private var actions: some View {
         if let shown = SetupQuestion.find(id: shownId) {
-            Button("Start") { onStart(shown) }
+            Button("Start") { setup.change { $0.showing(shown).choosing(.pickedQuestion) } }
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
                 .accessibilityIdentifier(ScreenIds.welcomeStart)
         }
-        Button("Help me choose") { onStart(nil) }
+        Button("Help me choose") { setup.change { $0.choosing(.helpMeChoose) } }
             .buttonStyle(QuietButtonStyle())
             .accessibilityIdentifier(ScreenIds.welcomeHelpMeChoose)
-        Button("See everything it can do", action: onShowAbilities)
+        Button("See everything it can do", action: { areAbilitiesShown = true })
             .buttonStyle(QuietButtonStyle())
             .accessibilityIdentifier(ScreenIds.welcomeShowAbilities)
     }

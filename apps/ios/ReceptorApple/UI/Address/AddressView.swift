@@ -7,7 +7,6 @@ struct AddressView: View {
     @Environment(AddressModel.self) private var address
     @Environment(SharingConsent.self) private var consent
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
-    @Environment(\.dismiss) private var dismiss
     var isConnecting = false
     var selected: ConnectApp?
     @State private var message: String?
@@ -25,7 +24,7 @@ struct AddressView: View {
             }
         }
         .receptorList(startsWith: start)
-        .navigationTitle(isConnecting ? ConnectView.title : AddressText.title)
+        .navigationTitle(isConnecting ? SetupPageView.title : AddressText.title)
         .listActionsAtStandardText(isShown: isStartingConnect) { signInActions }
         .toolbarTitleDisplayMode(.inline)
         .task { await address.refresh() }
@@ -45,9 +44,6 @@ struct AddressView: View {
     private var startingProblem: String? {
         if consent.saveFailed {
             return SharingConsentCopy.saveFailure
-        }
-        if address.isPaused {
-            return AddressText.paused
         }
         return switch address.progress {
         case .signedOut(let refusal?): AddressText.signInRefused(refusal)
@@ -77,11 +73,9 @@ struct AddressView: View {
         ConnectSignInAction(
             problem: startingProblem,
             hasComeBack: hasComeBack,
-            isDisabled: isAsking || address.isPaused,
+            isDisabled: isAsking,
             onContinue: signIn
         )
-        Button("Not now") { dismiss() }
-            .buttonStyle(QuietButtonStyle())
     }
 
     @ViewBuilder
@@ -216,7 +210,9 @@ struct AddressView: View {
     private var notLinkedSection: some View {
         Section {
             ProofErrorRow(message: AddressText.notLinked)
-            NavigationLink(value: HomeRoute.address) {
+            NavigationLink {
+                AddressView()
+            } label: {
                 IconRow(symbolName: "globe", title: AddressText.title)
             }
             .accessibilityIdentifier(ScreenIds.connectShowAddress)
@@ -259,7 +255,7 @@ struct AddressView: View {
 
     private func signIn() {
         message = nil
-        guard let url = address.startSignIn(destination: isConnecting ? .connect(selected) : .settings) else {
+        guard let url = address.startSignIn(destination: isConnecting ? .connect : .settings) else {
             message = AddressText.signInRefused(.unusable)
             return
         }

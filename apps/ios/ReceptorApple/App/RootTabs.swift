@@ -5,13 +5,13 @@ import UIKit
 struct RootTabs: View {
     @Environment(AddressModel.self) private var address
     @Environment(OwnerModel.self) private var model
+    @Environment(SetupModel.self) private var setup
     @Environment(SharedFilesModel.self) private var sharedFiles
     @Environment(PermissionRequestsModel.self) private var permissionRequests
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
     let notifier: RequestNotifier
     let openAccess: OpenAccessRound
-    @State var isWelcomeDeferred: Bool
     @State private var tab: AppTab = .home
     @State private var reviewedAsk: CommandAsk?
     @State private var signIn: SignInPresentation?
@@ -23,11 +23,16 @@ struct RootTabs: View {
         .tint(ReceptorPalette.text)
         .onOpenURL { address.openCallback($0) }
         .onChange(of: address.returnRoute, initial: true) { _, route in
-            guard route != nil else { return }
-            isWelcomeDeferred = true
-            tab = .home
+            if route != nil { tab = .home }
+        }
+        .onChange(of: model.shownSetup != nil, initial: true) { _, isShown in
+            if isShown { tab = .home }
+        }
+        .onChange(of: setup.isConnecting, initial: true) { _, isConnecting in
+            model.holdPairing(isConnecting)
         }
         .onHomeOpening {
+            model.finishSetupLater()
             tab = .home
         }
         .sheet(item: $signIn) { presentation in
@@ -83,11 +88,8 @@ struct RootTabs: View {
 
     @ViewBuilder
     private var content: some View {
-        if isWelcomeShown {
-            WelcomeFlow(
-                onStart: { startSetup($0, at: .connect) },
-                onSignIn: { startSetup(nil, at: .signIn) }
-            )
+        if setup.isFirstLaunch {
+            HomeTab(actions: homeActions)
         } else {
             layout
         }
@@ -132,15 +134,8 @@ struct RootTabs: View {
             showFileRequest: { sharedFiles.shownRequestId = $0 },
             showPermissionRequest: { permissionRequests.shownRequestId = $0 },
             showAbilities: { tab = .abilities },
-            showActivity: { tab = .activity },
-            showWelcome: { isWelcomeDeferred = false },
-            continueSetup: { address.returnToConnect(model.setupProgress.app) }
+            showActivity: { tab = .activity }
         )
-    }
-
-    private func startSetup(_ question: SetupQuestion?, at route: HomeRoute) {
-        model.startSetup(question)
-        address.returnRoute = route
     }
 
     private func buildBinding<Model: AnyObject>(
@@ -151,10 +146,6 @@ struct RootTabs: View {
             get: { model[keyPath: shownId].map(ShownOwnerRequest.init(id:)) },
             set: { model[keyPath: shownId] = $0?.id }
         )
-    }
-
-    private var isWelcomeShown: Bool {
-        !model.state.isSetUp && !isWelcomeDeferred
     }
 }
 

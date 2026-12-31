@@ -8,7 +8,7 @@ struct ConnectFlowTests {
     @Test func theReturnChoiceBelongsToTheOriginalSignIn() throws {
         let started = try GatewaySignIn.start(verifier: String(repeating: "a", count: 43), nowMs: 1)
         let other = try GatewaySignIn.start(verifier: String(repeating: "b", count: 43), nowMs: 1)
-        for destination in [AddressContext.Destination.connect(nil), .connect(.claude), .settings] {
+        for destination in [AddressContext.Destination.connect, .settings] {
             let context = AddressContext(destination: destination, verifier: started.verifier)
             let stored = try JSONEncoder().encode(context)
             let restored = try JSONDecoder().decode(AddressContext.self, from: stored)
@@ -17,6 +17,12 @@ struct ConnectFlowTests {
             #expect(!restored.matches(.started(other)))
             #expect(!restored.matches(.none))
         }
+    }
+
+    @Test(arguments: [#"{"connect":{"_0":"claude"}}"#, #"{"connect":{}}"#])
+    func aSignInStartedByAnEarlierBuildStillReturnsToSettingUp(destination: String) throws {
+        let stored = Data(#"{"destination":\#(destination),"verifier":"v"}"#.utf8)
+        #expect(try JSONDecoder().decode(AddressContext.self, from: stored).destination == .connect)
     }
 
     @Test func onlyTheSelectedHostedAppEndsTheWait() {

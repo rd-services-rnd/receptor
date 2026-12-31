@@ -22,6 +22,8 @@ extension OwnerModel {
         refresh()
         unfinishedSignIn = nil
         redeemedSignIn = approval.pendingId
+        guard !approval.isStartedHere else { return }
+        finishSetup(with: approval.connectionId)
     }
 
     func waitForSignInCompletion() async {
@@ -37,12 +39,6 @@ extension OwnerModel {
         if findCompletion(of: approval) == .unfinished {
             unfinishedSignIn = approval.pendingId
         }
-    }
-
-    var finishedSignIn: FinishedSignIn? {
-        guard let approval = approvedSignIn, redeemedSignIn == approval.pendingId,
-              let agent = findAgent(approval.connectionId) else { return nil }
-        return FinishedSignIn(id: approval.pendingId, clientName: agent.clientName, pairedApp: approval.app)
     }
 
     func forgetUnusedAddition() {

@@ -1,12 +1,11 @@
 import ReceptorCore
 import SwiftUI
 
-struct AddPhoneGate<Steps: View>: View {
+struct AddPhoneGate: View {
     @Environment(AddPhoneModel.self) private var addPhone
-    @Environment(OwnerModel.self) private var model
     let app: ConnectApp
-    let onHere: (SignInResult) -> Void
-    @ViewBuilder let steps: (_ isAlreadyAdded: Bool) -> Steps
+    let url: String
+    let attempt: SetupAttempt
 
     var body: some View {
         content
@@ -20,20 +19,14 @@ struct AddPhoneGate<Steps: View>: View {
             ProgressView("Checking \(app.label)…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(ReceptorPalette.bg)
-        case .isHere:
-            if let result = model.buildFirstQuestion(for: app) {
-                ProgressView().onAppear { onHere(result) }
-            } else {
-                steps(true)
-            }
-        case .choose(let choice) where addPhone.isPicking:
+        case .choose(let choice) where attempt.isPickingPhone:
             ReplacePhoneView(choice: choice)
         case .choose(let choice):
             AddPhoneView(choice: choice)
-        case .connectAgain:
-            steps(true)
+        case .isHere, .connectAgain:
+            buildSteps(isAdded: true)
         case .notAdded, .unsupported:
-            steps(false)
+            buildSteps(isAdded: false)
         case .failed:
             AddPhoneCheckPage(
                 app: app,
@@ -46,6 +39,10 @@ struct AddPhoneGate<Steps: View>: View {
                 line: "\(app.label) is connected more than once. In Agents, choose the one to use with this \(DeviceWord.noun)."
             )
         }
+    }
+
+    private func buildSteps(isAdded: Bool) -> some View {
+        ConnectStepsView(app: app, url: url, attempt: attempt, isAdded: isAdded)
     }
 }
 

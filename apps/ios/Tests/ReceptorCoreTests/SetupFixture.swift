@@ -76,6 +76,10 @@ enum SetupFixture {
 }
 
 extension SetupFacts {
+    func goingBack() -> SetupAttempt? {
+        goingBack(to: shownChoices.count - 1)
+    }
+
     func with(_ attempt: SetupAttempt) -> SetupFacts {
         SetupFixture.build(
             attempt, progress, isPaused: isPaused, isSharingAllowed: isSharingAllowed, areNoticesUndecided: areNoticesUndecided

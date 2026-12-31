@@ -90,7 +90,12 @@ final class AskOnSwitchFixture {
         ))
     }
 
-    func buildSetupStore() -> VersionedFileStore<SetupProgress> {
+    func startSetup(_ question: SetupQuestion?, app: ConnectApp? = nil) {
+        let asked = SetupAttempt.firstLaunch.showing(question).choosing(question == nil ? .helpMeChoose : .pickedQuestion)
+        model.changeSetup(app.map { asked.choosing(.app($0)) } ?? asked)
+    }
+
+    func buildSetupStore() -> VersionedFileStore<SetupPlace> {
         VersionedFileStore(folder: temporary.folder, name: .setupProgress, unreadableName: .setupProgressUnreadable)
     }
 

@@ -5,9 +5,7 @@ enum HomeRoute: Hashable {
     case mode(String)
     case agentActivity(String)
     case ability(IosAbility)
-    case reconnect(String)
-    case connect
-    case signIn
+    case setup(stop: Int)
     case firstQuestion(SignInResult)
     case settings
     case address

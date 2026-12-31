@@ -34,6 +34,9 @@ struct SharingConsentView: View {
     private var actions: some View {
         if consent.saveFailed {
             Text(SharingConsentCopy.saveFailure)
+        } else if isConnecting, consent.choice == .deny {
+            Text(SharingConsentCopy.needed)
+                .accessibilityIdentifier(ScreenIds.setupSharingNeeded)
         }
         Button("Allow") { choose(.allow) }
             .buttonStyle(CapsuleButtonStyle(kind: .ink))
@@ -43,6 +46,6 @@ struct SharingConsentView: View {
 
     private func choose(_ answer: SharingConsent.Choice) {
         consent.save(answer)
-        if !consent.saveFailed && (!isConnecting || answer == .deny) { dismiss() }
+        if !consent.saveFailed && !isConnecting { dismiss() }
     }
 }

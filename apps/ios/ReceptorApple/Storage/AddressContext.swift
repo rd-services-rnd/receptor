@@ -3,7 +3,7 @@ import ReceptorCore
 
 struct AddressContext: Codable, Equatable {
     enum Destination: Codable, Equatable {
-        case connect(ConnectApp?)
+        case connect
         case settings
     }
 

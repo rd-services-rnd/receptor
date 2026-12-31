@@ -13,6 +13,8 @@ extension OwnerModel {
         if let approval = approvedSignIn, approval.connectionId == agentId, approval.isQuestionWaiting {
             return SignInResult(agent: agent, question: approval.question)
         }
-        return waitingSetup.flatMap { SignInResult(agent: agent, question: $0.question) }
+        return setupPlace.waitingQuestion?.connectionId == agentId
+            ? SignInResult(agent: agent, question: findSavedQuestion(agentId))
+            : nil
     }
 }

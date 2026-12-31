@@ -5,22 +5,11 @@ struct ConnectStepsView: View {
     @Environment(AddressModel.self) private var hosted
     @Environment(OwnerModel.self) private var model
     @Environment(OwnerProblems.self) private var problems
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(SetupModel.self) private var setup
     let app: ConnectApp
     let url: String
-    let reconnectingId: String?
-    let onAppear: () -> Void
-    @State private var isAlreadyAdded: Bool
-    @State private var isOnComputer = false
-    @State private var hasLeft = false
-
-    init(app: ConnectApp, url: String, reconnectingId: String?, isAlreadyAdded: Bool = false, onAppear: @escaping () -> Void) {
-        self.app = app
-        self.url = url
-        self.reconnectingId = reconnectingId
-        self.onAppear = onAppear
-        _isAlreadyAdded = State(initialValue: isAlreadyAdded || reconnectingId != nil)
-    }
+    let attempt: SetupAttempt
+    let isAdded: Bool
 
     var body: some View {
         List {
@@ -50,7 +39,7 @@ struct ConnectStepsView: View {
             }
             waiting
             Section {
-                ChevronButton(action: { isAlreadyAdded.toggle() }) {
+                ChevronButton(action: { setup.change { $0.switchingHistory(asServerSays: isAdded) } }) {
                     Text(isAlreadyAdded ? app.heading : "I’ve already added Receptor")
                         .font(ReceptorType.body)
                         .foregroundStyle(ReceptorPalette.text)
@@ -63,17 +52,14 @@ struct ConnectStepsView: View {
         }
         .receptorList(startsWith: .bareRow)
         .listActionsAtStandardText(isShown: addLink != nil) { actions }
-        .onAppear {
-            model.setPairingApp(app, reconnecting: reconnectingId)
-            onAppear()
-        }
-        .onDisappear { model.setPairingApp(nil) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { hasLeft = true }
-        }
-        .onChange(of: model.pendingSignIn == nil) { _, hasEnded in
-            if hasEnded { hasLeft = false }
-        }
+    }
+
+    private var isAlreadyAdded: Bool {
+        attempt.isAlreadyAdded(asServerSays: isAdded)
+    }
+
+    private var isOnComputer: Bool {
+        attempt.isOnComputer
     }
 
     private var addLink: ConnectLink? {
@@ -98,7 +84,7 @@ struct ConnectStepsView: View {
             AiAppLinkButton(link: shownLink)
                 .buttonStyle(CapsuleButtonStyle(kind: .ink))
         }
-        Button(isOnComputer ? "Use this \(DeviceWord.noun)" : "Use a computer") { isOnComputer.toggle() }
+        Button(isOnComputer ? "Use this \(DeviceWord.noun)" : "Use a computer") { setup.change { $0.switchingComputer() } }
             .buttonStyle(CapsuleButtonStyle(kind: .outline))
             .accessibilityIdentifier(ScreenIds.connectComputer)
     }
@@ -113,11 +99,9 @@ struct ConnectStepsView: View {
             }
         }
         if hosted.canPair {
-            if hasLeft || model.isFinishing(for: app) {
+            if model.isFinishing(for: app) {
                 waitingRow
             }
-        } else if hosted.isPaused {
-            Text(AddressText.paused)
         } else if case .ready(_, _, let problem?) = hosted.progress {
             ProofErrorRow(message: problem)
         } else {

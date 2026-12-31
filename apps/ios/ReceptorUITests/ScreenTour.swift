@@ -3,6 +3,8 @@ import XCTest
 @MainActor
 struct ScreenTour {
     static let timeoutSeconds: TimeInterval = 10
+    static let settleSeconds: TimeInterval = 3
+    static let stepsToWelcome = 4
     static let languageArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
     static let onWord = "On"
     static let pausedWord = "Paused"
@@ -68,26 +70,31 @@ struct ScreenTour {
     }
 
     func openWelcome() {
-        if !element(ScreenIds.welcome).waitForExistence(timeout: Self.timeoutSeconds) {
-            leaveConnect()
-            tap(ScreenIds.homePickQuestion)
+        for _ in 0..<Self.stepsToWelcome where !element(ScreenIds.welcome).waitForExistence(timeout: Self.settleSeconds) {
+            if element(ScreenIds.homeSetup).exists {
+                tap(ScreenIds.homeSetup)
+            } else {
+                goBack()
+            }
         }
         requireShown(ScreenIds.welcome)
     }
 
-    func leaveConnect() {
-        requireShown(ScreenIds.connect)
-        if element(ScreenIds.connectBack).exists {
-            tap(ScreenIds.connectBack)
+    func showFirstQuestion() {
+        for _ in 0..<2 {
+            app.scrollViews.firstMatch.swipeRight()
         }
-        requireShown(ScreenIds.connectApp("claude"))
-        goBack()
+    }
+
+    func finishLater() {
+        tap(ScreenIds.setupLater)
         requireShown(ScreenIds.home)
     }
 
     func skipWelcome() {
         openWelcome()
         tap(ScreenIds.welcomeHelpMeChoose)
-        leaveConnect()
+        tap(ScreenIds.connectApp("claude"))
+        finishLater()
     }
 }

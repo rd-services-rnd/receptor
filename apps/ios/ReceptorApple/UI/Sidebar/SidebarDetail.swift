@@ -7,7 +7,7 @@ struct SidebarDetail: View {
 
     var body: some View {
         switch item {
-        case .tab(.home):
+        case .tab(.home), .connect:
             HomeTab(actions: actions)
         case .tab(.abilities):
             AbilitiesStack()
@@ -15,8 +15,6 @@ struct SidebarDetail: View {
             ActivityStack()
         case .agent(let id):
             homeStack { AgentView(agentId: id, open: $0) }
-        case .connect:
-            homeStack { _ in ConnectView() }
         case .settings:
             homeStack { _ in SettingsView() }
         }

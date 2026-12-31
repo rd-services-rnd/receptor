@@ -17,6 +17,7 @@ public struct SetupPlace: VersionedFileContent {
         let isStarted: Bool
         let questionId: String?
         let app: ConnectApp?
+        let endsWhenDone: Bool?
     }
 
     public static let currentVersion = 2
@@ -38,7 +39,8 @@ public struct SetupPlace: VersionedFileContent {
         guard earlier.isStarted else { return .empty }
         let question = SetupQuestion.find(id: earlier.questionId)
         let asked = SetupAttempt.firstLaunch.showing(question).choosing(question == nil ? .helpMeChoose : .pickedQuestion)
-        return empty.opening(earlier.app.map { asked.choosing(.app($0)) } ?? asked)
+        let app = earlier.endsWhenDone == true ? earlier.app : nil
+        return empty.opening(app.map { asked.choosing(.app($0)) } ?? asked)
     }
 
     public func findShownAttempt(isSetUp: Bool) -> SetupAttempt? {
@@ -46,8 +48,16 @@ public struct SetupPlace: VersionedFileContent {
         return isPutOff ? nil : attempt
     }
 
+    public var laterAttempt: SetupAttempt? {
+        isPutOff ? attempt : nil
+    }
+
     public func opening(_ attempt: SetupAttempt) -> SetupPlace {
         SetupPlace(attempt: attempt, isPutOff: false, waitingQuestion: waitingQuestion)
+    }
+
+    public func choosingApp() -> SetupPlace {
+        opening((laterAttempt ?? .home).withoutApp)
     }
 
     public func continuing() -> SetupPlace {
@@ -55,7 +65,8 @@ public struct SetupPlace: VersionedFileContent {
     }
 
     public func puttingOff() -> SetupPlace {
-        SetupPlace(attempt: attempt?.openingFromHome(), isPutOff: attempt != nil, waitingQuestion: waitingQuestion)
+        let kept = attempt?.isReconnecting == true ? nil : attempt?.openingFromHome()
+        return SetupPlace(attempt: kept, isPutOff: kept != nil, waitingQuestion: waitingQuestion)
     }
 
     public func leaving(isSetUp: Bool) -> SetupPlace {

@@ -5,7 +5,7 @@ public final class PairingWindow: @unchecked Sendable {
 
     private enum State {
         case closed
-        case held(holders: Int)
+        case held
         case openUntil(atMs: Int64)
     }
 
@@ -19,25 +19,16 @@ public final class PairingWindow: @unchecked Sendable {
 
     public func hold() {
         lock.withLock {
-            switch state {
-            case .held(let holders):
-                state = .held(holders: holders + 1)
-            case .closed, .openUntil:
-                state = .held(holders: 1)
-            }
+            state = .held
         }
     }
 
     public func release() {
         lock.withLock {
-            guard case .held(let holders) = state else {
+            guard case .held = state else {
                 return
             }
-            if holders > 1 {
-                state = .held(holders: holders - 1)
-            } else {
-                state = .openUntil(atMs: clock.nowMs() + Self.graceMs)
-            }
+            state = .openUntil(atMs: clock.nowMs() + Self.graceMs)
         }
     }
 

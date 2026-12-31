@@ -4,7 +4,6 @@ import SwiftUI
 struct WelcomeAbilitiesView: View {
     private let title = "What your AI app can do"
     @Environment(OwnerModel.self) private var model
-    let onSetUp: () -> Void
 
     var body: some View {
         List {
@@ -26,17 +25,9 @@ struct WelcomeAbilitiesView: View {
                     SectionTitle(title: group.title)
                 }
             }
-            ListActionsAtLargeText { setUp }
         }
         .receptorList(startsWith: .bareRow)
         .titledByHeading(title)
-        .listActionsAtStandardText { setUp }
         .screenId(ScreenIds.welcomeAbilities)
-    }
-
-    private var setUp: some View {
-        Button("Set up Receptor", action: onSetUp)
-            .buttonStyle(CapsuleButtonStyle(kind: .ink))
-            .accessibilityIdentifier(ScreenIds.welcomeSetUp)
     }
 }

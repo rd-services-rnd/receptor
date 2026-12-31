@@ -58,6 +58,20 @@ struct AddPhoneModelTests {
         #expect(fixture.owner.model.approvedSignIn?.isStartedHere == true)
     }
 
+    @Test func addingThisPhoneEndsSettingUpAndKeepsTheQuestion() async throws {
+        let fixture = try Fixture(PretendPhoneAgents(lists: [Fixture.buildList([Fixture.old])]))
+        let question = try #require(SetupQuestion.all.first)
+        fixture.owner.startSetup(question, app: .claude)
+        var finished: [SignInResult] = []
+        fixture.owner.model.onSetupFinished = { finished.append($0) }
+
+        _ = try await addAndApprove(fixture)
+
+        #expect(finished.map(\.question) == [question])
+        #expect(fixture.owner.model.shownSetup == nil)
+        #expect(fixture.owner.model.setupPlace.waitingQuestion?.question == question)
+    }
+
     @Test func theRequestSaysWhatAReplacementEnds() async throws {
         let agents = PretendPhoneAgents(lists: [Fixture.buildList([Fixture.old, Fixture.tablet])])
         let fixture = try Fixture(agents)

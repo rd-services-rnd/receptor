@@ -31,11 +31,11 @@ struct SignInSheet: View {
         case .access where isLive:
             SignInAccessView(
                 pending: pending,
-                question: model.setupProgress.question,
+                question: setup?.question,
                 ask: pending.isStartedHere ? model.phoneAsk : nil,
                 onApproved: approved,
                 onDecline: decline,
-                abilities: Set([model.setupProgress.question?.ability].compactMap(\.self))
+                abilities: Set([setup?.question?.ability].compactMap(\.self))
             )
         case .approved(let result) where model.redeemedSignIn == pending.id:
             SignInConnectedView(result: result, onDone: onClose)
@@ -72,9 +72,7 @@ struct SignInSheet: View {
     }
 
     private func approved(_ result: SignInResult) {
-        if pending.isStartedHere {
-            onClose()
-        } else if let app = model.approvedSignIn?.app, model.pairingApp == app {
+        if pending.isStartedHere || (setup != nil && model.shownSetup != nil) {
             onClose()
         } else {
             stage = .approved(result)
@@ -85,12 +83,16 @@ struct SignInSheet: View {
         model.approvedSignIn?.app ?? .other
     }
 
+    private var setup: SetupAttempt? {
+        model.findSetup(for: pending)
+    }
+
     private var isLive: Bool {
         model.pendingSignIn?.id == pending.id
     }
 
     private var isConnecting: Bool {
-        model.pairingApp != nil
+        model.shownSetup?.app != nil
     }
 
     private func mismatch() {

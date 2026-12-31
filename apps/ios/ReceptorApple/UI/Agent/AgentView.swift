@@ -44,7 +44,7 @@ struct AgentView: View {
                 .bareRow(isAfterBareRow: layout != .sidebar)
             }
             if agent.signIn == .signedOut {
-                Section { SignedOutBanner(agent: agent) { open(.reconnect(agent.id)) }.bareRow(isAfterBareRow: true) }
+                Section { SignedOutBanner(agent: agent) { model.connectAgain(agent) }.bareRow(isAfterBareRow: true) }
             }
             Section {
                 NavigationLink(value: HomeRoute.mode(agent.id)) {

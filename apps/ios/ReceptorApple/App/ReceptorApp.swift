@@ -21,11 +21,7 @@ struct LaunchView: View {
                 if assembly.consent.choice == nil, assembly.model.state.isSetUp {
                     SharingConsentView()
                 } else {
-                    RootTabs(
-                        notifier: assembly.requestNotifier,
-                        openAccess: assembly.openAccess,
-                        isWelcomeDeferred: assembly.model.setupProgress.isStarted
-                    )
+                    RootTabs(notifier: assembly.requestNotifier, openAccess: assembly.openAccess)
                 }
             }
             .environment(assembly.consent)
@@ -36,6 +32,7 @@ struct LaunchView: View {
             .environment(assembly.activityItems)
             .environment(assembly.healthTrends)
             .environment(assembly.address)
+            .environment(assembly.setup)
             .environment(assembly.addPhone)
             .environment(assembly.problems)
             .environment(assembly.usePopUps)

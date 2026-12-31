@@ -59,7 +59,7 @@ import Testing
     @Test func everyBackShowsSomethingElseOrLeaves() {
         for facts in SetupFixture.everything {
             guard let earlier = facts.goingBack() else {
-                #expect(facts.shownChoices.count == (facts.attempt.isReconnecting ? 1 : 0))
+                #expect(facts.stops.count == 1)
                 continue
             }
             #expect(Shown(facts) != Shown(facts.keeping(earlier.choices.count)))
@@ -121,6 +121,46 @@ import Testing
             .paused, .signIn, .link, .allowSharing, .offerNotices(app: .claude), .connect(app: .claude, url: SetupFixture.url),
         ]
         #expect((early + later).filter(\.canFinishLater) == later)
+    }
+
+    @Test func everyPageBeneathIsTheOneBackShows() {
+        for facts in SetupFixture.everything {
+            for stop in facts.stops {
+                #expect(facts.goingBack(to: stop) == facts.keeping(stop).attempt)
+                #expect(facts.keeping(stop).stops.last == stop)
+            }
+        }
+    }
+
+    @Test func eachSwitchOnTheStepsIsUndoneByItself() {
+        let steps = SetupFixture.claude
+        #expect(steps.switchingComputer().isOnComputer)
+        #expect(steps.switchingComputer().switchingComputer() == steps)
+        for isAdded in [false, true] {
+            let switched = steps.switchingHistory(asServerSays: isAdded)
+            #expect(switched.isAlreadyAdded(asServerSays: isAdded) != isAdded)
+            #expect(switched.switchingHistory(asServerSays: isAdded) == steps)
+        }
+    }
+
+    @Test func connectingAgainHasNoFinishLaterBecauseItsAgentSaysSoOnHome() {
+        let again = SetupAttempt.reconnect(agentId: "a", app: .claude)
+        #expect(SetupFixture.listFacts(for: again).filter(\.canFinishLater).isEmpty)
+        #expect(SetupPlace.empty.opening(again).puttingOff() == .empty)
+    }
+
+    @Test func onlyTheChosenAppFinishesTheAttempt() {
+        #expect(SetupFixture.claude.isFor(clientName: "Claude"))
+        #expect(!SetupFixture.claude.isFor(clientName: "ChatGPT"))
+        #expect(SetupAttempt.home.choosing(.app(.other)).isFor(clientName: "ChatGPT"))
+        #expect(SetupFixture.asked.isFor(clientName: "ChatGPT"))
+        #expect(!SetupAttempt.home.isFor(clientName: "ChatGPT"))
+    }
+
+    @Test func theCardNamesTheAppOnceItIsChosen() {
+        #expect(SetupFixture.asked.cardTitle == "Finish setting up")
+        #expect(SetupFixture.claude.cardTitle == "Finish connecting Claude")
+        #expect(SetupFixture.claude.choosing(.app(.other)).cardTitle == "Finish connecting your AI app")
     }
 
     @Test func thePersonCanDisagreeWithTheServerAboutHavingAddedReceptor() {

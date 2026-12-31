@@ -192,21 +192,20 @@ struct AgentCleanupTests {
         #expect(fixture.model.redeemedSignIn == pending.id)
     }
 
-    @Test func aSignInThatArrivesWhileTheConnectPageIsOutOfSightStillEndsItsWait() async throws {
+    @Test func aSignInThatArrivesAfterFinishLaterStillEndsSettingUp() async throws {
         let fixture = try CleanupFixture()
         defer { fixture.delete() }
         let client = try await fixture.signIn.registerClient()
-        let wait = ConnectWait(app: .other, earlierSignInId: fixture.model.redeemedSignIn)
-        fixture.model.setPairingApp(.other)
-        fixture.model.setPairingApp(nil)
+        fixture.model.changeSetup(.home.choosing(.app(.other)))
+        fixture.model.finishSetupLater()
 
         let pending = try await fixture.signIn.askToSignIn(client: client)
         #expect(await fixture.model.approveSignIn(id: pending.id, mode: .careful, abilities: [.files]) == .proven)
-        #expect(wait.decide(finished: fixture.model.finishedSignIn) == .waiting)
+        #expect(fixture.model.setupPlace.laterAttempt?.app == .other)
         #expect(try await fixture.signIn.redeem(pending: pending, verifier: SignInFixture.verifier).status == 200)
         fixture.model.checkSignInCompletion()
 
-        #expect(wait.decide(finished: fixture.model.finishedSignIn) == .leave)
+        #expect(fixture.model.setupPlace.attempt == nil)
     }
 
     @Test func anApprovedSignInTheAppNeverFinishesIsUnfinishedUntilALateCompletionWins() async throws {

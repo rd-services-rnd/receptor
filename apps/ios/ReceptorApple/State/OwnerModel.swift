@@ -32,15 +32,14 @@ final class OwnerModel {
         }
     }
     var shownAskId: String?
-    var pairingApp: ConnectApp?
     var pendingApp: ConnectApp?
     var phoneAsk: AddPhoneAsk?
-    @ObservationIgnored var reconnectingId: String?
     @ObservationIgnored var pendingTarget: SignInTarget = .newAgent
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?
     @ObservationIgnored var readyConnections: Set<ConnectionRef> = []
+    @ObservationIgnored var onSetupFinished: (@MainActor (SignInResult) -> Void)?
     @ObservationIgnored var onAgentReady: (@MainActor (_ id: String, _ name: String) -> Void)?
     var refusedByIos: Set<IosAbility> = []
     var biometry: Biometry? { biometric.findBiometry() }
@@ -62,8 +61,8 @@ final class OwnerModel {
     @ObservationIgnored var onAskStart: (@MainActor (String) -> Void)?
     @ObservationIgnored var onAskChange: (@MainActor (CommandAsk?) -> Void)?
     @ObservationIgnored var pairing: PairingWindow?
-    var setup = SetupProgress.empty
-    @ObservationIgnored var setupStore: VersionedFileStore<SetupProgress>? {
+    var setupPlace = SetupPlace.empty
+    @ObservationIgnored var setupStore: VersionedFileStore<SetupPlace>? {
         didSet { loadSetup() }
     }
     @ObservationIgnored var healthPermission: any HealthPermitting = SystemHealthPermission()
