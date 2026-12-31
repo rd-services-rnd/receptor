@@ -63,7 +63,7 @@ public enum EnrolLinkCheck {
                 grant: link.grant,
                 verifier: started.verifier,
                 account: link.account,
-                startedAtMs: started.startedAtMs
+                receivedAtMs: nowMs
             )
         )
     }

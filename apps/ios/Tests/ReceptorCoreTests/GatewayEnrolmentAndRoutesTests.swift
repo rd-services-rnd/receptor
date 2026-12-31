@@ -143,13 +143,16 @@ struct GatewayEnrolmentAndRoutesTests {
 
         let grant = try #require(GatewayGrant.find(grantText))
         let account = try #require(GatewayAccount.find("owner@example.com"))
-        let confirming = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: 1_000_000)
+        let confirming = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: 1_000_000)
         let states: [GatewaySignIn] = [.none, .started(started), .confirming(confirming), .granted(confirming.toGranted())]
         for state in states {
             let log = RecordedFailures()
             #expect(GatewaySignIn.parseStored(state.toStored(), recordFailure: log.record) == state)
             #expect(log.all().isEmpty)
         }
+
+        let earlier = GatewaySignIn.confirming(confirming).toStored().replacingOccurrences(of: "receivedAtMs", with: "startedAtMs")
+        #expect(GatewaySignIn.parseStored(earlier, recordFailure: { _ in }) == .confirming(confirming))
 
         let pass = HostedEnrolPass.ofSignIn(.granted(confirming.toGranted()))
         #expect(pass.toEnrolFields()?["kind"] == .string("gateway"))

@@ -26,6 +26,7 @@ final class AddressModel {
     @ObservationIgnored let wake: PushWake
     @ObservationIgnored let endpoint: RelayEndpoint
     @ObservationIgnored private let owner: OwnerModel
+    @ObservationIgnored private let consent: SharingConsent
     @ObservationIgnored private let signInStore: KeychainSignInStore
     @ObservationIgnored private let enrolments: KeychainEnrolmentStore
     @ObservationIgnored private let ids: Ids
@@ -35,6 +36,7 @@ final class AddressModel {
         wake: PushWake,
         context: HostedAddressContext,
         owner: OwnerModel,
+        consent: SharingConsent,
         signInStore: KeychainSignInStore,
         ids: Ids,
         clock: any Clock
@@ -42,6 +44,7 @@ final class AddressModel {
         self.wake = wake
         self.endpoint = context.endpoint
         self.owner = owner
+        self.consent = consent
         self.signInStore = signInStore
         self.enrolments = context.store
         self.ids = ids
@@ -138,17 +141,12 @@ final class AddressModel {
     }
 
     func confirm(_ shown: GatewaySignIn.Confirming) async -> OwnerProof {
+        if case .refuse(let refusal) = check(shown) { return refuse(refusal) }
         let outcome = await owner.biometric.ask(reason: OwnerReasons.linkAddress(to: shown.account.value))
         guard outcome == .approved else {
             return .notProven(outcome)
         }
-        let verdict = SignInConfirmationCheck.check(
-            stored: signInStore.find(),
-            shown: shown,
-            nowMs: clock.nowMs(),
-            isPaused: isPaused
-        )
-        switch verdict {
+        switch check(shown) {
         case .grant(let granted):
             owner.audit.record(actor: OwnerAuditAction.ownerActor, action: OwnerAuditAction.gatewaySignIn.key, detail: shown.account.value)
             owner.refresh()
@@ -162,13 +160,21 @@ final class AddressModel {
             await wake.startAddress(granted)
             return .proven
         case .refuse(let refusal):
-            AppLog.failureRecorder(refusal.logEvent)
-            signInRefusal = refusal.signInRefusal
-            if refusal.dropsSignIn {
-                save(.none)
-            }
-            return .notProven(.failed)
+            return refuse(refusal)
         }
+    }
+
+    private func check(_ shown: GatewaySignIn.Confirming) -> SignInConfirmationCheck.Verdict {
+        SignInConfirmationCheck.check(stored: signInStore.find(), shown: shown, nowMs: clock.nowMs(), isPaused: isPaused)
+    }
+
+    private func refuse(_ refusal: SignInConfirmationCheck.Refusal) -> OwnerProof {
+        AppLog.failureRecorder(refusal.logEvent)
+        signInRefusal = refusal.signInRefusal
+        if refusal.dropsSignIn {
+            save(.none)
+        }
+        return .notProven(.failed)
     }
 
     func decline(_ shown: GatewaySignIn.Confirming) {
@@ -243,9 +249,9 @@ final class AddressModel {
             ? account.map { LinkedAccount(phoneId: enrolled.id, account: $0) }
             : stored
         if case .granted = signIn {
-            if let context = keychain.findAddressValue(.addressContext, as: AddressContext.self),
-               context.matches(signIn), let verified = context.account {
-                current = LinkedAccount(phoneId: enrolled.id, account: verified)
+            if let context = keychain.findAddressValue(.addressContext, as: AddressContext.self), context.matches(signIn) {
+                if context.agreesToSharing(once: signIn) { consent.save(.allow) }
+                current = context.account.map { LinkedAccount(phoneId: enrolled.id, account: $0) } ?? current
             }
             save(.none)
         }

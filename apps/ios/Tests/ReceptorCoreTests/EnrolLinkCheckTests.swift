@@ -70,7 +70,7 @@ import Testing
 
     @Test("a link the relay signed for this phone's own challenge asks the owner to confirm the account")
     func ownChallengeAsksToConfirm() throws {
-        let expected = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs)
+        let expected = GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: startedAtMs)
         #expect(check(link(try signed())) == .confirm(expected))
     }
 
@@ -98,10 +98,13 @@ import Testing
         }
     }
 
-    @Test("the confirmation keeps the time its sign-in started, so waiting does not extend the window")
-    func confirmationKeepsTheStartTime() throws {
-        let waiting = try #require(confirming(check(link(try signed()), nowMs: startedAtMs + 60_000)))
-        #expect(waiting.startedAtMs == startedAtMs)
+    @Test("the owner has ten minutes from when the link reaches the phone, however long signing in took")
+    func confirmationCountsFromTheLinksArrival() throws {
+        let arrivedAtMs = startedAtMs + 11 * 60_000
+        let waiting = try #require(confirming(check(link(try signed()), nowMs: arrivedAtMs)))
+        #expect(waiting.receivedAtMs == arrivedAtMs)
+        #expect(waiting.isCurrent(at: arrivedAtMs + 10 * 60_000 - 1))
+        #expect(!waiting.isCurrent(at: arrivedAtMs + 10 * 60_000))
     }
 
     @Test("no sign-in or one already granted refuses the link as no sign-in started")
@@ -117,11 +120,11 @@ import Testing
     func waitingConfirmationRefusesAnotherLink() throws {
         let candidate = link(try signed())
         let waiting = GatewaySignIn.confirming(
-            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs)
+            GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: startedAtMs)
         )
         #expect(check(candidate, signIn: waiting) == .refuse(.confirmationAlreadyWaiting))
-        #expect(check(candidate, signIn: waiting, nowMs: startedAtMs + GatewaySignIn.signInWindowMs - 1) == .refuse(.confirmationAlreadyWaiting))
-        #expect(check(candidate, signIn: waiting, nowMs: startedAtMs + GatewaySignIn.signInWindowMs) == .refuse(.noSignInWithinWindow))
+        #expect(check(candidate, signIn: waiting, nowMs: startedAtMs + GatewaySignIn.confirmWindowMs - 1) == .refuse(.confirmationAlreadyWaiting))
+        #expect(check(candidate, signIn: waiting, nowMs: startedAtMs + GatewaySignIn.confirmWindowMs) == .refuse(.noSignInWithinWindow))
     }
 
     @Test("a signature made for another account, grant or challenge is refused")

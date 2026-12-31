@@ -10,8 +10,8 @@ struct HostedAddressProgressTests {
     private static let gatewayBase = "https://gateway.example"
     private static let gatewayUrl = "https://gateway.example/mcp"
 
-    private static func confirming(startedAtMs: Int64) -> GatewaySignIn.Confirming {
-        GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs)
+    private static func confirming(receivedAtMs: Int64) -> GatewaySignIn.Confirming {
+        GatewaySignIn.Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: receivedAtMs)
     }
 
     private static func decide(
@@ -45,12 +45,12 @@ struct HostedAddressProgressTests {
     }
 
     @Test func aCurrentConfirmationAsksTheOwner() {
-        let confirming = Self.confirming(startedAtMs: Self.nowMs - 1_000)
+        let confirming = Self.confirming(receivedAtMs: Self.nowMs - 1_000)
         #expect(Self.decide(signIn: .confirming(confirming)) == .confirming(confirming))
     }
 
     @Test func aConfirmationPastTheWindowSaysItTookTooLong() {
-        let confirming = Self.confirming(startedAtMs: Self.nowMs - GatewaySignIn.signInWindowMs)
+        let confirming = Self.confirming(receivedAtMs: Self.nowMs - GatewaySignIn.confirmWindowMs)
         #expect(Self.decide(signIn: .confirming(confirming)) == .signedOut(refusal: .tookTooLong))
     }
 
@@ -63,6 +63,12 @@ struct HostedAddressProgressTests {
         let granted = GatewaySignIn.Granted(grant: Self.grant, verifier: Self.verifier)
         let progress = Self.decide(signIn: .granted(granted), linkState: .failed(message: HostedFailureText.timeout))
         #expect(progress == .failed(message: HostedFailureText.timeout))
+    }
+
+    @Test func aGrantReceptorsServersRefuseAsksForANewSignIn() {
+        let granted = GatewaySignIn.Granted(grant: Self.grant, verifier: Self.verifier)
+        let refused = HostedLinkState.failed(message: HostedEnrolmentReply.signInAgainText, isSignInRefused: true)
+        #expect(Self.decide(signIn: .granted(granted), linkState: refused) == .signedOut(refusal: .tookTooLong))
     }
 
     @Test func aStoredAddressIsReadyWhileTheLinkSleeps() {

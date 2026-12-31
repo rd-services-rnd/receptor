@@ -21,7 +21,7 @@ public enum GatewaySignIn: Equatable, Sendable {
         }
 
         public func isCurrent(at nowMs: Int64) -> Bool {
-            isWithinSignInWindow(startedAtMs: startedAtMs, nowMs: nowMs)
+            isWithin(signInWindowMs, since: startedAtMs, nowMs: nowMs)
         }
     }
 
@@ -29,17 +29,17 @@ public enum GatewaySignIn: Equatable, Sendable {
         public let grant: GatewayGrant
         public let verifier: String
         public let account: GatewayAccount
-        public let startedAtMs: Int64
+        public let receivedAtMs: Int64
 
-        public init(grant: GatewayGrant, verifier: String, account: GatewayAccount, startedAtMs: Int64) {
+        public init(grant: GatewayGrant, verifier: String, account: GatewayAccount, receivedAtMs: Int64) {
             self.grant = grant
             self.verifier = verifier
             self.account = account
-            self.startedAtMs = startedAtMs
+            self.receivedAtMs = receivedAtMs
         }
 
         public func isCurrent(at nowMs: Int64) -> Bool {
-            isWithinSignInWindow(startedAtMs: startedAtMs, nowMs: nowMs)
+            isWithin(confirmWindowMs, since: receivedAtMs, nowMs: nowMs)
         }
 
         public func toGranted() -> Granted {
@@ -68,6 +68,7 @@ public enum GatewaySignIn: Equatable, Sendable {
     public static let verifierBytes = 32
     public static let verifierLength = 43
     public static let signInWindowMs: Int64 = 30 * 60_000
+    public static let confirmWindowMs: Int64 = 10 * 60_000
     public static let declinedOutcome = "declined"
     public static let unreadableLinkLogEvent = "Gateway sign-in link refused: the link could not be read"
 
@@ -79,6 +80,7 @@ public enum GatewaySignIn: Equatable, Sendable {
     private static let signatureKey = "signature"
     private static let verifierKey = "verifier"
     private static let startedAtMsKey = "startedAtMs"
+    private static let receivedAtMsKey = "receivedAtMs"
 
     public func toStored() -> String {
         let fields: [String: JsonValue]
@@ -95,7 +97,7 @@ public enum GatewaySignIn: Equatable, Sendable {
                 Self.pendingGrantKey: .string(value.grant.value),
                 Self.verifierKey: .string(value.verifier),
                 Self.accountKey: .string(value.account.value),
-                Self.startedAtMsKey: .int(value.startedAtMs),
+                Self.receivedAtMsKey: .int(value.receivedAtMs),
             ]
         case .granted(let value):
             fields = [
@@ -180,10 +182,10 @@ public enum GatewaySignIn: Equatable, Sendable {
     private static func parseConfirming(_ fields: [String: JsonValue], verifier: String) -> Confirming? {
         guard let grant = GatewayGrant.find(fields[pendingGrantKey]?.stringValue),
               let account = GatewayAccount.find(fields[accountKey]?.stringValue),
-              let startedAtMs = fields[startedAtMsKey]?.int64Value else {
+              let receivedAtMs = (fields[receivedAtMsKey] ?? fields[startedAtMsKey])?.int64Value else {
             return nil
         }
-        return Confirming(grant: grant, verifier: verifier, account: account, startedAtMs: startedAtMs)
+        return Confirming(grant: grant, verifier: verifier, account: account, receivedAtMs: receivedAtMs)
     }
 
     private static func findSingleQueryValue(_ name: String, in parts: [String]) -> String? {
@@ -201,8 +203,8 @@ public enum GatewaySignIn: Equatable, Sendable {
         return bytes.count == verifierLength && bytes.allSatisfy(GatewayGrant.isBase64UrlByte)
     }
 
-    private static func isWithinSignInWindow(startedAtMs: Int64, nowMs: Int64) -> Bool {
-        let elapsed = nowMs - startedAtMs
-        return elapsed >= 0 && elapsed < signInWindowMs
+    private static func isWithin(_ windowMs: Int64, since startMs: Int64, nowMs: Int64) -> Bool {
+        let elapsed = nowMs - startMs
+        return elapsed >= 0 && elapsed < windowMs
     }
 }
