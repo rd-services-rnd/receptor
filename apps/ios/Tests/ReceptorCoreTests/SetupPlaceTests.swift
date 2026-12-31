@@ -122,8 +122,9 @@ import Testing
         #expect(later.attempt?.question == nil)
         #expect(later.finishing(connectionId: "chatgpt").waitingQuestion == first.waitingQuestion)
         #expect(later.puttingOff().waitingQuestion == first.waitingQuestion)
-        #expect(later.forgettingQuestion().waitingQuestion == nil)
-        #expect(later.forgettingQuestion().attempt == later.attempt)
+        #expect(later.finishing(connectionId: "chatgpt").forgettingQuestion(of: "chatgpt").waitingQuestion == first.waitingQuestion)
+        #expect(later.forgettingQuestion(of: "claude").waitingQuestion == nil)
+        #expect(later.forgettingQuestion(of: "claude").attempt == later.attempt)
     }
 
     @Test func anUpdatePartWayOpensWhereTheEarlierBuildWould() throws {

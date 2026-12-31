@@ -4,7 +4,9 @@ import Testing
 
 @MainActor
 struct ConnectedPageTests {
-    private static let result = SignInResult(name: "Claude", app: .claude, abilities: [.calendar], question: nil)
+    private static let result = SignInResult(
+        connectionId: "c1", name: "Claude", app: .claude, abilities: [.calendar], question: nil
+    )
 
     private func waitForPages(_ count: Int, in app: LaunchedApp) async throws {
         for _ in 0..<40 where app.shownPageCount != count {

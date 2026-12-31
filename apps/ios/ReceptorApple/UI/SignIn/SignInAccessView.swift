@@ -142,11 +142,13 @@ struct SignInAccessView: View {
                 return
             }
             saveItems(chosenItemIds)
+            guard let approved = model.approvedSignIn else { return }
             onApproved(SignInResult(
+                connectionId: approved.connectionId,
                 name: pending.facts.clientName,
                 app: .find(clientName: pending.clientName),
                 abilities: AbilityGroup.sort(chosen),
-                question: model.approvedSignIn?.question
+                question: approved.question
             ))
         }
     }

@@ -97,8 +97,9 @@ extension OwnerModel {
         finishSetup(with: agent.id)
     }
 
-    func finishQuestion() {
-        saveSetup(setupPlace.forgettingQuestion())
+    func finishQuestion(of connectionId: String) {
+        saveSetup(setupPlace.forgettingQuestion(of: connectionId))
+        guard approvedSignIn?.connectionId == connectionId else { return }
         approvedSignIn?.isQuestionWaiting = false
     }
 
@@ -119,7 +120,7 @@ extension OwnerModel {
     func forgetSetupOnceAnswered() {
         guard let waiting = setupPlace.waitingQuestion,
               activity.contains(where: { ActivityEntries.isAnswer($0) && $0.actor == waiting.connectionId }) else { return }
-        saveSetup(setupPlace.forgettingQuestion())
+        saveSetup(setupPlace.forgettingQuestion(of: waiting.connectionId))
     }
 
     private func listSetupAgents() -> [SetupAgent] {

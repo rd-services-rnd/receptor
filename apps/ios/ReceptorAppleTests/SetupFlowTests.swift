@@ -136,7 +136,10 @@ struct SetupFlowTests {
         record(fixture, "receptor calendar events", actor: agentId, outcome: CommandAskAnswer.declined.auditOutcome)
         #expect(fixture.model.firstQuestion != nil)
 
-        fixture.model.finishQuestion()
+        fixture.model.finishQuestion(of: "another app")
+        #expect(fixture.model.firstQuestion != nil)
+
+        fixture.model.finishQuestion(of: agentId)
 
         #expect(fixture.model.firstQuestion == nil)
         #expect(fixture.model.findWaitingQuestion(agentId) == nil)
@@ -280,7 +283,7 @@ struct SetupFlowTests {
 
     @Test func theAskPageShowsTheQuestionOnlyWhenItCanBeAnswered() {
         func build(_ abilities: [IosAbility], question: SetupQuestion?) -> String {
-            SignInResult(name: "Claude", app: .claude, abilities: abilities, question: question).prompt
+            SignInResult(connectionId: "c1", name: "Claude", app: .claude, abilities: abilities, question: question).prompt
         }
         #expect(build([.photos], question: Self.photos) == Self.photos?.buildPrompt(on: .model("iPhone")))
         #expect(build([.contacts], question: Self.photos) == "Use Receptor on my iPhone. \(IosAbility.contacts.examplePrompt)")
