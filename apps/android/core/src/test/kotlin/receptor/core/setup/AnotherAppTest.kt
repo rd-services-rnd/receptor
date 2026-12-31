@@ -45,7 +45,8 @@ class AnotherAppTest {
         val next = another.choosing(ConnectClient.CHATGPT)
         assertEquals(next.attempt, next.findShown(isSetUp = true, listOf(claude)))
         assertEquals(next, next.settling(listOf(claude), toReady(claude), nowMs = 40))
-        assertNull(next.findShown(isSetUp = true, listOf(claude, chatGpt)))
+        assertEquals(next.attempt, next.findShown(isSetUp = true, listOf(claude, chatGpt)))
+        assertNull(next.findShown(isSetUp = true, listOf(claude, chatGpt.copy(collectedAt = 35))))
         assertEquals(SetupPlace(), next.settling(listOf(claude, chatGpt), toReady(claude, chatGpt), nowMs = 40))
     }
 
@@ -137,10 +138,10 @@ class AnotherAppTest {
 
     @Test fun `Home shows the unfinished app and the question that waits for another`() {
         fun list(place: SetupPlace, vararg connections: Connection, nowMs: Long = 31) =
-            UnfinishedSetup.list(place, isSetUp = true, connections.toList(), toReady(claude), nowMs)
+            UnfinishedSetup.list(place, isSetUp = true, connections.toList(), toReady(claude), isLinkOnline = true, nowMs)
         val later = waiting.choosingApp(listOf(claude), nowMs = 20).choosing(ConnectClient.CHATGPT).puttingOff()
         assertEquals(listOf(UnfinishedSetup.Connect(ConnectClient.CHATGPT), UnfinishedSetup.Ask(question, claude)), list(later, claude))
-        assertEquals(listOf(UnfinishedSetup.Finish(chatGpt), UnfinishedSetup.Ask(question, claude)), list(later, claude, chatGpt))
+        assertEquals(listOf(UnfinishedSetup.Connect(ConnectClient.CHATGPT), UnfinishedSetup.Ask(question, claude)), list(later, claude, chatGpt))
         assertEquals(listOf(UnfinishedSetup.TryAgain(chatGpt), UnfinishedSetup.Ask(question, claude)), list(later, claude, chatGpt, nowMs = 30 + SignInCollection.LIMIT_MS))
         assertEquals(emptyList(), list(SetupPlace(), claude, chatGpt))
     }

@@ -18,8 +18,8 @@ class UnfinishedSetupTest {
     private val used = fresh.copy(lastUsedAt = 20)
     private val hosted = fresh.copy(path = SignInPath.ReceptorAddress)
 
-    private fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>? = null, nowMs: Long = 11) =
-        UnfinishedSetup.list(toPlace(question, client), isSetUp = true, connections, ready, nowMs).also { assertTrue(it.size <= 1, "$it") }.singleOrNull()
+    private fun find(question: FirstQuestion?, client: ConnectClient?, connections: List<Connection>, ready: Set<ConnectionRef>? = null, nowMs: Long = 11, isLinkOnline: Boolean = true) =
+        UnfinishedSetup.list(toPlace(question, client), isSetUp = true, connections, ready, isLinkOnline, nowMs).also { assertTrue(it.size <= 1, "$it") }.singleOrNull()
 
     private fun toPlace(question: FirstQuestion?, client: ConnectClient?): SetupPlace {
         val asked = question?.let(SetupPlace()::asking) ?: SetupPlace()
@@ -41,9 +41,9 @@ class UnfinishedSetupTest {
     }
 
     @Test fun `someone who never chose anything is asked to finish only until they are set up`() {
-        assertEquals(listOf(UnfinishedSetup.Connect(null)), UnfinishedSetup.list(SetupPlace(), isSetUp = false, emptyList(), ready = null, nowMs = 11))
-        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = true, emptyList(), ready = null, nowMs = 11))
-        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = false, listOf(fresh), ready = null, nowMs = 11))
+        assertEquals(listOf(UnfinishedSetup.Connect(null)), UnfinishedSetup.list(SetupPlace(), isSetUp = false, emptyList(), ready = null, isLinkOnline = true, nowMs = 11))
+        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = true, emptyList(), ready = null, isLinkOnline = true, nowMs = 11))
+        assertEquals(emptyList(), UnfinishedSetup.list(SetupPlace(), isSetUp = false, listOf(fresh), ready = null, isLinkOnline = true, nowMs = 11))
     }
 
     @Test fun `a connected app that hasn't been asked still has the question waiting`() {
@@ -64,20 +64,23 @@ class UnfinishedSetupTest {
     }
 
     @Test fun `an app that hasn't collected its sign-in finishes first, then tries again`() {
-        assertEquals(UnfinishedSetup.Finish(hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), emptySet()))
+        assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), find(question, ConnectClient.CLAUDE, listOf(hosted), emptySet()))
+        assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), find(question, client = null, listOf(hosted), emptySet()))
         assertEquals(UnfinishedSetup.TryAgain(hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), emptySet(), nowMs = 10 + SignInCollection.LIMIT_MS))
         assertEquals(UnfinishedSetup.Ask(question, hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), ready = null))
         assertEquals(UnfinishedSetup.Ask(question, hosted), find(question, ConnectClient.CLAUDE, listOf(hosted), setOf(checkNotNull(ConnectionRef.find(hosted.hostedRef())))))
     }
 
-    @Test fun `the owner is told once their app has its sign-in and a question is waiting`() {
-        val connected = hosted.copy(collectedAt = 12)
-        val waiting = UnfinishedSetup.Ask(question, connected)
-        assertEquals(waiting, UnfinishedSetup.findToTell(listOf(hosted), listOf(waiting), isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), listOf(waiting), isReceptorOpen = true))
-        assertNull(UnfinishedSetup.findToTell(emptyList(), listOf(waiting), isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted.copy(id = "b")), listOf(waiting), isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), emptyList(), isReceptorOpen = false))
-        assertNull(UnfinishedSetup.findToTell(listOf(hosted), listOf(UnfinishedSetup.Finish(hosted)), isReceptorOpen = false))
+    @Test fun `Home still says to finish while the page does, when a sign-in can't be reported because the phone is offline`() {
+        for (asked in listOf(question, null)) {
+            assertEquals(UnfinishedSetup.Connect(ConnectClient.CLAUDE), find(asked, ConnectClient.CLAUDE, listOf(hosted), ready = null, isLinkOnline = false))
+            val signIn = SetupSignIn.find(checkNotNull(toPlace(asked, ConnectClient.CLAUDE).attempt), listOf(hosted), ready = null, isLinkOnline = false, nowMs = 11)
+            assertEquals(SignInCollection.WAITING, signIn?.collection)
+        }
+    }
+
+    @Test fun `an app that isn't being set up keeps its question while the phone is offline`() {
+        val place = SetupPlace(waitingQuestion = WaitingQuestion(hosted.id, question))
+        assertEquals(listOf(UnfinishedSetup.Ask(question, hosted)), UnfinishedSetup.list(place, isSetUp = true, listOf(hosted), ready = null, isLinkOnline = false, nowMs = 11))
     }
 }

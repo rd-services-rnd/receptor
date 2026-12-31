@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,12 +75,10 @@ internal fun rememberListenState(app: BrokerApp, ms: Long = 2000): ShellListenSt
     return state
 }
 
-private fun findAwaited(step: ConnectStep): Any = (step as? ConnectStep.AddClient)?.client ?: step
-
 @Composable
-internal fun rememberSignedInConnection(app: BrokerApp, step: ConnectStep, tick: Long, attempt: Int = 0): Connection? {
+private fun rememberSignedInConnection(app: BrokerApp, step: ConnectStep, tick: Long): Connection? {
     val webAddress = remember(tick) { app.prefs.findDirectOrigin()?.base }
-    val grantStamps = rememberSaveable(findAwaited(step), webAddress, attempt) { HashMap(ConnectSignIns.buildGrantStamps(app.auth.connections())) }
+    val grantStamps = rememberSaveable(step, webAddress) { HashMap(ConnectSignIns.buildGrantStamps(app.auth.connections())) }
     return remember(tick, grantStamps) {
         ConnectSignIns.findSignedInSince(grantStamps, app.auth.connections(), step) {
             app.auth.isSignedIn(it.id) && OwnerPermissions.findAgent(app, it.id) != null
@@ -110,8 +107,7 @@ internal fun Waiting(
 ) {
     val resumed = rememberResumeCount()
     val openedAtMs = rememberSaveable { app.clock.now() }
-    val pendingSignIn = remember(tick, resumed) { app.approvals.findSignIn() }
-    if (pendingSignIn != null) return WaitingForAnswer(pendingSignIn)
+    if (remember(tick, resumed, step) { app.approvals.findSignIn(step::isAskedBy) } != null) return
     val unfinished = remember(tick, listenState) { app.auth.findUnfinishedSignIn(openedAtMs, step::isAwaitingSignInFrom) }
     val status = app.shell.status()
     val state = WaitState.decide(
@@ -147,37 +143,35 @@ private fun WaitingLines(client: ConnectClient, hasLeft: Boolean, @StringRes hin
 
 @Composable
 fun ConnectScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long) {
-    if (step == ConnectStep.ManageAddress) Gateway(app, nav, tick)
-    else OtherWayScreen(app, nav, step, tick, needsWebAddress = false, onUp = { nav.pop() }) { nav.push(Route.Connect(it)) }
+    if (step == ConnectStep.ManageAddress) return Gateway(app, nav, tick)
+    val signedIn = rememberSignedInConnection(app, step, tick)
+    HoldPairingWindow(app, step, isConnected = signedIn != null)
+    ShowWaitingSignIn(app, tick, step::isAskedBy) {
+        OtherWayScreen(app, nav, step, signedIn, tick, needsWebAddress = false, onUp = { nav.pop() }) { nav.push(Route.Connect(it)) }
+    }
 }
 
 @Composable
-internal fun OtherWayScreen(app: BrokerApp, nav: Nav, step: ConnectStep, tick: Long, needsWebAddress: Boolean, onUp: () -> Unit, onOpen: (ConnectStep) -> Unit) {
-    val signedIn = rememberSignedInConnection(app, step, tick)
-    HoldPairingWindow(app, step, isConnected = signedIn != null)
-    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) {
-        when (step) {
-            ConnectStep.OtherWays -> OtherWays(app, nav, needsWebAddress, onUp, onOpen)
-            ConnectStep.LocalAddress -> TerminalApp(app, nav, signedIn, tick, onUp)
-            ConnectStep.WebAddress -> WebAddress(app, nav, signedIn, tick, onUp)
-            ConnectStep.Tailscale -> TailscaleSteps(app, nav, signedIn, tick, onUp)
-            ConnectStep.ManageAddress, is ConnectStep.AddClient -> Unit
-        }
+internal fun OtherWayScreen(
+    app: BrokerApp, nav: Nav, step: ConnectStep, signedIn: Connection?, tick: Long, needsWebAddress: Boolean, onUp: () -> Unit, onOpen: (ConnectStep) -> Unit,
+) = OrNotConnected(app, nav, step, isConnected = signedIn != null, tick) {
+    when (step) {
+        ConnectStep.OtherWays -> OtherWays(app, nav, needsWebAddress, onUp, onOpen)
+        ConnectStep.LocalAddress -> TerminalApp(app, nav, signedIn, tick, onUp)
+        ConnectStep.WebAddress -> WebAddress(app, nav, signedIn, tick, onUp)
+        ConnectStep.Tailscale -> TailscaleSteps(app, nav, signedIn, tick, onUp)
+        ConnectStep.ManageAddress, is ConnectStep.AddClient -> Unit
     }
 }
 
 @Composable
 internal fun AddClientScreen(app: BrokerApp, nav: Nav, step: ConnectStep.AddClient, tick: Long, moves: ConnectMoves) {
-    var attempt by rememberSaveable(step.client) { mutableIntStateOf(0) }
-    val signedIn = rememberSignedInConnection(app, step, tick, attempt)
     var isAddedInApp by rememberSaveable(step.client) { mutableStateOf(false) }
-    val tryAgain = { again: ConnectStep.AddClient ->
-        attempt++
-        isAddedInApp = again.isReconnect
-        moves.onChange(again)
+    val tryAgain = {
+        isAddedInApp = true
+        moves.onChange(step.copy(isReconnect = true))
     }
-    HoldPairingWindow(app, step, isConnected = signedIn != null)
-    OrNotConnected(app, nav, step, isConnected = signedIn != null, tick, tryAgain) {
-        AddClient(app, nav, signedIn, tick, step, AddingMoves(moves, isAddedInApp, { isAddedInApp = it }, tryAgain))
+    OrNotConnected(app, nav, step, isConnected = false, tick, tryAgain) {
+        AddClient(app, nav, tick, step, AddingMoves(moves, isAddedInApp) { isAddedInApp = it })
     }
 }

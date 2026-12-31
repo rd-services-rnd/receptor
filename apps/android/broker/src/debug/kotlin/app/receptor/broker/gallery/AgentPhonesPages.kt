@@ -1,6 +1,7 @@
 package app.receptor.broker.gallery
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import app.receptor.broker.approval.Approvals
 import app.receptor.broker.ui.screens.connect.AddInAgents
 import app.receptor.broker.ui.screens.connect.AgentPhonesActions
@@ -12,8 +13,10 @@ import app.receptor.broker.ui.screens.connect.MaybeSamePhone
 import app.receptor.broker.ui.screens.connect.NotConnected
 import app.receptor.broker.ui.screens.connect.NotOnAccount
 import app.receptor.broker.ui.screens.connect.SeveralPhones
+import app.receptor.broker.ui.screens.connect.WaitingForAnswer
 import app.receptor.broker.ui.screens.connect.WaitingForPhone
 import app.receptor.broker.ui.screens.connect.WhichPhone
+import app.receptor.uikit.page.LocalPageNotice
 import receptor.core.agents.AdditionProgress
 import receptor.core.agents.ConnectedAgent
 import receptor.core.agents.ConnectedPhone
@@ -40,7 +43,11 @@ internal fun listAgentPhonesPages(): List<GalleryPage> = listOf(
     GalleryPage("add-phone-another") { AnotherPhone(buildAgent(pixel), pixel, iphone.name, buildActions()) },
     GalleryPage("add-phone-own-name") { MaybeSamePhone(buildAgent(work), work, pixel.name, buildActions()) },
     GalleryPage("add-phone-another-adding") { AnotherPhone(buildAgent(pixel), pixel, pixel.name, buildActions(AdditionProgress.Working)) },
-    GalleryPage("add-phone-waiting-for-answer") { AnotherPhone(buildAgent(pixel), pixel, pixel.name, buildActions(AdditionProgress.Working, addThisPhone)) },
+    GalleryPage("add-phone-waiting-for-answer") {
+        CompositionLocalProvider(LocalPageNotice provides { WaitingForAnswer(addThisPhone, canCancel = true) }) {
+            AnotherPhone(buildAgent(pixel), pixel, pixel.name, buildActions(AdditionProgress.Working, isAsking = true))
+        }
+    },
     GalleryPage("add-phone-ran-out") { AnotherPhone(buildAgent(pixel), pixel, pixel.name, buildActions(AdditionProgress.Ended(SetupEnding.RAN_OUT))) },
     GalleryPage("add-phone-refused") { AnotherPhone(buildAgent(pixel), pixel, pixel.name, buildActions(AdditionProgress.Ended(SetupEnding.REFUSED))) },
     GalleryPage("connect-ran-out") { NotConnected(SetupEnding.RAN_OUT, CLAUDE, startsIn = null, onTryAgain = {}, onHome = {}) },
@@ -57,4 +64,4 @@ private val addThisPhone = Approvals.Request(
     action = "", provenance = null, why = null, timeoutMs = Approvals.SIGN_IN_TIMEOUT_MS, addition = PhoneAddition(CLAUDE),
 )
 
-private fun buildActions(progress: AdditionProgress = AdditionProgress.Idle, request: Approvals.Request? = null) = AgentPhonesActions(CLAUDE, progress, request)
+private fun buildActions(progress: AdditionProgress = AdditionProgress.Idle, isAsking: Boolean = false) = AgentPhonesActions(CLAUDE, progress, isAsking)

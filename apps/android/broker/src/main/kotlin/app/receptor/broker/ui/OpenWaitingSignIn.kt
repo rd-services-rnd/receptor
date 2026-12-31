@@ -16,11 +16,14 @@ import kotlinx.coroutines.delay
 private const val KEYGUARD_POLL_MS = 250L
 
 @Composable
-internal fun OpenWaitingSignIn(app: BrokerApp, tick: Long) {
+internal fun OpenWaitingSignIn(app: BrokerApp, isInSetup: Boolean, tick: Long) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val resumed = rememberResumeCount()
-    val pendingId = remember(tick, resumed) { app.approvals.findSignIn()?.id } ?: return
+    val pendingId = remember(tick, resumed, isInSetup) {
+        val attempt = if (isInSetup) app.prefs.findSetupPlace().attempt else null
+        app.approvals.findSignIn { attempt?.isAskedBy(it) != false }?.id
+    } ?: return
     LaunchedEffect(pendingId, owner) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val keyguard = context.getSystemService(KeyguardManager::class.java) ?: return@repeatOnLifecycle

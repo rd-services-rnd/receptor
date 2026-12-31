@@ -33,7 +33,7 @@ object SetupResumeChecks {
             reopen().gatewaySignIn = signIn
             check(reopen().findSetupPlace() == chosen) { "The chosen app was lost after $signIn" }
         }
-        check(UnfinishedSetup.list(chosen, isSetUp = true, emptyList(), ready = null, nowMs = 0) == listOf(UnfinishedSetup.Connect(ConnectClient.CHATGPT)))
+        check(UnfinishedSetup.list(chosen, isSetUp = true, emptyList(), ready = null, isLinkOnline = false, nowMs = 0) == listOf(UnfinishedSetup.Connect(ConnectClient.CHATGPT)))
         reopen().changeSetupPlace(SetupPlace::puttingOff)
         check(reopen().findSetupPlace().findShown(isSetUp = false, emptyList()) == null)
         reopen().changeSetupPlace(SetupPlace::continuing)

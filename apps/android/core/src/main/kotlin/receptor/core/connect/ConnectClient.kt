@@ -85,6 +85,8 @@ enum class ConnectClient(
 
     fun toAskedName(connectionClientName: String): String = connectionClientName.ifBlank { agentName }
 
+    fun isNamed(clientName: String): Boolean = this == OTHER || this == fromClientName(clientName)
+
     companion object {
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
 

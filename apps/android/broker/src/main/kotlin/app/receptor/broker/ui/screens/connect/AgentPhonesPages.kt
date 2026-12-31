@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.R
-import app.receptor.broker.approval.Approvals
 import app.receptor.broker.approval.toLastSeen
 import app.receptor.broker.ui.screens.setup.scenes.Scenes
 import app.receptor.uikit.R as KitR
@@ -45,7 +44,7 @@ import receptor.core.connect.SetupEnding
 internal class AgentPhonesActions(
     val agentName: String,
     val progress: AdditionProgress = AdditionProgress.Idle,
-    val request: Approvals.Request? = null,
+    val isAsking: Boolean = false,
     val onUp: () -> Unit = {},
     val onAdd: (ConnectedAgent, ConnectedPhone?) -> Unit = { _, _ -> },
     val onCheckAgain: () -> Unit = {},
@@ -180,7 +179,7 @@ private fun Choices(actions: AgentPhonesActions, choices: List<PhoneChoice>) = G
 private fun Progress(actions: AgentPhonesActions) {
     when (val progress = actions.progress) {
         AdditionProgress.Idle -> return
-        AdditionProgress.Working -> actions.request?.let { WaitingForAnswer(it) } ?: WorkingRow(stringResource(R.string.agent_phones_adding))
+        AdditionProgress.Working -> if (actions.isAsking) return else WorkingRow(stringResource(R.string.agent_phones_adding))
         is AdditionProgress.Ended -> Banner(
             stringResource(if (progress.ending == SetupEnding.RAN_OUT) R.string.approval_ran_out_addition else R.string.agent_phones_not_added),
             text = stringResource(R.string.connect_choose_again_below),

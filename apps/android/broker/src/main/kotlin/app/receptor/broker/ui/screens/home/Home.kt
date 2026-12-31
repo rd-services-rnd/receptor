@@ -126,7 +126,7 @@ fun HomeScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val facts = remember(tick, resumed, clock) { Abilities.getGrantFacts(app) }
     val chosen = remember(tick, resumed, clock) { Abilities.listChosen(app) }
     val grants = rememberGrantActions(app)
-    val unfinished = remember(tick, resumed, clock, shellStatus, conns) { listUnfinishedSetup(app, conns, shellStatus.readyConnections) }
+    val unfinished = remember(tick, resumed, clock, shellStatus, conns) { listUnfinishedSetup(app, conns, shellStatus) }
     SettleSetup(app, conns, shellStatus.readyConnections, tick)
     val connectingLines = remember(tick, resumed, clock, shellStatus, conns) { listConnectingLines(conns, shellStatus.readyConnections, app.clock.now()) }
     val saved = remember(unfinished, facts, chosen, paused, pausedIds, signedOutIds) { if (paused) null else findSavedQuestion(app, unfinished, pausedIds + signedOutIds) }

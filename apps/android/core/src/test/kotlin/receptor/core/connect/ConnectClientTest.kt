@@ -101,7 +101,7 @@ class ConnectClientTest {
     @Test fun theSignInIsOnAComputerOnlyWhenTheRouteSaysSo() {
         assertEquals(List(ConnectClient.entries.size) { SignInPlace.THIS_PHONE }, ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = false) })
         assertEquals(
-            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.COMPUTER, SignInPlace.UNKNOWN),
+            listOf(SignInPlace.COMPUTER, SignInPlace.UNKNOWN, SignInPlace.UNKNOWN, SignInPlace.UNKNOWN),
             ConnectClient.entries.map { SignInPlace.find(it, isOnComputer = true) },
         )
     }

@@ -43,7 +43,9 @@ class ShellControl(private val app: BrokerApp) {
         val hostedError: String?,
         val hostedConnectingSinceMs: Long? = null,
         val hostedLastFailure: HostedLinkFailure = HostedLinkFailure.None,
-    )
+    ) {
+        val isLinkOnline: Boolean get() = hostedState == RuntimeHeartbeat.HOSTED_ASLEEP
+    }
 
     fun status(): Status {
         val hb = app.shellHeartbeats.lastReport

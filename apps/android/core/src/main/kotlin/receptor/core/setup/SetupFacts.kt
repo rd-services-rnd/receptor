@@ -7,14 +7,17 @@ data class SetupFacts(
     val isPaused: Boolean = false,
     val needsAccess: Boolean = false,
     val areNoticesUndecided: Boolean = false,
+    val signIn: SetupSignIn? = null,
 ) {
     val page: SetupPage get() = SetupPage.decide(this)
 
     val isSignedIn: Boolean get() = link == PhoneLink.READY
 
+    val isAwaitingSignIn: Boolean get() = signIn == null && (page == SetupPage.CONNECT || page == SetupPage.OTHER_WAY)
+
     val canFinishLater: Boolean get() = page.canFinishLater && !attempt.isReconnecting
 
-    val stops: List<SetupFacts> get() = shownChoices().let { shown -> List(shown.size) { keeping(shown.take(it)) }.drop(firstStop) + this }
+    val stops: List<SetupFacts> get() = if (signIn == null) shownChoices().let { shown -> List(shown.size) { keeping(shown.take(it)) }.drop(firstStop) + this } else listOf(this)
 
     private val firstStop: Int get() = if (attempt.isReconnecting) 1 else 0
 

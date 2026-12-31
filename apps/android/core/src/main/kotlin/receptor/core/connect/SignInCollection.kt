@@ -21,12 +21,18 @@ enum class SignInCollection {
         fun decide(connection: Connection, ready: Set<ConnectionRef>?, nowMs: Long): SignInCollection {
             val signedInMs = SignInTargets.toLastSignInMs(connection)
             return when {
-                connection.path != SignInPath.ReceptorAddress || maxOf(connection.lastUsedAt, connection.collectedAt ?: 0) > signedInMs -> COLLECTED
-                ready == null -> UNREPORTED
-                isReady(connection, ready) -> COLLECTED
+                isCollected(connection) -> COLLECTED
+                ready == null && connection.path == SignInPath.ReceptorAddress -> UNREPORTED
+                ready != null && isReady(connection, ready) -> COLLECTED
                 nowMs - signedInMs < LIMIT_MS -> WAITING
                 else -> MISSED
             }
+        }
+
+        fun isCollected(connection: Connection): Boolean = when (connection.path) {
+            SignInPath.Unknown -> true
+            SignInPath.ReceptorAddress -> maxOf(connection.lastUsedAt, connection.collectedAt ?: 0) > SignInTargets.toLastSignInMs(connection)
+            SignInPath.ThisPhone, SignInPath.WebAddress, is SignInPath.Tailnet -> connection.signedInAt != null || connection.lastUsedAt > connection.createdAt
         }
 
         fun hasEverCollected(connection: Connection): Boolean =

@@ -21,12 +21,7 @@ sealed interface ConnectStep {
         val isReconnect: Boolean = false,
         val isOnComputer: Boolean = false,
         val saysAdded: Boolean = false,
-    ) : ConnectStep {
-        fun toTryAgain(turnedDownName: String): AddClient {
-            val turnedDown = ConnectClient.fromClientName(turnedDownName).takeIf { it != ConnectClient.OTHER }
-            return copy(client = turnedDown ?: client, isReconnect = true)
-        }
-    }
+    ) : ConnectStep
 
     @Serializable @SerialName("web_address")
     data object WebAddress : ConnectStep
@@ -41,6 +36,8 @@ sealed interface ConnectStep {
         LocalAddress -> path == SignInPath.ThisPhone
         OtherWays, ManageAddress -> false
     }
+
+    fun isAskedBy(clientName: String): Boolean = (this as? AddClient)?.client?.isNamed(clientName) != false
 
     val shouldHoldPairingWindow: Boolean get() = this != OtherWays && this != ManageAddress
 

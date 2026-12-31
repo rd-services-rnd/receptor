@@ -28,14 +28,12 @@
     <string name="connect_terminal_line">For an app such as Termux.</string>
     <string name="connect_terminal_not_for_line">This won\'t work in the Claude or ChatGPT apps.</string>
     <string name="connect_sign_in_again">Already added? Sign in again from your app.</string>
-    <string name="connect_finish_title">Finish in your browser</string>
     <string name="connect_finish_return">Finish in your browser, then come back to Receptor</string>
     <string name="connect_finish_return_line">Finish in your browser, then come back to Receptor.</string>
     <string name="connect_finish_open">Open browser</string>
-    <string name="connect_finish_elsewhere">Go back to %1$s</string>
+    <string name="connect_finish_elsewhere">Go back to %1$s to finish</string>
     <string name="connect_finish_computer">Finish on your computer</string>
     <string name="connect_not_collected">%1$s didn\'t finish connecting</string>
-    <string name="connect_not_collected_line">The connection timed out.</string>
     <string name="connect_try_computer">Use a computer instead</string>
     <string name="connect_open_on_computer">On your computer, open %1$s.</string>
     <string name="connect_approved">You approved %1$s</string>
@@ -174,7 +172,6 @@
     <string name="home_request_waiting">%1$s is waiting for you</string>
     <string name="home_setup_finish">Finish setting up</string>
     <string name="home_finish_connecting">Finish connecting %1$s</string>
-    <string name="home_finish_on_computer">Finish connecting %1$s on your computer</string>
     <string name="home_agent_connecting">Connecting</string>
     <string name="home_agent_not_connected">Not connected</string>
     <string name="home_continue">Continue</string>
@@ -700,7 +697,6 @@
     <string name="connect_start_again_below">You can start again below.</string>
     <string name="connect_start_again_in">Start again in %1$s.</string>
     <string name="connect_choose_again_below">Choose again below.</string>
-    <string name="connect_nothing_shared">Nothing was shared.</string>
     <string name="connect_go_home">Go to Home</string>
     <string name="connect_is_connected">%1$s is connected</string>
     <string name="connect_try_it">Try asking %1$s</string>

@@ -61,7 +61,7 @@ fun App(app: BrokerApp, nav: Nav, tick: Long) {
         }
         return
     }
-    OpenWaitingSignIn(app, tick)
+    OpenWaitingSignIn(app, nav.isInSetup(), tick)
     val previewNav = remember(nav) { nav.asPreview() }
     val removedIds = nav.removedEntryIds
     val resumed = rememberResumeCount()

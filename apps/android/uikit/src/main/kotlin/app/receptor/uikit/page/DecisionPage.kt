@@ -30,6 +30,8 @@ import app.receptor.uikit.theme.ReceptorTheme
 
 val LocalPageAction = compositionLocalOf<BarAction?> { null }
 
+val LocalPageNotice = compositionLocalOf<(@Composable () -> Unit)?> { null }
+
 @Composable
 fun DecisionPage(
     title: String,
@@ -63,12 +65,14 @@ private fun PlacedPage(
     facts: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
+    val notice = LocalPageNotice.current
     Column(Modifier.fillMaxSize().background(ReceptorTheme.colors.bg)) {
         bar(scroll.scrolled)
         Column(
             Modifier.weight(1f).navigationBarsPadding().verticalScroll(scroll).pageColumn().padding(Dimens.margin),
-            verticalArrangement = placed,
+            verticalArrangement = if (notice == null) placed else Arrangement.Top,
         ) {
+            PageNotice(notice)
             DecisionHeading(title)
             Gap(Dimens.itemGap)
             facts()
@@ -76,6 +80,13 @@ private fun PlacedPage(
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.stackGap), content = actions)
         }
     }
+}
+
+@Composable
+internal fun PageNotice(notice: (@Composable () -> Unit)?) {
+    if (notice == null) return
+    notice()
+    Gap(Dimens.inset)
 }
 
 @Composable

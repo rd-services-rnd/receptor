@@ -9,8 +9,6 @@ import receptor.core.remote.ConnectionRef
 sealed interface UnfinishedSetup {
     data class Connect(val client: ConnectClient?) : UnfinishedSetup
 
-    data class Finish(val connection: Connection) : UnfinishedSetup
-
     data class TryAgain(val connection: Connection) : UnfinishedSetup {
         val client: ConnectClient get() = ConnectClient.fromClientName(connection.clientName)
     }
@@ -23,14 +21,17 @@ sealed interface UnfinishedSetup {
         fun listBesideRequest(unfinished: List<UnfinishedSetup>, place: SetupPlace, askedBy: String?): List<UnfinishedSetup> =
             if (askedBy != null && place.attempt?.isAskedBy(askedBy) == true) unfinished.filterIsInstance<Ask>() else unfinished
 
-        fun findToTell(collected: List<Connection>, unfinished: List<UnfinishedSetup>, isReceptorOpen: Boolean): Ask? =
-            unfinished.firstNotNullOfOrNull { it as? Ask }?.takeIf { ask -> !isReceptorOpen && collected.any { it.id == ask.connection.id } }
-
-        fun list(place: SetupPlace, isSetUp: Boolean, connections: List<Connection>, ready: Set<ConnectionRef>?, nowMs: Long): List<UnfinishedSetup> {
-            fun decide(connection: Connection, question: FirstQuestion?): UnfinishedSetup? = when (SignInCollection.decide(connection, ready, nowMs)) {
-                SignInCollection.WAITING -> Finish(connection)
-                SignInCollection.MISSED -> TryAgain(connection)
-                SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> question?.let { Ask(it, connection) }
+        fun list(
+            place: SetupPlace, isSetUp: Boolean, connections: List<Connection>, ready: Set<ConnectionRef>?, isLinkOnline: Boolean, nowMs: Long,
+        ): List<UnfinishedSetup> {
+            fun decide(connection: Connection, question: FirstQuestion?): UnfinishedSetup? {
+                val isBeingSetUp = place.attempt?.isFor(connection) == true
+                val collection = if (isBeingSetUp) SetupSignIn.decide(connection, ready, isLinkOnline, nowMs) else SignInCollection.decide(connection, ready, nowMs)
+                return when (collection) {
+                    SignInCollection.WAITING -> Connect(place.client ?: ConnectClient.fromClientName(connection.clientName)).takeIf { isBeingSetUp }
+                    SignInCollection.MISSED -> TryAgain(connection)
+                    SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> question?.let { Ask(it, connection) }
+                }
             }
             val signedIn = place.attempt?.findSignedIn(connections)
             val waiting = (signedIn?.let(place::finishing) ?: place).waitingQuestion

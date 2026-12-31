@@ -1,5 +1,7 @@
 package receptor.core.setup
 
+import receptor.core.auth.Connection
+import receptor.core.auth.SignInPath
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.FirstQuestion
@@ -7,12 +9,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import receptor.core.connect.SignInCollection
 
 class SetupPageTest {
     private val asked = SetupAttempt().asking(FirstQuestion.RECENT_STEPS)
     private val chosen = asked.choosing(ConnectClient.CLAUDE, isAlreadyAdded = false)
 
+    private val signedIn = Connection("a", "", "Claude", "", "", createdAt = 10, lastUsedAt = 10, path = SignInPath.ReceptorAddress)
+
     private fun toExpected(facts: SetupFacts): SetupPage {
+        when (facts.signIn?.collection) {
+            SignInCollection.WAITING -> return if (facts.isPaused) SetupPage.PAUSED else SetupPage.FINISH
+            SignInCollection.MISSED -> return SetupPage.NOT_FINISHED
+            SignInCollection.COLLECTED, SignInCollection.UNREPORTED -> return SetupPage.CONNECTED
+            null -> Unit
+        }
         val way = facts.attempt.choices.filterIsInstance<SetupChoice.OtherWay>().lastOrNull()?.step
         if (way != null) return when {
             facts.needsTerms -> SetupPage.TERMS
@@ -39,7 +50,7 @@ class SetupPageTest {
     }
 
     @Test fun `back always undoes one choice and ends where set-up was opened`() {
-        for (start in listFacts()) {
+        for (start in listFacts().filter { it.signIn == null }) {
             var facts = start
             while (true) {
                 val earlier = facts.goBack() ?: break
@@ -107,7 +118,20 @@ class SetupPageTest {
     }
 
     @Test fun `finish later is offered from signing in onwards`() {
-        assertEquals(listOf(SetupPage.QUESTION, SetupPage.CHOOSE_APP), SetupPage.entries.filterNot(SetupPage::canFinishLater))
+        assertEquals(listOf(SetupPage.QUESTION, SetupPage.CHOOSE_APP, SetupPage.CONNECTED), SetupPage.entries.filterNot(SetupPage::canFinishLater))
+    }
+
+    @Test fun `nothing chosen earlier is shown again once the app is approved`() {
+        for (facts in listFacts().filter { it.signIn != null }) {
+            assertEquals(listOf(facts), facts.stops)
+            assertNull(facts.goBack())
+            assertEquals(false, facts.isAwaitingSignIn)
+        }
+    }
+
+    @Test fun `a sign-in is waited for only on the pages that show how to connect`() {
+        val awaiting = listFacts().filter { it.isAwaitingSignIn }.map { it.page }.toSet()
+        assertEquals(setOf(SetupPage.CONNECT, SetupPage.OTHER_WAY), awaiting)
     }
 
     @Test fun `a phone is linked only once the terms are accepted and the account confirmed`() {
@@ -128,6 +152,7 @@ class SetupPageTest {
                 switches.flatMap { listOf(linked.copy(needsTerms = it), linked.copy(needsTerms = it, isPaused = true)) }
                     .flatMap { facts -> switches.map { facts.copy(needsAccess = it) } }
                     .flatMap { facts -> switches.map { facts.copy(areNoticesUndecided = it) } }
+                    .flatMap { facts -> listOf(facts) + SignInCollection.entries.map { facts.copy(signIn = SetupSignIn(signedIn, it)) } }
             }
         }
     }

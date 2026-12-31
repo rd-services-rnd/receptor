@@ -93,10 +93,7 @@ class BrokerRpc internal constructor(
             app.shell.heard(report)
             app.shell.recordIfLate(report)
             app.sandboxes.requestPendingStops()
-            report.ready?.let(app.auth::recordCollected)?.let { collected ->
-                collected.forEach(app.sharedFiles.owner::recordCollected)
-                app.connectedNotice.tell(collected)
-            }
+            report.ready?.let(app.connectedNotice::record)
             return kotlinx.serialization.json.buildJsonObject {
                 put(RuntimeHeartbeat.OPEN_KEY, JsonPrimitive(!app.access.isPaused()))
                 val ended = app.auth.acknowledgeAndListEnded(report.ended)

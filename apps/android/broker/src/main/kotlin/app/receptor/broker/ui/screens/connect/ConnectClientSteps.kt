@@ -42,32 +42,22 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
-import receptor.core.agents.AdditionProgress
-import receptor.core.auth.Connection
 import receptor.core.connect.AppLink
 import receptor.core.connect.ClientSteps
 import receptor.core.connect.ConnectClient
 import receptor.core.connect.ConnectStep
 import receptor.core.connect.ReconnectSteps
-import receptor.core.connect.SignInPlace
 import app.receptor.uikit.page.IconButton
 import app.receptor.uikit.page.ShortPage
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
 
 
 @Composable
-internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Long, step: ConnectStep.AddClient, adding: AddingMoves) {
+internal fun AddClient(app: BrokerApp, nav: Nav, tick: Long, step: ConnectStep.AddClient, adding: AddingMoves) {
     val moves = adding.connect
     val client = step.client
     val address = remember(tick) { app.shell.findPublicAddress() }
     val isOnComputer = step.isOnComputer || !client.opensOnPhone
-    val isAddingPhone = remember(tick) { app.shell.agentPhones.progress == AdditionProgress.Working }
-    if (signedIn != null && !isAddingPhone) {
-        Connected(app, nav, signedIn, client, tick, SignInPlace.find(client, isOnComputer)) { onComputer ->
-            adding.tryAgain(ConnectStep.AddClient(client, isReconnect = onComputer == isOnComputer, isOnComputer = onComputer))
-        }
-        return
-    }
     if (address == null && remember(tick) { app.shell.isAddressOutOfReach() }) return OutOfReach(nav, moves.onUp)
     if (address == null) {
         return DecisionPage(stringResource(R.string.connect_add_to, client.displayName), moves.onUp, actions = {}) {
@@ -82,7 +72,7 @@ internal fun AddClient(app: BrokerApp, nav: Nav, signedIn: Connection?, tick: Lo
         app, client, step.saysAdded, tick, moves.onUp,
         onSaysAdded = { moves.onChange(step.copy(saysAdded = it)) },
         onReconnect = { adding.onAddedInApp(true) },
-        resume = { Connected(app, nav, it, client, tick) },
+        resume = { Connected(app, nav, it, client, tick, isInSetup = true) },
     ) { onAlreadyAdded -> AddAgent(app, step, tick, address.url, isReconnect = false, isOnComputer, moves, onSwap = onAlreadyAdded) }
 }
 

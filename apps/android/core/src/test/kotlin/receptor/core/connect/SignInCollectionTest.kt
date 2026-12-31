@@ -79,4 +79,10 @@ class SignInCollectionTest {
 
     @Test fun `an agent that reaches the phone directly has its sign-in at once`() =
         assertEquals(SignInCollection.COLLECTED, decide(approved.copy(path = SignInPath.ThisPhone), emptySet(), deadline))
+
+    @Test fun `an agent that reaches the phone directly hasn't got its sign-in while it is only approved`() {
+        val direct = approved.copy(path = SignInPath.WebAddress, signedInAt = null)
+        assertEquals(listOf(SignInCollection.WAITING, SignInCollection.MISSED), listOf(6, deadline).map { decide(direct, ready = null, it) })
+        assertEquals(SignInCollection.COLLECTED, decide(direct.copy(lastUsedAt = 6), ready = null))
+    }
 }

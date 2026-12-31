@@ -7,11 +7,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ConnectStepTest {
-    @Test fun `trying again after turning down another app connects that app, not the one first chosen`() {
-        val step = ConnectStep.AddClient(ConnectClient.CLAUDE, isOnComputer = true)
-        assertEquals(step.copy(client = ConnectClient.CHATGPT, isReconnect = true), step.toTryAgain("ChatGPT"))
-        assertEquals(step.copy(isReconnect = true), step.toTryAgain("Claude"))
-        assertEquals(step.copy(isReconnect = true), step.toTryAgain("An unknown app"))
+    @Test fun `a page answers only the app it is for`() {
+        fun listAsking(step: ConnectStep) = listOf("Claude", "ChatGPT", "An unknown app").filter(step::isAskedBy)
+        assertEquals(listOf("ChatGPT"), listAsking(ConnectStep.AddClient(ConnectClient.CHATGPT)))
+        for (step in listOf(ConnectStep.AddClient(ConnectClient.OTHER), ConnectStep.WebAddress)) assertEquals(3, listAsking(step).size)
     }
 
     @Test fun `only the pages that wait for a sign-in let an app pair`() {
