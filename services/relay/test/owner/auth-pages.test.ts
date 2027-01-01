@@ -56,7 +56,7 @@ test("enrol complete, link form, message and account-full pages share the Recept
   assert.equal(enrol.headers.get("content-security-policy"), MESSAGE_CSP);
   const enrolHtml = await enrol.text();
   assert.ok(enrolHtml.includes(`<main class="card"><div class="brand">${RECEPTOR_MARK}<span>Receptor</span></div>`));
-  assert.ok(enrolHtml.includes(`<p class="lead">This link works once and expires in 10 minutes.</p>`));
+  assert.doesNotMatch(enrolHtml, /class="lead"/);
   assert.ok(enrolHtml.includes(`<a class="btn primary" href="app.receptor.broker://enrol?enrolGrant=g">Open Receptor</a>`));
 
   const link = buildLinkFormPage([

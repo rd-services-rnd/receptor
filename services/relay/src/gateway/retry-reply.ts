@@ -6,12 +6,14 @@ import { PHONE_ANSWER_MAX_BYTES, readPhoneReplyText } from "./phone-reply-text.t
 
 export const WHY: Record<"unknown" | "offline", [number, string]> = {
   unknown: [404, "There is no phone at this address."],
-  offline: [503, "The phone is offline: switched off, out of coverage or Receptor is paused."],
+  offline: [503, "The phone is offline. Open Receptor on it and try again."],
 };
 
 export const NOT_LINKED: [number, string] = [403, "This phone isn't linked to a Receptor account."];
 
 export const PHONE_DISCONNECTED: [number, string] = [503, "The phone disconnected before answering. It may already have acted on the request."];
+
+const PHONE_DISCONNECTED_PAGE_TEXT = "The phone disconnected. Try again.";
 
 export const GATEWAY_TIMEOUT: [number, string] = [504, "The phone didn't answer in time. Try again."];
 
@@ -103,7 +105,8 @@ export function buildRetryReply(status: number, text: string, retryAfterSeconds 
 
 export async function buildRetryPage(reply: Response, title: string): Promise<Response> {
   const text = await readPhoneReplyText(reply, PHONE_ANSWER_MAX_BYTES) ?? `${TRY_AGAIN}.`;
-  const page = buildMessagePage(reply.status, title, text.trim());
+  const said = text.trim();
+  const page = buildMessagePage(reply.status, title, said === PHONE_DISCONNECTED[1] ? PHONE_DISCONNECTED_PAGE_TEXT : said);
   page.headers.set(RETRY_AFTER, reply.headers.get(RETRY_AFTER) ?? String(RETRY_AFTER_SECONDS));
   return page;
 }

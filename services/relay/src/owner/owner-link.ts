@@ -1,4 +1,4 @@
-import { LINK_PATH, MCP_PATH } from "../gateway/gateway-path.ts";
+import { LINK_PATH } from "../gateway/gateway-path.ts";
 import { type LinkPhoneReply, LinkRefusal } from "../api/owner-api.ts";
 import type { Env } from "../env.ts";
 import { saveAccountEmail } from "./account-email.ts";
@@ -16,13 +16,13 @@ export async function serveLinkPage({ env, session: { accountId } }: SignedInReq
 }
 
 export async function serveLink(request: SignedInRequest, form: URLSearchParams): Promise<Response> {
-  const { env, origin, session: { accountId } } = request;
+  const { env, session: { accountId } } = request;
   const asked = form.get(LINK_CHOICE_FIELD);
   const hasPhones = (await env.OWNER.get(env.OWNER.idFromName(accountId)).listPhones()).length > 0;
   const linkChoice = asked === null && hasPhones ? null : parsePhoneLinkChoice(asked);
   if (linkChoice === null) return buildMessagePage(400, "Choose how to link this phone", LINK_CHOICE_MISSING_TEXT, { href: LINK_PATH, label: LINK_PHONE_LABEL });
   const linked = await linkPhoneWithCode(request, form.get("code"), linkChoice);
-  if (linked.kind === "linked") return buildMessagePage(200, "Phone linked", `Agents can connect to it at ${origin}${MCP_PATH}.`);
+  if (linked.kind === "linked") return buildMessagePage(200, "Phone linked", "");
   return REFUSAL_PAGES[linked.reason]();
 }
 

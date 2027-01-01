@@ -49,7 +49,7 @@ function toKeptDirectLine(result: PhoneResult, phone: string): string {
   const again = result === PhoneResult.Offline || result === PhoneResult.NoAnswer
     ? `Choose Disconnect every agent again when ${phone} is ${result === PhoneResult.Offline ? "connected" : "answering"}.`
     : `Disconnect them in Receptor on ${phone}.`;
-  return `Agents connected another way, such as over Tailscale, may still have access. ${again}`;
+  return `Agents connected another way may still have access. ${again}`;
 }
 
 export function toPhoneCutOffNotice(result: PhoneResult, phone: string): Notice {

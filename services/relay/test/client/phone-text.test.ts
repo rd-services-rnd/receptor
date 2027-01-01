@@ -36,7 +36,7 @@ test("a phone is connected, disconnected or not connected yet", () => {
 });
 
 test("refused calls are listed newest first with every kind named, and a kind with none is left out", () => {
-  assert.deepEqual(listRefusals(OFFLINE_TABLET).map(({ label, count }) => [label, count]), [["Phone disconnected", 23], ["Agent used a previous sign-in", 4]]);
+  assert.deepEqual(listRefusals(OFFLINE_TABLET).map(({ label, count }) => [label, count]), [["Phone disconnected", 23], ["Old sign-in", 4]]);
   assert.equal(countRefusals(OFFLINE_TABLET), 27);
   assert.equal(findLatestRefusal(OFFLINE_TABLET)?.kind, RelayRefusalKind.Offline);
   assert.equal(findLatestRefusal(buildPhone({ refusals: { [RelayRefusalKind.Offline]: { latestMs: 1, count: 0 } } })), null);
@@ -54,6 +54,6 @@ test("each reason a phone couldn't be read says what it is, and offers another t
   const read = (reason: PhoneReadFailure, changes = {}) => toReadProblemText({ kind: "phone", reason }, { ...phone, ...changes }, "Pixel 9", PhoneList.Activity);
   assert.deepEqual(read(PhoneReadFailure.NeedsUpdate), { text: "Update Receptor on Pixel 9 to see its Activity here.", canTryAgain: false });
   assert.deepEqual(read(PhoneReadFailure.NeedsUpdate, { platform: "ios" }), { text: "Receptor on iPhone doesn't share its Activity here yet.", canTryAgain: false });
-  assert.deepEqual(read(PhoneReadFailure.Private), { text: "Pixel 9 keeps its Activity private.", canTryAgain: false });
+  assert.deepEqual(read(PhoneReadFailure.Private), { text: "Open Receptor on Pixel 9 to see its Activity.", canTryAgain: false });
   for (const reason of [PhoneReadFailure.Offline, PhoneReadFailure.NoAnswer, PhoneReadFailure.TooManyReads, PhoneReadFailure.Unreadable]) assert.equal(read(reason).canTryAgain, true, reason);
 });

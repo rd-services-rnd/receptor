@@ -9,7 +9,7 @@ let world: RelayWorld;
 before(async () => { world = await RelayWorld.open(); });
 after(() => world.close());
 
-const DIRECT_LINE = "Agents connected another way, such as over Tailscale, may still have access.";
+const DIRECT_LINE = "Agents connected another way may still have access.";
 const PHONE_STATES: [string, (phone: ScriptedPhone) => void | Promise<void>, string[]][] = [
   ["is connected", () => undefined, ["No agent can use Pixel any more."]],
   ["is offline", (phone) => phone.goOffline(), [

@@ -57,7 +57,7 @@ export function HistoryTab({ phone }: { phone: Phone }) {
   const records = state.kind === "read" ? state.records : [];
   return (
     <div class="content">
-      <Panel title="Connection history" about="Slow and failed requests, and times the phone disconnected" end={records.length > 0 ? <ClearButton phone={phone} what="history" onCleared={read} /> : undefined} foot="Kept for 7 days.">
+      <Panel title="Connection history" about="Slow and failed requests, and times the phone disconnected" end={records.length > 0 ? <ClearButton phone={phone} what="history" onCleared={read} /> : undefined} foot="Last 7 days">
         {state.kind === "reading" && <Skeleton rows={5} label={`Reading the connection history of ${toPhoneName(phone)}`} />}
         {state.kind === "failed" && <div class="panel-pad"><Alert tone={Tone.Attention} title="The connection history couldn't be read." acts={<Button onPress={() => void read()}>Try again</Button>}><p>{state.text}</p></Alert></div>}
         {state.kind === "read" && records.length === 0 && <Empty><p>No slow or failed requests in the last 7 days.</p></Empty>}

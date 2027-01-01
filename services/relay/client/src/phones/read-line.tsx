@@ -6,12 +6,12 @@ import { IconName } from "../controls/icon.tsx";
 import { Time, TimeForm } from "../controls/time.tsx";
 import { type PhoneList, toReadProblemText } from "./read-problem.ts";
 
-export function ReadLine({ phone, reader, list, relayText }: { phone: Phone; reader: PhoneReader<object>; list: PhoneList; relayText?: string }) {
+export function ReadLine({ phone, reader, list }: { phone: Phone; reader: PhoneReader<object>; list: PhoneList }) {
   const name = toPhoneName(phone);
   const { value, problem, isReading, read } = reader;
   const known = value !== null
     ? <>Read from {name} <Time atMs={value.atMs} form={TimeForm.InSentence} />.</>
-    : <>{relayText ?? "Showing what your Receptor account knows."}</>;
+    : null;
   const problemText = problem === null || isReading ? null : toReadProblemText(problem, phone, name, list);
   const canRead = phone.isConnected && problemText?.canTryAgain !== false;
   return (
