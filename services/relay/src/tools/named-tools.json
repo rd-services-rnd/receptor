@@ -61,7 +61,7 @@
           },
           "abilities": {
             "type": "array",
-            "description": "What to ask for. `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`. An iPhone also has `calendar`, `reminders`, `photos`, `motion` and `shortcuts`: ask for the one its reply names.",
+            "description": "On Android, `contacts` also covers the calendar, `files` also covers photos, `health` includes steps, `usage` is which apps they open and when, `messages` is calls and texts, `sensors` is movement and nearby devices, `playback` is music and video controls, `agent_notifications` is posting an alert. The rest are `location`, `camera`, `notifications` and `screen`. On an iPhone, ask for the exact name in its reply. Calendar, reminders, photos, motion and shortcuts have separate names: `calendar`, `reminders`, `photos`, `motion` and `shortcuts`.",
             "items": {
               "type": "string",
               "enum": ["notifications", "screen", "health", "location", "messages", "contacts", "files", "usage", "sensors", "agent_notifications", "camera", "playback", "calendar", "reminders", "photos", "motion", "shortcuts"]

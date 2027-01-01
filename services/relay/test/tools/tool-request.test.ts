@@ -72,6 +72,7 @@ test("values are written the way the command expects them", () => {
   const cases: [string, object, string[]][] = [
     ["create_contact", { given_name: "Sam", phones: [{ label: "work", number: "0491570006" }, { number: "1" }] }, ["contacts", "add", "--given=Sam", "--phone=work:0491570006", "--phone=1", "--json"]],
     ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
+    ["request_phone_access", { abilities: ["calendar", "photos", "motion"], reason: "to review the trip" }, ["perms", "request", "--why=to review the trip", "--json", "--", "calendar", "photos", "motion"]],
     ["get_app_usage_summary", { from: "2026-10-14" }, ["usage", "summary", "--since=2026-10-14", "--json"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
     ["read_sensor", { sensor: "pedometer", days: 7 }, ["sensor", "read", "--days=7", "--json", "--", "pedometer"]],
