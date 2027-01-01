@@ -63,11 +63,18 @@ final class SharingAgreementTests {
     }
 
     private func buildAddress(_ consent: SharingConsent, answer: BiometricOutcome = .approved) -> AddressModel {
+        let owner = OwnerModelAskTests.buildModel(folder: temporary.folder, biometric: CountingBiometric(answer: answer))
+        return Self.buildAddress(owner: owner, consent: consent, keychain: keychain, folder: temporary.folder)
+    }
+
+    static func buildAddress(
+        owner: OwnerModel, consent: SharingConsent, keychain: KeychainStore, folder: StorageFolder
+    ) -> AddressModel {
         AddressModel(
             wake: PushWake(findAddress: { _, _ in nil }, enrolAddress: { _, _, _ in nil }),
             endpoint: .shipped,
-            enrolments: KeychainEnrolmentStore(keychain: keychain, folder: temporary.folder),
-            owner: OwnerModelAskTests.buildModel(folder: temporary.folder, biometric: CountingBiometric(answer: answer)),
+            enrolments: KeychainEnrolmentStore(keychain: keychain, folder: folder),
+            owner: owner,
             consent: consent,
             keychain: keychain,
             ids: SystemIds.shared,

@@ -3,7 +3,6 @@ import SwiftUI
 
 struct ConnectSignInSections: View {
     let app: ConnectApp?
-    let hasProblem: Bool
 
     var body: some View {
         Section {
@@ -16,11 +15,9 @@ struct ConnectSignInSections: View {
             }
             .bareRow()
         }
-        if !hasProblem {
-            Section {
-                AddressDisclosure()
-                    .bareRow()
-            }
+        Section {
+            AddressDisclosure()
+                .bareRow()
         }
     }
 }
