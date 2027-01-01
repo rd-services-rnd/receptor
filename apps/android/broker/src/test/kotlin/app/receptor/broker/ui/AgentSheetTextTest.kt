@@ -52,7 +52,7 @@ class AgentSheetTextTest {
 
     @Test fun theInternetSheetSaysCodeCanUseAnyWebsiteInOneLine() {
         assertEquals("Allow internet in sandbox?", text(R.string.sandbox_internet_title))
-        assertEquals("Code will be able to use any website without asking you.", text(R.string.sandbox_internet_lead))
+        assertEquals("Code can use any website without asking.", text(R.string.sandbox_internet_lead))
         assertEquals("Turn on internet", text(R.string.sandbox_internet_turn_on))
     }
 

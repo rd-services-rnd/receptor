@@ -124,8 +124,8 @@
     <string name="disclosure_change_contacts_events">Agents you connect can add, change or delete contacts and calendar events.</string>
     <string name="disclosure_notifications">Agents you connect can read, open, snooze, clear and reply to notifications as they arrive.</string>
     <string name="disclosure_playback">Shows what\'s playing. Agents can\'t read your notifications unless you share Notifications.</string>
-    <string name="disclosure_health">Agents you connect can read selected health records and add, edit or delete their own entries.</string>
-    <string name="disclosure_health_read">Agents you connect can read the health records you choose.</string>
+    <string name="disclosure_health">Agents you connect can read selected health records and add, edit or delete their own entries. We never sell health data or use it for ads.</string>
+    <string name="disclosure_health_read">Agents you connect can read the health records you choose. We never sell health data or use it for ads.</string>
     <string name="disclosure_photos">Agents you connect can view the photos and videos you share and save new ones to your gallery.</string>
     <string name="disclosure_photos_audio">Agents you connect can read shared photos, videos and audio and save photos and videos to your gallery.</string>
     <string name="disclosure_camera">Agents you connect can take photos with the camera preview on screen.</string>
@@ -719,7 +719,7 @@
     <string name="connect_command">Command</string>
     <string name="connect_other_client">For another app, use this address:</string>
     <string name="connect_address_purpose">Your AI app uses this address to reach your phone.</string>
-    <string name="connect_privacy_note">Requests from your AI agent or app, and the results, pass through Receptor\'s servers. We don\'t store the results. Our &lt;a href=\&quot;https://receptor.sh/privacy\&quot;&gt;Privacy Policy&lt;/a&gt; lists the limited information we do keep, such as what your dashboard shows.</string>
+    <string name="connect_privacy_note">Requests from your AI agent or app, and the results, pass through Receptor\'s servers. We don\'t store the results. Our &lt;a href=\&quot;https://receptor.sh/privacy\&quot;&gt;Privacy Policy&lt;/a&gt; lists the limited information we do keep.</string>
     <string name="connect_gateway_sign_in">Sign in or sign up</string>
     <string name="connect_gateway_sign_in_expired">That sign-in took too long. Sign in again.</string>
     <string name="connect_gateway_sign_in_refused">That sign-in couldn\'t be used. Sign in again.</string>
@@ -857,7 +857,7 @@
     <string name="notify_status_public_last">An agent used this phone at %1$s.</string>
     <string name="notify_pause">Pause</string>
     <string name="notify_unasked_title">%1$s %2$s</string>
-    <string name="notify_unasked_acted">%1$s used this phone</string>
+    <string name="notify_unasked_acted">%1$s acted without asking</string>
     <string name="notify_burst_texts">%1$s sent %2$d texts in 5 minutes</string>
     <string name="notify_burst_calls">%1$s made %2$d calls in 5 minutes</string>
     <string name="notify_burst_answers">%1$s replied to %2$d notifications in 5 minutes</string>
@@ -1331,7 +1331,7 @@
     <string name="sandbox_none_offline">No offline sandbox is available. Check the offline APKs in Settings → Modules.</string>
     <string name="sandbox_none_online">No online sandbox is available. Check the online APKs in Settings → Modules.</string>
     <string name="sandbox_internet_title">Allow internet in sandbox?</string>
-    <string name="sandbox_internet_lead">Code will be able to use any website without asking you.</string>
+    <string name="sandbox_internet_lead">Code can use any website without asking.</string>
     <string name="sandbox_row_sandbox">Sandbox</string>
     <string name="sandbox_internet_moves">Its files move to a new sandbox</string>
     <string name="sandbox_row_running_jobs">Running programs</string>

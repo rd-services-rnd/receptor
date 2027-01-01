@@ -125,7 +125,7 @@ class ConnectTextTest {
         assertEquals("Privacy", StringsXml.getText(R.string.connect_privacy))
         assertEquals(
             "Requests from your AI agent or app, and the results, pass through Receptor's servers. We don't store the results. " +
-                "Our <a href=\"https://receptor.sh/privacy\">Privacy Policy</a> lists the limited information we do keep, such as what your dashboard shows.",
+                "Our <a href=\"https://receptor.sh/privacy\">Privacy Policy</a> lists the limited information we do keep.",
             StringsXml.getText(R.string.connect_privacy_note),
         )
     }
