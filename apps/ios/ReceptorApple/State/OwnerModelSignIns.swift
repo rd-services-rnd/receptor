@@ -20,6 +20,10 @@ extension OwnerModel {
 
     func showSignIn(_ pending: PendingAuthorization) {
         expireSignIns()
+        guard !isBlocked() else {
+            authority?.decide(pendingId: pending.id, approve: false)
+            return
+        }
         let setup = findSetup(for: pending)
         let isForSetup = setup?.app != nil
         let isNextToShow = shownSignIn.map { shown in findOpenSignIn(shown.id)?.isAskedAgain(by: pending) ?? isForSetup } ?? true
@@ -121,7 +125,7 @@ extension OwnerModel {
             return .notProven(outcome)
         }
         expireSignIns()
-        guard findOpenSignIn(id) != nil else { return .notProven(.failed) }
+        guard !isBlocked(), findOpenSignIn(id) != nil else { return .notProven(.failed) }
         let access = AgentAccess.buildAtSignIn(mode: mode, abilities: abilities.intersection(state.usableDeviceAbilities.union(newAbilities)))
         let earlierAgents = Set(agents.map(\.id))
         let store = ownerStore

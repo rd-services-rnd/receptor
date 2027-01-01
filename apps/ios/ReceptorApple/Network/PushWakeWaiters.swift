@@ -31,6 +31,12 @@ final class PushWakeWaiters {
         }
     }
 
+    func finishAll() {
+        let waiting = pending.values
+        pending.removeAll()
+        for waiter in waiting { waiter.answer.resume(returning: .noData) }
+    }
+
     func finish(_ wakeId: String, outcome: PushWakeOutcome) {
         for (key, waiter) in pending where waiter.wakeId == wakeId {
             pending.removeValue(forKey: key)?.answer.resume(returning: outcome)

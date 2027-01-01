@@ -81,6 +81,7 @@ struct PhoneHttpHarness {
     )
 
     init(
+        isBlocked: @escaping @Sendable () async -> Bool = { false },
         health: [String: JsonValue] = ["connections": .array([])],
         metadata: ClientMetadataFetch = noMetadata,
         isPairingOpen: Bool = true,
@@ -115,6 +116,7 @@ struct PhoneHttpHarness {
             recordInputFailure: { state.addFailure($0) }
         )
         router = PhoneHttpRouter(
+            isBlocked: isBlocked,
             mcp: mcp,
             authority: auth,
             readHealth: { health },

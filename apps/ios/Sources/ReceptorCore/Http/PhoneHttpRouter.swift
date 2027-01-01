@@ -11,6 +11,7 @@ public final class PhoneHttpRouter: Sendable {
     public static let healthTakesNoQueryText = "This connection health request takes no query."
     public static let noStoreHeaders = ["Cache-Control": "no-store", "Pragma": "no-cache"]
 
+    let isBlocked: @Sendable () async -> Bool
     let mcp: McpServer
     let authority: any Authority
     let readHealth: @Sendable () async -> [String: JsonValue]
@@ -19,6 +20,7 @@ public final class PhoneHttpRouter: Sendable {
     let recordFailure: FailureRecorder
 
     public init(
+        isBlocked: @escaping @Sendable () async -> Bool = { false },
         mcp: McpServer,
         authority: any Authority,
         readHealth: @escaping @Sendable () async -> [String: JsonValue],
@@ -26,6 +28,7 @@ public final class PhoneHttpRouter: Sendable {
         recordInputFailure: @escaping FailureRecorder,
         recordFailure: @escaping FailureRecorder
     ) {
+        self.isBlocked = isBlocked
         self.mcp = mcp
         self.authority = authority
         self.readHealth = readHealth
@@ -53,7 +56,7 @@ public final class PhoneHttpRouter: Sendable {
         onSignedInCall: @escaping SignedInCallHandler = { _ in }
     ) async -> PhoneHttpAnswer {
         do {
-            guard let route = PhoneHttpRoute.find(method: request.method, path: request.path) else {
+            guard !(await isBlocked()), let route = PhoneHttpRoute.find(method: request.method, path: request.path) else {
                 return .whole(.text(status: Self.notFoundStatus, body: GatewayHttpReplyConstants.notFoundText))
             }
             return try await answer(route, request: request, base: base, onSignedInCall: onSignedInCall)

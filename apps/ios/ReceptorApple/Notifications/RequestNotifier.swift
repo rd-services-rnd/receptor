@@ -57,7 +57,10 @@ final class RequestNotifier: NSObject, UNUserNotificationCenterDelegate {
         center.removeDeliveredNotifications(withIdentifiers: [id])
     }
 
-    private func handleTap(threadId: String, id: String) {
+    var isBlocked: @MainActor () -> Bool = { false }
+
+    func handleTap(threadId: String, id: String) {
+        guard !isBlocked() else { return }
         switch threadId {
         case FileNotice.requestThreadId: onFileRequestTap?(id)
         case PermissionNotice.threadId: onPermissionRequestTap?(id)

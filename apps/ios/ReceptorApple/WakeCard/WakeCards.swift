@@ -45,6 +45,10 @@ final class WakeCards {
     }
 
     func handleStart(_ card: StartedCard) async {
+        guard !wake.isBlocked() else {
+            await Self.remove(card, from: screen)
+            return
+        }
         let cardHold = buildCardHold()
         let stayMs = cardHold.begin { AppLog.record(.wakeCardOutOfTime) }
         defer { cardHold.end() }

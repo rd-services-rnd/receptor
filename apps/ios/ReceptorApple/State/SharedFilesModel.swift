@@ -52,6 +52,7 @@ final class SharedFilesModel {
         guard outcome == .approved else {
             return .notProven(outcome)
         }
+        guard !owner.isBlocked() else { return .notProven(.failed) }
         let nowMs = owner.clock.nowMs()
         let itemId = ids.short()
         let shownItem = shared.store.change { state -> (next: SharedFilesState, answer: SharedItem?) in

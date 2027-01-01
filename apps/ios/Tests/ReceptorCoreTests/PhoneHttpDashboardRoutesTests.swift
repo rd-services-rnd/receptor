@@ -16,6 +16,15 @@ private struct NarrowVectorCase: Decodable {
 }
 
 @Suite("Dashboard routes over the gateway") struct PhoneHttpDashboardRoutesTests {
+    @Test func blockedAccessAlsoStopsDashboardReadsAndHealth() async throws {
+        let harness = PhoneHttpHarness(isBlocked: { true })
+        let handler = harness.buildGatewayHandler()
+        for path in ["/activity", "/health"] {
+            let reply = try await PhoneHttpHarness.sendThroughGateway(handler, method: "GET", path: path)
+            #expect(reply.status == PhoneHttpRouter.notFoundStatus)
+        }
+    }
+
     private static let noStore: [String: JsonValue] = ["cache-control": .string("no-store"), "pragma": .string("no-cache")]
 
     private static func loadVectors() throws -> NarrowVectorFile {

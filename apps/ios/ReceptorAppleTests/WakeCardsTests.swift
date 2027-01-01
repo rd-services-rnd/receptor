@@ -35,6 +35,20 @@ struct WakeCardsTests {
         )
     }
 
+    @Test func aBlockedStartRemovesTheCardWithoutLookingUpThePhone() async {
+        let wake = PushWake(
+            isBlocked: { true },
+            findAddress: { _, _ in
+                Issue.record("Unexpected address lookup")
+                return nil
+            },
+            enrolAddress: { _, _, _ in nil }
+        )
+        await buildCards(wake).handleStart(buildCard("one"))
+        let actions = await screen.actions
+        #expect(actions == [.end(cardId: "one", last: nil, removeAtMs: nil)])
+    }
+
     private func buildCards(_ wake: PushWake, isPaused: Bool = false) -> WakeCards {
         WakeCards(
             wake: wake, screen: screen, clock: FixedClock(nowValueMs: nowMs),
