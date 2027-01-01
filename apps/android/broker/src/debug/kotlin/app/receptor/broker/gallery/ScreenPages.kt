@@ -43,6 +43,7 @@ internal fun listScreenPages(): List<GalleryPage> = listOf(
     buildScreenPage("address", Route.Connect(ConnectStep.ManageAddress)),
     buildScreenPage("connect-other-ways", Route.Connect(ConnectStep.OtherWays)),
     buildScreenPage("add-relay", Route.AddRelay()),
+    buildScreenPage("use-receptor", Route.AddRelay(isReceptor = true)),
     buildScreenPage("abilities", Route.Abilities),
     buildScreenPage("ability", Route.Ability(AbilityId.CONTACTS)),
     buildScreenPage("camera", Route.Ability(AbilityId.CAMERA)),
