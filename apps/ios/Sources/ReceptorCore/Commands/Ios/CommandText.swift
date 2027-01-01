@@ -27,7 +27,7 @@ public struct CommandText: Sendable, Equatable {
         case .remindersEdit: CommandText(done: "Edited a reminder", attempt: "edit a reminder")
         case .remindersComplete: CommandText(done: "Completed a reminder", attempt: "complete a reminder")
         case .remindersDelete: CommandText(done: "Deleted a reminder", attempt: "delete a reminder")
-        case .camPhoto: CommandText(done: "Took a photo", attempt: "take a photo")
+        case .camPhoto: CommandText(done: "Took a photo", attempt: CameraText.attempt)
         case .notifPost: CommandText(done: "Posted a notification", attempt: "post a notification")
         case .locFix: CommandText(done: "Read your location", attempt: "read your location")
         case .locLast: CommandText(done: "Read your last location", attempt: "read your last location")

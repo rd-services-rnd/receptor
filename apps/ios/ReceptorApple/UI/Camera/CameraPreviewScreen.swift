@@ -6,10 +6,9 @@ struct LiveCameraPreview: View {
 
     var body: some View {
         if let shot = preview.shot {
-            CameraPreviewScreen(shot: shot, secondsLeft: preview.secondsLeft, cancel: preview.cancel) {
-                if preview.secondsLeft != nil {
-                    Viewfinder(session: preview.camera.feed.session)
-                }
+            CameraPreviewScreen(shot: shot, secondsLeft: preview.secondsLeft, count: preview.session.count, cancel: preview.cancel) {
+                Viewfinder(session: preview.camera.feed.session, owner: preview)
+                    .onDisappear { preview.cancel() }
             }
         }
     }
@@ -18,23 +17,26 @@ struct LiveCameraPreview: View {
 struct CameraPreviewScreen<Picture: View>: View {
     let shot: CameraShot
     let secondsLeft: Int?
+    var count = 0
     let cancel: () -> Void
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: Dimens.labelGap) {
-                Text(verbatim: CameraText.buildInUse(agentName: shot.agentName, lens: shot.lens))
+                Text(verbatim: CameraText.buildInUse(agentName: shot.agentName))
                     .font(ReceptorType.title)
+                    .lineLimit(3)
                     .foregroundStyle(ReceptorPalette.text)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: CameraText.buildCountdown(secondsLeft: secondsLeft ?? CameraShot.countdownSeconds))
+                Text(verbatim: secondsLeft.map(CameraText.buildCountdown) ?? CameraText.buildCount(count))
                     .font(ReceptorType.body)
                     .monospacedDigit()
                     .foregroundStyle(ReceptorPalette.text2)
                     .accessibilityAddTraits(.updatesFrequently)
             }
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(Dimens.inset)
             .frame(maxWidth: .infinity)
             Color.black
@@ -42,7 +44,7 @@ struct CameraPreviewScreen<Picture: View>: View {
                 .clipped()
                 .accessibilityHidden(true)
             BottomActions(background: ReceptorPalette.surface) {
-                Button("Cancel", action: cancel)
+                Button("Done", action: cancel)
                     .buttonStyle(CapsuleButtonStyle(kind: .outline))
                     .accessibilityIdentifier(ScreenIds.cameraCancel)
             }

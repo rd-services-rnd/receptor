@@ -1,3 +1,4 @@
+import ReceptorCore
 import SwiftUI
 
 struct RequestSheet: View {
@@ -34,6 +35,11 @@ struct RequestSheet: View {
                         .font(ReceptorType.title)
                         .foregroundStyle(ReceptorPalette.text)
                         .accessibilityAddTraits(.isHeader)
+                }
+                if request.command == .camPhoto {
+                    Text(verbatim: CameraText.request)
+                        .font(ReceptorType.body)
+                        .foregroundStyle(ReceptorPalette.text)
                 }
                 if let change = request.change {
                     RequestChange(change: change)

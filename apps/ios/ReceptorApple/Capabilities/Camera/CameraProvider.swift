@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ReceptorCore
 
@@ -6,7 +7,7 @@ struct CameraProvider: PreparingProvider {
     static let fileExtension = "jpg"
 
     let source: any CameraSource
-    let stage: any CameraStage
+    let stage: CameraPreview
     let readOwnerState: @Sendable () -> OwnerState
     let ids: Ids
     let environment: CommandEnvironment
@@ -35,15 +36,26 @@ struct CameraProvider: PreparingProvider {
 
     private func take(_ lens: CameraLens, call: IosCommandCall, caller: CommandCaller, printer: CommandPrinter) async -> CommandOutcome {
         await CapabilityRun.run(call, caller: caller, environment: environment) { _ in
+            guard let ticket = caller.cameraTicket, ticket.connectionId == caller.connectionId else {
+                throw CameraStop.cancelled.buildFailure()
+            }
+            let turn = CameraTurn(preview: stage, ticket: ticket)
             let shot = CameraShot(id: ids.short(), agentName: caller.agentName, lens: lens)
-            let taken = try await shot.take(on: stage, deadline: caller.deadline, clock: environment.clock) {
+            let taken = try await shot.take(on: turn, deadline: caller.deadline, clock: environment.clock) {
                 findRefusal(call, caller: caller)
             }
             let photo = try ImageRender.render(taken, crop: nil, maxPx: Self.maxPx, forceJpeg: true)
             if let failure = findRefusal(call, caller: caller) {
                 throw failure
             }
+            guard await stage.allows(ticket), !caller.deadline.isOver(nowMs: environment.clock.nowMs()) else {
+                throw CameraStop.cancelled.buildFailure()
+            }
             let path = try printer.files.write(photo.data, to: printer.outPath ?? "cam-\(shot.id).\(Self.fileExtension)")
+            let saved = CameraSession.Photo(sizeBytes: photo.data.count, digest: Data(SHA256.hash(data: photo.data)))
+            guard await stage.record(ticket, path: path, photo: saved) else {
+                throw CameraStop.cancelled.buildFailure()
+            }
             let item = ActivityItem.file(path: path, version: FileVersion(sizeBytes: Int64(photo.data.count), modifiedMs: nil))
             guard printer.isJson || printer.fields != nil else {
                 return CommandOutcome.ok(path + "\n").about(item)

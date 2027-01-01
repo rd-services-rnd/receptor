@@ -7,13 +7,13 @@ import Testing
 struct CameraRequestTests {
     private static let line = "receptor cam photo --lens front --out out/desk.jpg --why receipt"
 
-    @Test func theRequestNamesTheAgentAndTheLensAndEndsBeforeTheCall() async throws {
+    @Test func theRequestNamesTheAgentAndTheCameraAndEndsBeforeTheCall() async throws {
         let fixture = try RequestFixture()
         defer { fixture.delete() }
 
         let request = try await fixture.askToRun(Self.line)
 
-        #expect(request.title == "Claude wants to take a photo with the front camera")
+        #expect(request.title == "Claude wants to use your camera")
         #expect(request.commandLine == Self.line)
         #expect(request.expiresAtMs == SharedFilesFixture.nowMs + CallDeadline.callMs - 8_000)
         #expect(fixture.camera.files.paths.isEmpty)
@@ -30,7 +30,7 @@ struct CameraRequestTests {
         #expect(fixture.camera.files.paths == ["out/desk.jpg"])
         #expect(fixture.listAuditDetails() == ["front", "Claude: receptor cam photo"])
         let titles = fixture.model.activity.map { ActivityLine.build($0, agentName: "Claude").title }
-        #expect(titles == ["Took a photo", "Allowed Claude to take a photo"])
+        #expect(titles == ["Took a photo", "Allowed Claude to use your camera"])
     }
 
     @Test func aWrongLensOrFolderIsRefusedWithoutAsking() async throws {

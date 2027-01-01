@@ -29,6 +29,16 @@ struct CommandFlow: Sendable {
         if call.command.changeKind != nil {
             return await askAndChange(call, line: line, caller: caller)
         }
+        if let camera = providers[call.command] as? CameraProvider {
+            guard let ticket = await camera.stage.reserve(caller.connectionId) else {
+                return CommandResult(.refused(CameraStop.inUse.buildFailure()))
+            }
+            var reserved = caller
+            reserved.cameraTicket = ticket
+            let outcome = await askAndRun(call, line: line, caller: reserved)
+            await camera.stage.finish(ticket)
+            return CommandResult(outcome)
+        }
         if case .ask = decision {
             return CommandResult(await askAndRun(call, line: line, caller: caller))
         }
@@ -121,7 +131,7 @@ struct CommandFlow: Sendable {
             return outcome
         case .ready(let ready, _):
             let question = buildQuestion(call, line: line, subject: ready.subject)
-            if let failure = await asker.ask(question, caller: caller.reserving(call.msNeededAfterApproval)) {
+            if caller.cameraTicket?.needsApproval != false, let failure = await asker.ask(question, caller: caller.reserving(call.msNeededAfterApproval)) {
                 return .refused(failure)
             }
             if let failure = findRefusal(call, caller: caller) {

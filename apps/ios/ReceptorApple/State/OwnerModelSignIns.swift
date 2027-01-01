@@ -19,6 +19,7 @@ extension OwnerModel {
     }
 
     func showSignIn(_ pending: PendingAuthorization) {
+        cameraPreview?.cancel()
         expireSignIns()
         guard !isBlocked() else {
             authority?.decide(pendingId: pending.id, approve: false)

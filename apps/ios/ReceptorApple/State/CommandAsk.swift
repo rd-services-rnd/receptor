@@ -39,10 +39,10 @@ struct CommandAsk: Identifiable, Sendable, Equatable {
         guard steps.isEmpty else {
             return BatchText.buildAttempt(steps.map(\.asked))
         }
-        guard case .photo(let lens) = subject else {
+        guard case .photo = subject else {
             return CommandText.buildAttempt(command, change: change)
         }
-        return CameraText.buildAttempt(lens)
+        return CameraText.attempt
     }
 
     var approveVerb: String {

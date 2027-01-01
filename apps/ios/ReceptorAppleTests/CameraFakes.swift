@@ -22,6 +22,7 @@ struct FakeCameraSource: CameraSource {
 }
 
 final class FakePhotoCamera: PhotoCamera {
+    let frames = Mutex(true)
     let feed = CameraFeed()
     private let isOn = Mutex(false)
     private let photo: Data?
@@ -84,6 +85,7 @@ final class CameraFixture {
         preview = CameraPreview(
             camera: camera,
             activity: AppActivity(readState: { isActive ? .active : .background }),
+            isPreviewing: { _ in camera.frames.withLock { $0 } },
             openWindow: { _ in {} }
         )
         state = Mutex(OwnerFixture.buildState(mode: .fullAccess))

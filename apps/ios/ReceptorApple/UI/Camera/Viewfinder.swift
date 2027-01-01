@@ -4,15 +4,22 @@ import UIKit
 
 struct Viewfinder: UIViewRepresentable {
     let session: AVCaptureSession
+    let owner: CameraPreview
 
     func makeUIView(context: Context) -> ViewfinderView {
-        ViewfinderView(session: session)
+        let view = ViewfinderView(session: session)
+        owner.viewfinder = view
+        return view
     }
 
     func updateUIView(_ view: ViewfinderView, context: Context) {}
 }
 
 final class ViewfinderView: UIView {
+    var showsFrames: Bool {
+        window?.isHidden == false && !isHidden && !bounds.isEmpty && preview.isPreviewing
+    }
+
     private let preview: AVCaptureVideoPreviewLayer
     private var rotation: AVCaptureDevice.RotationCoordinator?
 

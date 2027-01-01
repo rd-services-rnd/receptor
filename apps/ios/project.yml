@@ -43,7 +43,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_NSFaceIDUsageDescription: Receptor asks for Face ID before an AI app gets wider access or a request is approved.
-        INFOPLIST_KEY_NSCameraUsageDescription: An AI app you connect can take a photo only when you approve each one.
+        INFOPLIST_KEY_NSCameraUsageDescription: An AI app you connect can take photos with either camera after you approve, until you tap Done.
         INFOPLIST_KEY_NSContactsUsageDescription: AI apps you connect can read your contacts. If you also allow changes, you approve each one.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: AI apps you connect can read your calendars. If you also allow changes, you approve each one.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: AI apps you connect can read your reminders. If you also allow changes, you approve each one.

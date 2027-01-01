@@ -50,6 +50,7 @@ final class RequestFixture {
             clock: clock,
             status: FileStatusPublisher(folder: folder)
         )
+        model.cameraPreview = camera.preview
         let asker = OwnerAskFlow(model: model, clock: clock, ids: SystemIds.shared)
         health = HealthFake(
             access: access.find() == .notAsked ? .notAsked : .asked,
@@ -92,6 +93,7 @@ final class RequestFixture {
                 onUse: { [uses] in uses.append($0) }
             ),
             fileViewer: AppFileViewer(
+                camera: camera.preview,
                 roots: sharing.fixture.roots,
                 readOwnerState: { store.find() },
                 audit: sharing.fixture.audit,
@@ -105,6 +107,7 @@ final class RequestFixture {
     }
 
     func delete() {
+        camera.preview.cancel()
         sharing.fixture.delete()
     }
 

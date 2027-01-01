@@ -12,8 +12,12 @@ struct AgentCleanup {
     let removeNotice: @MainActor (String) -> Void
 
     func watchConnections(of model: OwnerModel) {
-        model.forgetSession = { sessions.forget(connectionId: $0) }
-        model.onSignedOut = { connectionId in
+        model.forgetSession = { [weak model] id in
+            model?.cameraPreview?.end(for: id)
+            sessions.forget(connectionId: id)
+        }
+        model.onSignedOut = { [weak model] connectionId in
+            model?.cameraPreview?.end(for: connectionId)
             agentLinks.endAndRecord(connectionId: connectionId)
             stopDownloads(connectionId: connectionId)
         }
