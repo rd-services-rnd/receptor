@@ -48,7 +48,7 @@ struct StartFailureView: View {
         NoticePage(
             symbolName: "exclamationmark.triangle",
             title: "Receptor couldn’t start",
-            line: "It couldn’t open its storage on this \(DeviceWord.noun). Restart the \(DeviceWord.noun) and try again."
+            line: "Receptor couldn’t open your data. Restart your \(DeviceWord.noun) and try again."
         )
     }
 }

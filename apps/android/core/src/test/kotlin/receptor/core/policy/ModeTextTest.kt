@@ -12,8 +12,8 @@ class ModeTextTest {
     @Test fun statusReportsOnlyTheAppsThatNeedApproval() {
         val screen = Features(setOf(Feature.SCREEN_CONTROL))
         val trusted = AgentMode.TRUSTED.settings
-        assertEquals("sends and changes after reading other people's words (the owner's setting)", ModeText.toAsks(trusted, screen, "the owner"))
-        assertEquals("sends and changes after reading other people's words, taps and typing in Notes (the owner's setting)",
+        assertEquals("sends and changes after reading content from others (the owner's setting)", ModeText.toAsks(trusted, screen, "the owner"))
+        assertEquals("sends and changes after reading content from others, taps and typing in Notes (the owner's setting)",
             ModeText.toAsks(trusted, screen, "the owner", listOf("Notes")))
         assertEquals("taps and typing in Notes (the owner's setting)",
             ModeText.toAsks(AgentMode.AUTOPILOT.settings, screen, "the owner", listOf("Notes")))
@@ -157,4 +157,4 @@ class ModeTextTest {
     }
 }
 
-private const val SHELL_ACTIVITY_LINE = "Activity doesn't show what agents' own programs do."
+private const val SHELL_ACTIVITY_LINE = "Activity shows that code ran, not what it did."

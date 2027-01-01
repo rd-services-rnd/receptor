@@ -141,7 +141,6 @@ private fun LazyListScope.appGroup(heading: Int, lines: List<PickerLine>, view: 
 private fun Notes(view: AvoidListView, onOpenNotices: () -> Unit) = Column {
     val missing = view.apps.missingCount
     if (missing > 0) Para(pluralStringResource(R.plurals.avoided_missing, missing, missing), quiet = true, top = Dimens.itemGap)
-    Para(stringResource(R.string.avoid_scope), quiet = true, top = Dimens.itemGap)
     if (view.arePauseNoticesOff && !view.choice.isFirst) Group(Modifier.padding(top = Dimens.section)) {
         item {
             ListRow(

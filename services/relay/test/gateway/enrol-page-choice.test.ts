@@ -53,7 +53,7 @@ test("when the account is full, that page asks only which phone to replace and s
   assert.match(html, /<h1>Replace a phone<\/h1><p class="lead">It will be linked to owner@example\.com\.<\/p>/);
   assert.match(html, /Your account already has 10 phones\. Choose one to replace\./);
   assert.match(html, /Use a different account<\/button>/);
-  assert.match(html, /All connected apps stop using the phone you replace\. You can then add this phone to each app in Receptor\./);
+  assert.match(html, /Your apps will stop using the phone you replace\./);
   assert.match(html, /Replace for all connected apps<\/button>/);
   assert.equal(html.match(/type="radio"/g)?.length, ids.length);
   assert.doesNotMatch(html, /value="new"|<input[^>]*\bchecked\b/);

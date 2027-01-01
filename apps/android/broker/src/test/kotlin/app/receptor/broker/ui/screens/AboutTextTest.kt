@@ -4,14 +4,11 @@ import app.receptor.broker.R
 import app.receptor.broker.StringsXml
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import app.receptor.broker.ui.screens.settings.ABOUT_DATA_LINES
+import kotlin.test.assertFalse
 import app.receptor.broker.ui.screens.settings.AccountLink
-import app.receptor.broker.ui.screens.settings.HEALTH_LEAD_LINES
+import app.receptor.broker.ui.screens.settings.HEALTH_PRIVACY_LINES
 
 class AboutTextTest {
-    private val healthPage = (HEALTH_LEAD_LINES + ABOUT_DATA_LINES).map(StringsXml::getText)
-
     @Test fun `deletion goes to the public account page`() {
         assertEquals("https://receptor.sh/account/delete", AccountLink.DELETE.url)
         assertEquals("Delete account", StringsXml.getText(AccountLink.DELETE.label))
@@ -22,31 +19,24 @@ class AboutTextTest {
         assertEquals("https://receptor.sh/terms", AccountLink.TERMS.url)
     }
 
-    @Test fun `the Health Connect page leads with the health choice`() {
+    @Test fun `help opens the public help pages`() {
+        assertEquals("https://docs.receptor.sh", AccountLink.HELP.url)
+        assertEquals("Help", StringsXml.getText(AccountLink.HELP.label))
+    }
+
+    @Test fun `the Health Connect page says what is chosen, where health data goes and how it is used`() {
+        assertEquals("How Receptor uses your health data", StringsXml.getText(R.string.privacy_health_title))
         assertEquals(
             listOf(
-                "Receptor lets an AI agent you connected use this phone.",
                 "Agents can read or change only the kinds of health data you choose. You can change that in Receptor or in Health Connect.",
+                "What an agent reads goes to its AI service. With a Receptor address, it passes through Receptor's servers. We don't store it.",
                 "We never sell health data or use it for ads.",
             ),
-            HEALTH_LEAD_LINES.map(StringsXml::getText),
+            HEALTH_PRIVACY_LINES.map(StringsXml::getText),
         )
     }
 
-    @Test fun `the Health Connect page keeps triggers and agents' own programs as limits`() {
-        assertTrue(StringsXml.getText(R.string.settings_about_data_triggers) in healthPage)
-        assertTrue(StringsXml.getText(R.string.settings_about_data_shell) in healthPage)
-    }
-
-    @Test fun `known limits say what can still happen, not how a protection works`() {
-        assertEquals(
-            "An agent may follow instructions it reads in a message, on a web page or on screen. Where Asking is off, it can act on them before you know.",
-            StringsXml.getText(R.string.settings_limit_words),
-        )
-        assertEquals("Codes in unusual formats may not be hidden from agents.", StringsXml.getText(R.string.settings_limit_codes))
-        assertEquals(
-            "Agents that can reach it share the same files, so one agent can leave a file for another to read.",
-            StringsXml.getText(R.string.settings_limit_storage),
-        )
+    @Test fun `About leaves data use and limits to the Privacy Policy and the help pages`() {
+        listOf("settings_about_data", "settings_about_intro", "settings_known_limits", "settings_limit_words").forEach { assertFalse(it in StringsXml.texts, it) }
     }
 }

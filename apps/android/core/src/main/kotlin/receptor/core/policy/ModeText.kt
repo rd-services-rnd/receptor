@@ -19,7 +19,7 @@ object ModeText {
     private const val CUSTOM_ACCESS = "Custom access"
     const val CUSTOM_SUBTITLE = "Follows the settings you choose"
     private const val ASKS_EVERY_STEP = "every step except basic checks"
-    private const val CODE_ACTIVITY_LINE = "Activity doesn't show what agents' own programs do."
+    private const val CODE_ACTIVITY_LINE = "Activity shows that code ran, not what it did."
     private const val IN_APP_PRESSES_LINE = "Agents can tap inside apps you allowed without asking."
 
     fun toTitle(view: ModeView): String = when (view) {
@@ -41,7 +41,7 @@ object ModeText {
         val always = sends.filter { settings == null || settings.asks(it) }.map {
             if (it == Outbound.WEBHOOKS) "triggers that send events out" else it.noun
         }.toMutableList()
-        if (settings?.asksAfterReading == true && always.size < sends.size) always += "sends and changes after reading other people's words"
+        if (settings?.asksAfterReading == true && always.size < sends.size) always += "sends and changes after reading content from others"
         if (features.has(Feature.SCREEN_CONTROL) && askingApps.isNotEmpty()) always += "taps and typing in ${askingApps.joinToString()}"
         val actions = always.joinToString(", ").ifEmpty { "nothing you send" }
         val firstUse = if (settings?.canUseAnyApp == true) "" else "; the first time in an app"

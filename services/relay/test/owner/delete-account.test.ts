@@ -36,7 +36,8 @@ test("the deletion link needs a sign-in and comes back to itself", async () => {
 test("the account is deleted only after the button is pressed, then the relay session ends", async () => {
   const html = await readDeletePage();
   assert.match(html, /owner@example\.com will be deleted\. You can't undo this\./);
-  assert.match(html, /Disconnect everything/);
+  assert.match(html, /Apps that use your Receptor address will lose access to your phones\./);
+  assert.match(html, /Apps connected another way stay connected\. Disconnect those in Receptor\./);
   assert.doesNotMatch(html, /phones are unlinked/);
   let deleted = 0;
   const browser = openPage(html, buildDeletingClerk("user_owner1", async () => {
@@ -52,7 +53,7 @@ test("the account is deleted only after the button is pressed, then the relay se
   assert.deepEqual(browser.sent.map(({ url, init }) => [url, init.method]), [[ApiPath.RevokeAppleSignIn, "POST"], ["/signout", "POST"]]);
   assert.notEqual(parseRevokeAppleSignInRequest(browser.sent[0].init.body!), null);
   assert.equal(el(browser, "delete-title").textContent, "Account deleted");
-  assert.match(el(browser, "delete-body").textContent, /Direct connections/);
+  assert.match(el(browser, "delete-body").textContent, /Apps connected another way stay connected until you disconnect them in Receptor\./);
 });
 
 test("the account is still deleted when removing Sign in with Apple can't be reached", async () => {

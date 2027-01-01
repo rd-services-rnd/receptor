@@ -10,7 +10,6 @@
     <string name="avoid_lead">Screen won’t show or use these apps.</string>
     <string name="avoid_needed">Screen control stays off until you save this list.</string>
     <string name="avoid_unreadable">Your saved list can’t be read. Choose the apps again.</string>
-    <string name="avoid_scope">This list is only for Screen. Other abilities have their own settings.</string>
     <string name="avoided_heading">Avoided</string>
     <string name="other_apps_heading">Other apps</string>
     <string name="all_apps_heading">Your apps</string>

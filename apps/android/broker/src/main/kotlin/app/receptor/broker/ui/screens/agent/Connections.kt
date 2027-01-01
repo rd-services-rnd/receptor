@@ -62,7 +62,7 @@ import app.receptor.broker.agents.OwnerPermissions
 import receptor.core.policy.ModeText
 import java.time.LocalTime
 import app.receptor.broker.ui.screens.abilities.ReportedByShell
-import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
+import app.receptor.broker.ui.screens.connect.AddressPurpose
 import app.receptor.broker.ui.screens.connect.getAddressWords
 import app.receptor.broker.ui.screens.home.connectionLine
 
@@ -205,7 +205,7 @@ fun ReachScreen(app: BrokerApp, nav: Nav, path: ReachPath, tick: Long) {
                 return@Page
             }
             Gap(8.dp)
-            WhoRunsTheAddress(words.ownServerHost)
+            AddressPurpose(words.ownServerHost)
             SectionLabel(stringResource(R.string.connections_address))
             CopyCard(address.url)
             Gap(Dimens.section)

@@ -61,7 +61,7 @@ class ActivitySettingLinesTest {
         assertEquals("Turned on module Example module", ActivitySettingLines.toModuleLine(R.string.feed_module_on, "com.example.module", read, ::text))
         assertEquals("Turned off module Example module", ActivitySettingLines.toModuleLine(R.string.feed_module_off, "com.example.module", read, ::text))
         assertEquals(
-            "Turned off module Example module because its signing certificate changed",
+            "Turned off module Example module because its developer may have changed",
             ActivitySettingLines.toModuleLine(R.string.feed_module_blocked, "com.example.module", read, ::text),
         )
     }

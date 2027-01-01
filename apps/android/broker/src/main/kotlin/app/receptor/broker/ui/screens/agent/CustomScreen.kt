@@ -13,7 +13,6 @@ import app.receptor.broker.R
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.page.Gap
 import app.receptor.uikit.page.Group
-import app.receptor.broker.ui.LearnMore
 import app.receptor.uikit.page.ListRow
 import app.receptor.broker.ui.Nav
 import app.receptor.uikit.control.OutlinedButton
@@ -99,11 +98,11 @@ fun CustomScreen(app: BrokerApp, nav: Nav, connectionId: String, tick: Long) {
                 ListRow(
                     stringResource(R.string.custom_after_reading),
                     enabled = switches.asking,
+                    subtitle = stringResource(R.string.custom_after_reading_line),
                     trailing = Trailing.Switch(settings.asksAfterReading) { ask(AgentChange.SetAsksAfterReading(it)) },
                 )
             }
         }
-        LearnMore(stringResource(R.string.custom_after_reading_more))
 
         CustomRiskyAbilities(app, OwnerPermissions.Agent(connection, record), asker, tick, ::ask)
 

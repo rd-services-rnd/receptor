@@ -63,7 +63,7 @@ export function ActivityView({ phone, connections }: { phone: Phone; connections
             <SelectField label="Agent" options={actors} value={actor} onChange={setActor} />
           </div>
         )}
-        <Panel title="Activity" about={<ReadLine phone={phone} reader={reader} list={PhoneList.Activity} relayText="Activity is kept on the phone." />} foot={isEmpty ? undefined : <ActivityFoot reader={reader} shownCount={shown.length} onNewest={goToNewest} />}>
+        <Panel title="Activity" about={<ReadLine phone={phone} reader={reader} list={PhoneList.Activity} />} foot={isEmpty ? undefined : <ActivityFoot reader={reader} shownCount={shown.length} onNewest={goToNewest} />}>
           {isEmpty && (reader.isReading
             ? <Skeleton rows={8} label={`Reading Activity from ${toPhoneName(phone)}`} />
             : <Empty title={reader.value === null ? "Activity can't be shown right now" : "Nothing in Activity yet"}>{!phone.isConnected && <p>It shows here when {toPhoneName(phone)} is connected. You can also open Activity in Receptor on the phone.</p>}</Empty>)}

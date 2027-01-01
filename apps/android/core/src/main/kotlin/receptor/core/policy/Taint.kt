@@ -10,22 +10,22 @@ sealed interface Taint {
     }
 
     data class OtherDevice(val source: DeviceSet.Handle) : Taint {
-        override fun buildWarning(clientName: String) = "$clientName recently read other people's words on ${source.value}"
+        override fun buildWarning(clientName: String) = "$clientName recently read content from others on ${source.value}"
     }
 
     data object ViewedFile : Taint {
-        override fun buildWarning(clientName: String) = "$clientName has just opened a file that may hold other people's words"
+        override fun buildWarning(clientName: String) = "$clientName has just opened a file that may hold content from others"
     }
 
     data object OwnProgram : Taint {
-        override fun buildWarning(clientName: String) = "$clientName may have read other people's words with its own program"
+        override fun buildWarning(clientName: String) = "$clientName may have read content from others with its own program"
     }
 
     data object RunningJob : Taint {
-        override fun buildWarning(clientName: String) = "$clientName may be reading other people's words with a program it left running"
+        override fun buildWarning(clientName: String) = "$clientName may be reading content from others with a program it left running"
     }
 
     data object BeforeRestart : Taint {
-        override fun buildWarning(clientName: String) = "$clientName may have read other people's words before Receptor restarted"
+        override fun buildWarning(clientName: String) = "$clientName may have read content from others before Receptor restarted"
     }
 }

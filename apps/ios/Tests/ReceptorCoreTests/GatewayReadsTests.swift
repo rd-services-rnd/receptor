@@ -66,7 +66,7 @@ import Testing
         let member = try await Self.send(harness, sessions: sessions, token: token, call: .member(source: Self.tablet, proof: nil))
         #expect(member.end["readUntrusted"] == .bool(false))
         #expect(sessions.findWarning(connectionId: principal.connectionId, clientName: "beta")
-            == "beta recently read other people's words on tablet")
+            == "beta recently read content from others on tablet")
         let single = try await Self.send(harness, sessions: sessions, token: token, call: .single)
         #expect(single.end["readUntrusted"] == nil)
     }

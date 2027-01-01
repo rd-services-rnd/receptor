@@ -34,9 +34,11 @@ fun clockSeconds(context: Context, t: Long): String {
     return DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(Instant.ofEpochMilli(t).atZone(zone))
 }
 
-fun date(t: Long): String {
+fun date(t: Long): String = date(t, LocalDate.now(zone))
+
+internal fun date(t: Long, today: LocalDate): String {
     val d = localDate(t)
-    val pattern = if (d.year == LocalDate.now(zone).year) "d MMM" else "d MMM yyyy"
+    val pattern = if (d.year == today.year) "d MMM" else "d MMM yyyy"
     return DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(d)
 }
 
@@ -57,7 +59,7 @@ fun dayHeading(t: Long, getText: (Int, List<Any>) -> String): String {
 }
 
 fun sameDay(a: Long, b: Long) = localDate(a) == localDate(b)
-fun isToday(t: Long) = localDate(t) == LocalDate.now(zone)
+fun isToday(t: Long, today: LocalDate = LocalDate.now(zone)) = localDate(t) == today
 
 fun ago(t: Long, getText: (Int, List<Any>) -> String): String {
     val s = (System.currentTimeMillis() - t) / 1000

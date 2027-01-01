@@ -22,12 +22,8 @@ class ActivityTextTest {
     }
 
     @Test
-    fun `a clean log check says no changes were found, with the entry count and the date it began`() {
-        assertEquals("No changes found: 1,204 entries.", StringsXml.getText(R.string.activity_log_whole).format("1,204"))
-        assertEquals(
-            "No changes found: 1,204 entries since 3 Nov.",
-            StringsXml.getText(R.string.activity_log_whole_since).format("1,204", "3 Nov"),
-        )
+    fun `a clean check says no problems were found`() {
+        assertEquals("No problems found.", StringsXml.getText(R.string.activity_log_whole))
     }
 
     @Test
@@ -36,10 +32,10 @@ class ActivityTextTest {
         assertEquals("Checking Activity…", StringsXml.getText(R.string.activity_checking_log))
         assertEquals("Entry 1,204 in Activity", StringsXml.getText(R.string.activity_entry_in_log).format("1,204"))
         assertEquals(
-            "Activity was changed at entry 1,204. Entries after it can't be trusted.",
+            "Activity was changed at entry 1,204.",
             StringsXml.getText(R.string.activity_log_altered_at).format("1,204"),
         )
-        assertEquals("Activity was changed. Entries after the change can't be trusted.", StringsXml.getText(R.string.activity_log_altered))
+        assertEquals("Activity was changed.", StringsXml.getText(R.string.activity_log_altered))
     }
 
     @Test

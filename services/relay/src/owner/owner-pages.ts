@@ -1,6 +1,5 @@
 import { AUTH_PAGE_STYLE } from "./auth-page-style.ts";
 import { CLERK_APPEARANCE } from "./clerk-appearance.ts";
-import { ENROL_GRANT_TTL_MINUTES } from "./enrol-grant.ts";
 import type { OwnerSignIn } from "./owner-session.ts";
 import { ApiPath, type RevokeAppleSignInRequest } from "../api/owner-api.ts";
 import { DASHBOARD_PATH, SIGN_OUT_PATH, SIGNIN_PATH } from "../gateway/gateway-path.ts";
@@ -188,13 +187,13 @@ export function buildDeleteAccountPage(signIn: OwnerSignIn, accountId: string, a
       return;
     }
     await fetch(${toScriptString(SIGN_OUT_PATH)}, { method: "POST" }).catch(() => console.warn("Sign-out failed"));
-    document.getElementById("delete-body").textContent = "Unlinking your phones may take a little while. Direct connections can still work. To stop them, open Connections on each Android phone and choose Disconnect everything.";
+    document.getElementById("delete-body").textContent = "Your phones will be unlinked shortly. Apps connected another way stay connected until you disconnect them in Receptor.";
     document.getElementById("delete-title").textContent = "Account deleted";
   });
 });`;
   const body = `<h1 id="delete-title">Delete account</h1><div id="delete-body"><p class="lead">${escapeHtml(accountLabel ?? "Your account")} will be deleted. You can't undo this.</p>
-<p class="lead">This ends access through your Receptor address. Direct connections can still work.</p>
-<p class="lead">To stop all agents first, open Receptor on each Android phone. Tap See all beside Agents, then Disconnect everything.</p>
+<p class="lead">Apps that use your Receptor address will lose access to your phones.</p>
+<p class="lead">Apps connected another way stay connected. Disconnect those in Receptor.</p>
 <div class="actions"><button id="delete-account" class="btn primary" type="button" disabled>Delete account</button><a class="btn" href="${DASHBOARD_PATH}">Cancel</a></div><p id="delete-status" role="status"></p></div>
 <script nonce="${nonce}">${script}</script>
 ${buildClerkScriptTag(signIn, nonce)}`;
@@ -203,7 +202,6 @@ ${buildClerkScriptTag(signIn, nonce)}`;
 
 export function buildEnrolPage(appAddress: string): Response {
   return buildAuthPage(200, "Signed in", `<h1>Signed in</h1>
-<p class="lead">This link works once and expires in ${ENROL_GRANT_TTL_MINUTES} minutes.</p>
 <div class="actions"><a class="btn primary" href="${escapeHtml(appAddress)}">Open Receptor</a></div>`);
 }
 

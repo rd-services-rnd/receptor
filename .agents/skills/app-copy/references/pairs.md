@@ -7,7 +7,9 @@ Every pair here is a real string from Receptor. The strings on the right are bet
 | Before | After |
 | --- | --- |
 | One address for every agent, linked to your Receptor account. | Cut the description. The address title is enough. |
-| Agents' requests and this phone's replies pass through our servers, so we and Cloudflare could read them. | Requests pass through Receptor’s servers. |
+| Receptor and Cloudflare could read requests and replies. We could act as an agent you've connected, within what you allowed it. | Requests from your AI agent or app, and the results, pass through Receptor's servers. We don't store the results. Our [Privacy Policy](https://receptor.sh/privacy) lists the limited information we do keep, such as what your dashboard shows. |
+
+The second row sits in a fold called Privacy on the sign-in page. It says what happens, not what could happen, and the policy holds the rest.
 
 ## Rejected, with the rewrite
 
@@ -40,30 +42,31 @@ Every pair here is a real string from Receptor. The strings on the right are bet
 | Took %1$s off the list | Removed %1$s from allowed apps | 9 |
 | Read the event journal | Read recent phone events | 9 |
 | Couldn't ask for your fingerprint: the signing key isn't available. Check a fingerprint is set up. | Couldn't use your fingerprint. Check one is set up in your phone's settings. | 9 |
-| %s ran its own program, so Receptor can't tell what it read | %s may have read other people's words with its own program | 1, 2 |
-| The log is whole: %1$s entries. | No changes found: %1$s entries. | 11 |
+| %s ran its own program, so Receptor can't tell what it read | %s may have read content from others with its own program | 1, 2 |
+| The log is whole: %1$s entries. | No problems found. | 1, 11 |
 | All 1 agent | 1 agent | 13 |
 | Let agents work in any app? (fingerprint prompt for one agent) | Let beta work in any app? | 9 |
 | the owner said no on the phone. | You said no. | 9 |
 | When · when a text arrives | a text arrives | 7 |
 | Ran a job: 2 steps · 0 s · all done | (each step on its own line, or "Ran a job: 31 steps in Clock") | 1 |
 
-## Shortened too far, and put back
+## The fact stays, the wording goes
 
-Rule 12 wins over rule 5. These shortenings dropped a warning the owner needs at the decision, and the warning came back as one visible line:
+Rule 12 keeps a fact the owner needs to decide. It doesn't keep the paragraph around it:
 
-| Too short | Shipped |
-| --- | --- |
-| If it can act, it taps and types in apps you allow without asking. Sends follow Asking. | If it can act, it taps, types and changes things on this phone without asking, including Send or Pay inside apps you allow. Texts, calls and shares through Receptor follow Asking. |
-| Choose what asks you first. Everything sent shows in Activity. | Choose what asks you first. What agents send with Receptor shows in Activity. (and, while code runs online, a visible line that its programs can send anywhere unseen) |
-| It can read what's on in Abilities (%1$s on), and send what it reads anywhere. | It gets a shell on this phone, with internet access. It can read what's on in Abilities (%1$s on) and send what it reads anywhere. |
+| Too long | Dropped the fact | Right |
+| --- | --- | --- |
+| Code can send data anywhere. Transfers from code don't ask first or appear in Activity. | Turns on internet | Code will be able to use any website without asking you. |
+| After it reads other people's words, you're asked before it sends, or changes contacts and events, through Receptor. Each app has its own settings for taps and typing. | (cut) | Taps and typing follow each app's own settings. |
+| Receptor can't confirm this app comes from the same developer as before. | This app was updated. | This app may be from a different developer. |
+| This ends access through your Receptor address. Direct connections can still work. | Your phones will be unlinked. | Apps connected another way stay connected. Disconnect those in Receptor. |
 
 ## Kept as they are
 
 Short, true, in the owner's words. Most labels look like this:
 
 - Stop asking beta about texts?
-- Stop asking after beta reads other people's words?
+- Stop asking after beta reads content from others?
 - This stops beta's running programs. Its files move to its new sandbox.
 - Set up beta's sandbox / Connect
 - Receptor is up to date. Last checked at 09:12 on 3 Nov.

@@ -65,8 +65,8 @@ internal fun AddRelay(app: BrokerApp, nav: Nav, route: Route.AddRelay, tick: Lon
                 Para(stringResource(R.string.relay_trust))
             } else {
                 Para(stringResource(R.string.relay_default))
-                Para(stringResource(R.string.connect_gateway_passes_through))
-                LearnMore(stringResource(R.string.connect_gateway_learn_more))
+                Para(stringResource(R.string.connect_address_purpose))
+                PrivacyNote()
             }
             Gap(Dimens.section)
             if (failed) Para(stringResource(R.string.relay_failed))

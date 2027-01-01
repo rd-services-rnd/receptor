@@ -75,11 +75,11 @@ import Testing
 
     @Test func theNotePromisesReadOnlyOnlyInReadOnly() {
         func build(isReadOnly: Bool) -> String {
-            FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly, deviceNoun: "iPhone")
+            FullAccessAsk.build(agentName: "Claude", isReadOnly: isReadOnly)
         }
         #expect(build(isReadOnly: true)
-            == "Your iPhone will ask for Full Access, because reading needs it. Claude can’t change anything.")
+            == "Choose Full Access so Claude can read it. Changes stay off.")
         #expect(build(isReadOnly: false)
-            == "Your iPhone will ask for Full Access, because reading needs it. Claude gets only what you allow here.")
+            == "Choose Full Access. Claude gets only what you allow here.")
     }
 }

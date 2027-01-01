@@ -42,12 +42,12 @@ test("an entry the phone keeps private shows its action and says where the detai
   phone.activity = [{ seq: 1, ts: readTestClockMs(), action: "sms.send" }];
   try {
     const page = await owned.open(`/phones/${phone.id}/activity`);
-    await page.getByRole("cell", { name: "Details stay on the phone" }).waitFor();
+    await page.getByRole("cell", { name: "See details on the phone" }).waitFor();
   } finally { await owned.close(); }
 });
 
 const READS: [string, (phone: ScriptedPhone) => void, RegExp][] = [
-  ["keeps its agents private", (phone) => { phone.healthStatus = 403; }, /Pixel keeps its agents private\./],
+  ["keeps its agents private", (phone) => { phone.healthStatus = 403; }, /Open Receptor on Pixel to see its agents\./],
   ["needs an update", (phone) => { phone.healthStatus = 404; }, /Update Receptor on Pixel to see its agents here\./],
 ];
 

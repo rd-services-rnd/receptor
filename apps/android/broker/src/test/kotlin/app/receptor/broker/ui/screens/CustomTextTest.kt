@@ -8,19 +8,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CustomTextTest {
-    @Test fun `asking after reading names other people's words and what it covers`() {
-        assertEquals("Sends or changes after reading other people's words", StringsXml.getText(R.string.custom_after_reading))
-        assertEquals(
-            "After it reads other people's words, you're asked before it sends, or changes contacts and events, through Receptor. Each app has its own settings for taps and typing.",
-            StringsXml.getText(R.string.custom_after_reading_more),
-        )
-    }
-
-    @Test fun `every mode keeps Activity and the pause`() {
-        assertEquals(
-            "In every mode, what agents do through Receptor shows in Activity, and you can pause every agent at once.",
-            StringsXml.getText(R.string.mode_always),
-        )
+    @Test fun `asking after reading names content from others and what it covers`() {
+        assertEquals("Sends or changes after reading content from others", StringsXml.getText(R.string.custom_after_reading))
+        assertEquals("Taps and typing follow each app's own settings.", StringsXml.getText(R.string.custom_after_reading_line))
     }
 
     @Test fun `each group of switches says what it is about`() {

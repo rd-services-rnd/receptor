@@ -29,15 +29,13 @@ enum HealthCopy {
             Point(
                 symbolName: "arrow.up.forward",
                 title: "Where it goes",
-                text: "When an agent you choose asks, Receptor sends the data to its AI service, such as Claude or ChatGPT. "
-                    + "The service uses it to answer you. Its own privacy policy applies."
+                text: "The health data you share is sent to your agent’s AI service, such as Claude or ChatGPT. Its privacy policy applies."
             ),
             Point(
                 symbolName: "lock",
                 title: "What Receptor does with it",
-                text: "Your data passes through Receptor’s server, which doesn’t store it. Receptor never uses it for ads. "
-                    + "If an agent asks for a file, it stays on this \(DeviceWord.noun), out of backups. "
-                    + "Receptor deletes it the next time it runs after a day."
+                text: "It passes through Receptor’s servers, which don’t store it. We never use it for ads. "
+                    + "Health files stay on this \(DeviceWord.noun) and aren’t backed up."
             ),
             Point(
                 symbolName: "hand.raised",
@@ -63,7 +61,7 @@ enum HealthCopy {
     static let methodTitle = "How the average is worked out"
     static let reading = "Reading Apple Health"
     static let nothingToShow = "Nothing to show for these days."
-    static let nothingToShowReason = "There is no data, or iOS isn’t sharing it with Receptor. iOS doesn’t say which."
+    static let nothingToShowReason = "Check Receptor’s access in the Health app."
     static let readFailed = "Receptor couldn’t read Apple Health. Try again in a moment."
     static let off = "Apple Health is off"
     static let turnOn = "To see your averages and trends, turn it on in Shared abilities."

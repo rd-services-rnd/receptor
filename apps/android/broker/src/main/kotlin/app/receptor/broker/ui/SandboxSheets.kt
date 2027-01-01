@@ -11,7 +11,6 @@ import app.receptor.uikit.sheet.ConfirmSheet
 import app.receptor.uikit.sheet.SheetAction
 import app.receptor.uikit.sheet.SheetFields
 import app.receptor.uikit.sheet.SheetLead
-import app.receptor.uikit.sheet.SheetWarning
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.ReceptorTheme
 import android.text.format.Formatter
@@ -87,10 +86,7 @@ internal fun SandboxInternetNote(internet: InternetAccess) {
     when (internet) {
         InternetAccess.OFF -> Unit
         InternetAccess.ALLOWED_SITES -> Para(stringResource(R.string.sandbox_allowed_sites_note), quiet = true, top = Dimens.itemGap)
-        InternetAccess.ANY_SITE -> {
-            Gap(Dimens.itemGap)
-            SheetWarning(stringResource(R.string.sandbox_internet_lead), text = stringResource(R.string.sandbox_internet_line))
-        }
+        InternetAccess.ANY_SITE -> Para(stringResource(R.string.sandbox_internet_lead), top = Dimens.itemGap)
     }
 }
 

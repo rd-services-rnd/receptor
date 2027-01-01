@@ -1434,9 +1434,9 @@
   ],
   "taintWarnings": [
     {"kind":"read","what":"notification text","atMs":1234,"clientName":"Claude","warning":"Claude recently read notification text"},
-    {"kind":"viewedFile","what":"","atMs":0,"clientName":"Claude","warning":"Claude has just opened a file that may hold other people's words"},
-    {"kind":"ownProgram","what":"","atMs":0,"clientName":"Claude","warning":"Claude may have read other people's words with its own program"},
-    {"kind":"runningJob","what":"","atMs":0,"clientName":"Claude","warning":"Claude may be reading other people's words with a program it left running"},
-    {"kind":"beforeRestart","what":"","atMs":0,"clientName":"Claude","warning":"Claude may have read other people's words before Receptor restarted"}
+    {"kind":"viewedFile","what":"","atMs":0,"clientName":"Claude","warning":"Claude has just opened a file that may hold content from others"},
+    {"kind":"ownProgram","what":"","atMs":0,"clientName":"Claude","warning":"Claude may have read content from others with its own program"},
+    {"kind":"runningJob","what":"","atMs":0,"clientName":"Claude","warning":"Claude may be reading content from others with a program it left running"},
+    {"kind":"beforeRestart","what":"","atMs":0,"clientName":"Claude","warning":"Claude may have read content from others before Receptor restarted"}
   ]
 }

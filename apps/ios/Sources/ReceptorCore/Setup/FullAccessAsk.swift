@@ -3,9 +3,9 @@ public enum FullAccessAsk {
         ability == .calendar
     }
 
-    public static func build(agentName: String, isReadOnly: Bool, deviceNoun: String) -> String {
+    public static func build(agentName: String, isReadOnly: Bool) -> String {
         isReadOnly
-            ? "Your \(deviceNoun) will ask for Full Access, because reading needs it. \(agentName) can’t change anything."
-            : "Your \(deviceNoun) will ask for Full Access, because reading needs it. \(agentName) gets only what you allow here."
+            ? "Choose Full Access so \(agentName) can read it. Changes stay off."
+            : "Choose Full Access. \(agentName) gets only what you allow here."
     }
 }

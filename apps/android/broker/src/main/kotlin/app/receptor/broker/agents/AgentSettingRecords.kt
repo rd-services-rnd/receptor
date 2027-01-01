@@ -23,7 +23,7 @@ internal object AgentSettingRecords {
                 if (change.isOn) listOf(AgentSettingRecord(AuditAction.APP_ALLOW, AgentAuditDetail(agentName, "any app you haven't hidden").toStored(), "approved"))
                 else listOf(ability(isOn = false, "using any app you haven't hidden"))
             is AgentChange.SetAsking -> listOf(asking(change.isOn, change.kind.noun))
-            is AgentChange.SetAsksAfterReading -> listOf(asking(change.isOn, "after reading other people's words"))
+            is AgentChange.SetAsksAfterReading -> listOf(asking(change.isOn, "after reading content from others"))
             is AgentChange.SetInternet -> listOfNotNull(findModeRecord(agentName, plan), ability(change.access != InternetAccess.OFF, toInternetSubject(change.access)))
         }
     }

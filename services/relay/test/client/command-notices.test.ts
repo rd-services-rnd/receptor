@@ -38,7 +38,7 @@ test("disconnecting every agent of a phone names the phone and keeps the two res
   assert.deepEqual(toPhoneCutOffNotice(PhoneResult.Done, "Pixel 9"), { tone: Tone.Good, title: "No agent can use Pixel 9 any more.", lines: [] });
   assert.deepEqual(toPhoneCutOffNotice(PhoneResult.Offline, "Pixel 9"), {
     tone: Tone.Attention, title: "Agents that use your Receptor address can't use Pixel 9 any more.",
-    lines: ["Pixel 9 will drop them when it's back online.", "Agents connected another way, such as over Tailscale, may still have access. Choose Disconnect every agent again when Pixel 9 is connected."],
+    lines: ["Pixel 9 will drop them when it's back online.", "Agents connected another way may still have access. Choose Disconnect every agent again when Pixel 9 is connected."],
   });
   for (const result of NOT_DONE) assert.match(toPhoneCutOffNotice(result, "Pixel 9").lines.join(" "), /another way.*may still have access/, result);
 });
