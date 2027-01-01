@@ -25,13 +25,15 @@ struct WebSocketPingTests {
             let ping = WebSocketPing()
             let receiving = Task { try? await task.receive() }
             let pinging = Task { await ping.send(on: task) }
-            await Task.yield()
+            await server.waitForPing()
             server.dropConnections()
             try await Task.sleep(for: .microseconds(round % 8 * 100))
             task.cancel(with: .goingAway, reason: nil)
             await ping.close()
 
-            #expect(await pinging.value != .answered)
+            let outcome = await pinging.value
+            #expect(outcome != .answered)
+            #expect(outcome != .unanswered)
             _ = await receiving.value
         }
     }
