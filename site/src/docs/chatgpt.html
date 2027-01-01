@@ -3,17 +3,17 @@ description: Add Receptor to ChatGPT on the web as a plugin, approve it on your 
 <h1>Connect ChatGPT to your phone</h1>
 <p class="intro">Add Receptor to ChatGPT on the web, then approve it on your phone.</p>
 <h2 id="plan">Check your ChatGPT plan first</h2>
-<p>Receptor works with ChatGPT Plus, Pro, Business, Enterprise and Edu. You add it on the web, so look for Add custom MCP server in your own account before you set up your phone. On a Business workspace, only admins and owners can create it. On Enterprise or Edu, an admin can give you permission. If your workspace doesn't let you create it, ask an admin to do it for you. OpenAI's <a href="https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt">help page</a> says more about workspaces.</p>
+<p>Receptor works with ChatGPT Plus, Pro, Business, Enterprise and Edu. Before you set up your phone, check that you can add a custom MCP server under Plugins on the web. On a Business workspace, only admins and owners can create it. On Enterprise or Edu, ask your admin if you need permission. See <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">OpenAI's instructions</a>.</p>
 <p>Then install Receptor and link your phone. Follow <a href="/connect">Android setup</a> or <a href="/iphone">iPhone setup</a>. The iPhone app needs an invitation for now.</p>
 <h2 id="add">Add Receptor to ChatGPT</h2>
 <p>Keep Receptor open on your phone. Do this on the ChatGPT website, not in the phone app.</p>
 <ol>
 <li>Open <a href="https://chatgpt.com">chatgpt.com</a> in a web browser and choose Plugins.</li>
 <li>Choose the plus button, then Add custom MCP server.</li>
-<li>Name it Receptor and paste <code>https://mcp.receptor.sh/mcp</code> as the server URL. The address is the same for everyone.</li>
-<li>For authentication, choose OAuth, which means you'll sign in.</li>
-<li>ChatGPT shows the same warning for any server it hasn't checked. Read it, then tick the box to say you understand and want to continue.</li>
-<li>Choose Create as a plugin. Then find Receptor in your plugins and install it.</li>
+<li>Name it Receptor. For the description, enter “Connect to my phone”. Under Connection, paste <code>https://mcp.receptor.sh/mcp</code> as the server URL.</li>
+<li>Choose OAuth for authentication.</li>
+<li>Check the address and read the warning. If you agree, tick I understand and want to continue.</li>
+<li>Choose Create as a plugin. Review the tools, then install Receptor from Plugins.</li>
 </ol>
 {{approve-connection}}
 <h2 id="try">Check that it works</h2>
