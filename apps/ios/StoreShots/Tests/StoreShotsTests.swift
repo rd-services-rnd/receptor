@@ -47,7 +47,7 @@ final class StoreShotsTests: XCTestCase {
         tour.tap(ScreenIds.agentRow(stage.agentId))
         tour.tap(ScreenIds.agentMode)
         tour.requireShown(ScreenIds.modePicker)
-        stage.showEveryMode()
+        tour.requireText("Ask me first")
         try stage.shoot("4-mode")
     }
 }

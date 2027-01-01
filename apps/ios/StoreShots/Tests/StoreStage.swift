@@ -104,9 +104,6 @@ struct StoreStage {
         XCTAssertTrue(areNotesShown || tour.element(ScreenIds.moreBelow).exists, "The request hides its notes")
     }
 
-    func showEveryMode() {
-    }
-
     func shoot(_ name: String) throws {
         SystemPrompts.wait(seconds: Self.settleSeconds)
         let request = shutter.appending(path: name)
