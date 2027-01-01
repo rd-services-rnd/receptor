@@ -1,5 +1,6 @@
 import DeclaredAgeRange
 import SwiftUI
+import UIKit
 
 @main
 struct ReceptorApp: App {
@@ -44,7 +45,9 @@ struct LaunchView: View {
                 if phase == .background { assembly.age.enterBackground() }
                 guard phase == .active else { return }
                 Task {
-                    await assembly.age.check { gate in
+                    await assembly.age.check(canPresent: {
+                        UIApplication.shared.applicationState == .active && !assembly.openAccess.isBusy
+                    }) { gate in
                         nonisolated(unsafe) let ask = requestAgeRange
                         switch try await ask(ageGates: gate) {
                         case .sharing(let range):

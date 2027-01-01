@@ -25,7 +25,7 @@ struct AgeCheckTests {
         #expect(try keychain.find(.ageDecision) == nil)
     }
 
-    @Test func noAnswerDoesNotAskAgainInTheSameForegroundSession() async throws {
+    @Test func noAnswerDoesNotAskAgainUntilAnotherLaunch() async throws {
         var gates: [Int] = []
         for _ in 0..<2 {
             let age = AgeCheck(keychain: keychain)
@@ -34,6 +34,7 @@ struct AgeCheckTests {
                     gates.append(gate)
                     return .unknown
                 }
+                age.enterBackground()
             }
             #expect(!age.isBlocked)
         }
@@ -48,9 +49,44 @@ struct AgeCheckTests {
                 if failsBeforeQuestion { throw CancellationError() }
                 return true
             }) { _ in throw CancellationError() }
+            age.enterBackground()
+            await age.check(isRequired: { true }) { _ in
+                Issue.record("Asked again after a failed check")
+                return .unknown
+            }
             #expect(!age.isBlocked)
             #expect(try keychain.find(.ageDecision) == nil)
         }
+    }
+
+    @Test func adultRequestsContinueWhileAppleChecksAgain() async throws {
+        let temporary = try TemporaryFolder()
+        defer { temporary.delete() }
+        let age = AgeCheck(keychain: keychain)
+        let app = AppAssembly(folder: temporary.folder, providers: [], age: age)
+        await age.check(isRequired: { true }) { _ in .adult }
+        age.enterBackground()
+        var status: Int?
+        await age.check(isRequired: { true }) { _ in
+            let request = PhoneHttpRequest(method: "GET", path: "/health")
+            let response = await app.router.handle(request, base: "https://example.org")
+            status = response.status
+            return .adult
+        }
+        #expect(status == 200)
+    }
+
+    @Test func anApprovalOpeningDuringEligibilityPreventsTheSheet() async {
+        let age = AgeCheck(keychain: keychain)
+        var busy = false
+        await age.check(canPresent: { !busy }, isRequired: {
+            busy = true
+            return true
+        }) { _ in
+            Issue.record("Covered an approval")
+            return .underAge
+        }
+        #expect(!age.isBlocked)
     }
 
     @Test func aLaterAdultAnswerClearsTheBlockAndAnotherAccountIsChecked() async throws {
@@ -84,6 +120,11 @@ struct AgeCheckTests {
         )
         let answer = Task { await app.model.ask(request) }
         while app.model.pendingAsk == nil { await Task.yield() }
+        await age.check(canPresent: { !app.openAccess.isBusy }, isRequired: { true }) { _ in
+            Issue.record("Covered a waiting request")
+            return .underAge
+        }
+        #expect(app.model.pendingAsk?.id == request.id)
         await age.check(isRequired: { true }) { _ in .underAge }
         #expect(app.model.pendingAsk == nil)
         app.model.declinePendingAsk(id: request.id)

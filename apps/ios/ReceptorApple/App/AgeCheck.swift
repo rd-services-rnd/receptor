@@ -21,6 +21,7 @@ final class AgeCheck {
     private let keychain: KeychainStore
     private var decision = Decision.unknown
     private var hasChecked = false
+    private var unansweredThisLaunch = false
     private var isChecking = false
     @ObservationIgnored var onAccessChange: (@MainActor () async -> Void)?
 
@@ -52,20 +53,26 @@ final class AgeCheck {
     }
 
     func check(
+        canPresent: () -> Bool = { true },
         isRequired: () async throws -> Bool = AgeCheck.isRequired,
         ask: (Int) async throws -> Decision
     ) async {
-        guard !hasChecked, !isChecking else { return }
+        guard !hasChecked, !unansweredThisLaunch, !isChecking, canPresent() else { return }
         isChecking = true
         defer { isChecking = false }
         let wasBlocked = isBlocked
         hasChecked = true
         do {
             guard try await isRequired() else { return }
+            guard canPresent() else { return }
             let answer = try await ask(Self.minimumAge)
-            guard answer != .unknown else { return }
+            guard answer != .unknown else {
+                unansweredThisLaunch = true
+                return
+            }
             decision = answer
         } catch {
+            unansweredThisLaunch = true
             AppLog.record(.ageCheckFailed)
             return
         }

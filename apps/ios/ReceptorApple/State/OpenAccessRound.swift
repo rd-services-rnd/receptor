@@ -47,7 +47,7 @@ final class OpenAccessRound {
         }
     }
 
-    private var isBusy: Bool {
+    var isBusy: Bool {
         model.pendingAsk != nil || model.pendingSignIn != nil || model.isTurningOnAbilities || isScreenBusy()
     }
 
