@@ -138,7 +138,7 @@ Something finds these by string, or they are stored. Moving one needs a migratio
 | Acting on the screen | `AppGate.admit` before every act in an app |
 | Android access an ability still needs | `core/abilities/GrantPlanner` plans the steps (`GrantKind`, `PartKind`); every one is asked through `ui/screens/GrantActions`, shared by the ability page and the grant walk |
 | Permission mode | Each agent's mode: rules in `core/policy` (`AgentMode`, `AgentSettings`, `AgentChange`, `ModeView`, `ModeText`, `SendGate`), stored as `core/prefs/StoredAgent`; reads and owner writes in `broker/agents/OwnerPermissions` (`OwnerPermissionWrites` for one agent, `askPhoneSwitch` for phone switches), reached through `rememberPermissionAsker` in the UI; the calling agent's risky use through `CallingAgent` and `Risks.isOnForCallingAgent` |
-| Taint (read other people's words) | `Sessions.mark` and `markUntrusted` with a `core/policy/Taint` |
+| Taint (read content from others) | `Sessions.mark` and `markUntrusted` with a `core/policy/Taint` |
 | Asking the owner | `Approvals` (requests), `rememberFingerprint` over `uikit/fingerprint`, `uikit/sheet/ConfirmSheet` and, for a short question with no fingerprint, `uikit/sheet/ConfirmDialog` (UI) |
 | The fix a refusal offers | `core/activity/Fix` |
 | Sealing a secret | `modules/pin`'s `PinSeal` (hardware keystore) |
@@ -184,7 +184,7 @@ The banned patterns live in one place: `conventions/.../BannedComment.kt`. Perso
 ### Pull requests
 
 - One concern per PR. Large work is a GitHub stack of small PRs, each building on the one below: `gh stack submit`, or `gh stack link` for PRs already open.
-- A PR that changes owner-facing text runs `app-copy` and shows each new string on a screen, before and after.
+- A PR that changes owner-facing text runs `app-copy` on every line of each changed screen, old and "legal" lines too, and shows it before and after with folds open.
 - Open PRs as drafts. Write in plain technical English: short active sentences, one idea each.
 - Evidence is an artifact (a test run, a log, a screenshot), not a sentence claiming it. Don't report checks that found nothing.
 - Merges are squash merges, done by the maintainer: `gh stack merge --squash` for a stack. After a lower layer lands, GitHub rebases the layers above. Rerun the tests of every PR whose tree touches the changed area.
