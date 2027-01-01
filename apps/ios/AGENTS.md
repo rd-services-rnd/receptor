@@ -11,6 +11,8 @@ Receptor for iOS: a single SwiftUI app and targeted extensions sharing an App Gr
 | `Receptor` | `apps/ios/ReceptorApple/` | The SwiftUI app, configured in `apps/ios/project.yml`. | Apple UI, storage and platform edges. |
 | `ReceptorWidgets` | `apps/ios/ReceptorWidgets/` | The WidgetKit extension: the Home Screen status widget and the Pause Receptor control. It compiles a few app files listed in `project.yml` and reads `status.json` from the App Group. | Apple UI edge. |
 
+`StoreShots/` is a separate project that takes the App Store screenshots on its own simulators. `project.yml` never refers to it, so no part of it ships. Run `./shots.sh build`, then `create` and `take` for `iphone` and for `ipad-13`, then `clean`. Close any other Receptor simulator first, because they share port 8765. `seed_state.py` writes a made-up agent, its settings and its Activity, and the seeder app adds 60 made-up days to Apple Health. The request in `5-approval` is a real command sent to the app. Nothing uses the relay or an account, so `2-share` shows the sheet in Abilities and not the sign-in page, which needs a linked phone. The pictures go to `.build/store-shots/pictures`, or to `STORE_SHOTS_OUTPUT`. Keep them out of the repository, and open every one before it is used.
+
 `ReceptorApple` folders:
 
 | Folder | What it holds |
