@@ -61,7 +61,7 @@ struct ProblemWords: Equatable, Sendable {
 
     static let activityChanged = ProblemWords(
         title: "Activity was changed",
-        text: "Some entries may be wrong or missing. If you didn’t expect this, disconnect your agents."
+        text: "Some Activity entries may be missing or wrong. If you don’t know why, disconnect your agents."
     )
 
     static func buildRefreshOff(deviceNoun: String) -> ProblemWords {

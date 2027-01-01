@@ -29,9 +29,9 @@ enum AddressText {
     static let copyAddress = "Copy address"
     static let share = "Share"
 
-    static let disclosure = """
-        Receptor and Cloudflare could read requests and replies. Only usage counts are kept for free limits. We could act as an agent you’ve connected, within what you allowed it. Only this \(DeviceWord.model) can connect an agent, give one more access or lift a pause.
-        """
+    static let disclosure = SettingsLinks.buildSentence("""
+        Requests from your AI agent or app, and the results, pass through Receptor’s servers. We don’t store the results. Our Privacy Policy lists the limited information we do keep.
+        """, linking: ["Privacy Policy": SettingsLinks.privacyPolicy])
     static let passesThrough = "Requests pass through Receptor’s servers."
     static let about = "Agents use this address to reach your \(DeviceWord.noun). \(passesThrough)"
 

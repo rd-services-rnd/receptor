@@ -57,7 +57,7 @@ struct PermissionRequestView: View {
             }
             AgentWordsSection(title: "\(agent.name) says", words: request.words)
             if !offered.isEmpty {
-                Text("What \(agent.name) reads goes to the company behind it. You can turn it off at any time.")
+                Text("What you share is sent to \(agent.name). You can turn it off at any time.")
                     .font(ReceptorType.second)
                     .foregroundStyle(ReceptorPalette.text2)
                     .cardTextInset()

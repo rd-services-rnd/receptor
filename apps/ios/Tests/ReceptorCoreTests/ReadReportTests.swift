@@ -104,6 +104,6 @@ import Testing
         #expect(sessions.findWarning(connectionId: "c", clientName: "beta") == "beta recently read Calendar")
         marks.markView(result: .text("Dear Sam"), connectionId: "c")
         #expect(sessions.findWarning(connectionId: "c", clientName: "beta")
-            == "beta has just opened a file that may hold other people's words")
+            == "beta has just opened a file that may hold content from others")
     }
 }
