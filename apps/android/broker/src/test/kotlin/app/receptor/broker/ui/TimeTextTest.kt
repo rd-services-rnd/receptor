@@ -1,8 +1,12 @@
 package app.receptor.broker.ui
 
 import app.receptor.broker.StringsXml
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TimeTextTest {
     private fun clockOnDay(t: Long) = buildClockOnDay(t, "09:12") { id, args -> StringsXml.getText(id).format(*args.toTypedArray()) }
@@ -25,6 +29,15 @@ class TimeTextTest {
         assertEquals("yesterday", dayWord(now - 86_400_000L, ::text))
         assertEquals("Yesterday", dayHeading(now - 86_400_000L, ::text))
         assertEquals("Today", dayHeading(now, ::text))
+    }
+
+    @Test fun lastSeenUsesTheSuppliedDayForBothTodayAndTheYear() {
+        val day = LocalDate.of(2026, 12, 12)
+        val seen = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        assertTrue(isToday(seen, day))
+        assertFalse(isToday(seen, day.plusDays(1)))
+        assertFalse(date(seen, day.plusDays(1)).contains("2026"))
+        assertTrue(date(seen, day.plusYears(1)).contains("2026"))
     }
 
     @Test fun spansCountOneApartFromMany() {
