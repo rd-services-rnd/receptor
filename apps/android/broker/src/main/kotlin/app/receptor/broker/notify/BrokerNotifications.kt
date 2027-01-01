@@ -359,8 +359,8 @@ object BrokerNotifications {
     internal fun statusKey(allowed: Boolean, paused: Boolean, outage: ProblemWords?, connectionCount: Int, last: ActivityFeed.Line?): String? =
         if (!allowed) null else listOf(paused, outage?.title, connectionCount, last?.who, last?.sentence, last?.at?.let { it / 60_000 }).joinToString("|")
 
-    fun sentUnasked(context: Context, who: String, done: String?, detail: String?, noun: String) {
-        val body = detail?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.notify_unasked_body, noun)
+    fun sentUnasked(context: Context, who: String, done: String?, detail: String?) {
+        val body = detail?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
         nm(context).notify(("unasked" + System.nanoTime()).hashCode(), Notification.Builder(context, STATUS)
             .setSmallIcon(R.drawable.ic_receptor)
             .setContentTitle(buildUnaskedTitle(who, done, context::getStringWithArgs))
@@ -378,7 +378,6 @@ object BrokerNotifications {
         nm(context).notify(("burst${kind.noun}").hashCode(), Notification.Builder(context, REMINDERS)
             .setSmallIcon(R.drawable.ic_receptor)
             .setContentTitle(context.getString(kind.toBurstTitle(), who, count))
-            .setContentText(context.getString(R.string.notify_burst_text))
             .setContentIntent(openApp(context, 10, MainActivity.OPEN_ACTIVITY))
             .addAction(Notification.Action.Builder(null, context.getString(R.string.notify_pause), pause).build())
             .setAutoCancel(true)

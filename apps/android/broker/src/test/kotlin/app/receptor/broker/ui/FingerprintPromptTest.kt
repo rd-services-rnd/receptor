@@ -21,7 +21,7 @@ class FingerprintPromptTest {
     @Test fun eachPromptForOneAgentNamesThatAgent() {
         assertEquals("Let Claude work in any app you haven't hidden?", prompt(AgentChange.SetAnyApp(true)))
         assertEquals("Stop asking Claude about texts?", prompt(AgentChange.SetAsking(Outbound.TEXTS, false)))
-        assertEquals("Stop asking after Claude reads other people's words?", prompt(AgentChange.SetAsksAfterReading(false)))
+        assertEquals("Stop asking after Claude reads content from others?", prompt(AgentChange.SetAsksAfterReading(false)))
         assertEquals("Move Claude to Trusted?", prompt(AgentChange.UseMode(AgentMode.TRUSTED)))
         assertEquals("Move Claude to Careful?", prompt(AgentChange.NarrowTo(AgentMode.CAREFUL)))
         assertEquals("Let Claude's code reach allowed sites?", prompt(AgentChange.SetInternet(InternetAccess.ALLOWED_SITES)))

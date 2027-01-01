@@ -105,20 +105,6 @@ class PhoneAbilityTextTest {
 
     @Test fun theAllFilesNoteNamesThePartItIsAbout() {
         assertEquals("All files", StringsXml.getText(R.string.abilities_part_all_files))
-        assertEquals(
-            "All files covers all shared storage, including other apps' files. Allow it only if an agent needs a file there.",
-            StringsXml.getText(R.string.abilities_all_files_note),
-        )
-    }
-
-    @Test fun theHealthPageHasNoNoteAndPutsTheDetailUnderLearnMoreWithTheRiskySwitchNamed() {
-        assertFalse("abilities_health_note" in StringsXml.texts)
-        assertEquals(
-            "Agents allowed in Health Connect can read its screens and delete single entries. Changing apps' access or deleting all its data needs “Tap on permission screens”.",
-            StringsXml.getText(R.string.abilities_health_learn_more).format(app.receptor.broker.risk.Risks.Switch.PERMISSIONS.title),
-        )
-        val page = BrokerSourceTree.get("AndroidAccessScreen.kt").readText()
-        val learnMore = page.substringAfter("LearnMore {")
-        assertTrue("R.string.abilities_health_learn_more" in learnMore)
+        assertEquals("All files includes files from other apps.", StringsXml.getText(R.string.abilities_all_files_note))
     }
 }

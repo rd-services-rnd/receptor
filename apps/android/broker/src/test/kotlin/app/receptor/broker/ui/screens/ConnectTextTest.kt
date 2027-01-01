@@ -117,17 +117,16 @@ class ConnectTextTest {
         assertEquals("Already added? Sign in again from your app.", StringsXml.getText(R.string.connect_sign_in_again))
     }
 
-    @Test fun theAddressFooterKeepsWhoCanReadRequestsAndRepliesBehindPrivacy() {
+    @Test fun theAddressPageSaysWhatTheAddressIsFor() {
+        assertEquals("Your AI app uses this address to reach your phone.", StringsXml.getText(R.string.connect_address_purpose))
+    }
+
+    @Test fun thePrivacyNoteSaysWhatPassesThroughReceptorAndLinksThePolicy() {
+        assertEquals("Privacy", StringsXml.getText(R.string.connect_privacy))
         assertEquals(
-            "Your AI app uses this address to reach your phone. Requests pass through Receptor’s servers.",
-            StringsXml.getText(R.string.connect_gateway_passes_through),
-        )
-        assertEquals(
-            "Receptor and Cloudflare could read requests and replies. We keep only usage counts to apply limits. " +
-                "We could act as an agent you've connected, within what you allowed it. " +
-                "Only this phone can connect an agent, give one more access or lift a pause. " +
-                "With Tailscale, nothing passes through us.",
-            StringsXml.getText(R.string.connect_gateway_learn_more),
+            "Requests from your AI agent or app, and the results, pass through Receptor's servers. We don't store the results. " +
+                "Our <a href=\"https://receptor.sh/privacy\">Privacy Policy</a> lists the limited information we do keep, such as what your dashboard shows.",
+            StringsXml.getText(R.string.connect_privacy_note),
         )
     }
 

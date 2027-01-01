@@ -15,9 +15,9 @@ class PeopleTextTest {
     }
 
     @Test
-    fun `the scope line says People doesn't limit what an agent types in a messaging app`() {
+    fun `the scope line says messaging apps are not limited to People`() {
         assertEquals(
-            "This doesn't limit what an agent types in a messaging app you allowed.",
+            "Messaging apps you allow can reach anyone.",
             StringsXml.getText(R.string.abilities_people_scope),
         )
     }

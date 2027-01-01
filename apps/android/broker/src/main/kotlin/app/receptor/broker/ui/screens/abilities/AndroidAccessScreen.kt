@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import app.receptor.broker.abilities.Abilities
 import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
-import app.receptor.broker.risk.Risks
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.ui.screens.AskShellToReportWhileChecking
 import app.receptor.broker.ui.screens.RestrictedAccessSteps
@@ -184,11 +183,7 @@ fun AndroidAccessScreen(app: BrokerApp, nav: Nav, id: AbilityId, tick: Long) {
         LearnMore {
             Card { FieldList(listOfNotNull(reads, acts, asks)) }
             if (id == AbilityId.FILES) {
-                Para(stringResource(R.string.abilities_shell_internet), quiet = true, top = Dimens.labelGap)
-                Para(stringResource(R.string.abilities_all_files_note), quiet = true, top = Dimens.unit)
-            }
-            if (id == AbilityId.HEALTH && Risks.Switch.PERMISSIONS in Risks.listOffered(app)) {
-                Para(stringResource(R.string.abilities_health_learn_more, Risks.Switch.PERMISSIONS.title), quiet = true, top = Dimens.labelGap)
+                Para(stringResource(R.string.abilities_all_files_note), quiet = true, top = Dimens.labelGap)
             }
         }
     }

@@ -33,7 +33,7 @@ object RiskSummary {
         val unasked = settings.sendsUnasked
         unasked.forEach { add("$name ${it.unaskedAction} without asking" to RiskLevel.RAISED) }
         switchedOn.filter { it in settings.riskyAbilities }.maxOfOrNull { it.level }?.let { add("$name uses risky abilities" to it) }
-        if (settings.sendsUnaskedAfterReading) add("$name sends without asking, even after reading other people's words" to RiskLevel.HIGH)
+        if (settings.sendsUnaskedAfterReading) add("$name sends without asking, even after reading content from others" to RiskLevel.HIGH)
     }
 
     fun level(reasons: List<Pair<String, RiskLevel>>): RiskLevel =

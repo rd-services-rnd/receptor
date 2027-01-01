@@ -50,10 +50,9 @@ class AgentSheetTextTest {
         assertEquals("Uninstall in App info to delete 38 files.", text(R.string.sandbox_delete_files_other, 38))
     }
 
-    @Test fun theInternetSheetWarnsThatCodeCanSendDataAnywhere() {
+    @Test fun theInternetSheetSaysCodeCanUseAnyWebsiteInOneLine() {
         assertEquals("Allow internet in sandbox?", text(R.string.sandbox_internet_title))
-        assertEquals("Code can send data anywhere", text(R.string.sandbox_internet_lead))
-        assertEquals("Transfers from code don't ask first or appear in Activity.", text(R.string.sandbox_internet_line))
+        assertEquals("Code will be able to use any website without asking you.", text(R.string.sandbox_internet_lead))
         assertEquals("Turn on internet", text(R.string.sandbox_internet_turn_on))
     }
 

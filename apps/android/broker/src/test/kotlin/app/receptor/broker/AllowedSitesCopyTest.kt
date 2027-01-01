@@ -28,10 +28,10 @@ class AllowedSitesCopyTest {
         assertFalse("sandbox_internet_sheet_lead" in StringsXml.texts)
     }
 
-    @Test fun theAllowedSitesLimitIsStatedInTheAppAndOnTheSecurityPage() {
-        val limit = "Once a site is allowed, Receptor doesn't check what code sends to it."
-        assertEquals(limit, StringsXml.getText(R.string.sites_scope))
+    @Test fun theAppWarnsWhereASiteIsAllowedAndTheSecurityPageStatesTheLimit() {
+        assertEquals("Code can send data to allowed sites.", StringsXml.getText(R.string.sites_send_warning))
+        assertFalse("sites_scope" in StringsXml.texts)
         val securityPage = File("../../../site/src/pages/security.html").readText()
-        assertTrue(limit in securityPage)
+        assertTrue("Once a site is allowed, Receptor doesn't check what code sends to it." in securityPage)
     }
 }

@@ -52,7 +52,6 @@ internal fun AllowedSitesScreen(app: BrokerApp, nav: Nav, tick: Long) {
     val removingBlocked = removingBlockedKey?.let { key -> blocked.firstOrNull { it.canonical == key } }
 
     Page(stringResource(R.string.sites_title), nav) {
-        Para(stringResource(R.string.sites_scope), quiet = true, top = Dimens.labelGap)
         Gap(Dimens.inset)
         Group {
             item { ListRow(stringResource(R.string.sites_add), icon = Glyphs.plus, onClick = { addingAllowed = true }) }
@@ -189,8 +188,7 @@ internal fun AddSiteSheet(
         Gap(Dimens.unit)
         Text(stringResource(R.string.sites_default_ports), style = ReceptorTheme.type.small, color = c.text2)
         if (needsFingerprint) {
-            Gap(Dimens.itemGap)
-            SheetWarning(stringResource(R.string.sites_send_warning))
+            Para(stringResource(R.string.sites_send_warning), top = Dimens.itemGap)
         }
     }
 }

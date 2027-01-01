@@ -22,7 +22,6 @@ import app.receptor.broker.apps.AppAccess
 import app.receptor.broker.ApprovalActivity
 import app.receptor.broker.approval.Approvals
 import app.receptor.broker.R
-import app.receptor.broker.risk.Risks
 
 private val TextInset = Modifier.padding(horizontal = Dimens.unit)
 
@@ -47,7 +46,7 @@ internal fun ApprovalActivity.Detail(r: Approvals.Request, modeTitle: String?) {
     }
     if (r.kind == Approvals.Kind.ALLOW_SITE) {
         Spacer(Modifier.height(Dimens.inset))
-        Banner(title = stringResource(R.string.sites_send_warning), icon = Glyphs.warning)
+        Text(stringResource(R.string.sites_send_warning), style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text, modifier = TextInset)
     }
     val provenance = r.provenance
     if (provenance != null) {
@@ -90,7 +89,7 @@ internal fun WorkInAppNote(r: Approvals.Request, excluded: Set<AppAccess>) {
     val isHealthConnect = r.appPackage in receptor.core.apps.SystemPackages.HEALTH_CONNECT
     if (isHealthConnect || AppAccess.ACT !in excluded && AppAccess.UNASKED !in excluded) {
         Text(
-            if (isHealthConnect) stringResource(R.string.approval_work_in_app_press_health, label, Risks.Switch.PERMISSIONS.title)
+            if (isHealthConnect) stringResource(R.string.approval_work_in_app_press_health, label)
             else stringResource(R.string.approval_work_in_app_press, label),
             style = ReceptorTheme.type.body, color = ReceptorTheme.colors.text, modifier = TextInset,
         )

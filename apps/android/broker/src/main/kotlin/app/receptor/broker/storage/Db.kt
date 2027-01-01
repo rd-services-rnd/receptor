@@ -255,9 +255,6 @@ class SqlOAuthStore(
 }
 
 class SqlAuditStore(private val db: Db) : AuditStore {
-    fun firstRecordedAtMsOrZero(): Long =
-        db.readableDatabase.rawQuery("SELECT MIN(ts) FROM audit", null).use { if (it.moveToFirst()) it.getLong(0) else 0L }
-
     private fun read(c: android.database.Cursor) = AuditEntry(
         seq = c.getLong(0), ts = c.getLong(1), actor = c.getString(2), action = c.getString(3),
         detail = c.getString(4), outcome = c.getString(5), prev = c.getString(6), hash = c.getString(7),

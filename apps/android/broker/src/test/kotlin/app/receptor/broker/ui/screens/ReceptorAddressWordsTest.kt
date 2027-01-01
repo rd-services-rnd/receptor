@@ -26,11 +26,4 @@ class ReceptorAddressWordsTest {
         assertEquals("Remove this phone from Receptor?", StringsXml.getText(R.string.connect_hosted_give_up_title))
         assertEquals("Couldn't reach Receptor's servers to remove this phone. Try again.", StringsXml.getText(R.string.connect_hosted_give_up_failed))
     }
-
-    @Test fun theSettingsDataLineNamesWhoCanReadSharedData() {
-        assertEquals(
-            "The only recipient is the agent’s AI service. With a Receptor address, Receptor and Cloudflare can also read the data.",
-            StringsXml.getText(R.string.settings_about_data_sent),
-        )
-    }
 }

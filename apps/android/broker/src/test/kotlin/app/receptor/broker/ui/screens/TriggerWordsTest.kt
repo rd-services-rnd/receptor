@@ -114,9 +114,6 @@ class TriggerWordsTest {
     }
 
     @Test fun `the triggers section says what triggers do, without syntax`() {
-        assertEquals(
-            "Triggers can automatically send data to websites or run code.",
-            StringsXml.getText(R.string.connections_triggers_line),
-        )
+        assertEquals("Triggers run automatically.", StringsXml.getText(R.string.connections_triggers_line))
     }
 }

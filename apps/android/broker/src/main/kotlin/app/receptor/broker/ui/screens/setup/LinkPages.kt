@@ -13,7 +13,7 @@ import app.receptor.broker.ui.screens.connect.GatewayLayout
 import app.receptor.broker.ui.screens.connect.GatewayProgressSection
 import app.receptor.broker.ui.screens.connect.LinkCodeOffer
 import app.receptor.broker.ui.screens.connect.LinkThisPhone
-import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
+import app.receptor.broker.ui.screens.connect.AddressPurpose
 import app.receptor.broker.ui.screens.connect.rememberGatewayView
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.page.DecisionPage
@@ -34,7 +34,7 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
     if (confirming != null) return ConfirmAccountPage(app, confirming, ownServerHost, onUp)
     val layout = GatewayLayout.decide(view.progress, view.isReady, view.isGivingUp, view.linkCodeState)
     DecisionPage(stringResource(if (ownServerHost == null) R.string.common_receptor_address else R.string.relay_title), onUp, actions = {}) {
-        WhoRunsTheAddress(ownServerHost)
+        AddressPurpose(ownServerHost)
         Gap(Dimens.inset)
         GatewayProgressSection(app, view.progress, view.status.hostedUrl, isReadyToManage = false, view.status.hostedState)
         if (layout.linkCode == LinkCodeOffer.LinkAgain) {
@@ -49,7 +49,7 @@ internal fun LinkPage(app: BrokerApp, tick: Long, onUp: (() -> Unit)?) {
 internal fun ConfirmAccountPage(app: BrokerApp, confirming: GatewaySignIn.Confirming, ownServerHost: String?, onUp: (() -> Unit)?) =
     ShortPage(stringResource(R.string.connect_gateway_confirm), onUp, actions = {}) {
         AccountToLink(confirming.account)
-        WhoRunsTheAddress(ownServerHost, stringResource(R.string.connect_requests_pass_through))
+        ownServerHost?.let { Para(it) }
         Gap(Dimens.inset)
         GatewayConfirm(app, confirming)
     }

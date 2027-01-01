@@ -63,7 +63,7 @@ class ContactCommandsTest {
         assertEquals(emptyList(), phone.unasked)
     }
 
-    @Test fun `after reading other people's words trusted asks and autopilot does not`() = runTest {
+    @Test fun `after reading content from others trusted asks and autopilot does not`() = runTest {
         phone.markReadOtherPeoplesWords()
         phone.mode = AgentMode.TRUSTED
         assertEquals(Exit.OK, phone.run("contacts", "delete", "7"))

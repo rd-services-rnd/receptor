@@ -31,7 +31,7 @@ class BrokerNotificationsTest {
 
     @Test fun `an action sent without asking is named, or said plainly when it has no words`() {
         assertEquals("Claude sent a text to Bob", buildUnaskedTitle("Claude", "Sent a text to Bob", ::text))
-        assertEquals("Claude acted without asking", buildUnaskedTitle("Claude", null, ::text))
+        assertEquals("Claude used this phone", buildUnaskedTitle("Claude", null, ::text))
     }
 
     private fun signIn(via: String, match: receptor.core.auth.MatchNumber? = null) = Approvals.Request(

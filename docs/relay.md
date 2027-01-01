@@ -57,7 +57,7 @@ If a phone connects a second time, the new connection replaces the old one.
 
 - For each phone: its ID, name, platform, app version, last connection time, a hash of its secret, the account that owns it and recent connection history.
 - For each account: its phones, its plan and its usage counts.
-- For each connected AI app: which phones it can reach, the encrypted access tokens for them, and whether a phone may have shown it other people's words.
+- For each connected AI app: which phones it can reach, the encrypted access tokens for them, and whether a phone may have shown it content from others.
 
 It doesn't store or log requests, replies or files. The dashboard's Activity page asks the phone each time you open it.
 

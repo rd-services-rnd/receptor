@@ -167,7 +167,6 @@ private fun AllowAccess(app: BrokerApp, tick: Long, access: AskedAccess, questio
         if (isRefused && access.kind.canBeRestricted && actions.canGuideAgain(access.kind)) {
             QuietButton(stringResource(R.string.setup_usage_greyed), { isGuided = true }, edge = QuietEdge.START)
         }
-        access.alsoTold.forEach { Para(stringResource(it), top = Dimens.labelGap) }
     }
     if (isChoosing) Sheet({ isChoosing = false }) {
         SheetTitle(stringResource(R.string.setup_another_question))

@@ -67,7 +67,7 @@ class DeviceSetTest {
         val state = sessions.of("target")
         val before = GatewayReads.markSourceAndRead(RuntimeInstance.parse("broker"), sessions, "target", BrokerRequest.GatewayReads("grant", null))
         val after = GatewayReads.markSourceAndRead(RuntimeInstance.parse("broker"), sessions, "target", request)
-        assertEquals("beta recently read other people's words on work-2", state.buildWarning("beta"))
+        assertEquals("beta recently read content from others on work-2", state.buildWarning("beta"))
         assertTrue(SendGate.shouldAsk(false, true, state.tainted))
         assertFalse(sessions.of("another").tainted)
         assertFalse(after.hasReadSince(before))

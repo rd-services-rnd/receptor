@@ -8,7 +8,6 @@ import app.receptor.broker.agents.OwnerPermissions
 import app.receptor.broker.R
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.page.Gap
-import app.receptor.broker.ui.LearnMore
 import app.receptor.broker.ui.ModeSections
 import app.receptor.broker.ui.Nav
 import app.receptor.broker.ui.Page
@@ -62,6 +61,5 @@ fun ModeScreen(app: BrokerApp, nav: Nav, connectionId: String, tick: Long) {
                 )
             }
         }
-        LearnMore(stringResource(R.string.mode_always))
     }
 }

@@ -58,6 +58,6 @@ class AgentSettingRecordsTest {
     @Test fun theOlderSwitchesKeepTheirRows() {
         assertEquals(listOf(AgentSettingRecord(AuditAction.APP_ALLOW, "Claude: any app you haven't hidden", "approved")), list(AgentMode.CAREFUL, AgentChange.SetAnyApp(true)))
         assertEquals(listOf(AgentSettingRecord(AuditAction.ASKING_OFF, "Claude: texts")), list(AgentMode.CAREFUL, AgentChange.SetAsking(Outbound.TEXTS, false)))
-        assertEquals(listOf(AgentSettingRecord(AuditAction.ASKING_ON, "Claude: after reading other people's words")), list(AgentMode.AUTOPILOT, AgentChange.SetAsksAfterReading(true)))
+        assertEquals(listOf(AgentSettingRecord(AuditAction.ASKING_ON, "Claude: after reading content from others")), list(AgentMode.AUTOPILOT, AgentChange.SetAsksAfterReading(true)))
     }
 }
