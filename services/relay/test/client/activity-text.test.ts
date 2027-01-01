@@ -143,7 +143,7 @@ test("details with hidden characters or broken records stay plain text", () => {
 
 test("an entry the phone keeps private shows its action and time, and says where the details are", () => {
   const hidden = readEntry({ seq: 4, ts: NOW_MS, action: "sms.send", connection: null, detail: null, outcome: null });
-  assert.equal(findDetailText(hidden, NAMES), "Details stay on the phone");
+  assert.equal(findDetailText(hidden, NAMES), "See details on the phone");
   assert.equal(findActorName(hidden, NAMES), null);
   assert.equal(isOutcomeShown(hidden), false);
   assert.deepEqual(listEntryAgents([hidden]), []);

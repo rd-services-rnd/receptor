@@ -3,7 +3,7 @@ import { buildAuthPage, escapeHtml } from "./owner-pages.ts";
 import { ACCOUNT_PHONES_MAX } from "./account-phones.ts";
 
 const REPLACE_PHONE_WARNING = "Replacing a phone unlinks the old phone. Its agents must connect again.";
-const REPLACE_FOR_ALL_NOTE = "All connected apps stop using the phone you replace. You can then add this phone to each app in Receptor.";
+const REPLACE_FOR_ALL_NOTE = "Your apps will stop using the phone you replace.";
 export const NO_PHONES_LINKED = "No phones linked";
 export const LINK_PHONE_LABEL = "Link a phone";
 export const LINK_CHOICE_FIELD = "link";

@@ -9,7 +9,7 @@ import { type EntryDetail, parseEntryDetail } from "./entry-detail.ts";
 
 const PROGRAM_EXIT = new RegExp(PROGRAM_EXIT_OUTCOME_PATTERN);
 const FAILED = "Failed";
-const PRIVATE_DETAIL = "Details stay on the phone";
+const PRIVATE_DETAIL = "See details on the phone";
 const TRIED_WHEN_REFUSED: Record<string, string | undefined> = { [CODE_RUN_ACTION]: "Tried to run code", "runtime.view": "Tried to view a file" };
 const TRIED_WHEN_AGENT_MISSING: Record<string, string | undefined> = {
   "remote.revoke": "Tried to disconnect an agent from the dashboard",

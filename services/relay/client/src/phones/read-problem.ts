@@ -19,7 +19,7 @@ export function toReadProblemText(problem: ReadProblem, phone: Phone, name: stri
     case PhoneReadFailure.NeedsUpdate: return phone.platform === "ios"
       ? { text: `Receptor on iPhone doesn't share its ${list} here yet.`, canTryAgain: false }
       : { text: `Update Receptor on ${name} to see its ${list} here.`, canTryAgain: false };
-    case PhoneReadFailure.Private: return { text: `${name} keeps its ${list} private.`, canTryAgain: false };
+    case PhoneReadFailure.Private: return { text: `Open Receptor on ${name} to see its ${list}.`, canTryAgain: false };
     case PhoneReadFailure.TooManyReads: return { text: `${name} was asked too often. Try again in a minute.`, canTryAgain: true };
     case PhoneReadFailure.Unreadable: return { text: `Couldn't read the reply from ${name}.`, canTryAgain: true };
   }

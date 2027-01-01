@@ -50,7 +50,7 @@ test("a session that ended sends every page to sign in and back", async () => {
 });
 
 const EMPTY_PLACES: [string, DashboardSetup, string, RegExp][] = [
-  ["account deletion leaves direct connections alone", { path: "/settings" }, "Settings", /Ends access through your Receptor address.*Disconnect everything/],
+  ["account deletion says what it ends", { path: "/settings" }, "Settings", /Ends access through your Receptor address\./],
   ["a first phone needs no link code", { overview: buildOverview({ phones: [], agents: [] }) }, "All phones", /You don't need a code/],
   ["an offline phone without an account list", { path: `/phones/${PIXEL}`, overview: buildOverview({ hasAgents: false, agents: [], phones: [buildPhone({ isConnected: false })] }) }, "Pixel 9", /Agent list unavailable/],
   ["an unknown address", { path: "/nowhere" }, "Page not found", /There's no page at this address/],

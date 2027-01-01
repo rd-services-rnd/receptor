@@ -147,7 +147,7 @@ function buildCaller() {
     assert.deepEqual(reports, [null]);
     assert.equal(reply.refusal, null);
     assert.equal(reply.res.status, 503);
-    assert.match(await reply.res.text(), /^The phone is offline:/);
+    assert.match(await reply.res.text(), /^The phone is offline\./);
     assert.deepEqual(getEventListeners(caller.signal, "abort"), []);
   }
   return { caller, ws, onEnd, check };

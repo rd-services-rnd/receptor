@@ -2,7 +2,7 @@ import { type PhoneLinkChoice, parsePhoneLinkChoice } from "./account-phones.ts"
 import { isJsonObject } from "../shared/logic.ts";
 import { ACCOUNT_ID } from "./owner-session.ts";
 
-export const ENROL_GRANT_TTL_MINUTES = 10;
+const ENROL_GRANT_TTL_MINUTES = 10;
 export const ENROL_GRANT_TTL_MS = ENROL_GRANT_TTL_MINUTES * 60_000;
 export const ENROL_GRANT_SECRET_BYTES = 32;
 

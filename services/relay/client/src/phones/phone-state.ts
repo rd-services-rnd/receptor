@@ -6,7 +6,7 @@ import { toCounted } from "../controls/plain-list.ts";
 export const REFUSAL_LABELS: Record<RelayRefusalKind, string> = {
   [RelayRefusalKind.Offline]: "Phone disconnected",
   [RelayRefusalKind.NoAnswer]: "Phone didn't answer",
-  [RelayRefusalKind.EarlierInstall]: "Agent used a previous sign-in",
+  [RelayRefusalKind.EarlierInstall]: "Old sign-in",
   [RelayRefusalKind.OverLimit]: "Account over its limit",
   [RelayRefusalKind.WakeTimeout]: "Phone didn't wake in time",
 };
