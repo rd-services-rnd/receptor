@@ -58,6 +58,17 @@ enum SettingsLinks {
     static let privacyPolicy = URL(string: "https://receptor.sh/privacy")!
     static let terms = URL(string: "https://receptor.sh/terms")!
     static let deleteAccount = URL(string: "https://receptor.sh/account/delete")
+
+    static func buildSentence(_ text: String, linking pages: [String: URL]) -> AttributedString {
+        var sentence = AttributedString(text)
+        for (name, page) in pages {
+            if let words = sentence.range(of: name) {
+                sentence[words].link = page
+                sentence[words].underlineStyle = .single
+            }
+        }
+        return sentence
+    }
 }
 
 enum SettingsText {

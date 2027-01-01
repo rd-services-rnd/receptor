@@ -10,7 +10,7 @@ struct FullAccessNote: View {
 
     var body: some View {
         if let ability = abilities.first(where: FullAccessAsk.isMade), !hasAsked {
-            Text(FullAccessAsk.build(agentName: agentName, isReadOnly: isReadOnly, deviceNoun: DeviceWord.noun))
+            Text(FullAccessAsk.build(agentName: agentName, isReadOnly: isReadOnly))
                 .font(ReceptorType.second)
                 .foregroundStyle(ReceptorPalette.text)
                 .accessibilityIdentifier(ScreenIds.fullAccessNote)

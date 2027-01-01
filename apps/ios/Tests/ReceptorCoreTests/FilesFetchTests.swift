@@ -109,7 +109,7 @@ private final class FetchLog: @unchecked Sendable {
         )
         #expect(fetched == FilesFetched(path: "out/inbox/a b.jpg", source: try #require(DeviceSet.Handle.find("tablet"))))
         #expect(log.list() == ["fetch pppp", "save out/inbox/a b.jpg tainted=true", "record tablet ok out/inbox/a b.jpg"])
-        #expect(sessions.findWarning(connectionId: "c", clientName: "beta") == "beta has just opened a file that may hold other people's words")
+        #expect(sessions.findWarning(connectionId: "c", clientName: "beta") == "beta has just opened a file that may hold content from others")
         #expect(OwnerAuditAction.filesFetch.key == DeviceSetsConstants.fetchAuditAction)
         #expect(IosCommand.filesFetch.name == DeviceSetsConstants.fetchCommand)
     }

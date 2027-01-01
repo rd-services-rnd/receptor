@@ -89,7 +89,7 @@ import Testing
         let source = try #require(DeviceSet.Handle.find("work-2"))
         let before = GatewayReads.markSourceAndRead(sessions: sessions, connectionId: "target", source: nil, proof: nil)
         let after = GatewayReads.markSourceAndRead(sessions: sessions, connectionId: "target", source: source, proof: nil)
-        #expect(sessions.findWarning(connectionId: "target", clientName: "beta") == "beta recently read other people's words on work-2")
+        #expect(sessions.findWarning(connectionId: "target", clientName: "beta") == "beta recently read content from others on work-2")
         #expect(sessions.isTainted(connectionId: "target"))
         #expect(!sessions.isTainted(connectionId: "another"))
         #expect(!after.hasReadSince(before))
