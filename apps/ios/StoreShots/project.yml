@@ -1,0 +1,56 @@
+name: StoreShots
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  bundleIdPrefix: app.receptor.storeshots
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  HealthSeeder:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Seeder
+        excludes:
+          - Seeder.entitlements
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.storeshots.seeder
+        PRODUCT_NAME: HealthSeeder
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Adds made-up entries on a simulator.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Adds made-up entries on a simulator.
+        CODE_SIGN_ENTITLEMENTS: Seeder/Seeder.entitlements
+  StoreShotsTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Tests
+      - path: Shared
+      - path: ../ReceptorUITests/HomeScreenWidget.swift
+      - path: ../ReceptorUITests/ScreenTour.swift
+      - path: ../ReceptorApple/UI/Common/ScreenIds.swift
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.receptor.storeshots.tests
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  StoreShots:
+    build:
+      targets:
+        HealthSeeder: all
+        StoreShotsTests: all
+    test:
+      targets:
+        - StoreShotsTests
