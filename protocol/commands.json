@@ -152,7 +152,7 @@
     },
     {
       "name": "cam photo", "tier": "OUTBOUND", "asks": true, "platforms": ["ios"],
-      "flagsOnlyBecause": { "why": "The iPhone asks before every photo, because iOS lets an app use the camera only while it is open." },
+      "flagsOnlyBecause": { "why": "The iPhone asks once when a camera session starts." },
       "flags": { "lens": true, "out": true, "why": true, "fields": true, "json": false, "help": false }
     },
     {

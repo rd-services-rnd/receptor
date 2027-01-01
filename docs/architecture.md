@@ -26,6 +26,12 @@ Some AI apps work better with one tool for each action, each marked as reading o
 
 The phone makes the decisions. The relay can pass on a request to pause or disconnect an agent, which the phone checks for a valid signature. There is no message for giving an agent more access or lifting a pause.
 
+## Camera sessions
+
+Each `cam photo` call takes one photo. On iPhone and in Ask me first on Android, one approval lets the same agent use either lens and open the photos it took in that session with `view`. Read only cannot start a session. Other Android modes that allow photos need no further approval.
+
+Each photo has a three-second countdown on a live preview. Done cancels a pending shot. Leaving the app, losing access, another approval or five minutes without a photo ends the session. Each shot has its own Activity entry.
+
 ## Android
 
 ### Why it's several apps
@@ -78,6 +84,8 @@ Subject and text search use Google ML Kit through Google Play services. The mani
 The broker stores index rows in a separate SQLite database in Android's no-backup directory. When the owner turns off a search or clears the index, the broker records the pending deletion in `broker.db` settings and immediately blocks reads of stale data. It retries deletion at startup, during background jobs while the phone charges, and before the next use of the index. Background indexing also waits for an unmetered network, because a picked photo may have to come from the owner's cloud library.
 
 ## iPhone
+
+The mode decides whether an agent can ask for changes. Careful and Ask me first allow requests. You approve changes with Face ID or Touch ID.
 
 iOS doesn't let an app control other apps, read their notifications or run downloaded programs, so the iPhone app is a single app without modules or scripts. `exec` accepts one `receptor` command at a time.
 

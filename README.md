@@ -36,7 +36,7 @@ The two phones don't do exactly the same things:
 | Health | Health Connect | Apple Health |
 | Read notifications | Yes | No |
 | Reminders and Apple Shortcuts | No | Yes |
-| Take photos | Yes | Yes, when you approve each one |
+| Take photos | Yes | Yes, once you approve a camera session |
 | Make calls | Yes | No |
 
 That's everything the main app does. If it's all you need, you can stop there.
@@ -64,10 +64,10 @@ Giving an AI access to a phone can go wrong, so you decide how far each one can 
 | Mode | What the AI can do |
 | --- | --- |
 | Read only | Read what you've shared, without asking each time. It can't change anything. |
-| Ask me first | Read or change things, but only after you approve each step. |
-| Careful | Read without asking. Before a change, an iPhone always asks you. Android asks before a text, call, reply or shared file goes out, and before it changes a contact or calendar event, but not before smaller things such as pausing music. |
+| Ask me first | Read or change things with your approval. You approve a camera session once. |
+| Careful | Read without asking. Before a change, an iPhone always asks you. On Android it can take photos without asking if you share the camera. Android asks before a text, call, reply or shared file goes out, and before it changes a contact or calendar event, but not before smaller things such as pausing music. |
 
-An iPhone has only these three. It has no risk level either, because it has no modules and every photo needs your approval.
+An iPhone has only these three modes. It has no modules or risk level. In Careful and Ask me first, you approve changes with Face ID or Touch ID.
 
 ### More modes on Android
 
