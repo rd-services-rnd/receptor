@@ -354,7 +354,7 @@ class BrokerApp : Application() {
         }
         if (recent > UNASKED_BURST_MORE_THAN) BrokerNotifications.burst(this, who, recent, kind)
         else BrokerNotifications.sentUnasked(this, who, description?.done,
-            description?.fields?.firstOrNull { it.first == "Message" }?.second, kind.noun)
+            description?.fields?.firstOrNull { it.first == "Message" }?.second)
     }
 
     fun pause(from: String, action: AuditAction = AuditAction.ACCESS_PAUSE, shellChange: ShellChange = ShellChange.NOW) {

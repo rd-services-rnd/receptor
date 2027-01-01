@@ -50,7 +50,7 @@ class ProblemWordsTest {
                 ProblemConcern.CONNECTION_STOPPED to ProblemWords("Receptor's connection has stopped", "Agents can't reach this phone until you restart it."),
                 ProblemConcern.AGENT_SIGNED_OUT to ProblemWords("Claude can't reach this phone", "Its sign-in didn't finish or has ended."),
                 ProblemConcern.ANDROID_ACCESS_OFF to ProblemWords("Android access is off for Location", "Agents can't use it until you allow it."),
-                ProblemConcern.MODULE_BLOCKED to ProblemWords("Receptor Screen is off", "Receptor can't confirm it comes from the same developer as before."),
+                ProblemConcern.MODULE_BLOCKED to ProblemWords("Receptor Screen is off", "It may be from a different developer. Review it to turn it on again."),
                 ProblemConcern.ACTIVITY_CHANGED to ProblemWords("Activity was changed", "Some entries may be wrong or missing. If you didn't expect this, disconnect your agents."),
                 ProblemConcern.USAGE_LIMIT to ProblemWords("Receptor address paused until 10:00", "Daily limit reached."),
             ),
@@ -67,7 +67,7 @@ class ProblemWordsTest {
         assertEquals(ProblemWords("Claude and Codex can't reach this phone", "Open Receptor to reconnect them."), words(ProblemConcern.AGENT_SIGNED_OUT, facts))
         assertEquals(ProblemWords("Android access is off for Location, Camera", "Agents can't use them until you allow them."), words(ProblemConcern.ANDROID_ACCESS_OFF, facts))
         assertEquals(
-            ProblemWords("Receptor Screen and Receptor Texts are off", "Receptor can't confirm they come from the same developers as before."),
+            ProblemWords("Receptor Screen and Receptor Texts are off", "They may be from different developers. Review them to turn them on again."),
             words(ProblemConcern.MODULE_BLOCKED, facts),
         )
     }

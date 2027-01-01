@@ -2,22 +2,15 @@ package app.receptor.broker.ui.screens
 
 import app.receptor.uikit.page.ShortPage
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.fromHtml
-import androidx.compose.ui.text.style.TextDecoration
 import app.receptor.broker.R
-import app.receptor.broker.ui.LearnMore
+import app.receptor.broker.ui.LinkedText
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.page.Para
-import app.receptor.uikit.theme.ReceptorTheme
 
 @Composable
 internal fun SetupConsent(isWithoutAccount: Boolean, onUp: (() -> Unit)?, onContinue: () -> Unit) {
@@ -26,19 +19,10 @@ internal fun SetupConsent(isWithoutAccount: Boolean, onUp: (() -> Unit)?, onCont
         FilledButton(stringResource(R.string.setup_continue), onContinue, Modifier.fillMaxWidth())
     }) {
         Para(stringResource(R.string.setup_consent_scope))
-        LearnMore(stringResource(R.string.setup_welcome_more))
     }
 }
 
 @Composable
 internal fun ConsentAgreement() {
-    Text(
-        AnnotatedString.fromHtml(
-            stringResource(R.string.setup_consent_agreement),
-            linkStyles = TextLinkStyles(SpanStyle(color = ReceptorTheme.colors.accent, textDecoration = TextDecoration.Underline)),
-        ),
-        style = ReceptorTheme.type.small,
-        color = ReceptorTheme.colors.text2,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.unit),
-    )
+    LinkedText(R.string.setup_consent_agreement, Modifier.padding(horizontal = Dimens.unit))
 }

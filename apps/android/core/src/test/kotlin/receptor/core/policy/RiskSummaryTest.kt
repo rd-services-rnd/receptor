@@ -30,11 +30,11 @@ class RiskSummaryTest {
             reasons(listOf(agent(AgentMode.TRUSTED))),
         )
         assertEquals(
-            listOf("Claude sends without asking, even after reading other people's words" to RiskLevel.HIGH),
+            listOf("Claude sends without asking, even after reading content from others" to RiskLevel.HIGH),
             reasons(listOf(agent(AgentMode.AUTOPILOT))),
         )
         assertEquals(
-            listOf("Claude sends without asking, even after reading other people's words" to RiskLevel.HIGH),
+            listOf("Claude sends without asking, even after reading content from others" to RiskLevel.HIGH),
             reasons(listOf(agent(AgentMode.FULL_ACCESS))),
         )
         assertEquals(

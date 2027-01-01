@@ -66,10 +66,10 @@ class RuntimeTaintTest {
     }
 
     @Test fun theTaintedRequestSaysWhatTheAgentMayHaveRead() {
-        assertEquals("Claude may have read other people's words with its own program", Taint.OwnProgram.buildWarning("Claude"))
-        assertEquals("Claude may be reading other people's words with a program it left running", Taint.RunningJob.buildWarning("Claude"))
-        assertEquals("Claude may have read other people's words before Receptor restarted", Taint.BeforeRestart.buildWarning("Claude"))
-        assertEquals("Claude has just opened a file that may hold other people's words", Taint.ViewedFile.buildWarning("Claude"))
+        assertEquals("Claude may have read content from others with its own program", Taint.OwnProgram.buildWarning("Claude"))
+        assertEquals("Claude may be reading content from others with a program it left running", Taint.RunningJob.buildWarning("Claude"))
+        assertEquals("Claude may have read content from others before Receptor restarted", Taint.BeforeRestart.buildWarning("Claude"))
+        assertEquals("Claude has just opened a file that may hold content from others", Taint.ViewedFile.buildWarning("Claude"))
     }
 
     @Test fun readingAJobsOutputTaintsBecauseTheShellAnswersItWithoutTheBroker() {

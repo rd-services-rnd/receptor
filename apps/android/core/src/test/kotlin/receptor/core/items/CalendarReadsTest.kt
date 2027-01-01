@@ -45,7 +45,7 @@ class CalendarReadsTest {
         assertEquals(1, markCount)
     }
 
-    @Test fun `events have the pinned fields and count as other people's words`() = runTest {
+    @Test fun `events have the pinned fields and count as content from others`() = runTest {
         assertEquals(Exit.OK, phone.run("calendar", "events"))
         assertEquals(ReadHarness.listPinnedFields("calendar events"), phone.rows.single().keys.toList())
         assertEquals(listOf("2026-10-14T18:00:00+11:00", "2026-10-14T19:00:00+11:00", "2026-10-14T18:00:00+11:00"), listOf("start", "end", "occurrence").map(::getText))

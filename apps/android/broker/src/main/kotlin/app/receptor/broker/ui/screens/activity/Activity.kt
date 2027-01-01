@@ -26,7 +26,6 @@ import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import app.receptor.uikit.theme.ReceptorTheme
 import app.receptor.broker.agents.OwnerPermissions
-import app.receptor.broker.storage.SqlAuditStore
 import receptor.core.policy.ModeText
 import app.receptor.broker.*
 import app.receptor.broker.ui.*
@@ -116,11 +115,7 @@ fun ActivityScreen(app: BrokerApp, nav: Nav, filter: String, who: String?, isTab
         scope.launch {
             val r = withContext(Dispatchers.IO) {
                 val v = app.auditCheck.verifyAndStore()
-                val first = BrokerLog.catchAndRecordFailure("Audit verification failed") {
-                    SqlAuditStore(app.db).firstRecordedAtMsOrZero()
-                }.getOrDefault(0L)
-                if (v.ok) true to (if (first > 0) context.getString(R.string.activity_log_whole_since, count(v.entries), date(first))
-                    else context.getString(R.string.activity_log_whole, count(v.entries)))
+                if (v.ok) true to context.getString(R.string.activity_log_whole)
                 else false to context.getString(R.string.activity_log_altered_at, count(v.firstBadSeq ?: 0))
             }
             checking = false

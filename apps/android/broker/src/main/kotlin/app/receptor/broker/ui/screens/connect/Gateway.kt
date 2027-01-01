@@ -160,7 +160,7 @@ internal fun Gateway(app: BrokerApp, nav: Nav, tick: Long) {
     val content: @Composable ColumnScope.() -> Unit = {
         Gap(Dimens.stackGap)
         confirming?.let { AccountToLink(it.account) }
-        WhoRunsTheAddress(ownServerHost, stringResource(if (confirming != null) R.string.connect_requests_pass_through else R.string.connect_gateway_passes_through))
+        if (confirming == null) AddressPurpose(ownServerHost) else ownServerHost?.let { Para(it) }
         Gap(Dimens.inset)
         if (isPaused) {
             PausedNotice(app)

@@ -1,7 +1,7 @@
 <resources>
     <string name="pin_module_title">Receptor PIN Unlock</string>
     <string name="pin_page_title">PIN Unlock</string>
-    <string name="pin_lead">PINs are encrypted on this phone and never shown.</string>
+    <string name="pin_lead">Your PINs stay on this phone.</string>
     <string name="phone_heading">Phone</string>
     <string name="apps_heading">Apps</string>
     <string name="lock_screen">Lock screen</string>

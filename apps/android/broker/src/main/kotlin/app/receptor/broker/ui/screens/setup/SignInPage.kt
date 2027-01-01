@@ -11,7 +11,7 @@ import app.receptor.broker.BrokerApp
 import app.receptor.broker.R
 import app.receptor.broker.ui.openUrl
 import app.receptor.broker.ui.screens.ConsentAgreement
-import app.receptor.broker.ui.screens.connect.WhoRunsTheAddress
+import app.receptor.broker.ui.screens.connect.PrivacyNote
 import app.receptor.uikit.control.FilledButton
 import app.receptor.uikit.control.QuietButton
 import app.receptor.uikit.control.QuietEdge
@@ -45,12 +45,11 @@ internal fun SignInPage(app: BrokerApp, client: ConnectClient, onUp: (() -> Unit
             Para(it)
             Gap(Dimens.itemGap)
         }
-        val sent = stringResource(if (ownServerHost == null) R.string.setup_sign_in_servers else R.string.setup_sign_in_own_server, client.agentName)
-        val scope = stringResource(R.string.setup_sign_in_shares, client.agentName) + " " + sent
-        if (ownServerHost != null) {
-            Para(scope)
+        Para(stringResource(R.string.setup_sign_in_shares, client.agentName))
+        if (ownServerHost == null) PrivacyNote()
+        else {
             Gap(Dimens.stackGap)
+            Para(ownServerHost)
         }
-        WhoRunsTheAddress(ownServerHost, passesThrough = scope)
     }
 }

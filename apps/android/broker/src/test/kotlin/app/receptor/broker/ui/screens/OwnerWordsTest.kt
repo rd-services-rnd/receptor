@@ -22,10 +22,8 @@ class OwnerWordsTest {
         assertTrue(words in AgentMode.TRUSTED.subtitle.lowercase())
     }
 
-    @Test fun `both warnings about pressing anything name the same buttons`() {
-        val buttons = "including Send, Pay or Delete."
-        assertTrue(text(R.string.approval_work_in_app_press, "Chat").endsWith(buttons))
-        assertTrue(buttons in text(R.string.settings_limit_taps))
+    @Test fun `the warning about tapping anything names the buttons that matter`() {
+        assertEquals("Agents will be able to tap anything in Chat without asking, including Send, Pay or Delete.", text(R.string.approval_work_in_app_press, "Chat"))
     }
 
     @Test fun `the wake row's line says when it wakes the phone, in one sentence`() {

@@ -29,8 +29,7 @@ class PhotoSearchLinesTest {
 
     @Test fun theConfirmationExplainsWhatGoogleReceives() {
         assertEquals(
-            "Google's ML Kit looks through your photos on this phone, using Google Play services. Your photos and the results aren't sent to Google. " +
-                "ML Kit does send Google technical details, such as your phone model, IDs for this phone and this installation, how it's used and how fast it runs.",
+            "Photos are searched on this phone and aren't sent to Google. Google does get device IDs and usage details.",
             StringsXml.getText(R.string.files_photo_search_confirm),
         )
     }

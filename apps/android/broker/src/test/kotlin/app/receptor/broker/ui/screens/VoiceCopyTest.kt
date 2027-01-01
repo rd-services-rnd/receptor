@@ -34,7 +34,6 @@ class VoiceCopyTest {
             ),
             Outbound.entries.map { text(it.toBurstTitle(), "beta", 6) },
         )
-        assertEquals("You weren't asked first.", text(R.string.notify_burst_text))
     }
 
     @Test fun `the acting pill's confirmation names the agent`() {

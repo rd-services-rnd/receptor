@@ -164,7 +164,7 @@ class SendGateTest {
     @Test fun aConnectionFromBeforeARestartAsksOnceAndANewOneDoesNot() = runTest {
         sessions.markStartedBeforeRestart(listOf("c1"))
         assertNull(policy.admit(send("Priya")))
-        assertEquals("Claude may have read other people's words before Receptor restarted", asked.single().provenance)
+        assertEquals("Claude may have read content from others before Receptor restarted", asked.single().provenance)
         assertNull(policy.admit(send("Priya")))
         assertEquals(1, asked.size)
 
@@ -205,7 +205,7 @@ class SendGateTest {
     @Test fun aConnectionStaysTaintedWhileItsJobRunsWhateverTheOwnerAnswers() = runTest {
         sessions.markJobRunning("c1", "call1", runtime)
         assertNull(policy.admit(send("Priya")))
-        assertEquals("Claude may be reading other people's words with a program it left running", asked.single().provenance)
+        assertEquals("Claude may be reading content from others with a program it left running", asked.single().provenance)
         assertNull(policy.admit(send("Priya")))
         assertEquals(2, asked.size)
 
@@ -238,7 +238,7 @@ class SendGateTest {
     @Test fun aTriggerScriptHoldsTheTaintWhileItRunsAndLeavesAReadBehind() = runTest {
         RuntimeTaint.markTriggerScriptStarted(sessions, "c1", "run1", "sh ~/on-message.sh", runtime)
         assertNull(policy.admit(send("Priya")))
-        assertEquals("Claude may have read other people's words with its own program", asked.single().provenance)
+        assertEquals("Claude may have read content from others with its own program", asked.single().provenance)
         assertNull(policy.admit(send("Priya")))
         assertEquals(2, asked.size)
 

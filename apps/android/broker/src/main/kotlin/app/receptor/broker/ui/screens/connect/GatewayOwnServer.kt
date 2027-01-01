@@ -12,16 +12,10 @@ import app.receptor.broker.R
 import app.receptor.broker.ui.*
 
 @Composable
-internal fun ColumnScope.WhoRunsTheAddress(ownServerHost: String?, passesThrough: String = stringResource(R.string.connect_gateway_passes_through)) {
-    if (ownServerHost == null) {
-        Para(passesThrough)
-        LearnMore(stringResource(R.string.connect_gateway_learn_more), label = R.string.connect_privacy)
-    } else {
-        Para(ownServerHost)
-        Gap(Dimens.stackGap)
-        Para(stringResource(R.string.relay_trust))
-    }
-}
+internal fun AddressPurpose(ownServerHost: String?) = Para(ownServerHost ?: stringResource(R.string.connect_address_purpose))
+
+@Composable
+internal fun PrivacyNote() = LearnMore(label = R.string.connect_privacy) { LinkedText(R.string.connect_privacy_note) }
 
 @Composable
 internal fun ColumnScope.ChooseAnotherServer(nav: Nav) {

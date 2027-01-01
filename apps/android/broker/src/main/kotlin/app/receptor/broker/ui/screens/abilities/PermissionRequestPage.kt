@@ -59,11 +59,11 @@ internal fun PermissionRequestPage(app: BrokerApp, nav: Nav, requestId: String, 
         return
     }
     val facts = remember(tick, resumed) { Abilities.getGrantFacts(app) }
-    OpenPermissionRequest(app, nav, request, agent, facts, hasOtherAgents = agents.size > 1)
+    OpenPermissionRequest(app, nav, request, agent, facts)
 }
 
 @Composable
-private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionRequest, agent: OwnerPermissions.Agent, facts: GrantFacts, hasOtherAgents: Boolean) {
+private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionRequest, agent: OwnerPermissions.Agent, facts: GrantFacts) {
     val context = LocalContext.current
     val asker = rememberPermissionAsker(app)
     val actions = rememberGrantActions(app)
@@ -115,7 +115,6 @@ private fun OpenPermissionRequest(app: BrokerApp, nav: Nav, request: PermissionR
                 Para(toAccessThenShare(agent.connection.name, asked, context::getStringWithArgs), top = Dimens.labelGap)
             else -> AndroidAccess(step, chosen, actions.isBlocked(step), agent.connection.name)
         }
-        if (hasOtherAgents) Para(stringResource(R.string.abilities_request_other_agents), quiet = true, top = Dimens.itemGap)
     }
     guided?.let { kind -> RestrictedAccessGuide(kind, facts, actions, isDisclosed = kind == usage?.kind) { guided = null } }
 }

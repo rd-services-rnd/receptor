@@ -16,9 +16,9 @@ class SettingsCopyTest {
         assertTrue("settings_commit" in BrokerSourceTree.get("AboutScreen.kt").readText())
     }
 
-    @Test fun `the version page says Receptor stays quiet about new versions and links to receptor sh`() {
+    @Test fun `the version page says to check receptor sh and links to it`() {
         assertEquals(
-            "You have Receptor 0.3.1410. Receptor doesn't tell you about new versions. You can find the latest one on receptor.sh.",
+            "You have Receptor 0.3.1410. Check receptor.sh for newer versions.",
             StringsXml.getText(R.string.settings_updates_manual).format("0.3.1410"),
         )
         assertEquals("Open receptor.sh", StringsXml.getText(R.string.settings_open_install_page))
@@ -30,12 +30,11 @@ class SettingsCopyTest {
         val text = InstallSource.GOOGLE_PLAY.toText()
         assertEquals("You have Receptor 0.3.1410. New versions come from Google Play.", StringsXml.getText(text.manual).format("0.3.1410"))
         assertEquals("Open Google Play", StringsXml.getText(text.openPage))
-        assertEquals("If an update stops Receptor opening, check Google Play for a newer version.", StringsXml.getText(text.ifUpdateBreaks))
     }
 
     @Test fun `a sideloaded app keeps the receptor sh update text`() {
         val text = InstallSource.RECEPTOR_SH.toText()
-        assertEquals(listOf(R.string.settings_updates_manual, R.string.settings_open_install_page, R.string.settings_if_update_breaks), listOf(text.manual, text.openPage, text.ifUpdateBreaks))
+        assertEquals(listOf(R.string.settings_updates_manual, R.string.settings_open_install_page), listOf(text.manual, text.openPage))
     }
 
     @Test fun `the name editor says what happens when the name is left blank`() {

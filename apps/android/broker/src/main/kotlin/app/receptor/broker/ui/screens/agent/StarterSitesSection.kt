@@ -12,7 +12,6 @@ import app.receptor.uikit.page.Trailing
 import app.receptor.uikit.sheet.Sheet
 import app.receptor.uikit.sheet.SheetTapGuard
 import app.receptor.uikit.sheet.SheetTitle
-import app.receptor.uikit.sheet.SheetWarning
 import app.receptor.uikit.theme.Dimens
 import app.receptor.uikit.theme.Glyphs
 import androidx.annotation.StringRes
@@ -33,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.receptor.broker.R
 import app.receptor.broker.ui.*
+import app.receptor.uikit.page.Para
 import receptor.core.net.SiteListEntry
 import receptor.core.net.SitePattern
 import receptor.core.net.StarterSite
@@ -127,8 +127,7 @@ internal fun StarterSitesList(
             }
         }
     }
-    Gap(Dimens.itemGap)
-    SheetWarning(stringResource(R.string.sites_send_warning))
+    Para(stringResource(R.string.sites_send_warning), top = Dimens.itemGap)
 }
 
 @Composable

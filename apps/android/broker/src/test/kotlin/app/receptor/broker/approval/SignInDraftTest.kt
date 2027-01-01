@@ -171,7 +171,7 @@ class SignInDraftTest {
     fun `shared ability and sandbox labels use the wireframe copy`() {
         assertEquals("Shared abilities", StringsXml.getText(R.string.approval_shared_abilities))
         assertEquals("Set up sandbox", StringsXml.getText(R.string.approval_set_up_sandbox))
-        assertEquals("Runs code offline, apart from other agents.", StringsXml.getText(R.string.approval_sandbox_offline_line))
+        assertEquals("Runs code offline.", StringsXml.getText(R.string.approval_sandbox_offline_line))
         assertEquals("Connect", StringsXml.getText(R.string.approval_sandbox_reuse_connect))
         assertEquals("Choose another mode", StringsXml.getText(R.string.approval_sandbox_other_mode))
     }

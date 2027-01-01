@@ -33,20 +33,14 @@ class SetupTextTest {
     }
 
     @Test
-    fun `signing in and connecting without an account say who receives what, who decides and how to stop`() {
-        assertEquals("Signing in shares no phone data with Claude. You choose what it can see or change.", StringsXml.getText(R.string.setup_sign_in_shares).format("Claude"))
-        assertEquals("Requests and replies go through Receptor's servers.", StringsXml.getText(R.string.setup_sign_in_servers))
-        assertEquals("Only what you allow goes to Claude.", StringsXml.getText(R.string.setup_sign_in_own_server).format("Claude"))
-        assertEquals(
-            "You choose what your AI app can see and use on this phone. It receives only what you allow. To stop access, tap Pause on Home.",
-            StringsXml.getText(R.string.setup_consent_scope),
-        )
+    fun `signing in and connecting without an account say who decides and how to stop`() {
+        assertEquals("You choose what Claude can see or change.", StringsXml.getText(R.string.setup_sign_in_shares).format("Claude"))
+        assertEquals("You choose what your AI app can see and use. To stop it, tap Pause on Home.", StringsXml.getText(R.string.setup_consent_scope))
     }
 
     @Test
     fun `each access page says what is read, and how to turn it on`() {
         assertEquals("Read only.", StringsXml.getText(R.string.setup_health_disclosure))
-        assertEquals("We never sell health data or use it for ads.", StringsXml.getText(R.string.privacy_health_use))
         assertEquals("Unlock times, apps you open and time spent in each.", StringsXml.getText(R.string.setup_usage_disclosure))
         assertEquals("Turn on Usage access for Receptor.", StringsXml.getText(R.string.setup_usage_how))
         assertEquals("Next, you choose whether to share this with Claude.", StringsXml.getText(R.string.abilities_request_next_line).format("Claude"))
@@ -78,7 +72,7 @@ class SetupTextTest {
             R.string.setup_connected_example to "What notifications do I have?",
             R.string.setup_abilities_on to "%1\$d on",
             R.string.abilities_step_open_page to "Open %1\$s and tap %2\$s. If Android says \"Restricted setting\", tap OK.",
-            R.string.abilities_restricted_setting to "If you trust Receptor, open App info, tap the three dots and choose Allow restricted settings.",
+            R.string.abilities_restricted_setting to "Open App info, tap the three dots and choose Allow restricted settings.",
             R.string.abilities_step_go_back to "Go back to %1\$s and turn %2\$s on.",
         )
         copy.forEach { (id, text) -> assertEquals(text, StringsXml.getText(id), StringsXml.getNameOf(id)) }
@@ -113,7 +107,6 @@ class SetupTextTest {
         }
         listOf("setup_sites_line", "setup_sites_ask_every", "sites_select_starter", "sites_starter_warning", "approval_sandbox_choose_starter_sites", "sites_add_warning")
             .forEach { assertTrue(it !in StringsXml.texts, it) }
-        val warning = StringsXml.getText(R.string.sites_send_warning)
-        assertTrue(StringsXml.getText(R.string.sandbox_allowed_sites_note).startsWith(warning))
+        assertEquals("Asks you about other sites.", StringsXml.getText(R.string.sandbox_allowed_sites_note))
     }
 }

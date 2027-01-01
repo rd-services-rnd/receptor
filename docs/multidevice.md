@@ -64,7 +64,7 @@ The gateway takes the connection grant from the authenticated principal. The bro
 
 Register a running call before dispatch. Treat it as tainted until the phone's gateway `end` reports a clean completion. Missing reports, failed or cut streams and concurrent calls count as reads. Keep independent evidence for overlapping calls so a clean completion cannot erase another read.
 
-On the next call to each other device, carry the source handle in the trusted gateway header. Discard caller-supplied signals. Mark the destination session before running the command so the normal SendGate rule applies. The reason tells the owner “<agent> recently read other people's words on <device>”. A missing delivery acknowledgement must leave the warning pending. A fetched file also taints its recipient.
+On the next call to each other device, carry the source handle in the trusted gateway header. Discard caller-supplied signals. Mark the destination session before running the command so the normal SendGate rule applies. The reason tells the owner “<agent> recently read content from others on <device>”. A missing delivery acknowledgement must leave the warning pending. A fetched file also taints its recipient.
 
 ## Files
 

@@ -1,6 +1,6 @@
 <resources>
     <string name="places_module_title">Receptor Places</string>
-    <string name="disclosure_places">Agents you connect can track where this phone is, even when Receptor is closed.</string>
+    <string name="disclosure_places">Agents you connect can see this phone\'s location, and act when you arrive or leave, even when Receptor is closed.</string>
     <string name="places_location">Location</string>
     <string name="places_precise">Precise location</string>
     <string name="places_always">Location all the time</string>
@@ -9,7 +9,7 @@
     <string name="places_phone_location_is_off">Off</string>
     <string name="places_allow_location">Allow location</string>
     <string name="places_allow_precise">Allow precise location</string>
-    <string name="places_precise_reason">Arriving and leaving can\'t be noticed from an approximate location.</string>
+    <string name="places_precise_reason">Needed to notice when you arrive or leave.</string>
     <string name="places_allow_always">Allow all the time</string>
     <string name="places_always_reason">On the next page, choose Allow all the time.</string>
     <string name="places_phone_location_off">Nothing is recorded while this phone\'s location is off.</string>
