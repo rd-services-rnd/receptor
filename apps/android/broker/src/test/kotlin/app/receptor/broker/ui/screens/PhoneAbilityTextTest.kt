@@ -107,4 +107,15 @@ class PhoneAbilityTextTest {
         assertEquals("All files", StringsXml.getText(R.string.abilities_part_all_files))
         assertEquals("All files includes files from other apps.", StringsXml.getText(R.string.abilities_all_files_note))
     }
+
+    @Test fun theFilesPageSaysWhatCodeWithFullInternetAccessCanUpload() {
+        assertEquals(
+            "Code with full internet access can upload these files without asking. Uploads don't show in Activity.",
+            StringsXml.getText(R.string.abilities_shell_internet),
+        )
+    }
+
+    @Test fun theModulePageSaysItIsASeparateAppAndWhatActivityShows() {
+        assertEquals("This is a separate app. Activity shows only what agents ask it to do.", StringsXml.getText(R.string.modules_android_and_activity))
+    }
 }

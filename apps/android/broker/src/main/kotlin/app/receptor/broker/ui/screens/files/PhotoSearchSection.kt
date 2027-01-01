@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.BrokerLog
 import app.receptor.broker.R
-import app.receptor.broker.ui.LinkedText
 import app.receptor.broker.ui.rememberFingerprint
 import app.receptor.uikit.page.Group
 import app.receptor.uikit.page.ListRow
@@ -28,6 +27,7 @@ import app.receptor.uikit.page.Trailing
 import app.receptor.uikit.sheet.ConfirmDialog
 import app.receptor.uikit.sheet.ConfirmSheet
 import app.receptor.uikit.sheet.SheetAction
+import app.receptor.uikit.sheet.SheetLead
 import app.receptor.uikit.theme.Dimens
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -136,7 +136,7 @@ internal fun PhotoSearchSection(app: BrokerApp, tick: Long, resumed: Int) {
             },
             onDismiss = { pendingEnable = null },
         ) {
-            LinkedText(R.string.files_photo_search_confirm, Modifier.padding(start = Dimens.unit, end = Dimens.unit, top = Dimens.unit))
+            SheetLead(stringResource(R.string.files_photo_search_confirm))
         }
     }
 

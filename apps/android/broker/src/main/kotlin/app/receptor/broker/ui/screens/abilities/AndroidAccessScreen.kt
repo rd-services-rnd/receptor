@@ -183,7 +183,8 @@ fun AndroidAccessScreen(app: BrokerApp, nav: Nav, id: AbilityId, tick: Long) {
         LearnMore {
             Card { FieldList(listOfNotNull(reads, acts, asks)) }
             if (id == AbilityId.FILES) {
-                Para(stringResource(R.string.abilities_all_files_note), quiet = true, top = Dimens.labelGap)
+                Para(stringResource(R.string.abilities_shell_internet), quiet = true, top = Dimens.labelGap)
+                Para(stringResource(R.string.abilities_all_files_note), quiet = true, top = Dimens.unit)
             }
         }
     }

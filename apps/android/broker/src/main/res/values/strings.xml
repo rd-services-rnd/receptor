@@ -540,6 +540,7 @@
     <string name="abilities_partly_allowed">Partly allowed</string>
     <string name="abilities_not_allowed">Not allowed</string>
     <string name="abilities_not_allowed_optional">Not allowed · optional</string>
+    <string name="abilities_shell_internet">Code with full internet access can upload these files without asking. Uploads don\'t show in Activity.</string>
     <string name="abilities_all_files_note">All files includes files from other apps.</string>
     <string name="abilities_wont_ask_again">Android won\'t ask again. On the next page, tap Permissions and allow it.</string>
     <string name="abilities_health_choose_intro">Choose which health records agents can read or change.</string>
@@ -1100,7 +1101,7 @@
     <string name="modules_approve_changes">Approve update</string>
     <string name="modules_use">Use this app</string>
     <string name="modules_turn_off">Turn off</string>
-    <string name="modules_android_and_activity">This is a separate app with its own permissions.</string>
+    <string name="modules_android_and_activity">This is a separate app. Activity shows only what agents ask it to do.</string>
     <string name="modules_package">App ID</string>
     <string name="modules_certificate">Signing key</string>
     <string name="modules_certificate_now">Signing key now</string>
@@ -1563,7 +1564,7 @@
     <string name="files_photo_search_text_title">Search text in photos?</string>
     <string name="files_photo_search_subject_ask">Turn on photo subject search</string>
     <string name="files_photo_search_text_ask">Turn on photo text search</string>
-    <string name="files_photo_search_confirm">Google\'s ML Kit searches your photos on this phone and doesn\'t send them to Google. It does send Google technical details, such as your phone model, IDs for this phone and how search is used. Our &lt;a href=\&quot;https://receptor.sh/privacy\&quot;&gt;Privacy Policy&lt;/a&gt; lists them.</string>
+    <string name="files_photo_search_confirm">Photos are searched on this phone and aren\'t sent to Google. Google does get device IDs and usage details.</string>
     <string name="files_photo_search_getting_ready">Getting ready</string>
     <string name="files_photo_search_download_failed">Your phone couldn\'t download what it needs. It will try again later.</string>
     <string name="files_photo_search_needs_play">Needs Google Play services</string>
