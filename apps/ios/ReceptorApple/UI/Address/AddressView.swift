@@ -113,7 +113,7 @@ struct AddressView: View {
     @ViewBuilder
     private func signInSection(refusal: SignInRefusal?) -> some View {
         if isConnecting {
-            ConnectSignInSections(app: selected, hasProblem: startingProblem != nil)
+            ConnectSignInSections(app: selected)
         } else {
             getAddressSection(refusal: refusal)
         }
