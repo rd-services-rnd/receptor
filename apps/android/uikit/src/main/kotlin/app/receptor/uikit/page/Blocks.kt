@@ -33,6 +33,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -181,9 +182,15 @@ fun ProgressBar(progress: () -> Float, modifier: Modifier = Modifier, colour: Co
     )
 }
 
+val LocalSpinnerProgress = staticCompositionLocalOf<Float?> { null }
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun Spinner(modifier: Modifier = Modifier) = LoadingIndicator(modifier.size(Dimens.icon))
+fun Spinner(modifier: Modifier = Modifier) {
+    val progress = LocalSpinnerProgress.current
+    val size = modifier.size(Dimens.icon)
+    if (progress == null) LoadingIndicator(size) else LoadingIndicator(progress = { progress }, modifier = size)
+}
 
 @Composable
 fun WorkingRow(text: String, modifier: Modifier = Modifier) {
