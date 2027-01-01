@@ -81,7 +81,6 @@ enum ScreenIds {
 
     static let agent = "screen.agent"
     static let agentMode = "agent.mode"
-    static let agentChanges = "agent.changes"
     static let agentPause = "agent.pause"
     static let agentResume = "agent.resume"
     static let agentDisconnect = "agent.disconnect"

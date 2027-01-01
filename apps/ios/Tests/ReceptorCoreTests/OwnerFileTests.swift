@@ -30,7 +30,7 @@ struct OwnerFileTests {
             pause: .on,
             deviceAbilities: abilities,
             agents: [
-                "tk8jd8v9": AgentAccess(record: .build(.askMeFirst), abilities: abilities, canAskToChange: true),
+                "tk8jd8v9": AgentAccess(record: .build(.askMeFirst), abilities: abilities),
                 "p4x9q2mz": AgentAccess(record: .build(.askMeFirst), abilities: [.contacts]),
             ],
             healthConsent: HealthConsent(version: 1, atMs: 1_797_901_200_000)
@@ -70,6 +70,15 @@ struct OwnerFileTests {
         let agreed = state.planHealthConsent(atMs: 1_798_000_000_000, shares: []).after
         #expect(agreed.canUseHealth(connectionId: "tk8jd8v9"))
         #expect(!agreed.canUseHealth(connectionId: "p4x9q2mz"))
+    }
+
+    @Test func versionSixDropsOnlyTheChangeSwitch() throws {
+        let previous = try VectorFiles.loadData("owner/owner-v5-modes.json")
+        let expected = try VectorFiles.loadData("owner/owner-v6.json")
+        let saved = try OwnerFile.build(OwnerFile.parse(previous))
+        #expect(try OwnerFile.findVersion(saved) == 6)
+        #expect(try OwnerFile.parse(saved) == OwnerFile.parse(expected))
+        #expect(!String(decoding: saved, as: UTF8.self).contains("canAskToChange"))
     }
 
     @Test func aBuiltFileCarriesTheCurrentVersion() throws {

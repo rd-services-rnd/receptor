@@ -8,8 +8,11 @@ public enum OwnerFile {
     typealias UpgradeStep = @Sendable (Data) throws -> Data
 
     static let oldestVersion = 5
-    public static let currentVersion = 5
-    static let upgradeSteps: [UpgradeStep] = []
+    public static let currentVersion = 6
+    static let upgradeSteps: [UpgradeStep] = [{ data in
+        let previous = try JSONDecoder().decode(Envelope.self, from: data)
+        return try JSONEncoder().encode(Envelope(version: 6, state: previous.state))
+    }]
 
     private struct VersionProbe: Decodable {
         let version: Int?

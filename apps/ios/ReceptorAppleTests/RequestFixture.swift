@@ -41,7 +41,7 @@ final class RequestFixture {
         calendar = FakeCalendarSource(access: access, events: events)
         let folder = sharing.fixture.temporary.folder
         let store = FileOwnerStore(folder: folder)
-        #expect(store.save(OwnerFixture.buildState(mode: mode, canAskToChange: true)))
+        #expect(store.save(OwnerFixture.buildState(mode: mode)))
         model = OwnerModel(
             ownerStore: store,
             oauthStore: InMemoryOAuthStore(),

@@ -49,7 +49,7 @@ struct SkillProvider: CapabilityProvider {
         If a list is empty, say so plainly and offer one other thing you could look at.
 
         Changes: contacts add, edit and delete; calendar add, edit and delete; reminders add, edit, complete and delete.
-        `receptor status` shows changes: on when the owner lets you ask. The owner approves each one on the phone.
+        `receptor status` shows changes: on in Careful and Ask me first. The owner approves each one on the phone.
         Name the item by the id a read command gave you. A repeating event also needs --occurrence or --series.
         If the item changes while the owner is asked, nothing is done. Read it again first.
 

@@ -8,8 +8,6 @@ enum ModeOption: CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    static let shownFirst: [ModeOption] = [.readOnly, .careful]
-    static let more: [ModeOption] = [.askMeFirst]
     static let atSignIn: ModeOption = .readOnly
 
     var mode: AgentMode {
@@ -24,22 +22,11 @@ enum ModeOption: CaseIterable, Identifiable {
         mode.label
     }
 
-    func buildLine(canAskToChange: Bool) -> String {
+    var line: String {
         switch self {
         case .readOnly: "Can read shared data. Can’t make changes."
-        case .careful: canAskToChange ? "Asks before each change." : "Can read shared data. Changes are off."
-        case .askMeFirst: canAskToChange ? "Asks before each read or change." : "Asks before each read. Changes are off."
-        }
-    }
-
-    func buildOffer(canAskToChange: Bool) -> String {
-        guard !canAskToChange else {
-            return buildLine(canAskToChange: true)
-        }
-        return switch self {
-        case .readOnly: buildLine(canAskToChange: false)
-        case .careful: "Asks before each change you allow."
-        case .askMeFirst: "Asks before each read, and each change you allow."
+        case .careful: "Can read shared data. Asks before each change."
+        case .askMeFirst: "Asks before each read or change."
         }
     }
 

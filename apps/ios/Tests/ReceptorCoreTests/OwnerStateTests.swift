@@ -53,26 +53,6 @@ struct OwnerStateTests {
         #expect(down.after.findAgent(agentId)?.record == AgentRecord.build(.readOnly))
     }
 
-    @Test func lettingAnAgentAskToChangeNeedsBiometricAndStoppingItDoesNot() {
-        let state = stateWithAgent()
-        #expect(state.findAgent(agentId)?.canAskToChange == false)
-        let on = state.planAgentChanges(isOn: true, connectionId: agentId, name: "Claude")
-        #expect(on.needsBiometric)
-        #expect(on.notes == [OwnerAuditNote(action: .changesOn, detail: "Claude")])
-        let off = on.after.planAgentChanges(isOn: false, connectionId: agentId, name: "Claude")
-        #expect(!off.needsBiometric)
-        #expect(off.notes == [OwnerAuditNote(action: .changesOff, detail: "Claude")])
-        #expect(!off.after.planAgentChanges(isOn: false, connectionId: agentId, name: "Claude").isChange)
-    }
-
-    @Test func otherOwnerChangesKeepTheChangeChoice() {
-        let on = stateWithAgent().planAgentChanges(isOn: true, connectionId: agentId, name: "Claude").after
-        let after = on.planMode(.careful, connectionId: agentId, name: "Claude").after
-            .planAgentAbility(.calendar, isOn: true, connectionId: agentId, name: "Claude").after
-            .planAgentPause(true, connectionId: agentId, name: "Claude", atMs: 1).after
-        #expect(after.findAgent(agentId)?.canAskToChange == true)
-    }
-
     @Test func resumingNeedsBiometricAndPausingDoesNot() {
         let paused = stateWithAgent().planPauseEverything(atMs: 5)
         #expect(!paused.needsBiometric)

@@ -18,12 +18,11 @@ public enum IosGateRefusal: Error, Sendable, Equatable, Hashable {
     case deviceAbilityOff(IosAbility)
     case agentAbilityOff(IosAbility)
     case readOnly
-    case changesOff(IosAbility)
 
     public var reason: RefusalReason {
         switch self {
         case .pausedEverywhere, .agentPaused: .paused
-        case .deviceAbilityOff, .agentAbilityOff, .changesOff: .abilityOff
+        case .deviceAbilityOff, .agentAbilityOff: .abilityOff
         case .readOnly: .readOnly
         }
     }
@@ -57,12 +56,6 @@ public enum IosGateRefusal: Error, Sendable, Equatable, Hashable {
                 reason,
                 "\(clientName) may not use \(ability.label).",
                 hint: PermissionRequestText.buildAskHint(ability)
-            )
-        case .changesOff(let ability):
-            Reasons.fail(
-                reason,
-                "\(clientName) may read \(ability.label) but not ask to change it.",
-                hint: "\(ownerName) can allow it in Receptor, on \(clientName)'s page."
             )
         case .readOnly:
             Reasons.fail(

@@ -10,7 +10,7 @@ struct VisibleNamesTests {
 
     @Test func anAgentSavedEarlierIsListedWithItsHiddenCharacters() {
         let connection = OwnerFixture.buildConnection(name: Self.savedName)
-        let access = AgentAccess(record: .build(.careful), abilities: [], canAskToChange: false, pause: .on)
+        let access = AgentAccess(record: .build(.careful), abilities: [], pause: .on)
 
         let agent = AgentSummary.build(connection: connection, access: access, signIn: .active)
 
@@ -56,7 +56,7 @@ struct VisibleNamesTests {
             let connection = Connection(
                 id: "c1", clientId: "client", clientName: "Laptop agent", redirectUri: address, grant: "g", createdAt: 1, lastUsedAt: 2
             )
-            let access = AgentAccess(record: .build(.careful), abilities: [], canAskToChange: false, pause: .on)
+            let access = AgentAccess(record: .build(.careful), abilities: [], pause: .on)
 
             #expect(AgentSummary.build(connection: connection, access: access, signIn: .active).clientHost == expected)
         }
@@ -87,7 +87,6 @@ struct VisibleNamesTests {
     @Test func aFaceIdReasonShowsHiddenCharacters() {
         #expect(OwnerReasons.connect(Self.savedName).hasPrefix("Connect \(Self.shownName) to this "))
         #expect(OwnerReasons.share(itemNamed: "a\u{202E}b", with: Self.savedName) == "Share a⟨U+202E⟩b with \(Self.shownName).")
-        #expect(OwnerReasons.changes(for: Self.savedName) == "Let \(Self.shownName) ask to make changes.")
         #expect(OwnerReasons.mode(.careful, for: Self.savedName).hasPrefix("Change \(Self.shownName) to "))
         #expect(OwnerReasons.resume(Self.savedName) == "Turn access back on for \(Self.shownName).")
         #expect(OwnerReasons.share([.files], with: Self.savedName).hasSuffix(" with \(Self.shownName)."))

@@ -44,7 +44,7 @@ struct FileOwnerStoreTests {
     }
 
     @Test(arguments: ["owner-v5.json", "owner-v5-modes.json"])
-    func aStoredFileKeepsEveryValueAndIsNotRewritten(name: String) throws {
+    func aVersionFiveFileIsUpgradedExactlyOnce(name: String) throws {
         let temporary = try TemporaryFolder()
         defer { temporary.delete() }
         let stored = try Self.loadOwnerVector(name)
@@ -55,7 +55,11 @@ struct FileOwnerStoreTests {
         #expect(!store.find().agents.isEmpty)
         #expect(store.find() == (try OwnerFile.parse(stored)))
         #expect(store.canSave)
-        #expect(try Data(contentsOf: temporary.folder.fileUrl(.owner)) == stored)
+        let upgraded = try Data(contentsOf: temporary.folder.fileUrl(.owner))
+        #expect(try OwnerFile.findVersion(upgraded) == 6)
+        #expect(try OwnerFile.parse(upgraded) == store.find())
+        #expect(FileOwnerStore(folder: temporary.folder).find() == store.find())
+        #expect(try Data(contentsOf: temporary.folder.fileUrl(.owner)) == upgraded)
     }
 
     @Test(arguments: [

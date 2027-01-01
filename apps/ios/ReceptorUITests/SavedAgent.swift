@@ -136,12 +136,12 @@ struct SavedAgent: Sendable {
             "usesRiskyAbilities": false,
         ]
         let agent: [String: Any] = [
-            "abilities": ["files"], "canAskToChange": false, "pause": on,
+            "abilities": ["files"], "pause": on,
             "record": ["choice": "ask_me_first", "settings": settings],
         ]
         let state: [String: Any] = [
             "hasFinishedWelcome": true, "pause": on, "deviceAbilities": ["files"], "agents": [id: agent],
         ]
-        return ["version": 5, "state": state]
+        return ["version": 6, "state": state]
     }
 }

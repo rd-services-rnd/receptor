@@ -15,7 +15,7 @@ public struct IosCommandArgument: Sendable, Equatable {
 extension IosCommand {
     public var summary: String {
         switch self {
-        case .status: "Whether Receptor is on, and what this agent may do"
+        case .status: "Whether Receptor is on and whether this agent’s mode lets it ask for changes"
         case .skill: "Print a short guide to using this phone"
         case .perms: "iOS access Receptor holds for each ability, and what the owner has turned on"
         case .permsRequest: "Ask the owner to turn on up to \(PermissionRequest.mostAbilities) abilities for you"

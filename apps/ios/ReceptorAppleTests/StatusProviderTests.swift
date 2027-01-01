@@ -26,7 +26,7 @@ struct StatusProviderTests {
 
         #expect(outcome == .ok(
             "access: on\nmode: careful\ncode: none\ninternet: off\nyou: Claude on the laptop (Careful)\n"
-                + "abilities: contacts\nphoto_search: photo subject search: off, photo text search: off\nchanges: off\nmore: receptor status --all\n"
+                + "abilities: contacts\nphoto_search: photo subject search: off, photo text search: off\nchanges: on\nmore: receptor status --all\n"
         ))
     }
 
@@ -35,7 +35,7 @@ struct StatusProviderTests {
 
         #expect(outcome == .ok(
             "access: on\nmode: careful\ncode: none\ninternet: off\nyou: Claude on the laptop (Careful)\n"
-                + "abilities: none\nphoto_search: photo subject search: off, photo text search: off\nchanges: off\nversion: 0.1.0\n"
+                + "abilities: none\nphoto_search: photo subject search: off, photo text search: off\nchanges: on\nversion: 0.1.0\n"
         ))
     }
 

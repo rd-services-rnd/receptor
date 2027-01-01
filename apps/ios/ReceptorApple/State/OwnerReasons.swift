@@ -21,10 +21,6 @@ enum OwnerReasons {
         "Share \(RequestText.toVisibleLine(item)) with \(RequestText.toVisibleLine(name))."
     }
 
-    static func changes(for name: String) -> String {
-        "Let \(RequestText.toVisibleLine(name)) ask to make changes."
-    }
-
     static func mode(_ mode: AgentMode, for name: String) -> String {
         "Change \(RequestText.toVisibleLine(name)) to \(mode.label)."
     }
