@@ -8,11 +8,12 @@ A string is judged where the owner meets it: on its screen, at the phone's width
 - **Width.** Use a large phone, about 448 dp wide (for example 1344 × 2992 px at 480 dpi). Check light mode; check dark mode too for a banner or card, where colour carries meaning.
 - **Screenshot.** On Android, `adb exec-out screencap -p > shot.png`. On iPhone, `xcrun simctl io booted screenshot shot.png`. Receptor's request and approval screens are secure windows and come out black: take those from the emulator console instead (`adb emu screenrecord screenshot <dir>`).
 - **A string that isn't merged yet.** Build and install a debug APK with the new text, as [Building](../../../../docs/building.md) describes.
+- **Folds.** Open every fold on the screen, such as Learn more or Privacy, and take a second picture with it open. A closed fold hides the longest and oldest lines.
 - **State.** Use a test agent with a lowercase name such as `beta`, signed in over the local port. Set the mode or switches that make the string show. Don't grant anything on the emulator that the string doesn't need.
 
 ## What to look at
 
-1. **Length.** A row subtitle fits in two lines. A banner, card reason or sheet line fits in two or three. More than that is a manual (rule 5).
+1. **Length.** A row subtitle fits in two lines. A banner, card reason or sheet line fits in two or three. An open fold holds three short sentences at most. More than that is a manual (rule 5).
 2. **Breaks.** Nothing is cut off or ends in "…". No line ends on a dangling "a" or "the", and the last line isn't one short word if a small rewording avoids it.
 3. **Arguments.** Read it with the real fill: a lowercase agent name at the start of a sentence, a long app name, a count of 0, 1 and many. "beta can't…" at the start of a sentence looks broken; "In Read only, beta can't…" doesn't.
 4. **Neighbours.** Read the title, then the string, then the siblings, then the button, as the owner would. Cut anything the title or the button already says. A new reason or row has the same shape as the ones beside it.
