@@ -2,6 +2,9 @@ import os
 import ReceptorCore
 
 enum AppLogEvent: String, Sendable {
+    case ageCheckFailed = "Age check failed"
+    case ageReadFailed = "Age decision read failed"
+    case ageSaveFailed = "Age decision save failed"
     case historyWriteFailed = "Connection history write failed"
     case historyReadFailed = "Connection history read failed"
     case reportEncodingFailed = "Connection report encoding failed"

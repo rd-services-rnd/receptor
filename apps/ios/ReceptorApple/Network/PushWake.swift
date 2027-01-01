@@ -35,7 +35,14 @@ final class PushWake {
     @ObservationIgnored private let grace = BackgroundGrace(record: ConnectionLog.shared.record)
     @ObservationIgnored private let network = NetworkWatch()
 
-    init(findAddress: @escaping AddressFinder, enrolAddress: @escaping AddressEnroller) {
+    @ObservationIgnored let isBlocked: @MainActor () -> Bool
+
+    init(
+        isBlocked: @escaping @MainActor () -> Bool = { false },
+        findAddress: @escaping AddressFinder,
+        enrolAddress: @escaping AddressEnroller
+    ) {
+        self.isBlocked = isBlocked
         self.findAddress = findAddress
         self.enrolAddress = enrolAddress
     }
@@ -110,12 +117,23 @@ final class PushWake {
         await findCachedAddress()
     }
 
+    func handleAccessChange() async {
+        if isBlocked() {
+            waiters.finishAll()
+            let previous = address
+            address = nil
+            await previous?.link.stop()
+        } else {
+            await handleForeground(isForeground)
+        }
+    }
+
     func startAddress(_ granted: GatewaySignIn.Granted) async {
         if let address {
             await address.link.stop()
             self.address = nil
         }
-        guard await findCachedAddress() == nil else {
+        guard await findCachedAddress() == nil, !isBlocked() else {
             return
         }
         address = enrolAddress(granted, isForeground) { [weak self] report in
@@ -156,6 +174,7 @@ final class PushWake {
         _ payload: Data,
         hold: BackgroundGrace = PushWake.buildHold()
     ) async -> UIBackgroundFetchResult {
+        guard !isBlocked() else { return .noData }
         guard let signal = PushWakePayloadParser.find(from: payload) else {
             AppLog.record(.pushWakeUnreadable)
             return .noData
@@ -181,6 +200,7 @@ final class PushWake {
     }
 
     func answer(_ signal: PushWakeSignal, hold: BackgroundGrace = PushWake.buildHold()) async -> PushWakeOutcome? {
+        guard !isBlocked() else { return .noData }
         let receivedAt = ContinuousClock.now
         let budgetMs = hold.begin { [weak self, key = ObjectIdentifier(hold)] in
             AppLog.record(.pushWakeOutOfTime)
@@ -286,23 +306,26 @@ final class PushWake {
     }
 
     private func findCachedAddress() async -> HostedAddress? {
+        guard !isBlocked() else { return nil }
         if let address {
             return address
         }
         if let finding {
-            return await finding.value
+            let found = await finding.value
+            return isBlocked() ? nil : found
         }
         let lookup = Task { await lookUpAddress() }
         finding = lookup
         let found = await lookup.value
         finding = nil
-        return found
+        return isBlocked() ? nil : found
     }
 
     private func lookUpAddress() async -> HostedAddress? {
         let found = await findAddress(isForeground) { [weak self] report in
             await self?.handleReport(report)
         }
+        guard !isBlocked() else { return nil }
         if let found, address == nil {
             address = found
             watch(found)

@@ -3,7 +3,14 @@ import ReceptorCore
 import ReceptorProtocol
 
 extension OwnerModel {
+    func endWaitingRequests() {
+        if let request = pendingAsk { declinePendingAsk(id: request.id) }
+        for signIn in openSignIns { declineSignIn(id: signIn.pending.id) }
+        shownSignIn = nil
+    }
+
     func ask(_ request: CommandAsk) async -> CommandAskAnswer {
+        guard !isBlocked() else { return .declined }
         if pendingAsk != nil {
             return .busy
         }
@@ -33,7 +40,7 @@ extension OwnerModel {
             finishAsk(id: request.id, answer: .noAnswer)
             return .notProven(.failed)
         }
-        guard pendingAsk?.id == request.id, !state.pause.isPaused else {
+        guard !isBlocked(), pendingAsk?.id == request.id, !state.pause.isPaused else {
             return .notProven(.failed)
         }
         finishAsk(id: request.id, answer: .approved)

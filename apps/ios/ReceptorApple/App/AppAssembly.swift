@@ -17,6 +17,7 @@ final class AppAssembly {
     let permissionRequests: PermissionRequestsModel
     let activityItems: ActivityItemsModel
     let healthTrends: HealthTrends
+    let age: AgeCheck
     let consent: SharingConsent
     let router: PhoneHttpRouter
     let pairing: PairingWindow
@@ -33,7 +34,8 @@ final class AppAssembly {
     let problems: OwnerProblems
     let openAccess: OpenAccessRound
 
-    init(folder: StorageFolder, providers: [any CapabilityProvider]) {
+    init(folder: StorageFolder, providers: [any CapabilityProvider], age: AgeCheck = AgeCheck()) {
+        self.age = age
         let clock = SystemClock()
         let ids = SystemIds.shared
         let ownerStore = FileOwnerStore(folder: folder)
@@ -64,6 +66,7 @@ final class AppAssembly {
             clock: clock,
             status: FileStatusPublisher(folder: folder)
         )
+        model.isBlocked = { age.isBlocked }
         let pairing = PairingWindow(clock: clock)
         let authority = AuthServer(
             store: oauthStore,
@@ -92,6 +95,7 @@ final class AppAssembly {
         let enrolments = KeychainEnrolmentStore(folder: folder)
         let endpoint = RelayEndpoint.find(folder: folder)
         let requestNotifier = RequestNotifier()
+        requestNotifier.isBlocked = { age.isBlocked }
         requestNotifier.register()
         self.requestNotifier = requestNotifier
         let isInFront: @MainActor () -> Bool = { UIApplication.shared.applicationState == .active }
@@ -207,6 +211,7 @@ final class AppAssembly {
         self.pairing = pairing
         self.shortcuts = shortcuts
         let router = PhoneHttpRouter(
+            isBlocked: { await age.isBlocked },
             mcp: mcp,
             authority: authority,
             readHealth: { authority.buildHealth(isStoreWhole: oauthStore.isWhole) },
@@ -241,6 +246,7 @@ final class AppAssembly {
             recordUsageLimit: { await problems.recordUsageLimit($0) }
         )
         let wake = PushWake(
+            isBlocked: { age.isBlocked },
             findAddress: { isForeground, onReport in
                 await HostedAddress.find(context: context, isForeground: isForeground, onReport: onReport)
             },
@@ -320,6 +326,16 @@ final class AppAssembly {
         model.onSetupFinished = { [address] result in address.returnRoute = .firstQuestion(result) }
         problems.watch(model: model, address: address)
         openAccess = .build(folder: folder, model: model, sharedFiles: sharedFiles, permissionRequests: permissions.model, address: address)
+        age.onAccessChange = { [weak self] in
+            guard let self else { return }
+            if self.age.isBlocked {
+                self.model.endWaitingRequests()
+                self.sharedFiles.shownRequestId = nil
+                self.permissionRequests.shownRequestId = nil
+            }
+            await self.wake.handleAccessChange()
+            if self.age.isBlocked { await self.wakeCards.clear() }
+        }
         Self.current = self
     }
 

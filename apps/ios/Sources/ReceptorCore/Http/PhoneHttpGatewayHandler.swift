@@ -29,6 +29,10 @@ public final class PhoneHttpGatewayHandler: GatewayRequestHandler {
         phone: EnrolledPhone,
         exchange: GatewayExchange
     ) async throws {
+        guard !(await router.isBlocked()) else {
+            try await exchange.respond(.empty(status: PhoneHttpRouter.notFoundStatus))
+            return
+        }
         if let match = FileLinkPath.find(method: request.method, path: request.path) {
             return try await answerFileLink(match, exchange: exchange)
         }

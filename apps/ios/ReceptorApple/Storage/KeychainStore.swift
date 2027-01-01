@@ -2,6 +2,7 @@ import Foundation
 import Security
 
 enum KeychainKey: String, CaseIterable, Sendable {
+    case ageDecision = "age_decision_v1"
     case hostedEnrolment = "hosted_enrolment"
     case gatewaySignIn = "gateway_sign_in"
     case addressContext = "address_context"

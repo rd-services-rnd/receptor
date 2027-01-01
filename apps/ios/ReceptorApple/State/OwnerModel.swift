@@ -20,6 +20,7 @@ final class OwnerModel {
     }
     private(set) var agents: [AgentSummary] = []
     private(set) var activity: [AuditEntry] = []
+    @ObservationIgnored var isBlocked: @MainActor () -> Bool = { false }
     var openSignIns: [OpenSignIn] = []
     var shownSignIn: PendingAuthorization?
     var pendingAsk: CommandAsk? {
@@ -137,6 +138,7 @@ final class OwnerModel {
                 return .notProven(outcome)
             }
         }
+        guard !isBlocked() else { return .notProven(.failed) }
         guard ownerStore.find() == change.before else {
             AppLog.record(.ownerChangeNotProven)
             refresh()
