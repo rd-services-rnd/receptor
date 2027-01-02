@@ -245,7 +245,12 @@ class CommandRegistry(
             gate.findEarlyRefusal(call)?.let(::refuse)
             match.check(call)
             suspend fun execute(): Int {
-                gate.admit(call)?.let(::refuse)
+                val refusal = try {
+                    gate.admit(call)
+                } catch (failure: CommandFailure) {
+                    failure
+                }
+                refusal?.let(::refuse)
                 return match.run(call)
             }
             if (match is CamPhoto) match.withDeadline(call, ::execute) else execute()
