@@ -4,6 +4,7 @@ import ReceptorCore
 protocol OutputFiles: Sendable {
     func requireWritable(_ path: String) throws
     func write(_ data: Data, to path: String) throws -> String
+    func stagePhoto(_ data: Data, to path: String) throws -> StagedPhoto
     func writeHealth(_ data: Data, named name: String) throws -> String
     func copy(_ source: URL, to path: String) throws -> String
     func scoped(to connectionId: String) throws -> any OutputFiles

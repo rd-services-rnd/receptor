@@ -140,13 +140,24 @@ final class AppAssembly {
             ids: ids,
             findAddress: { await Self.findLinkAddress(endpoint: endpoint) },
             onAsked: { request, agentName in
+                await model.cameraPreview?.cancel()
                 await sharedFiles.refresh()
                 await requestNotifier.post(FileNotice.build(request, agentName: agentName))
             }
         )
         let photoSearch = PhotoSearchAssembly(folder: folder, audit: audit, owner: model, ownerStore: ownerStore, clock: clock)
         self.photoSearch = photoSearch
+        let camera = CameraPreview(camera: SystemPhotoCamera())
+        camera.isCurrent = { [weak model] id, grant in
+            model?.authority?.findConnection(id: id)?.grant == grant
+        }
+        camera.isAllowed = { [weak model] id in
+            guard let model, !model.isBlocked(), model.authority?.isSignedIn(connectionId: id) == true else { return false }
+            return model.state.allowsCameraSession(for: id)
+        }
+        model.cameraPreview = camera
         let ownerProviders = CapabilityProviders.buildOwnerProviders(
+            camera: camera,
             photoSearch: photoSearch,
             ownerStore: ownerStore,
             oauthStore: oauthStore,
@@ -176,6 +187,7 @@ final class AppAssembly {
             onUse: { Self.showUseOnCard($0) }
         )
         let viewer = AppFileViewer(
+            camera: camera,
             roots: fileSharing.roots,
             readOwnerState: { ownerStore.find() },
             audit: audit,

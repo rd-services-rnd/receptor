@@ -22,6 +22,7 @@ struct PermissionRequestAssembly {
             ids: ids,
             audit: owner.audit,
             onAsked: { request, agentName in
+                await owner.cameraPreview?.cancel()
                 await model.refresh()
                 await notifier.post(PermissionNotice.build(request, agentName: agentName))
             },

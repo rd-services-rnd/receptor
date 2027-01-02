@@ -23,6 +23,15 @@ final class MemoryOutputFiles: OutputFiles, @unchecked Sendable {
         return named
     }
 
+    func stagePhoto(_ data: Data, to path: String) throws -> StagedPhoto {
+        let named = path.hasPrefix("out/") ? path : "out/" + path
+        return StagedPhoto(path: named, temporary: nil) { accept in
+            guard accept() else { return false }
+            _ = try self.write(data, to: named)
+            return true
+        }
+    }
+
     func writeHealth(_ data: Data, named name: String) throws -> String {
         try write(data, to: "out/health/\(name)")
     }

@@ -69,8 +69,8 @@ struct CameraCommandTests {
     }
 
     @Test func theOwnersWordsNameTheAgentAndTheLens() {
-        #expect(CameraText.buildAttempt(.back) == "take a photo with the back camera")
-        #expect(CameraText.buildInUse(agentName: "Claude", lens: .front) == "Claude is using the front camera")
+        #expect(CameraText.attempt == "use your camera")
+        #expect(CameraText.buildInUse(agentName: "Claude") == "Claude is using your camera")
         #expect(CameraText.buildCountdown(secondsLeft: 3) == "Taking a photo in 3…")
     }
 }

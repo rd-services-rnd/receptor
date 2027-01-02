@@ -5,6 +5,7 @@ import ReceptorCore
 @MainActor
 @Observable
 final class OwnerModel {
+    @ObservationIgnored weak var cameraPreview: CameraPreview?
     static let recentActivityLimit = 200
 
     private(set) var state: OwnerState {
@@ -14,6 +15,7 @@ final class OwnerModel {
                 onPauseChange?(state.pause.isPaused)
             }
             if state != oldValue {
+                cameraPreview?.checkAccess()
                 onStateChange?(state)
             }
         }
@@ -34,7 +36,9 @@ final class OwnerModel {
         }
     }
     var shownAskId: String?
-    var phoneAsk: AddPhoneAsk?
+    var phoneAsk: AddPhoneAsk? {
+        didSet { if phoneAsk != nil { cameraPreview?.cancel() } }
+    }
     var redeemedSignIn: String?
     var unfinishedSignIn: String?
     var approvedSignIn: ApprovedSignIn?
@@ -106,6 +110,7 @@ final class OwnerModel {
         .sorted { ($1.connectedAtMs, $0.id) < ($0.connectedAtMs, $1.id) }
         if updated != agents {
             agents = updated
+            cameraPreview?.checkAccess()
             onAgentsChange?()
         }
     }

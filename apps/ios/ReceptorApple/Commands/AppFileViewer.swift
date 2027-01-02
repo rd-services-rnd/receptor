@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ReceptorCore
 import ReceptorProtocol
@@ -5,6 +6,7 @@ import ReceptorProtocol
 struct AppFileViewer: ReceptorFileViewer {
     static let askedCommand = IosCommand.filesRead
 
+    var camera: CameraPreview?
     let roots: AppFileRoots
     let readOwnerState: @Sendable () -> OwnerState
     let audit: AuditLog
@@ -18,8 +20,12 @@ struct AppFileViewer: ReceptorFileViewer {
         let caller = CommandCaller(
             connectionId: principal.connectionId,
             agentName: principal.clientName,
-            deadline: CallDeadline(arrivedAtMs: clock.nowMs())
+            deadline: CallDeadline(arrivedAtMs: clock.nowMs()),
+            grant: principal.grant
         )
+        if let camera, await !camera.isCurrent(caller.connectionId, caller.grant) {
+            return IosCommandOutput.buildRefusalResult(CameraStop.cancelled.buildFailure())
+        }
         let state = readOwnerState()
         if let refusal = findPauseRefusal(state, connectionId: principal.connectionId) {
             return refuse(refusal, clientName: principal.clientName)
@@ -42,6 +48,15 @@ struct AppFileViewer: ReceptorFileViewer {
             case .refused(let shown):
                 return ViewResults.build(shown)
             case .ready(let file):
+                if let saved = await camera?.findPhoto(for: caller, path: file.agentPath),
+                   let bytes = try findPhoto(file, roots: roots, saved: saved),
+                   await camera?.findPhoto(for: caller, path: file.agentPath) == saved {
+                    let shown = try showRecorded(input, roots: roots, connectionId: caller.connectionId, photo: bytes) { _, _ in true }
+                    guard await camera?.findPhoto(for: caller, path: file.agentPath) == saved else {
+                        return IosCommandOutput.buildRefusalResult(CameraStop.cancelled.buildFailure())
+                    }
+                    return ViewResults.build(shown)
+                }
                 let line = try ViewRequestLine.build(agentPath: file.agentPath, input: input, arguments: arguments)
                 if let failure = await ask(file, requestLine: line, caller: caller) {
                     return IosCommandOutput.buildRefusalResult(failure)
@@ -85,10 +100,29 @@ struct AppFileViewer: ReceptorFileViewer {
         }
     }
 
+    private func findPhoto(_ file: ViewedFile, roots: AppFileRoots, saved: CameraSession.Photo) throws -> Data? {
+        guard file.version.sizeBytes == saved.sizeBytes else { return nil }
+        let location = try roots.openLocation(file.agentPath)
+        defer { location.endAccess() }
+        return try location.read { url in
+            do {
+                let handle = try FileHandle(forReadingFrom: url)
+                defer { closeAndLogFailure(handle) }
+                guard let bytes = try handle.read(upToCount: saved.sizeBytes + 1),
+                      bytes.count == saved.sizeBytes, Data(SHA256.hash(data: bytes)) == saved.digest else { return nil }
+                return bytes
+            } catch {
+                AppLog.record(.viewReadFailed)
+                return nil
+            }
+        }
+    }
+
     private func showRecorded(
         _ input: ViewInput,
         roots: AppFileRoots,
         connectionId: String,
+        photo: Data? = nil,
         isApproved: (URL, AppFileLocation) -> Bool
     ) throws -> ShownFile {
         let location = try roots.openLocation(input.path)
@@ -109,6 +143,7 @@ struct AppFileViewer: ReceptorFileViewer {
             if LocalFile.isFile(url), let item = location.buildActivityItem(readingFrom: url) {
                 references.add(ActivitySubject(item: item), to: entry)
             }
+            if let photo { return showImage(location, input: input, photo: photo) }
             return show(AppFileLocation(root: location.root, url: url, agentPath: location.agentPath), input: input)
         }
     }
@@ -150,7 +185,7 @@ struct AppFileViewer: ReceptorFileViewer {
         return LocalFile.isFolder(url) ? ShownFile(.folder(path: path)) : nil
     }
 
-    private func showImage(_ location: AppFileLocation, input: ViewInput) -> ShownFile {
+    private func showImage(_ location: AppFileLocation, input: ViewInput, photo: Data? = nil) -> ShownFile {
         let path = location.agentPath
         let crop: ViewInput.Crop?
         switch input.crop {
@@ -158,7 +193,8 @@ struct AppFileViewer: ReceptorFileViewer {
         case .failure(let error): return ShownFile(.inputRefused(message: error.message))
         }
         do {
-            let image = try ImageRender.render(fileAt: location.url, crop: crop, maxPx: input.maxPx, forceJpeg: false)
+            let image = try photo.map { try ImageRender.render($0, crop: crop, maxPx: input.maxPx, forceJpeg: false) }
+                ?? ImageRender.render(fileAt: location.url, crop: crop, maxPx: input.maxPx, forceJpeg: false)
             let outcome = ViewOutcome.image(
                 path: path,
                 mimeType: image.mimeType,

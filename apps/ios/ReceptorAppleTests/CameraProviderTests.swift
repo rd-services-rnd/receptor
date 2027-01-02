@@ -11,7 +11,7 @@ struct CameraProviderTests {
     @Test func aPhotoIsSavedInTheAgentsFolderWithoutMetadata() async throws {
         let fixture = CameraFixture()
 
-        let outcome = try await CapabilityFixture.run(fixture.buildProvider(), "cam photo --lens front --json")
+        let outcome = try await runApproved(fixture.buildProvider(), "cam photo --lens front --json")
 
         #expect(outcome.exitCode == .ok)
         let path = try #require(fixture.files.paths.first)
@@ -28,7 +28,7 @@ struct CameraProviderTests {
 
     @Test func plainOutputIsOnlyThePath() async throws {
         let fixture = CameraFixture()
-        let outcome = try await CapabilityFixture.run(fixture.buildProvider(), "cam photo --out out/desk.jpg")
+        let outcome = try await runApproved(fixture.buildProvider(), "cam photo --out out/desk.jpg")
         #expect(outcome.output == "out/desk.jpg\n")
         #expect(fixture.files.paths == ["out/desk.jpg"])
     }
@@ -46,13 +46,13 @@ struct CameraProviderTests {
 
     @Test func aMissingLensSaysToTryTheOther() async throws {
         let provider = CameraFixture().buildProvider(source: FakeCameraSource(lenses: [.front]))
-        let outcome = try await CapabilityFixture.run(provider, "cam photo")
+        let outcome = try await runApproved(provider, "cam photo")
         #expect(outcome.output.contains("Camera unavailable. Try the other lens."))
     }
 
     @Test func leavingReceptorBeforeTheCameraOpensTakesNothing() async throws {
         let fixture = CameraFixture(isActive: false)
-        let outcome = try await CapabilityFixture.run(fixture.buildProvider(), "cam photo")
+        let outcome = try await runApproved(fixture.buildProvider(), "cam photo")
         #expect(outcome.exitCode == RefusalReason.declined.exitCode)
         #expect(fixture.files.paths.isEmpty)
         #expect(fixture.preview.shot == nil)
@@ -66,11 +66,13 @@ struct CameraProviderTests {
     func cancellingLeavingOrPausingDuringTheCountdownSavesNothing(index: Int) async throws {
         let fixture = CameraFixture()
         let provider = fixture.buildProvider()
-        let running = Task { try await CapabilityFixture.run(provider, "cam photo") }
+        let initial = UIApplication.shared.isIdleTimerDisabled
+        let running = Task { try await runApproved(provider, "cam photo") }
         while fixture.preview.secondsLeft == nil {
             await Task.yield()
         }
 
+        #expect(UIApplication.shared.isIdleTimerDisabled)
         switch Ending.allCases[index] {
         case .cancel: fixture.preview.cancel()
         case .leave: NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
@@ -78,6 +80,7 @@ struct CameraProviderTests {
         }
 
         let outcome = try await running.value
+        #expect(UIApplication.shared.isIdleTimerDisabled == initial)
         #expect(outcome.exitCode != .ok)
         #expect(fixture.files.paths.isEmpty)
         #expect(fixture.preview.shot == nil)
@@ -87,15 +90,24 @@ struct CameraProviderTests {
     @Test func aSecondShotIsRefusedWhileOneIsShown() async throws {
         let fixture = CameraFixture()
         let first = CameraShot(id: "1", agentName: "Claude", lens: .back)
-        try await fixture.preview.open(first)
-
-        await #expect(throws: CameraStop.inUse) {
-            try await fixture.preview.open(CameraShot(id: "2", agentName: "Codex", lens: .front))
-        }
-        await fixture.preview.close(CameraShot(id: "2", agentName: "Codex", lens: .front))
+        let ticket = try #require(fixture.preview.reserve("c1"))
+        try await fixture.preview.open(first, for: ticket)
+        #expect(fixture.preview.reserve("c2") == nil)
+        #expect(fixture.preview.reserve("c1") == nil)
         #expect(fixture.preview.shot == first)
-        await fixture.preview.close(first)
+        fixture.preview.cancel()
+        await fixture.preview.finish(ticket)
         #expect(fixture.preview.shot == nil)
+    }
+
+    private func runApproved(_ provider: CameraProvider, _ line: String) async throws -> CommandOutcome {
+        var caller = CapabilityFixture.caller
+        let ticket = try #require(provider.stage.reserve(caller.connectionId))
+        caller.cameraTicket = ticket
+        let outcome = try await CapabilityFixture.run(provider, line, caller: caller)
+        provider.stage.cancel()
+        await provider.stage.finish(ticket)
+        return outcome
     }
 
     private static func readProperties(_ data: Data) -> [String: Any] {

@@ -39,7 +39,8 @@ struct SkillProvider: CapabilityProvider {
         `receptor photos get <id>` saves a photo under out/photos/. Look at it with the view tool.
         `receptor photos save out/<file>` adds an image or video to Photos with the owner’s approval.
         `receptor cam photo` takes one photo with the back camera and prints its path. Add --lens front for the other one.
-        The owner approves each photo, and Receptor counts down on the phone where they can cancel. Say why with --why.
+        The owner approves a camera session for either lens. Each photo counts down on screen. Done ends the session.
+        You can view your photos during the session. After five minutes without a photo, ask again. Say why with --why.
         `receptor notif post --text "Your report is ready"` posts one quiet line on the phone, with your name. Up to 3 a minute.
         view shows text by line range and images, only under files/, shared/ and out/.
 

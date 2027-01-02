@@ -44,6 +44,7 @@ enum CapabilityProviders {
 
     @MainActor
     static func buildOwnerProviders(
+        camera: CameraPreview,
         photoSearch: PhotoSearchAssembly,
         ownerStore: FileOwnerStore,
         oauthStore: any OAuthStore,
@@ -74,7 +75,7 @@ enum CapabilityProviders {
             AuditProvider(audit: audit, environment: environment),
             CameraProvider(
                 source: SystemCameraSource(),
-                stage: CameraPreview(camera: SystemPhotoCamera()),
+                stage: camera,
                 readOwnerState: { ownerStore.find() },
                 ids: ids,
                 environment: environment

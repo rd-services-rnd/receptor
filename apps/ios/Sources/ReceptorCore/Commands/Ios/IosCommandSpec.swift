@@ -39,7 +39,7 @@ extension IosCommand {
         case .remindersComplete: "Mark a reminder as done"
         case .remindersDelete: "Delete a reminder"
         case .notifPost: "Post a message on the owner's phone"
-        case .camPhoto: "Take one visible photo and save it as a JPEG. The owner approves every time"
+        case .camPhoto: "Take one visible photo as a JPEG. The owner approves a session for either camera until Done or five minutes idle"
         case .locFix: "Where the phone is now (a fresh fix)"
         case .locLast: "The last known position (instant, may be old)"
         case .photosAlbums: "Photo albums on this phone"

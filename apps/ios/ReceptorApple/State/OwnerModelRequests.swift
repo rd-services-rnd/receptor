@@ -4,6 +4,7 @@ import ReceptorProtocol
 
 extension OwnerModel {
     func endWaitingRequests() {
+        cameraPreview?.cancel()
         if let request = pendingAsk { declinePendingAsk(id: request.id) }
         for signIn in openSignIns { declineSignIn(id: signIn.pending.id) }
         shownSignIn = nil
@@ -14,6 +15,7 @@ extension OwnerModel {
         if pendingAsk != nil {
             return .busy
         }
+        if request.command != .camPhoto { cameraPreview?.cancel() }
         RequestHistory.current?.work(.waitingForApproval)
         defer { RequestHistory.current?.work(.running) }
         pendingAsk = request
@@ -64,6 +66,9 @@ extension OwnerModel {
             return
         }
         if let request = pendingAsk, request.id == id {
+            if answer != .approved, let ticket = request.cameraTicket {
+                cameraPreview?.cancel(ticket)
+            }
             pendingAsk = nil
             recordAnswer(request, answer: answer)
         }
