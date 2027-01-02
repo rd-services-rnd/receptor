@@ -935,6 +935,7 @@
     <string name="feed_never_allowed">Never allowed</string>
     <string name="feed_not_found">Couldn\'t find what it looked for</string>
     <string name="feed_more_than_one_matched">More than one thing on screen matched</string>
+    <string name="feed_phone_busy">The phone was busy with another request</string>
     <string name="feed_waited_too_long">Waited too long for a request to be answered</string>
     <string name="feed_access_off">Access was off</string>
     <string name="feed_receptor_couldnt">Receptor couldn\'t do it</string>

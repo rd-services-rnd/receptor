@@ -18,6 +18,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import app.receptor.broker.approval.readMessagingAct
 import receptor.core.apps.SystemPackages
+import receptor.core.cli.BusyCause
 import receptor.core.cli.Call
 import receptor.core.cli.Description
 import receptor.core.cli.Reasons
@@ -54,7 +55,7 @@ object AppGate {
             return answered
         }
         if (!app.approvals.awaitNoWaitingRequestsBeforeActing(WAIT_MS)) {
-            throw Reasons.fail(Reason.BUSY, "${app.prefs.ownerName} is being asked something on the phone, and this step ran out of time waiting.", "Try again in a moment.")
+            throw Reasons.fail(Reason.BUSY, BusyCause.waitExpired(app.prefs.ownerName), "Try again in a moment.")
         }
         kotlinx.coroutines.delay(REQUEST_DISMISSAL_MS)
         return true

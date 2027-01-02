@@ -2,6 +2,7 @@ package app.receptor.broker.activity
 
 import app.receptor.broker.R
 import receptor.core.approval.AskLimit
+import receptor.core.cli.BusyCause
 import receptor.core.cli.NotFoundText
 import receptor.core.cli.PausedText
 import receptor.core.cli.Reason
@@ -27,7 +28,7 @@ private fun toKnownRefusalOwnerText(reason: Reason, msg: String?, getText: (Int,
             ?.let { getText(R.string.feed_never_allowed_because, listOf(it.replaceFirstChar { c -> c.uppercase() })) } ?: getText(R.string.feed_never_allowed, emptyList())
         Reason.NOT_FOUND -> NotFoundText.findOwnerSentence(msg) ?: getText(R.string.feed_not_found, emptyList())
         Reason.AMBIGUOUS -> msg?.let(::toAmbiguousWords) ?: getText(R.string.feed_more_than_one_matched, emptyList())
-        Reason.BUSY -> getText(if (msg == receptor.core.cli.NotifPost.LIMIT_MESSAGE) R.string.agent_messages_limit else R.string.feed_waited_too_long, emptyList())
+        Reason.BUSY -> getText(toBusyLine(BusyCause.fromMessage(msg)), emptyList())
         Reason.ABILITY_OFF -> getText(R.string.feed_access_off, emptyList())
         Reason.UNAVAILABLE -> getText(toUnavailableLine(UnavailableCause.find(msg)), emptyList())
         Reason.FAILED -> getText(R.string.feed_it_failed, emptyList())
@@ -38,6 +39,12 @@ private fun toKnownRefusalOwnerText(reason: Reason, msg: String?, getText: (Int,
         Reason.NO_SANDBOX -> getText(R.string.feed_sandbox_not_installed, emptyList())
         Reason.SANDBOX_FULL -> getText(R.string.feed_sandbox_full_or_silent, emptyList())
     }
+
+private fun toBusyLine(cause: BusyCause): Int = when (cause) {
+    BusyCause.NOTIFICATION_LIMIT -> R.string.agent_messages_limit
+    BusyCause.WAIT_EXPIRED -> R.string.feed_waited_too_long
+    BusyCause.IMMEDIATE -> R.string.feed_phone_busy
+}
 
 private fun toUnavailableLine(cause: UnavailableCause?): Int = when (cause) {
     UnavailableCause.FRONT_APP_UNKNOWN -> R.string.feed_front_app_unknown

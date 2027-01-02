@@ -10,6 +10,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RefusalTest {
+    @Test fun onlyAnExpiredWaitIsShownAsATimeout() {
+        val busy = Refusal.Known(Reason.BUSY)
+        for (message in listOf(null, "Another request is waiting.", "The camera is in use.")) {
+            assertEquals("The phone was busy with another request", toRefusalOwnerText(busy, message, ::text))
+        }
+        val expired = "The owner is being asked something on the phone, and this step ran out of time waiting."
+        assertEquals("Waited too long for a request to be answered", toRefusalOwnerText(busy, expired, ::text))
+    }
+
     @Test fun notificationLimitExplainsWhyPostingStopped() {
         val line = toRefusalOwnerText(Refusal.Known(Reason.BUSY), "Too many notifications. Try again in a minute.", ::text)
         assertEquals("Too many notifications in one minute", line)

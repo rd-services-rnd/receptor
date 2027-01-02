@@ -27,6 +27,7 @@ class CamPhotoTest {
     private val io = FakeIo(clock)
     private var mode = AgentMode.FULL_ACCESS
     private var paused = false
+    private var denyOnApproval = false
     private var denied = false
     private var revoked = false
     private val captures = mutableListOf<CamPhoto.Lens>()
@@ -42,6 +43,7 @@ class CamPhotoTest {
         assertEquals("Use your camera", request.description?.title)
         asked.complete(Unit)
         waiting?.await()
+        if (denyOnApproval) denied = true
         prompts++
         answer
     }, Sessions(clock), object : Settings {
@@ -164,6 +166,22 @@ class CamPhotoTest {
         assertNull(sessions.active())
     }
 
+    @Test fun accessDeniedBeforeAskingRecordsOneRefusal() = runTest {
+        denied = true
+        mode = AgentMode.CAREFUL
+        assertEquals(Exit.DENIED, photo())
+        assertEquals(0, prompts)
+        assertEquals("refused", audit.recent(2).single().outcome)
+    }
+
+    @Test fun accessLostDuringApprovalRecordsOneRefusal() = runTest {
+        denyOnApproval = true
+        mode = AgentMode.CAREFUL
+        assertEquals(Exit.DENIED, photo())
+        assertEquals(1, prompts)
+        assertEquals("refused", audit.recent(2).single().outcome)
+    }
+
     @Test fun refusalsRecordOnePhotoAttemptWithoutThePath() = runTest {
         mode = AgentMode.READ_ONLY
         assertEquals(Exit.DENIED, photo("--lens", "front", "--out", "private.jpg"))
@@ -178,7 +196,7 @@ class CamPhotoTest {
         revoked = true
         assertEquals(Exit.DENIED, photo())
         assertTrue(io.files.isEmpty())
-        assertEquals("failed", audit.recent(1).single().outcome)
+        assertEquals("failed", audit.recent(2).single().outcome)
     }
 
     @Test fun anotherCallerOrSignInCannotUseTheCameraOrResetItsTimer() = runTest {
