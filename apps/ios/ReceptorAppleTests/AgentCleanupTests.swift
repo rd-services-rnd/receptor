@@ -314,7 +314,7 @@ struct AgentCleanupTests {
     }
 
     @MainActor
-    private final class CleanupFixture {
+    final class CleanupFixture {
         let files: SharedFilesFixture
         let links: FileLinks
         let references = ActivityReferences.buildInMemory()

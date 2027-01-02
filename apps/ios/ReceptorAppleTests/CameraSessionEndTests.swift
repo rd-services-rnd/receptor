@@ -8,14 +8,16 @@ import UIKit
 struct CameraSessionEndTests {
     enum Ending: CaseIterable {
         case done, leaving, lostFocus, controlCentre, lock, pause, agentPause, disconnect, unshare, cameraOff
-        case readOnly, signedOut, fault, interruption, hidden, stopped
+        case readOnly, signedOut, fault, interruption, hidden, stopped, idle
     }
 
-    @Test(arguments: Ending.allCases)
-    func eachEndingClosesTheWindowAndRequiresAnotherApproval(_ ending: Ending) async throws {
+    @Test(arguments: Ending.allCases, [false, true])
+    func eachEndingClosesTheWindowAndRequiresAnotherApproval(_ ending: Ending, initiallyDisabled: Bool) async throws {
+        let original = UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled = initiallyDisabled
+        defer { UIApplication.shared.isIdleTimerDisabled = original }
         let fixture = CameraFixture()
         let preview = fixture.preview
-        let initial = UIApplication.shared.isIdleTimerDisabled
         let ticket = try #require(preview.reserve("c1"))
         try await preview.open(CameraShot(id: ticket.id.uuidString, agentName: "Claude", lens: .back), for: ticket)
         #expect(UIApplication.shared.isIdleTimerDisabled)
@@ -42,6 +44,8 @@ struct CameraSessionEndTests {
         case .signedOut: preview.end(for: "c1")
         case .fault: centre.post(name: AVCaptureSession.runtimeErrorNotification, object: fixture.camera.feed.session)
         case .interruption: centre.post(name: AVCaptureSession.wasInterruptedNotification, object: fixture.camera.feed.session)
+        case .idle:
+            _ = await preview.findStop(at: .now + .seconds(300))
         case .hidden:
             fixture.camera.frames.withLock { $0 = false }
             _ = await preview.findStop()
@@ -50,7 +54,7 @@ struct CameraSessionEndTests {
             try await Task.sleep(for: .milliseconds(500))
         }
         #expect(preview.shot == nil)
-        #expect(UIApplication.shared.isIdleTimerDisabled == initial)
+        #expect(UIApplication.shared.isIdleTimerDisabled == initiallyDisabled)
         #expect(preview.reserve("c1")?.needsApproval == true)
         await #expect(throws: CameraStop.cancelled) {
             try await preview.open(CameraShot(id: "late", agentName: "Claude", lens: .front), for: ticket)

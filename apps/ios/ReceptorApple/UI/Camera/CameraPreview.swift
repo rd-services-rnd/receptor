@@ -113,10 +113,10 @@ final class CameraPreview {
         if stop == nil { self.secondsLeft = secondsLeft }
     }
 
-    func findStop() async -> CameraStop? {
+    func findStop(at now: ContinuousClock.Instant = .now) async -> CameraStop? {
         if let stop { return stop }
         checkAccess()
-        if session.isExpired(at: .now) || !showsFrames { cancel() }
+        if session.isExpired(at: now) || !showsFrames { cancel() }
         guard await camera.isRunning() else { return stop ?? .unavailable }
         return stop
     }
