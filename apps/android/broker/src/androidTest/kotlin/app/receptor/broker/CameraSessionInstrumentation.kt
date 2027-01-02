@@ -1,5 +1,6 @@
 package app.receptor.broker
 
+import android.Manifest
 import android.app.Instrumentation
 import android.os.Bundle
 import app.receptor.broker.approval.openRequest
@@ -68,6 +69,7 @@ class CameraSessionInstrumentation : Instrumentation() {
 
     override fun onStart() {
         waitForIdleSync()
+        uiAutomation.grantRuntimePermission(targetContext.packageName, Manifest.permission.CAMERA)
         app.prefs.acceptTerms()
         app.prefs.setupDone = true
         app.access.markOpened()

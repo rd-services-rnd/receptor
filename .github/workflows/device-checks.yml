@@ -74,7 +74,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           echo no | avdmanager create avd --name upgrade --package "system-images;android-36;aosp_atd;x86_64" --device pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd upgrade -no-window -no-audio -no-boot-anim -no-snapshot -cores 2 -memory 3072 -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd upgrade -camera-back emulated -camera-front emulated -no-window -no-audio -no-boot-anim -no-snapshot -cores 2 -memory 3072 -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator=$!
           sleep 10
           kill -0 "$emulator"
