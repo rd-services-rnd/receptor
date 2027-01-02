@@ -72,6 +72,7 @@ test("values are written the way the command expects them", () => {
   const cases: [string, object, string[]][] = [
     ["create_contact", { given_name: "Sam", phones: [{ label: "work", number: "0491570006" }, { number: "1" }] }, ["contacts", "add", "--given=Sam", "--phone=work:0491570006", "--phone=1", "--json"]],
     ["request_phone_access", { abilities: ["usage", "contacts"], reason: "it's for you" }, ["perms", "request", "--why=it's for you", "--json", "--", "usage", "contacts"]],
+    ["request_phone_access", { abilities: ["calendar", "photos", "motion"], reason: "to review the trip" }, ["perms", "request", "--why=to review the trip", "--json", "--", "calendar", "photos", "motion"]],
     ["get_app_usage_summary", { from: "2026-10-14" }, ["usage", "summary", "--since=2026-10-14", "--json"]],
     ["create_file_link", { path: "/a b", hours: 3, one_download: true }, ["files", "share", "--ttl=3h", "--once", "--json", "--", "/a b"]],
     ["read_sensor", { sensor: "pedometer", days: 7 }, ["sensor", "read", "--days=7", "--json", "--", "pedometer"]],
@@ -160,9 +161,11 @@ test("wrong arguments are refused in words before a phone is asked", () => {
   }
 });
 
-test("access can be asked for by every ability the Android app has", () => {
-  const source = readFileSync(new URL("../../../../apps/android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", import.meta.url), "utf8");
-  const inApp = [...source.matchAll(/^ {4}[A-Z_]+\("(\w+)"\),$/gm)].map(([, key]) => key);
+test("access can be asked for by every ability the Android and iPhone apps have", () => {
+  const listKeys = (path: string, line: RegExp) => [...readFileSync(new URL(`../../../../apps/${path}`, import.meta.url), "utf8").matchAll(line)].map(([, key]) => key);
+  const android = listKeys("android/core/src/main/kotlin/receptor/core/abilities/AbilityId.kt", /^ {4}[A-Z_]+\("(\w+)"\),$/gm);
+  const iphone = listKeys("ios/Sources/ReceptorCore/Commands/Ios/IosAbility.swift", /^ {4}case \w+ = "(\w+)"$/gm);
+  assert.ok(android.includes("sensors") && iphone.includes("motion"));
   const { properties } = findNamedTool("request_phone_access")!.inputSchema as unknown as { properties: { abilities: { items: { enum: string[] } } } };
-  assert.deepEqual([...properties.abilities.items.enum].sort(), inApp.sort());
+  assert.deepEqual([...properties.abilities.items.enum].sort(), [...new Set([...android, ...iphone])].sort());
 });
