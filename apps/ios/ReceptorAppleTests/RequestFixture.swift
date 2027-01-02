@@ -25,7 +25,8 @@ final class RequestFixture {
     let notices = FakeNoticeCentre()
     let model: OwnerModel
     let sessions = AgentSessions(instanceId: "instance")
-    private let host: ReceptorOnlyToolHost
+    var grant = "g"
+    let host: ReceptorOnlyToolHost
     private let agentName: String
 
     init(
@@ -147,7 +148,7 @@ final class RequestFixture {
         expecting proof: OwnerProof = .proven,
         answer: () throws -> Bool
     ) async throws -> (request: CommandAsk?, reply: ToolResult) {
-        let principal = Principal(connectionId: "c1", clientId: "client", clientName: agentName, grant: "g", execMode: .receptor)
+        let principal = Principal(connectionId: "c1", clientId: "client", clientName: agentName, grant: grant, execMode: .receptor)
         let context = ToolContext(principal: principal, clientName: agentName, progress: { _ in })
         var reply: ToolResult?
         let host = self.host

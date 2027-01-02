@@ -15,7 +15,13 @@ struct Viewfinder: UIViewRepresentable {
     func updateUIView(_ view: ViewfinderView, context: Context) {}
 }
 
-final class ViewfinderView: UIView {
+@MainActor
+protocol CameraViewfinder: AnyObject {
+    var showsFrames: Bool { get }
+    func updateRotation()
+}
+
+final class ViewfinderView: UIView, CameraViewfinder {
     var showsFrames: Bool {
         window?.isHidden == false && !isHidden && !bounds.isEmpty && preview.isPreviewing
     }
@@ -28,8 +34,14 @@ final class ViewfinderView: UIView {
         preview.videoGravity = .resizeAspect
         super.init(frame: .zero)
         layer.addSublayer(preview)
+        updateRotation()
+    }
+
+    func updateRotation() {
+        guard let session = preview.session else { return }
         let input = session.inputs.lazy.compactMap { $0 as? AVCaptureDeviceInput }.first
         rotation = input.map { AVCaptureDevice.RotationCoordinator(device: $0.device, previewLayer: preview) }
+        setNeedsLayout()
     }
 
     @available(*, unavailable)

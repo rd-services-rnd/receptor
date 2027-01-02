@@ -20,8 +20,12 @@ struct AppFileViewer: ReceptorFileViewer {
         let caller = CommandCaller(
             connectionId: principal.connectionId,
             agentName: principal.clientName,
-            deadline: CallDeadline(arrivedAtMs: clock.nowMs())
+            deadline: CallDeadline(arrivedAtMs: clock.nowMs()),
+            grant: principal.grant
         )
+        if let camera, await !camera.isCurrent(caller.connectionId, caller.grant) {
+            return IosCommandOutput.buildRefusalResult(CameraStop.cancelled.buildFailure())
+        }
         let state = readOwnerState()
         if let refusal = findPauseRefusal(state, connectionId: principal.connectionId) {
             return refuse(refusal, clientName: principal.clientName)
@@ -44,10 +48,13 @@ struct AppFileViewer: ReceptorFileViewer {
             case .refused(let shown):
                 return ViewResults.build(shown)
             case .ready(let file):
-                if let saved = await camera?.session.findPhoto(for: caller.connectionId, path: file.agentPath, at: .now),
+                if let saved = await camera?.findPhoto(for: caller, path: file.agentPath),
                    let bytes = try findPhoto(file, roots: roots, saved: saved),
-                   await camera?.session.findPhoto(for: caller.connectionId, path: file.agentPath, at: .now) == saved {
+                   await camera?.findPhoto(for: caller, path: file.agentPath) == saved {
                     let shown = try showRecorded(input, roots: roots, connectionId: caller.connectionId, photo: bytes) { _, _ in true }
+                    guard await camera?.findPhoto(for: caller, path: file.agentPath) == saved else {
+                        return IosCommandOutput.buildRefusalResult(CameraStop.cancelled.buildFailure())
+                    }
                     return ViewResults.build(shown)
                 }
                 let line = try ViewRequestLine.build(agentPath: file.agentPath, input: input, arguments: arguments)

@@ -14,6 +14,7 @@ struct CommandAsk: Identifiable, Sendable, Equatable {
     let subject: AskSubject?
     let change: ChangePreview?
     let steps: [AskedAct]
+    let cameraTicket: CameraSession.Ticket?
     let expiresAtMs: Int64
 
     init(id: String, question: OwnerQuestion, caller: CommandCaller) {
@@ -28,6 +29,7 @@ struct CommandAsk: Identifiable, Sendable, Equatable {
         subject = question.subject?.toVisible()
         change = question.change
         steps = question.steps.map { $0.toVisible() }
+        cameraTicket = caller.cameraTicket
         expiresAtMs = caller.deadline.endsAtMs
     }
 

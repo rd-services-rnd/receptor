@@ -66,6 +66,9 @@ extension OwnerModel {
             return
         }
         if let request = pendingAsk, request.id == id {
+            if answer != .approved, let ticket = request.cameraTicket {
+                cameraPreview?.cancel(ticket)
+            }
             pendingAsk = nil
             recordAnswer(request, answer: answer)
         }

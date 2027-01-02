@@ -53,7 +53,8 @@ final class AppCommandRunner: ReceptorCommandRunner, @unchecked Sendable {
         let caller = CommandCaller(
             connectionId: context.principal.connectionId,
             agentName: context.principal.clientName,
-            deadline: CallDeadline(arrivedAtMs: startMs)
+            deadline: CallDeadline(arrivedAtMs: startMs),
+            grant: context.principal.grant
         )
         if let overview = IosCommandHelp.findOverview(argv: argv, deviceNoun: deviceNoun) {
             return finish(.ok(overview), startMs: startMs)

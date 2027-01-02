@@ -30,7 +30,10 @@ struct CommandFlow: Sendable {
             return await askAndChange(call, line: line, caller: caller)
         }
         if let camera = providers[call.command] as? CameraProvider {
-            guard let ticket = await camera.stage.reserve(caller.connectionId) else {
+            guard await camera.stage.isCurrent(caller.connectionId, caller.grant) else {
+                return CommandResult(.refused(CameraStop.cancelled.buildFailure()))
+            }
+            guard let ticket = await camera.stage.reserve(caller.connectionId, grant: caller.grant) else {
                 return CommandResult(.refused(CameraStop.inUse.buildFailure()))
             }
             var reserved = caller

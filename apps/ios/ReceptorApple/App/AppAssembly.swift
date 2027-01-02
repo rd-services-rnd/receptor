@@ -148,6 +148,9 @@ final class AppAssembly {
         let photoSearch = PhotoSearchAssembly(folder: folder, audit: audit, owner: model, ownerStore: ownerStore, clock: clock)
         self.photoSearch = photoSearch
         let camera = CameraPreview(camera: SystemPhotoCamera())
+        camera.isCurrent = { [weak model] id, grant in
+            model?.authority?.findConnection(id: id)?.grant == grant
+        }
         camera.isAllowed = { [weak model] id in
             guard let model, !model.isBlocked(), model.authority?.isSignedIn(connectionId: id) == true else { return false }
             return model.state.allowsCameraSession(for: id)

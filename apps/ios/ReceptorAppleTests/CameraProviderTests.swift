@@ -66,11 +66,13 @@ struct CameraProviderTests {
     func cancellingLeavingOrPausingDuringTheCountdownSavesNothing(index: Int) async throws {
         let fixture = CameraFixture()
         let provider = fixture.buildProvider()
+        let initial = UIApplication.shared.isIdleTimerDisabled
         let running = Task { try await runApproved(provider, "cam photo") }
         while fixture.preview.secondsLeft == nil {
             await Task.yield()
         }
 
+        #expect(UIApplication.shared.isIdleTimerDisabled)
         switch Ending.allCases[index] {
         case .cancel: fixture.preview.cancel()
         case .leave: NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
@@ -78,6 +80,7 @@ struct CameraProviderTests {
         }
 
         let outcome = try await running.value
+        #expect(UIApplication.shared.isIdleTimerDisabled == initial)
         #expect(outcome.exitCode != .ok)
         #expect(fixture.files.paths.isEmpty)
         #expect(fixture.preview.shot == nil)

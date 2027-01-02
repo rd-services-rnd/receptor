@@ -11,8 +11,8 @@ final class CameraPreview {
     private(set) var shot: CameraShot?
     private(set) var secondsLeft: Int?
     private(set) var session = CameraSession()
-    @ObservationIgnored private let isPreviewing: @MainActor (ViewfinderView?) -> Bool
-    @ObservationIgnored weak var viewfinder: ViewfinderView?
+    @ObservationIgnored private let isPreviewing: @MainActor ((any CameraViewfinder)?) -> Bool
+    @ObservationIgnored weak var viewfinder: (any CameraViewfinder)?
     @ObservationIgnored let camera: any PhotoCamera
     @ObservationIgnored private let activity: AppActivity
     @ObservationIgnored private let openWindow: @MainActor (CameraPreview) -> CloseWindow?
@@ -23,13 +23,15 @@ final class CameraPreview {
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var stopping: Task<Void, Never>?
     @ObservationIgnored private var previousIdleSetting: Bool?
-    @ObservationIgnored private var switching = false
+    @ObservationIgnored private var switching: CameraSession.Ticket?
+    @ObservationIgnored private var grant = ""
+    @ObservationIgnored var isCurrent: @MainActor (String, String) -> Bool = { _, _ in true }
     @ObservationIgnored var isAllowed: (String) -> Bool = { _ in true }
 
     init(
         camera: any PhotoCamera,
         activity: AppActivity = AppActivity(),
-        isPreviewing: @escaping @MainActor (ViewfinderView?) -> Bool = { $0?.showsFrames == true },
+        isPreviewing: @escaping @MainActor ((any CameraViewfinder)?) -> Bool = { $0?.showsFrames == true },
         openWindow: @escaping @MainActor (CameraPreview) -> CloseWindow? = { CameraWindow.open($0) }
     ) {
         self.camera = camera
@@ -38,34 +40,48 @@ final class CameraPreview {
         self.openWindow = openWindow
     }
 
-    func reserve(_ agent: String) -> CameraSession.Ticket? {
+    func reserve(_ agent: String, grant: String = "") -> CameraSession.Ticket? {
+        guard isCurrent(agent, grant) else { return nil }
+        if session.connectionId == agent && self.grant != grant { cancel() }
         if session.isExpired(at: .now) { cancel() }
         guard ticket == nil, let next = session.reserve(for: agent, at: .now) else { return nil }
+        self.grant = grant
         ticket = next
         stop = nil
         return next
     }
 
+    func findPhoto(for caller: CommandCaller, path: String) -> CameraSession.Photo? {
+        guard grant == caller.grant, isCurrent(caller.connectionId, grant), isAllowed(caller.connectionId), showsFrames else { return nil }
+        return session.findPhoto(for: caller.connectionId, path: path, at: .now)
+    }
+
     func allows(_ request: CameraSession.Ticket) -> Bool {
-        session.allows(request, at: .now) && isAllowed(request.connectionId) && showsFrames
+        session.allows(request, at: .now) && isCurrent(request.connectionId, grant) && isAllowed(request.connectionId) && showsFrames
     }
 
     func record(_ request: CameraSession.Ticket, path: String, photo: CameraSession.Photo) -> Bool {
         guard allows(request) else { return false }
         session.record(request, path: path, photo: photo, at: .now)
+        guard !session.isPending(request) else { return false }
         secondsLeft = nil
         return true
     }
 
     func finish(_ request: CameraSession.Ticket) async {
-        guard ticket == request else { return }
-        if session.isPending(request) { cancel() }
+        if ticket == request {
+            if session.isPending(request) { cancel() }
+            ticket = nil
+        }
         await stopping?.value
-        ticket = nil
+    }
+
+    func cancel(_ request: CameraSession.Ticket) {
+        if ticket == request { cancel() }
     }
 
     func checkAccess() {
-        if let id = session.connectionId, !isAllowed(id) { cancel() }
+        if let id = session.connectionId, !isCurrent(id, grant) || !isAllowed(id) { cancel() }
     }
 
     func end(for id: String) {
@@ -73,12 +89,12 @@ final class CameraPreview {
     }
 
     func open(_ shot: CameraShot, for request: CameraSession.Ticket) async throws(CameraStop) {
-        guard ticket == request, isAllowed(request.connectionId), session.start(request, at: .now) else {
+        guard ticket == request, isCurrent(request.connectionId, grant) && isAllowed(request.connectionId), session.start(request, at: .now) else {
             throw .cancelled
         }
         let previous = self.shot
-        switching = true
-        defer { switching = false }
+        switching = request
+        defer { if switching == request { switching = nil } }
         self.shot = shot
         await stopping?.value
         guard await activity.waitUntilActive() else { throw .leftApp }
@@ -94,6 +110,8 @@ final class CameraPreview {
             if previous != nil { await camera.stop() }
             try requireOpen(shot)
             try await camera.start(shot.lens)
+            try requireOpen(shot)
+            viewfinder?.updateRotation()
         }
         try requireOpen(shot)
         let limit = ContinuousClock.now + .seconds(5)
@@ -141,6 +159,9 @@ final class CameraPreview {
     private func end(_ reason: CameraStop) {
         guard shot != nil || session.connectionId != nil else { return }
         session.end()
+        ticket = nil
+        grant = ""
+        switching = nil
         stop = reason
         watcher?.cancel()
         watcher = nil
@@ -154,7 +175,11 @@ final class CameraPreview {
             UIApplication.shared.isIdleTimerDisabled = previousIdleSetting
             self.previousIdleSetting = nil
         }
-        stopping = Task { [camera] in await camera.stop() }
+        let previous = stopping
+        stopping = Task { [camera] in
+            await previous?.value
+            await camera.stop()
+        }
     }
 
     private func watchSession() {
@@ -162,8 +187,8 @@ final class CameraPreview {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
                 guard let self else { return }
-                if self.switching { continue }
-                if let reason = await self.findStop(), !Task.isCancelled, !self.switching {
+                if self.switching != nil { continue }
+                if let reason = await self.findStop(), !Task.isCancelled, self.switching == nil {
                     self.end(reason)
                     return
                 }

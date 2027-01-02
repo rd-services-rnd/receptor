@@ -7,6 +7,34 @@ import UIKit
 
 @MainActor
 struct CameraApprovalTests {
+    @Test func cancellationReleasesTheTicketBeforeTheOldCallFinishes() async throws {
+        let preview = CameraFixture().preview
+        defer { preview.cancel() }
+        let first = try #require(preview.reserve("c1"))
+        preview.cancel()
+        let next = try #require(preview.reserve("c1"))
+        await preview.finish(first)
+        #expect(preview.session.isPending(next))
+        #expect(next.needsApproval)
+        #expect(preview.reserve("c2") == nil)
+    }
+
+    @Test func decliningTheQuestionImmediatelyAllowsANewRequest() async throws {
+        let fixture = try RequestFixture()
+        defer { fixture.delete() }
+        let preview = fixture.camera.preview
+        var next: CameraSession.Ticket?
+        let result = try await fixture.run("receptor cam photo") {
+            let request = try #require(fixture.model.pendingAsk)
+            fixture.model.declinePendingAsk(id: request.id)
+            next = preview.reserve("c1", grant: fixture.grant)
+            return false
+        }
+        #expect(result.reply.isError == true)
+        let ticket = try #require(next)
+        #expect(preview.session.isPending(ticket))
+    }
+
     @Test func approvalAfterTheSessionEndsCannotStartTheCamera() async throws {
         let fixture = try RequestFixture()
         defer { fixture.delete() }
@@ -45,7 +73,7 @@ struct CameraApprovalTests {
         let first = try await fixture.run("receptor cam photo") { true }
         try #require(first.reply.isError != true)
         try #require(fixture.camera.preview.shot != nil)
-        let other = try await fixture.run("receptor reminders add --title Milk") {
+        let other = try await fixture.run("receptor calendar add --title Meeting --start 2027-03-01T10:00 --end 2027-03-01T10:30") {
             #expect(fixture.camera.preview.shot == nil)
             #expect(UIApplication.shared.isIdleTimerDisabled == initial)
             return false
