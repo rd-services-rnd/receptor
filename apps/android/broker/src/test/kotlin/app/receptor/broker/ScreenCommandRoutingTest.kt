@@ -164,6 +164,10 @@ class ScreenCommandRoutingTest {
         override suspend fun stdin(): ByteArray = error("No input")
         override suspend fun copyStdin(to: OutputStream, limit: StdinLimit): Long = error("No input")
         override suspend fun readPathKind(path: String): PathKindResult = error("No file lookup")
+        override suspend fun writePhoto(path: String, data: ByteArray, commit: (() -> Unit) -> Unit): String {
+            commit { writes[path] = data }
+            return path
+        }
         override suspend fun writeFile(path: String, data: ByteArray): String {
             writes[path] = data
             return path

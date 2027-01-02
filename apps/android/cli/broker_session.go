@@ -20,6 +20,7 @@ type brokerSession struct {
 	home    string
 	file    *os.File
 	newFile *incomingFile
+	photo   *stagedPhoto
 }
 
 func newBrokerSession(conn net.Conn, stdin io.Reader, stdout, stderr io.Writer, cwd, home string) *brokerSession {
@@ -29,6 +30,7 @@ func newBrokerSession(conn net.Conn, stdin io.Reader, stdout, stderr io.Writer, 
 func (s *brokerSession) run() int {
 	defer s.stdout.Flush()
 	defer s.discardUnfinishedNewFile()
+	defer s.discardPhoto()
 	replies := bufio.NewReaderSize(s.conn, 64*1024)
 	for {
 		line, readErr := replies.ReadBytes('\n')
@@ -61,6 +63,12 @@ func (s *brokerSession) handleReply(reply brokerReply) (code int, finished bool)
 		return s.finish(reply), true
 	case replyStdin:
 		go sendStdin(s.conn, s.stdin)
+	case replyPhotoStage:
+		code = s.stagePhoto(reply.path)
+	case replyPhotoCommit:
+		code = s.commitPhoto()
+	case replyPhotoDiscard:
+		s.discardPhoto()
 	case replyFileNew:
 		code = s.createNewFile(reply.path)
 	case replyFileOpen:
@@ -159,6 +167,9 @@ func (s *brokerSession) closeFile() int {
 		return s.failOnFile(err)
 	}
 	s.file = nil
+	if s.photo != nil {
+		return s.confirmPhoto(framePhotoReady)
+	}
 	return exitOK
 }
 

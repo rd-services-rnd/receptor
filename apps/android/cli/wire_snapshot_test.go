@@ -61,7 +61,7 @@ func TestEachFrameKindKeepsOnlyItsOwnFields(t *testing.T) {
 	}
 }
 
-var everyFrameKind = []string{"", "out", "err", "exit", "stdin", "in", "eof", "fnew", "pathkind", "kind", "fopen", "fdata", "fclose", "unknown"}
+var everyFrameKind = []string{"", "out", "err", "exit", "stdin", "in", "eof", "fnew", "pathkind", "kind", "fopen", "fdata", "fclose", "photo-stage", "photo-commit", "photo-discard", "photo-ready", "photo-saved", "unknown"}
 
 func buildExpectedReply(kind, text string, exit *int) brokerReply {
 	switch kind {
@@ -76,6 +76,12 @@ func buildExpectedReply(kind, text string, exit *int) brokerReply {
 		return brokerReply{kind: replyExit, code: *exit}
 	case "stdin":
 		return brokerReply{kind: replyStdin}
+	case "photo-stage":
+		return brokerReply{kind: replyPhotoStage, path: "output.bin"}
+	case "photo-commit":
+		return brokerReply{kind: replyPhotoCommit}
+	case "photo-discard":
+		return brokerReply{kind: replyPhotoDiscard}
 	case "fnew":
 		return brokerReply{kind: replyFileNew, path: "output.bin"}
 	case "pathkind":

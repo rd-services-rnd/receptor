@@ -29,7 +29,8 @@ class CameraLaunchTest {
         var enabled = false
         val launches = mutableListOf<String>()
         val log = AuditLog(MemoryAuditStore(), Clock { 1 })
-        val registry = CommandRegistry({}, Gate { null }).apply {
+        val sessions = receptor.core.policy.CameraSessions { 0L }
+        val registry = CommandRegistry({}, Gate { sessions.reserve(it); null }).apply {
             add(CamPhoto({ log }, { "test" }, { _, _ ->
                 CameraLaunch.open(foreground, { enabled }, { launches += "direct" }) { op, request ->
                     assertEquals(ScreenCall.OPEN_CAPTURE, op)
@@ -37,7 +38,7 @@ class CameraLaunchTest {
                     launches += op.encodeRequest(request)
                 }
                 CamPhoto.Photo(byteArrayOf(1), 1, 1)
-            }, {}))
+            }, {}, sessions))
         }
         suspend fun attempt() = registry.dispatch(listOf("cam", "photo", "--lens", "front", "--out", "private.jpg"), Caller("a", "Agent", ""), ScreenCommandRoutingTest.RecordingIo())
         assertEquals(Exit.UNAVAILABLE, attempt())

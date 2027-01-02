@@ -32,6 +32,7 @@ class AgentPauses internal constructor(
             }
         },
         endCallsJobsAndApprovals = { connection ->
+            app.camera.end(connection.id)
             app.callGrants.deleteForConnection(connection.grant)
             app.sessions.endJobsForConnection(connection.id)
             app.approvals.endForPausedAgent(connection.id)

@@ -7,6 +7,8 @@ sealed interface CommandInput {
     class Data(val bytes: Result<ByteArray>) : CommandInput
     data object End : CommandInput
     class PathKindAnswer(val kind: Result<PathKind>) : CommandInput
+    data object PhotoReady : CommandInput
+    data object PhotoSaved : CommandInput
     data object Ignore : CommandInput
 
     companion object {
@@ -15,6 +17,8 @@ sealed interface CommandInput {
             return when (frame.t) {
                 Frame.STDIN_DATA -> Data(runCatching { Base64.getDecoder().decode(frame.d.orEmpty()) }.onFailure { recordInputFailure("Invalid stdin encoding") })
                 Frame.STDIN_END -> End
+                Frame.PHOTO_READY -> PhotoReady
+                Frame.PHOTO_SAVED -> PhotoSaved
                 Frame.PATH_KIND -> PathKindAnswer(runCatching { parsePathKind(frame.d) }.onFailure { recordInputFailure("Invalid path kind") })
                 else -> Ignore
             }

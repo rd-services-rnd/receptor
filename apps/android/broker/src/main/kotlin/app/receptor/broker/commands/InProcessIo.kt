@@ -15,6 +15,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 
 internal class InProcessIo(
@@ -68,6 +69,31 @@ internal class InProcessIo(
         } finally {
             if (!complete && !target.delete()) recordFailure("Partial file removal failed")
         }
+    }
+
+    override suspend fun writePhoto(path: String, data: ByteArray, commit: (() -> Unit) -> Unit): String {
+        val resolved = FileRoots.resolvePath(path, folders.home)
+        val target = folders.fileRoots.findInside(resolved)
+            ?: throw IoFailure(Exit.DENIED, FileRoots.outsideMessage(path))
+        try {
+            val folder = requireNotNull(target.parentFile)
+            folder.mkdirs()
+            val staged = java.io.File.createTempFile(".photo-", ".tmp", folder)
+            var replaced = false
+            try {
+                staged.writeBytes(data)
+                commit {
+                    Files.move(staged.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                    replaced = true
+                }
+            } finally {
+                if (!replaced && !staged.delete()) recordFailure("Temporary photo removal failed")
+            }
+        } catch (failure: IOException) {
+            recordFailure("Photo write failed")
+            throw IoFailure(Exit.SOFTWARE, "Couldn't save the photo.")
+        }
+        return resolved.path
     }
 
     override suspend fun writeFile(path: String, data: ByteArray): String {

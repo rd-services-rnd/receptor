@@ -32,7 +32,7 @@ class WireInputTest {
         return when (val frame = CommandInput.parse(line, inputFailures::add)) {
             is CommandInput.Data -> String(frame.bytes.getOrThrow(), Charsets.UTF_8)
             CommandInput.End -> "end"
-            CommandInput.Ignore -> "ignored"
+            CommandInput.PhotoReady, CommandInput.PhotoSaved, CommandInput.Ignore -> "ignored"
             is CommandInput.PathKindAnswer -> "path kind"
         }
     }

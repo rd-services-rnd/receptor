@@ -19,6 +19,9 @@ const (
 	replyFileClose
 	replyPathKind
 	replyFileNew
+	replyPhotoStage
+	replyPhotoCommit
+	replyPhotoDiscard
 )
 
 type brokerReply struct {
@@ -46,6 +49,12 @@ func parseBrokerReply(line []byte) (brokerReply, error) {
 		return brokerReply{kind: replyExit, code: *f.C}, nil
 	case frameAskStdin:
 		return brokerReply{kind: replyStdin}, nil
+	case framePhotoStage:
+		return brokerReply{kind: replyPhotoStage, path: f.Path}, nil
+	case framePhotoCommit:
+		return brokerReply{kind: replyPhotoCommit}, nil
+	case framePhotoDiscard:
+		return brokerReply{kind: replyPhotoDiscard}, nil
 	case frameFileNew:
 		return brokerReply{kind: replyFileNew, path: f.Path}, nil
 	case frameFileOpen:

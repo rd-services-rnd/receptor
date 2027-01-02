@@ -1502,6 +1502,10 @@
     <string name="risk_line_camera">Agents can take photos and keep them.</string>
     <string name="camera_front">%1$s is using the front camera</string>
     <string name="camera_back">%1$s is using the back camera</string>
+    <string name="camera_using">%1$s is using your camera</string>
+    <string name="camera_scope">It can take photos with either camera until you tap Done.</string>
+    <string name="camera_taken_one">%1$d photo taken</string>
+    <string name="camera_taken_other">%1$d photos taken</string>
     <string name="camera_countdown">Taking a photo in %1$d…</string>
     <string name="disclosure_update">Update the module to review its access.</string>
     <string name="connection_history_title">Connection history</string>

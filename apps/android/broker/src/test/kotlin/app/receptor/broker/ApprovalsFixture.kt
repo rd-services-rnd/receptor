@@ -41,8 +41,10 @@ abstract class ApprovalsFixture {
     protected fun buildApprovals(
         signInTimeoutMs: Long = 30L,
         confirmTimeoutMs: Long = 30L,
+        endCamera: () -> Unit = {},
     ): Approvals = Approvals(
         ApprovalHooks(
+            endCamera = endCamera,
             signInTimeoutMs = signInTimeoutMs,
             confirmTimeoutMs = confirmTimeoutMs,
             nowMs = { nowCounter++ },

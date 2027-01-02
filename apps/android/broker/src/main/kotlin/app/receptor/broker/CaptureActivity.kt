@@ -39,7 +39,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import receptor.core.cli.AgentLabel
+import receptor.core.policy.CameraSessions
+import kotlinx.coroutines.CompletableDeferred
+import androidx.compose.runtime.key
 import receptor.core.cli.CamPhoto
 import receptor.core.cli.CommandFailure
 import receptor.core.cli.Reason
@@ -48,84 +50,106 @@ import java.io.ByteArrayOutputStream
 
 class CaptureActivity : ComponentActivity() {
     private val requests get() = BrokerApp.of(this).camera
-    private lateinit var request: CameraRequests.Request
-    private lateinit var controller: LifecycleCameraController
+    private lateinit var session: CameraSessions.Session
+    private var controller: LifecycleCameraController? = null
+    private var preview by mutableStateOf<PreviewView?>(null)
     private val sound = MediaActionSound()
-    private var started = false
-    private var streaming = false
+    private var lens: CamPhoto.Lens? = null
     private var seconds by mutableIntStateOf(0)
+    private var count by mutableIntStateOf(0)
     private var flash by mutableStateOf(false)
+    private var running = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        request = requests.claim() ?: return finish()
+        val id = intent.getLongExtra(CameraRequests.SESSION_ID, 0)
+        session = requests.sessions.claim(id) ?: return finish()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.setHideOverlayWindows(true)
         sound.load(MediaActionSound.SHUTTER_CLICK)
-        controller = LifecycleCameraController(this)
-        controller.setEnabledUseCases(CameraController.IMAGE_CAPTURE)
-        controller.imageCaptureResolutionSelector = ResolutionSelector.Builder()
-            .setResolutionStrategy(ResolutionStrategy(PHOTO_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
-            .build()
-        val front = request.lens == CamPhoto.Lens.FRONT
-        controller.cameraSelector = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
-        val preview = PreviewView(this)
-        preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-        preview.controller = controller
-        preview.previewStreamState.observe(this) {
-            streaming = it == PreviewView.StreamState.STREAMING
-            if (streaming && seconds == 0 && !started && hasWindowFocus()) countdown()
-            if (!streaming && seconds > 0 && !started) interrupt()
-        }
-        val sender = AgentLabel.build(request.call.caller)
-        lifecycleScope.launch {
-            BrokerApp.of(this@CaptureActivity).changes.collect { canCapture() }
-        }
         setContent {
             BrokerTheme(dark = true) {
                 val colours = ReceptorTheme.colors
                 Box(Modifier.fillMaxSize().background(colours.bg).safeDrawingPadding()) {
-                    AndroidView({ preview }, Modifier.fillMaxSize())
-                    CapturePanel(sender, front, seconds, ::interrupt, Modifier.align(Alignment.BottomCenter))
+                    preview?.let { view -> key(view) { AndroidView({ view }, Modifier.fillMaxSize()) } }
+                    CapturePanel(session.sender, count, seconds, ::interrupt, Modifier.align(Alignment.BottomCenter))
                     if (flash) Box(Modifier.fillMaxSize().background(colours.text))
                 }
             }
         }
-        request.result.invokeOnCompletion { runOnUiThread { finish() } }
+        lifecycleScope.launch {
+            session.ended.await()
+            releaseCamera()
+            finish()
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!::request.isInitialized || isFinishing) return
+        if (!::session.isInitialized || isFinishing) return
         if (!hasFocus || isInMultiWindowMode) return interrupt()
-        if (!canCapture()) return
-        try {
-            controller.bindToLifecycle(this)
-        } catch (failure: RuntimeException) {
-            unavailable()
-        }
-    }
-
-    private fun countdown() {
-        BrokerNotifications.showCamera(this, AgentLabel.build(request.call.caller), request.lens == CamPhoto.Lens.FRONT)
+        if (running) return
+        running = true
         lifecycleScope.launch {
-            for (remaining in COUNTDOWN_SECONDS downTo 1) {
-                seconds = remaining
+            BrokerApp.of(this@CaptureActivity).changes.collect { checkSession() }
+        }
+        lifecycleScope.launch {
+            while (checkSession()) {
+                if (preview?.let { it.previewStreamState.value == PreviewView.StreamState.STREAMING && !it.isShown } == true) interrupt()
                 delay(SECOND_MS)
-                if (!canCapture()) return@launch
             }
-            if (!streaming) return@launch interrupt()
-            started = true
-            seconds = 0
-            try {
-                controller.takePicture(mainExecutor, callback)
-            } catch (failure: RuntimeException) {
-                unavailable()
+        }
+        lifecycleScope.launch {
+            for (shot in session.shots) {
+                if (!checkSession()) break
+                try {
+                    if (lens != shot.lens) openLens(shot.lens)
+                    if (!canCapture()) break
+                    countdown(shot)
+                } catch (failure: RuntimeException) {
+                    unavailable()
+                    break
+                }
             }
         }
     }
 
-    private val callback = object : ImageCapture.OnImageCapturedCallback() {
+    private suspend fun openLens(next: CamPhoto.Lens) {
+        releaseCamera()
+        lens = next
+        val camera = LifecycleCameraController(this)
+        controller = camera
+        camera.setEnabledUseCases(CameraController.IMAGE_CAPTURE)
+        camera.imageCaptureResolutionSelector = ResolutionSelector.Builder()
+            .setResolutionStrategy(ResolutionStrategy(PHOTO_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+            .build()
+        camera.cameraSelector = if (next == CamPhoto.Lens.FRONT) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+        val view = PreviewView(this)
+        val live = CompletableDeferred<Unit>()
+        view.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+        view.controller = camera
+        preview = view
+        view.previewStreamState.observe(this) {
+            if (it == PreviewView.StreamState.STREAMING) live.complete(Unit)
+            else if (live.isCompleted) interrupt()
+        }
+        camera.bindToLifecycle(this)
+        live.await()
+    }
+
+    private suspend fun countdown(shot: CameraSessions.Shot) {
+        BrokerNotifications.showCamera(this, session.sender, shot.lens == CamPhoto.Lens.FRONT)
+        for (remaining in COUNTDOWN_SECONDS downTo 1) {
+            seconds = remaining
+            delay(SECOND_MS)
+            if (!canCapture()) return
+        }
+        seconds = 0
+        controller?.takePicture(mainExecutor, callback(shot)) ?: interrupt()
+        shot.result.join()
+    }
+
+    private fun callback(shot: CameraSessions.Shot) = object : ImageCapture.OnImageCapturedCallback() {
         override fun onCaptureStarted() {
             if (!canCapture()) return
             sound.play(MediaActionSound.SHUTTER_CLICK)
@@ -141,7 +165,11 @@ class CaptureActivity : ComponentActivity() {
             lifecycleScope.launch {
                 try {
                     val photo = image.use { withContext(Dispatchers.Default) { it.toPhoto() } }
-                    if (canCapture()) request.result.complete(photo)
+                    if (canCapture()) {
+                        BrokerNotifications.clearCamera(this@CaptureActivity)
+                        count++
+                        shot.result.complete(photo)
+                    }
                 } catch (failure: RuntimeException) {
                     unavailable()
                 }
@@ -160,13 +188,27 @@ class CaptureActivity : ComponentActivity() {
         return CamPhoto.Photo(bytes.toByteArray(), upright.width, upright.height)
     }
 
-    private fun canCapture(): Boolean {
-        if (isFinishing || !request.result.isActive || !hasWindowFocus()) return false
+    private fun checkSession(): Boolean {
+        if (isFinishing || session.ended.isCompleted) return false
+        if (!hasWindowFocus() || isInMultiWindowMode) {
+            interrupt()
+            return false
+        }
         try {
-            requests.checkAccess(request.call)
+            requests.checkAccess(session)
         } catch (failure: CommandFailure) {
             BrokerLog.recordFailure("Camera access changed")
-            request.result.completeExceptionally(failure)
+            requests.sessions.end(session, failure)
+            return false
+        }
+        return true
+    }
+
+    private fun canCapture(): Boolean {
+        if (!checkSession()) return false
+        val view = preview
+        if (view == null || !view.isShown || view.previewStreamState.value != PreviewView.StreamState.STREAMING) {
+            interrupt()
             return false
         }
         return true
@@ -174,21 +216,30 @@ class CaptureActivity : ComponentActivity() {
 
     private fun unavailable() {
         BrokerLog.recordFailure("Camera capture failed")
-        request.result.completeExceptionally(Reasons.fail(Reason.UNAVAILABLE, "Camera unavailable. Try the other lens."))
+        requests.sessions.end(session, Reasons.fail(Reason.UNAVAILABLE, "Camera unavailable. Try the other lens."))
     }
 
     private fun interrupt() {
-        if (::request.isInitialized) request.result.completeExceptionally(Reasons.fail(Reason.DECLINED, "Photo cancelled."))
+        if (::session.isInitialized) requests.sessions.end(session)
+    }
+
+    private fun releaseCamera() {
+        preview?.previewStreamState?.removeObservers(this)
+        preview?.controller = null
+        controller?.unbind()
+        controller = null
+        BrokerNotifications.clearCamera(this)
     }
 
     override fun onPause() {
         interrupt()
-        if (::controller.isInitialized) controller.unbind()
+        releaseCamera()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }
 
     override fun onDestroy() {
-        BrokerNotifications.clearCamera(this)
+        interrupt()
         sound.release()
         super.onDestroy()
     }

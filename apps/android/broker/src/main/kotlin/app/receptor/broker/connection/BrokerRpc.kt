@@ -154,15 +154,7 @@ class BrokerRpc internal constructor(
                     app.changed()
                     return ToolRecordReply.Refused(ToolRefusalText.build(refusal)).toWire()
                 }
-                synchronized(app.agentPauses) {
-                    if (!app.agentPauses.isPaused(actor)) markTaintFromRuntime(actor, request)
-                }
-                app.audit.recordFromRuntime(actor, request.tool, request.detail, request.outcome)
-                if (AgentCalls.isRecordedCall(ToolName.find(request.tool), request.outcome)) {
-                    app.auth.recordCallUse(actor)?.let(app.sharedFiles.owner::recordCollected)
-                    app.connectedNotice.clearOnceUsed(actor)
-                }
-                app.changed()
+                recordTool(actor, request)
                 ToolRecordReply.Recorded.toWire()
             }
             is BrokerRequest.Share -> serveLink(request.token, LinkKind.Known.SHARE, request.claim, linkPorts.recordRefusedDownload) { link, path, sandbox, home ->
@@ -218,6 +210,18 @@ class BrokerRpc internal constructor(
             BrokerRequest.ConnectionHealthRead -> DashboardHealth(app).getPage().toJson()
             is BrokerRequest.Heartbeat -> recordHeartbeatAndAnswer(request.report)
         }
+    }
+
+    internal fun recordTool(actor: String, request: BrokerRequest.Audit) {
+        synchronized(app.agentPauses) {
+            if (!app.agentPauses.isPaused(actor)) markTaintFromRuntime(actor, request)
+        }
+        app.audit.recordFromRuntime(actor, request.tool, request.detail, request.outcome)
+        if (AgentCalls.isRecordedCall(ToolName.find(request.tool), request.outcome)) {
+            app.auth.recordCallUse(actor)?.let(app.sharedFiles.owner::recordCollected)
+            app.connectedNotice.clearOnceUsed(actor)
+        }
+        app.changed()
     }
 
     private fun findExecPauseRefusal(actor: String, request: BrokerRequest.Audit): CommandFailure? {

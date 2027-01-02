@@ -30,7 +30,7 @@ class SocketStdin(private val askForStdin: suspend () -> Unit, private val inbox
                     to.write(bytes)
                 }
                 CommandInput.End -> return copiedBytes
-                CommandInput.Ignore, is CommandInput.PathKindAnswer -> Unit
+                CommandInput.PhotoReady, CommandInput.PhotoSaved, CommandInput.Ignore, is CommandInput.PathKindAnswer -> Unit
             }
         }
         if (requireEndFrame) throw CommandFailure(Exit.USAGE, ENDED_EARLY)

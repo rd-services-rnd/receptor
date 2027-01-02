@@ -5,6 +5,7 @@ import android.app.Instrumentation
 object InstrumentationChecks {
     fun verify(instrumentation: Instrumentation) {
         val expected = setOf(
+            CameraSessionInstrumentation::class.java.name,
             CommandBoundaryInstrumentation::class.java.name,
             ConnectionRecordsInstrumentation::class.java.name,
             HostedStoreInstrumentation::class.java.name,
