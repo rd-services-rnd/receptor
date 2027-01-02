@@ -27,6 +27,11 @@ import kotlinx.coroutines.cancelAndJoin
 import receptor.core.ReceptorJson
 import receptor.core.audit.AuditLog
 import receptor.core.auth.Connection
+import receptor.core.abilities.AbilityId
+import receptor.core.policy.AgentMode
+import receptor.core.policy.AgentRecord
+import receptor.core.policy.ModeChoice
+import receptor.core.prefs.StoredAgent
 import receptor.core.prefs.StoredKey
 import receptor.core.prefs.StoredNoticeList
 import receptor.core.setup.SetupAttempt
@@ -35,18 +40,50 @@ import receptor.core.setup.SetupPlace
 import receptor.core.storage.SchemaFixture
 
 object DbUpgradeChecks {
+    private fun verifyCameraUpgrade(instrumentation: Instrumentation) {
+        val version = BrokerUpgrade.CAMERA_ACCESS.fromVersion
+        val fixture = FixtureDatabase(instrumentation.targetContext, FixtureDatabase.read(instrumentation.context, version))
+        val camera = AbilityId.CAMERA
+        val grant = StoredKey.AgentAbility(FIXTURE_CONNECTION, camera)
+        val risk = StoredKey.Family.RISK.toKey(camera.key)
+        val key = StoredKey.Family.AGENT.toKey(FIXTURE_CONNECTION)
+        val full = AgentRecord.build(AgentMode.FULL_ACCESS)
+        for (agent in listOf(full, full.copy(choice = ModeChoice.Custom))) {
+            for (enabled in listOf("1", "0")) {
+                fixture.create()
+                try {
+                    SQLiteDatabase.openDatabase(fixture.file.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                        it.saveStored(key, StoredAgent.toStored(agent).dropLast(2) + ""","camera"]}""")
+                        it.saveStored(StoredKey.Family.ABILITY.toKey(camera.key), "1")
+                        it.saveStored(grant, "1")
+                        it.saveStored(risk, enabled)
+                    }
+                    fixture.open().use { db ->
+                        check(db.find(risk) == null)
+                        check((db.find(grant) == "1") == (enabled == "1"))
+                        check(StoredAgent.parse(db.find(key)) { error(it) } == agent)
+                    }
+                } finally {
+                    fixture.delete()
+                }
+            }
+        }
+    }
+
     private const val KV_TABLE = "kv"
     private const val FIXTURE_CONNECTION = "c-fixture"
     private const val CONNECTIONS_TABLE = "connections"
     private const val FIXTURE_LAST_USED_AT = 1733700003000
     private val REWRITTEN_KEYS = mapOf(BrokerUpgrade.ADD_ACTIVITY_ITEMS to emptyList<String>(), BrokerUpgrade.SAVE_COLLECTED_AT to emptyList(),
-        BrokerUpgrade.SAVE_SETUP_PLACE to StoredKey.Replaced.entries.map { it.value } + StoredKey.Fixed.SETUP_PLACE.value)
+        BrokerUpgrade.SAVE_SETUP_PLACE to StoredKey.Replaced.entries.map { it.value } + StoredKey.Fixed.SETUP_PLACE.value,
+        BrokerUpgrade.CAMERA_ACCESS to emptyList())
 
     fun verify(instrumentation: Instrumentation) {
         for (version in BrokerSchema.OLDEST_UPGRADABLE_VERSION..BrokerSchema.VERSION) {
             verifyOpening(FixtureDatabase(instrumentation.targetContext, FixtureDatabase.read(instrumentation.context, version)))
         }
         verifySetupPlaceSaved(instrumentation)
+        verifyCameraUpgrade(instrumentation)
         verifyUnreadableAppRulesAreKept(instrumentation)
         val newest = FixtureDatabase.read(instrumentation.context, BrokerSchema.VERSION)
         for (version in listOf(BrokerSchema.OLDEST_UPGRADABLE_VERSION - 1, BrokerSchema.VERSION + 1)) {

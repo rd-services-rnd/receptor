@@ -15,7 +15,7 @@ class CamPhoto(
     private val audit: () -> AuditLog,
     private val id: () -> String,
     private val capture: suspend (Call, Lens) -> Photo,
-    private val checkDelivery: (Call) -> Unit,
+    internal val checkAccess: (Call) -> Unit,
     internal val sessions: CameraSessions,
 ) : Command() {
     enum class Lens { BACK, FRONT }
@@ -25,7 +25,7 @@ class CamPhoto(
     override val tier = Tier.OUTBOUND
     override val asks = false
     override val summary = "Take one visible photo and save it as a JPEG"
-    override val details = "Each photo has a three-second countdown. Ask me first asks once for both lenses and view of these photos. Done or five minutes without a photo ends the session."
+    override val details = "Each photo has a three-second countdown. Only Autopilot and Full access skip approval. One approval covers both lenses and viewing these photos. Done or five minutes without a photo ends the session."
     override val options = listOf(
         Opt("lens", "back|front", "camera to use (default back)"),
         Opt("out", "PATH", "where to save the photo (default ~/.receptor/out/cam-<id>.jpg)"),
@@ -65,11 +65,11 @@ class CamPhoto(
         var outcome = "failed"
         try {
             val photo = capture(call, lens)
-            checkDelivery(call)
+            checkAccess(call)
             val destination = call.outputPath ?: "~/.receptor/out/cam-${id()}.jpg"
             val context = currentCoroutineContext()
             val path = call.io.writePhoto(destination, photo.jpeg) { replace ->
-                checkDelivery(call)
+                checkAccess(call)
                 sessions.commit(call) {
                     context.ensureActive()
                     replace()

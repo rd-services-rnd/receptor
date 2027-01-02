@@ -19,7 +19,6 @@ sealed interface RiskAuditDetail {
             "Unlock with your PIN" to RiskyAbilityId.UNLOCK_PIN,
             "Read and tap Receptor's own screens" to RiskyAbilityId.SELF_SCREENS,
             "Answer its own requests" to RiskyAbilityId.SELF_APPROVE,
-            "Camera" to RiskyAbilityId.CAMERA,
         )
 
         fun titleOf(id: RiskyAbilityId): String = STORED_TITLES.entries.single { it.value == id }.key

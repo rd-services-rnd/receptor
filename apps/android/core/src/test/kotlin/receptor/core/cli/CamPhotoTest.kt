@@ -11,6 +11,7 @@ import receptor.core.Exit
 import receptor.core.audit.AuditLog
 import receptor.core.audit.MemoryAuditStore
 import receptor.core.policy.AgentMode
+import receptor.core.policy.AgentRecord
 import receptor.core.policy.Answer
 import receptor.core.policy.Policy
 import receptor.core.policy.Sessions
@@ -26,6 +27,7 @@ class CamPhotoTest {
     private val io = FakeIo(clock)
     private var mode = AgentMode.FULL_ACCESS
     private var paused = false
+    private var denied = false
     private var revoked = false
     private val captures = mutableListOf<CamPhoto.Lens>()
     private var prompts = 0
@@ -43,12 +45,12 @@ class CamPhotoTest {
         prompts++
         answer
     }, Sessions(clock), object : Settings {
-        override fun findAgent(connectionId: String) = mode.settings
+        override fun findAgentRecord(connectionId: String) = AgentRecord.build(mode)
         override fun isAgentPaused(connectionId: String) = paused
     }, clock)
     private val camera = CamPhoto({ audit }, { "id" }, { call, lens ->
         assertEquals("agent", call.caller.connectionId)
-        assertEquals(receptor.core.policy.CameraAccess.forAgent(mode.settings), call.cameraAccess)
+        assertEquals(receptor.core.policy.CameraAccess.forAgent(AgentRecord.build(mode)), call.cameraAccess)
         val shot = sessions.submit(call, lens)
         assertTrue(sessions.requireSession(call).shots.receive() === shot)
         interruption?.let { reason ->
@@ -62,7 +64,7 @@ class CamPhotoTest {
         }
         captures += lens
         CamPhoto.Photo(byteArrayOf(1, 2), 640, 480)
-    }, { if (revoked) throw Reasons.fail(Reason.ABILITY_OFF, "Camera is off.") }, sessions)
+    }, { if (denied || revoked && captures.isNotEmpty()) throw Reasons.fail(Reason.ABILITY_OFF, "Camera is off.") }, sessions)
     private val commands = CommandRegistry({}, policy).apply { add(camera) }
 
     private suspend fun photo(vararg args: String) =
@@ -100,13 +102,36 @@ class CamPhotoTest {
         assertTrue(captures.isEmpty())
     }
 
-    @Test fun modesThatCanActMayTakePhotosAndAskMeFirstStillAsks() = runTest {
+    @Test fun cameraRevokedWhileAnsweringStopsBeforeCapture() = runTest {
+        mode = AgentMode.TRUSTED
+        val blocked = CompletableDeferred<Unit>()
+        waiting = blocked
+        val result = async { photo() }
+        asked.await()
+        denied = true
+        blocked.complete(Unit)
+        assertEquals(Exit.DENIED, result.await())
+        assertEquals(1, prompts)
+        assertTrue(captures.isEmpty())
+        assertNull(sessions.active())
+    }
+
+    @Test fun missingAccessRefusesBeforeAsking() = runTest {
+        mode = AgentMode.CAREFUL
+        denied = true
+        assertEquals(Exit.DENIED, photo())
+        assertEquals(0, prompts)
+        assertNull(sessions.active())
+        assertTrue(captures.isEmpty())
+    }
+
+    @Test fun onlyAutopilotAndFullAccessSkipTheQuestion() = runTest {
         for (candidate in AgentMode.entries - AgentMode.READ_ONLY) {
             sessions.active()?.let { sessions.end(it) }
             mode = candidate
             prompts = 0
             assertEquals(Exit.OK, photo(), mode.label)
-            assertEquals(if (mode == AgentMode.ASK_ME_FIRST) 1 else 0, prompts, mode.label)
+            assertEquals(if (mode == AgentMode.FULL_ACCESS || mode == AgentMode.AUTOPILOT) 0 else 1, prompts, mode.label)
         }
     }
 

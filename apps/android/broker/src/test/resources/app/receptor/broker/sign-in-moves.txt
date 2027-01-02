@@ -92,7 +92,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    events=[save]
    start "ask_me_first" | "read_only" | "careful" | "trusted" | "full_access" | "custom_careful" | "custom_trusted" | "custom_autopilot" | "custom_full_access"; mode "autopilot"; slots OWN_SANDBOX
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[save]
@@ -112,13 +112,13 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
    start "ask_me_first"; mode "full_access"; slots ONLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[move files offline1 to online1, save]
@@ -192,7 +192,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
@@ -254,7 +254,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
@@ -292,7 +292,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
@@ -330,23 +330,23 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
    start "autopilot"; mode "full_access"; slots ONLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox, retry false]
    start "full_access"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
@@ -356,7 +356,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    events=[no offline sandbox, save, retry true]
    start "full_access"; mode "trusted"; slots OFFLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
@@ -366,13 +366,13 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    events=[no offline sandbox, save, retry true]
    start "full_access"; mode "autopilot"; slots OFFLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=null canRetry=false running=false
    events=[]
    start "full_access"; mode "full_access"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
    progress=null canRetry=false running=false
    events=[]
@@ -422,7 +422,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
@@ -442,7 +442,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
@@ -462,23 +462,23 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no online sandbox]
-   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=ONLINE1, uid=10004, id=1) kept=null
    progress=null canRetry=false running=false
    events=[no online sandbox, save, retry true]
    start "custom_autopilot"; mode "full_access"; slots ONLINE_TAKEN
 
-=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
-   record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+   record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox, retry false]
    start "custom_full_access"; mode "trusted" | "autopilot"; slots NOT_INSTALLED
 
-=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
@@ -488,7 +488,7 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    events=[no offline sandbox, save, retry true]
    start "custom_full_access"; mode "trusted"; slots OFFLINE_TAKEN
 
-=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Custom/online/any_site/act=true/apps=false/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=Failed(failure=NO_SLOT) canRetry=true running=false
    events=[no offline sandbox]
@@ -498,13 +498,13 @@ slots: FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN | OWN_SANDB
    events=[no offline sandbox, save, retry true]
    start "custom_full_access"; mode "autopilot"; slots OFFLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=null kept=null
    progress=null canRetry=false running=false
    events=[save]
    start "custom_full_access"; mode "full_access"; slots FREE_INSTALLED | NOT_INSTALLED | OFFLINE_TAKEN | ONLINE_TAKEN
 
-=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[CAMERA, FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
+=> record=Named(mode=FULL_ACCESS)/online/any_site/act=true/apps=true/asking=[]/every=false/after=false/risky=[FULL_ACCESS, PASSWORDS, PASS_CODES, PERMISSIONS, READ_CODES, SELF_APPROVE, SELF_SCREENS, SETTINGS, UNLOCK_PIN]
    current=SandboxAssignment(slot=OFFLINE1, uid=10000, id=own) kept=null
    progress=null canRetry=false running=false
    events=[save]

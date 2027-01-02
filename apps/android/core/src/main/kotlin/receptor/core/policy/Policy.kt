@@ -78,7 +78,8 @@ fun interface Confirmer {
 }
 
 interface Settings {
-    fun findAgent(connectionId: String): AgentSettings?
+    fun findAgentRecord(connectionId: String): AgentRecord? = null
+    fun findAgent(connectionId: String): AgentSettings? = findAgentRecord(connectionId)?.settings
     fun isAgentPaused(connectionId: String): Boolean
     fun ability(call: Call): CommandFailure? = null
     fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit = {}
@@ -181,11 +182,15 @@ class Policy(
         if (!agent.canAct && tier.level >= Tier.ACT.level) return readOnly(call)
         call.command.findRefusalBeforeAsking(call)?.let { return it }
         if (call.command is CamPhoto) {
-            val access = CameraAccess.forAgent(agent)
+            val access = CameraAccess.forAgent(settings.findAgentRecord(call.caller.connectionId))
             if (access == CameraAccess.BLOCKED) return readOnly(call)
             call.cameraAccess = access
             val opening = call.command.sessions.reserve(call)
-            if (opening && access == CameraAccess.ASK_SESSION) ask(call, RequestKind.STEP)?.let { return it }
+            call.command.checkAccess(call)
+            if (opening && access == CameraAccess.ASK_SESSION) {
+                ask(call, RequestKind.STEP)?.let { return it }
+                call.command.checkAccess(call)
+            }
             return null
         }
         if (agent.asksEveryStep && !takePreApproval(call)) ask(call, RequestKind.STEP)?.let { return it }

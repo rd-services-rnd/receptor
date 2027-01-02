@@ -73,8 +73,8 @@ class OwnerPermissionSwitchWritesTest : OwnerPermissionWritesFixture() {
     }
 
     @Test fun aRiskyAbilityNeedsTheFingerprintToTurnOnAndNothingToTurnOff() {
-        val on = AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, true)
-        val off = AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, false)
+        val on = AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, true)
+        val off = AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, false)
         startFrom(AgentMode.CAREFUL)
         writes.ask(on, ownerWho(fingerprints = true))
         writes.ask(off, ownerWho(fingerprints = false))

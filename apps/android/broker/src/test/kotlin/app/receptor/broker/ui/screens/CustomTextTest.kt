@@ -2,8 +2,7 @@ package app.receptor.broker.ui.screens
 
 import app.receptor.broker.R
 import app.receptor.broker.StringsXml
-import app.receptor.broker.ui.screens.agent.toRiskyAbilityLine
-import receptor.core.policy.RiskyAbilityId
+import app.receptor.broker.ui.screens.agent.findRiskSubtitle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -24,14 +23,9 @@ class CustomTextTest {
         assertEquals("Off while it asks before everything", StringsXml.getText(R.string.custom_run_code_asks))
     }
 
-    @Test fun `a risky ability says when the phone's own switch is off and Camera says what it adds`() {
-        val lines = listOf(true, false).flatMap { isOnForPhone ->
-            listOf(RiskyAbilityId.SETTINGS, RiskyAbilityId.CAMERA).map { ability -> toRiskyAbilityLine(ability, isOnForPhone) { id, _ -> StringsXml.getText(id) } }
-        }
-        assertEquals(
-            listOf(null, "Takes photos while Receptor isn't on screen", "Off on this phone", "Takes photos while Receptor isn't on screen · Off on this phone"),
-            lines,
-        )
+    @Test fun `a risky ability says when the phone's own switch is off`() {
+        assertEquals(null, findRiskSubtitle(true))
+        assertEquals(R.string.abilities_off_on_this_phone, findRiskSubtitle(false))
     }
 
     @Test fun `the full access switch names the agents it reaches`() {

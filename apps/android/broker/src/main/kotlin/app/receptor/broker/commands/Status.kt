@@ -39,6 +39,7 @@ import receptor.core.features.Feature
 import receptor.core.features.Features
 import receptor.core.modules.pin.LockScreenPin
 import receptor.core.policy.AgentRecord
+import receptor.core.policy.CameraAccess
 import receptor.core.policy.AgentStatus
 import receptor.core.policy.ModeText
 import receptor.core.shared.PhotoSearchSettings
@@ -91,6 +92,7 @@ class Status internal constructor(
         if (caller != null && agent != null) {
             AgentStatus.listFields(agent).forEach { (key, value) -> put(key, value) }
             put("you", "${caller.clientName} (${ModeText.toTitle(agent.view)})")
+            if (CameraAccess.forAgent(agent) == CameraAccess.ASK_SESSION) put("camera_approval", "once per session")
         }
         val rules = phone.rules
         val limited = rules.filterValues { it.hasRestrictions }

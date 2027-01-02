@@ -320,7 +320,7 @@ class BrokerApp : Application() {
             findExecMode = { OwnerPermissions.getExecMode(this, it) },
         )
         val policySettings = object : Settings {
-            override fun findAgent(connectionId: String) = OwnerPermissions.findAgent(this@BrokerApp, connectionId)?.settings
+            override fun findAgentRecord(connectionId: String) = OwnerPermissions.findAgent(this@BrokerApp, connectionId)
             override fun isAgentPaused(connectionId: String) = agentPauses.isPaused(connectionId)
             override fun ability(call: Call): CommandFailure? = Abilities.check(this@BrokerApp, call)
             override fun prepareUnaskedNotice(call: Call, kind: Outbound): () -> Unit {

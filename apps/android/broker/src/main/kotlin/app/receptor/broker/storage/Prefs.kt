@@ -1,5 +1,8 @@
 package app.receptor.broker.storage
 
+import android.database.sqlite.SQLiteDatabase
+import app.receptor.broker.upgrade.keepsCamera
+import app.receptor.broker.upgrade.withoutCameraRisk
 import app.receptor.broker.BrokerLog
 import app.receptor.broker.BuildConfig
 import receptor.core.gateway.GatewayAccount
@@ -256,4 +259,23 @@ class Prefs(private val db: Db, private val clock: Clock, private val getFeature
         BrokerLog.recordFailure(it)
     }.toEpochMillis()
     fun setTraffic(path: TrafficPath, at: Long) { if (at > traffic(path)) db.save(Family.TRAFFIC.toKey(path.key), at.toString()) }
+}
+
+internal fun upgradeCamera(db: SQLiteDatabase) {
+    val camera = AbilityId.CAMERA
+    val risk = Family.RISK.toKey(camera.key)
+    val shared = db.findStored(Family.ABILITY.toKey(camera.key))
+    val risky = db.findStored(risk)
+    db.rawQuery("SELECT id FROM connections", null).use { rows ->
+        while (rows.moveToNext()) {
+            val id = rows.getString(0)
+            val agent = Family.AGENT.toKey(id)
+            val grant = StoredKey.AgentAbility(id, camera)
+            val before = db.findStored(agent)
+            val after = before?.let(::withoutCameraRisk)
+            if (after != null && after != before) db.saveStored(agent, after)
+            if (!keepsCamera(shared, risky, db.findStored(grant), after)) db.deleteStored(grant)
+        }
+    }
+    db.deleteStored(risk)
 }

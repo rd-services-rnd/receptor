@@ -9,7 +9,6 @@ import app.receptor.broker.apps.ApprovedActivity
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.CaptureActivity
 import app.receptor.broker.agents.OwnerPermissions
-import app.receptor.broker.risk.Risks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -31,7 +30,7 @@ internal class CameraRequests(private val app: BrokerApp) {
         sessions.active()?.takeIf { actor == null || it.actor == actor }?.let { sessions.end(it) }
     }
 
-    fun checkDelivery(call: Call) = checkAccess(sessions.requireSession(call))
+    fun checkAccess(call: Call) = checkAccess(sessions.requireSession(call))
 
     fun checkAccess(session: Session) {
         val actor = session.actor
@@ -41,16 +40,13 @@ internal class CameraRequests(private val app: BrokerApp) {
         }
         if (app.approvals.anyWaiting()) throw Reasons.fail(Reason.BUSY, "Another request is waiting.")
         if (app.access.isPaused() || app.agentPauses.isPaused(actor)) throw Reasons.fail(Reason.PAUSED, "Access is paused.")
-        val access = CameraAccess.forAgent(OwnerPermissions.findAgent(app, actor)?.settings)
+        val access = CameraAccess.forAgent(OwnerPermissions.findAgent(app, actor))
         if (access == CameraAccess.BLOCKED) {
             throw Reasons.fail(Reason.READ_ONLY, "This agent cannot take photos.")
         }
         if (access != session.access) throw Reasons.fail(Reason.NEVER, "Camera access changed. Try again.")
         if (!app.prefs.isAbilityOn(AbilityId.CAMERA) || !app.prefs.isAgentAbilityOn(actor, AbilityId.CAMERA)) {
             throw Reasons.fail(Reason.ABILITY_OFF, "Camera is off for this agent.")
-        }
-        if (!Risks.isSwitchedOn(app, Risks.Switch.CAMERA)) {
-            throw Reasons.fail(Reason.ABILITY_OFF, "Camera is off under Risky abilities.")
         }
         if (app.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             throw Reasons.fail(Reason.UNAVAILABLE, "Allow camera access in Receptor.")

@@ -76,7 +76,7 @@ private fun replaceWithModules(app: BrokerApp): () -> Unit {
     val switches = RiskyAbilityId.entries.associate { Family.RISK.toKey(it.key) to app.db.find(Family.RISK.toKey(it.key)) }
     setModules(app, DemoModules.buildApproved())
     RiskyAbilityId.entries.forEach { app.db.save(Family.RISK.toKey(it.key), if (it in offForPhone) "0" else "1") }
-    check(app.prefs.saveAgent(agentId, buildCustomRecord(setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SETTINGS, RiskyAbilityId.CAMERA))))
+    check(app.prefs.saveAgent(agentId, buildCustomRecord(setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SETTINGS, RiskyAbilityId.SELF_APPROVE))))
     app.sandboxStore.save(agentId, SandboxAssignment(SandboxSlot.OFFLINE1, uid = 1, id = "gallery-sandbox"))
     return {
         app.sandboxStore.delete(agentId)
