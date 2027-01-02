@@ -65,8 +65,7 @@ public struct OwnerState: Codable, Sendable, Equatable, Hashable {
             isPausedEverywhere: pause.isPaused,
             isAgentPaused: agent.pause.isPaused,
             deviceAbilities: usableDeviceAbilities,
-            agentAbilities: agent.abilities,
-            canAskToChange: agent.canAskToChange
+            agentAbilities: agent.abilities
         )
     }
 

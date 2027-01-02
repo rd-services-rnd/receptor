@@ -4,7 +4,6 @@ import XCTest
 struct StoreStage {
     static let bundleId = "app.receptor.ios"
     static let address = URL(string: "http://127.0.0.1:8765/mcp")!
-    static let moreModes = "More modes"
     static let settleSeconds: TimeInterval = 1.5
     static let chartSeconds: TimeInterval = 3
     static let weekFigures = "of sleep a day"
@@ -103,11 +102,6 @@ struct StoreStage {
         let notes = findText(Self.eventNotes)
         let areNotesShown = notes.exists && notes.frame.maxY <= tour.element(ScreenIds.requestApprove).frame.minY
         XCTAssertTrue(areNotesShown || tour.element(ScreenIds.moreBelow).exists, "The request hides its notes")
-    }
-
-    func showEveryMode() {
-        tour.requireText(Self.moreModes)
-        tour.app.staticTexts[Self.moreModes].tap()
     }
 
     func shoot(_ name: String) throws {

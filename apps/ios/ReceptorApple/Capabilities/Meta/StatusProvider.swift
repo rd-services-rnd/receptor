@@ -63,7 +63,7 @@ struct StatusProvider: CapabilityProvider {
             "you": record.map { .string("\(name) (\($0.view.label))") },
             "abilities": .string(usable.isEmpty ? Self.noneWord : usable.map(\.key).joined(separator: ", ")),
             PhotoSearchSettings.statusKey: .string(readPhotoSearch().toStatusLine()),
-            Self.changesKey: agent.map { .string($0.canAskToChange ? Self.onWord : Self.offWord) },
+            Self.changesKey: agent.map { .string($0.record.settings.canAct ? Self.onWord : Self.offWord) },
             "version": isAll ? .string(version) : nil,
             "more": isAll ? nil : .string(Self.moreText),
         ])

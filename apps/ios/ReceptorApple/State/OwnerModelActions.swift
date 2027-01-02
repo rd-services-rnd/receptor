@@ -10,12 +10,6 @@ extension OwnerModel {
     }
 
     @discardableResult
-    func setAgentChanges(_ isOn: Bool, agent: AgentSummary) async -> OwnerProof {
-        let change = state.planAgentChanges(isOn: isOn, connectionId: agent.id, name: agent.savedName)
-        return await apply(change, reason: OwnerReasons.changes(for: agent.name))
-    }
-
-    @discardableResult
     func setMode(_ mode: AgentMode, agent: AgentSummary) async -> OwnerProof {
         let change = state.planMode(mode, connectionId: agent.id, name: agent.savedName)
         return await apply(change, reason: OwnerReasons.mode(mode, for: agent.name))

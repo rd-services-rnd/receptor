@@ -8,8 +8,7 @@ public enum IosCommandGate {
         isPausedEverywhere: Bool,
         isAgentPaused: Bool,
         deviceAbilities: Set<IosAbility>,
-        agentAbilities: Set<IosAbility>,
-        canAskToChange: Bool
+        agentAbilities: Set<IosAbility>
     ) -> IosGateDecision {
         let command = call.command
         if !command.isPauseExempt {
@@ -34,9 +33,6 @@ public enum IosCommandGate {
         }
         guard command.changeKind != nil else {
             return decision
-        }
-        if let ability = command.ability, !canAskToChange {
-            return .refuse(.changesOff(ability))
         }
         return decision == .run ? .ask(.outbound) : decision
     }

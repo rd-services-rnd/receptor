@@ -31,8 +31,7 @@ struct CameraCommandTests {
             isPausedEverywhere: false,
             isAgentPaused: false,
             deviceAbilities: Self.everyAbility,
-            agentAbilities: Self.everyAbility,
-            canAskToChange: false
+            agentAbilities: Self.everyAbility
         )
         if mode == .readOnly {
             #expect(decision == .refuse(.readOnly))

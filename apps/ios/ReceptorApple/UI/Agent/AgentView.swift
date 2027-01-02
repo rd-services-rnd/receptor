@@ -52,11 +52,10 @@ struct AgentView: View {
                     IconRow(
                         symbolName: option?.symbolName ?? AppTab.abilities.symbolName,
                         title: agent.modeLabel,
-                        detail: option?.buildLine(canAskToChange: agent.access.canAskToChange)
+                        detail: option?.line
                     )
                 }
                 .accessibilityIdentifier(ScreenIds.agentMode)
-                changesToggle(agent)
             } header: {
                 SectionTitle(title: "Mode")
             }
@@ -174,21 +173,6 @@ struct AgentView: View {
         .accessibilityIdentifier(ScreenIds.abilityToggle(ability.key))
     }
 
-    private func changesToggle(_ agent: AgentSummary) -> some View {
-        let canChange = agent.access.record.settings.canAct
-        return ToggleRow(isOn: Binding(
-            get: { agent.access.canAskToChange },
-            set: { changeAsking(isOn: $0, agent: agent) }
-        )) {
-            IconRow(
-                symbolName: ActivitySymbol.changes,
-                title: "Can ask to make changes",
-                detail: canChange ? "Contacts, Calendar, Reminders and Apple Health" : "Read only can’t make changes"
-            )
-        }
-        .accessibilityIdentifier(ScreenIds.agentChanges)
-    }
-
     private func buildStatus(_ agent: AgentSummary) -> String {
         if agent.signIn == .signedOut {
             return "\(agent.clientHost) · connected \(TimeText.buildDay(agent.connectedAtMs)) · signed out"
@@ -213,14 +197,6 @@ struct AgentView: View {
         Task {
             guard await model.canStartSharing(ability) else { return }
             shareAsk = ShareAsk(ability: ability, startingAgentId: agent.id)
-        }
-    }
-
-    private func changeAsking(isOn: Bool, agent: AgentSummary) {
-        message = nil
-        Task {
-            let proof = await model.setAgentChanges(isOn, agent: agent)
-            message = ProofMessage.find(proof, biometry: model.biometry)
         }
     }
 

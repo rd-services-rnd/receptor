@@ -67,18 +67,6 @@ extension OwnerState {
         )
     }
 
-    public func planAgentChanges(isOn: Bool, connectionId: String, name: String) -> OwnerChange {
-        guard let agent = findAgent(connectionId), agent.canAskToChange != isOn else {
-            return .none(self)
-        }
-        return OwnerChange(
-            before: self,
-            after: withAgent(connectionId, agent.with(canAskToChange: isOn)),
-            needsBiometric: isOn,
-            notes: [OwnerAuditNote(action: isOn ? .changesOn : .changesOff, detail: name)]
-        )
-    }
-
     public func planMode(_ mode: AgentMode, connectionId: String, name: String) -> OwnerChange {
         guard let agent = findAgent(connectionId) else {
             return .none(self)

@@ -28,14 +28,13 @@ struct ItemChangeTests {
         calendar: FakeCalendarSource,
         contactsAccess: IosAccess = .granted,
         mode: AgentMode = .careful,
-        canAskToChange: Bool = true,
         asker: RecordingAsker = RecordingAsker(answer: nil)
     ) async throws -> Run {
         let temporary = try TemporaryFolder()
         defer { temporary.delete() }
         let clock = FixedClock(nowValueMs: CapabilityFixture.nowMs)
         let store = FileOwnerStore(folder: temporary.folder)
-        #expect(store.save(OwnerFixture.buildState(mode: mode, canAskToChange: canAskToChange)))
+        #expect(store.save(OwnerFixture.buildState(mode: mode)))
         let audit = AuditLog(store: InMemoryAuditStore(), clock: clock)
         let model = OwnerModel(
             ownerStore: store,
@@ -140,14 +139,12 @@ struct ItemChangeTests {
         #expect(calendar.stored.item == moved)
     }
 
-    @Test func readOnlyAndAnAgentGivenOnlyReadingAreRefusedWithoutAsking() async throws {
+    @Test func readOnlyIsRefusedWithoutAsking() async throws {
         let calendar = buildCalendar()
         let readOnly = try await run(Self.delete, calendar: calendar, mode: .readOnly)
-        let readingOnly = try await run(Self.delete, calendar: calendar, mode: .fullAccess, canAskToChange: false)
 
         #expect(readOnly.output.hasPrefix("receptor: read-only:"))
-        #expect(readingOnly.output.hasPrefix("receptor: ability-off: Claude may read Calendar but not ask to change it."))
-        #expect(readOnly.asker.lines.isEmpty && readingOnly.asker.lines.isEmpty)
+        #expect(readOnly.asker.lines.isEmpty)
         #expect(calendar.stored.writeCount == 0)
     }
 

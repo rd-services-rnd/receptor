@@ -7,7 +7,7 @@ import Testing
     private static let healthCommands = IosCommand.allCases.filter { $0.ability == .health }
 
     private func buildState(mode: AgentMode = .fullAccess, consent: HealthConsent?, device: Set<IosAbility> = [.health]) -> OwnerState {
-        let agent = AgentAccess(record: .build(mode), abilities: [.health, .contacts], canAskToChange: true)
+        let agent = AgentAccess(record: .build(mode), abilities: [.health, .contacts])
         return OwnerState(
             hasFinishedWelcome: true, pause: .on, deviceAbilities: device, agents: ["one": agent, "two": agent], healthConsent: consent
         )

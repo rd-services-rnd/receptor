@@ -58,8 +58,7 @@ import Testing
             isPausedEverywhere: gateCase.isPausedEverywhere,
             isAgentPaused: gateCase.isAgentPaused,
             deviceAbilities: gateCase.deviceAbilities,
-            agentAbilities: gateCase.agentAbilities,
-            canAskToChange: true
+            agentAbilities: gateCase.agentAbilities
         )
         #expect(decision == gateCase.expected)
     }
@@ -72,8 +71,7 @@ import Testing
             isPausedEverywhere: false,
             isAgentPaused: false,
             deviceAbilities: Self.everyAbility,
-            agentAbilities: Self.everyAbility,
-            canAskToChange: false
+            agentAbilities: Self.everyAbility
         )
         guard case .ask = decision else {
             Issue.record("\(mode) ran without asking")
@@ -90,15 +88,14 @@ import Testing
             isPausedEverywhere: false,
             isAgentPaused: false,
             deviceAbilities: Self.everyAbility,
-            agentAbilities: Self.everyAbility,
-            canAskToChange: true
+            agentAbilities: Self.everyAbility
         )
         #expect(decision == .refuse(.readOnly))
     }
 
     private static let changeCommands = IosCommand.allCases.filter { $0.changeKind != nil }
 
-    private func decide(_ command: IosCommand, mode: AgentMode, canAskToChange: Bool) throws -> IosGateDecision {
+    private func decide(_ command: IosCommand, mode: AgentMode) throws -> IosGateDecision {
         IosCommandGate.decide(
             call: try IosCommandCall.parse(argv: command.words + command.arguments.map { _ in "x" }),
             agent: AgentRecord.build(mode),
@@ -106,7 +103,6 @@ import Testing
             isAgentPaused: false,
             deviceAbilities: Self.everyAbility,
             agentAbilities: Self.everyAbility,
-            canAskToChange: canAskToChange
         )
     }
 
@@ -118,22 +114,20 @@ import Testing
             case .askMeFirst: .ask(.everyStep)
             default: .ask(.outbound)
             }
-            #expect(try decide(command, mode: mode, canAskToChange: true) == expected, "\(mode)")
+            #expect(try decide(command, mode: mode) == expected, "\(mode)")
         }
     }
 
     @Test("An agent that was only given reading can't ask for a change", arguments: changeCommands)
-    func changesOffRefuses(command: IosCommand) throws {
-        let ability = try #require(command.ability)
-        #expect(try decide(command, mode: .fullAccess, canAskToChange: false) == .refuse(.changesOff(ability)))
-        #expect(try decide(command, mode: .readOnly, canAskToChange: false) == .refuse(.readOnly))
+    func readOnlyRefusesChanges(command: IosCommand) throws {
+        #expect(try decide(command, mode: .readOnly) == .refuse(.readOnly))
     }
 
-    @Test("Reading and other asking commands don't need the change choice", arguments: [
+    @Test("Careful reads directly and asks before outbound commands", arguments: [
         (IosCommand.contactsGet, IosGateDecision.run), (.photosSave, .ask(.outbound)), (.shortcutsRun, .ask(.outbound)),
     ])
-    func otherCommandsIgnoreTheChangeChoice(command: IosCommand, expected: IosGateDecision) throws {
-        #expect(try decide(command, mode: .careful, canAskToChange: false) == expected)
+    func carefulChecksOtherCommands(command: IosCommand, expected: IosGateDecision) throws {
+        #expect(try decide(command, mode: .careful) == expected)
     }
 
     @Test("Refusals map to their reason and exit code", arguments: [
@@ -142,7 +136,6 @@ import Testing
         (.deviceAbilityOff(.photos), .abilityOff, .denied),
         (.agentAbilityOff(.photos), .abilityOff, .denied),
         (.readOnly, .readOnly, .denied),
-        (.changesOff(.contacts), .abilityOff, .denied),
     ])
     func refusalCodes(refusal: IosGateRefusal, reason: RefusalReason, exitCode: ExitCode) {
         #expect(refusal.reason == reason)
@@ -161,8 +154,6 @@ import Testing
         #expect(paused.message == "Alex paused Claude on the phone.")
         let device = IosGateRefusal.deviceAbilityOff(.calendar).buildFailure(ownerName: "Alex", clientName: "Claude")
         #expect(device.message == "Alex hasn't shared Calendar on this phone.")
-        let changes = IosGateRefusal.changesOff(.calendar).buildFailure(ownerName: "Alex", clientName: "Claude")
-        #expect(changes.message == "Claude may read Calendar but not ask to change it.")
     }
 }
 

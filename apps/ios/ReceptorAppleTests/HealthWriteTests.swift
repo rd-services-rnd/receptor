@@ -66,7 +66,7 @@ struct HealthWriteTests {
     @Test(arguments: AgentMode.allCases.filter { $0 != .readOnly })
     func everyModeThatCanWriteAsksWithTheExactValue(mode: AgentMode) async throws {
         let health = HealthFake()
-        let run = try await run(Self.write, health: health, state: OwnerFixture.buildState(mode: mode, canAskToChange: true))
+        let run = try await run(Self.write, health: health, state: OwnerFixture.buildState(mode: mode))
 
         #expect(!run.isError)
         #expect(run.output == "{\"written\":\"weight\",\"id\":\"w1\"}\n")
@@ -77,7 +77,7 @@ struct HealthWriteTests {
 
     @Test func anEntrySavedAsThePhoneLocksIsReportedAsSaved() async throws {
         let health = HealthFake(saveState: .savedUntilUnlock)
-        let run = try await run(Self.write, health: health, state: OwnerFixture.buildState(canAskToChange: true))
+        let run = try await run(Self.write, health: health, state: OwnerFixture.buildState())
 
         #expect(!run.isError)
         #expect(run.output == "{\"written\":\"weight\",\"id\":\"w1\",\"note\":\"\(HealthSaveNote.waitsForUnlock)\"}\n")
@@ -85,7 +85,7 @@ struct HealthWriteTests {
     }
 
     @Test func noValueReachesActivityAndTheRequestShowsTheWholeCommand() async throws {
-        let run = try await run(Self.write, health: HealthFake(), state: OwnerFixture.buildState(canAskToChange: true))
+        let run = try await run(Self.write, health: HealthFake(), state: OwnerFixture.buildState())
         let entry = try #require(run.audit.recent(limit: 1).first)
 
         #expect(entry.action == "health.write")
@@ -108,7 +108,7 @@ struct HealthWriteTests {
         let run = try await run(
             Self.write,
             health: health,
-            state: OwnerFixture.buildState(mode: .fullAccess, canAskToChange: true),
+            state: OwnerFixture.buildState(mode: .fullAccess),
             answer: Reasons.fail(.declined, "No.")
         )
 
@@ -120,9 +120,8 @@ struct HealthWriteTests {
     @Test func readOnlyAReadingAgentAndMissingConsentAreRefusedWithoutAsking() async throws {
         let health = HealthFake()
         for state in [
-            OwnerFixture.buildState(mode: .readOnly, canAskToChange: true),
-            OwnerFixture.buildState(mode: .fullAccess, canAskToChange: false),
-            OwnerFixture.buildState(mode: .fullAccess, canAskToChange: true, healthConsent: nil),
+            OwnerFixture.buildState(mode: .readOnly),
+            OwnerFixture.buildState(mode: .fullAccess, healthConsent: nil),
         ] {
             let run = try await run(Self.write, health: health, state: state)
             #expect(run.isError)

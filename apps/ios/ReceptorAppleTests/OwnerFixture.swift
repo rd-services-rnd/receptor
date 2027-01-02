@@ -10,7 +10,6 @@ enum OwnerFixture {
         agent: Set<IosAbility> = Set(IosAbility.allCases),
         agentPause: OwnerPause = .on,
         mode: AgentMode = .careful,
-        canAskToChange: Bool = false,
         healthConsent: HealthConsent? = HealthConsent(atMs: 1),
         agentIds: [String] = ["c1"]
     ) -> OwnerState {
@@ -19,7 +18,7 @@ enum OwnerFixture {
             pause: pause,
             deviceAbilities: device,
             agents: Dictionary(uniqueKeysWithValues: agentIds.map {
-                ($0, AgentAccess(record: .build(mode), abilities: agent, canAskToChange: canAskToChange, pause: agentPause))
+                ($0, AgentAccess(record: .build(mode), abilities: agent, pause: agentPause))
             }),
             healthConsent: healthConsent
         )

@@ -26,7 +26,7 @@ struct ModePickerView: View {
                 if current == nil {
                     LabeledContent("Now", value: agent.modeLabel)
                 }
-                ModeChoiceRows(selected: current, canAskToChange: agent.access.canAskToChange) { choose($0, agent: agent) }
+                ModeChoiceRows(selected: current) { choose($0, agent: agent) }
             } header: {
                 SectionTitle(title: "Choose a mode")
             }

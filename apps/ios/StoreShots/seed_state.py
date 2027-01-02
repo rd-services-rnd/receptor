@@ -9,7 +9,7 @@ import time
 
 IOS = pathlib.Path(__file__).resolve().parent.parent
 ADDRESS = "http://127.0.0.1:8765/mcp"
-OWNER_VERSION = 5
+OWNER_VERSION = 6
 DAY_MS = 86_400_000
 MINUTE_MS = 60_000
 DAY_MINUTES = 24 * 60
@@ -94,7 +94,6 @@ def build_owner(agents):
             "agents": {
                 agent["id"]: {
                     "abilities": list(agent["abilities"]),
-                    "canAskToChange": agent["canAskToChange"],
                     "pause": {"on": {}},
                     "record": {"choice": "careful", "settings": settings},
                 }
@@ -171,7 +170,6 @@ def main():
         "name": NAME,
         "redirect": "https://assistant.example/callback",
         "abilities": SHARED,
-        "canAskToChange": True,
     }
     connected_ms = now_ms - (DAY_MINUTES + 42) * MINUTE_MS
     oauth = build_oauth([agent], now_ms)
