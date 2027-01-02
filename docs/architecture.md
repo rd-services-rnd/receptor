@@ -85,8 +85,6 @@ The broker stores index rows in a separate SQLite database in Android's no-backu
 
 ## iPhone
 
-The mode decides whether an agent can ask for changes. Careful and Ask me first allow requests. You approve changes with Face ID or Touch ID.
-
 iOS doesn't let an app control other apps, read their notifications or run downloaded programs, so the iPhone app is a single app without modules or scripts. `exec` accepts one `receptor` command at a time.
 
 `ReceptorCore` holds the rules and `ReceptorProtocol` the shared definitions. Both are plain Swift and are tested on Linux as well as macOS. `ReceptorApple` has the screens and everything that touches iOS.

@@ -1653,7 +1653,7 @@
     {
       "name": "take_photo",
       "title": "Take a photo",
-      "description": "Takes one photo with the phone's camera. The phone shows a three-second countdown the owner can cancel. The phone must be unlocked. Open Receptor unless Android can open the camera through Screen. When approval is needed, it covers either lens and viewing these photos until the session ends.",
+      "description": "Takes one photo with the phone's camera. The phone shows a three-second countdown the owner can cancel. The phone must be unlocked. Keep Receptor open unless Android can open the camera through Screen.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2873,7 +2873,7 @@
     {
       "name": "batch_actions",
       "title": "Do several actions together",
-      "description": "Runs up to 50 of the other tools in order on one phone, so several steps can share one approval. Starting a camera session can ask separately. Use it for several changes at once.",
+      "description": "Runs up to 50 of the other tools in order on one phone, so several steps can share one approval. A photo may need separate approval. Use it for several changes at once.",
       "inputSchema": {
         "type": "object",
         "properties": {

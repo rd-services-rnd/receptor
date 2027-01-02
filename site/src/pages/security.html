@@ -20,7 +20,7 @@ description: See what your AI can do on your iPhone or Android phone, how to sto
 <thead><tr><th scope="col">Mode</th><th scope="col">What the AI can do</th><th scope="col">Risk level on Android</th></tr></thead>
 <tbody>
 <tr><th scope="row">Read only</th><td>Read what you've shared, without asking each time. It can't change anything.</td><td>Standard</td></tr>
-<tr><th scope="row">Ask me first</th><td>Read or change things with your approval. You approve a camera session once.</td><td>Standard</td></tr>
+<tr><th scope="row">Ask me first</th><td>Read or change things, but only after you approve each step.</td><td>Standard</td></tr>
 <tr><th scope="row">Careful</th><td>Read without asking and make changes. An iPhone asks you before each change. Android asks before a text, call, reply or shared file goes out, and before it changes a contact or calendar event.</td><td>Standard</td></tr>
 <tr><th scope="row">Trusted<br><span>Android</span></th><td>Run scripts offline and, with Receptor Screen, use any app you haven't hidden. It asks before sending anything once it has read another person's words, such as an email.</td><td>Raised</td></tr>
 <tr><th scope="row">Autopilot<br><span>Android</span></th><td>Work without asking, texts included. Scripts can reach sites you allow.</td><td>High</td></tr>
@@ -50,7 +50,7 @@ description: See what your AI can do on your iPhone or Android phone, how to sto
 <details><summary id="asks">Android approvals and permissions</summary>
 <p>You decide which abilities and Android permissions to grant. Some actions ask for your fingerprint, depending on the AI's mode and your settings. In Careful mode, Receptor asks before sending a text, making a call, replying to a notification, changing a contact or calendar event, sharing a file or setting up an automation that sends data out.</p>
 <p>Activity is the record on your phone of requests and actions. AIs can't edit Activity, and they can't change Receptor's settings unless you turn that on for an AI. Receptor records actions such as sending a text or deleting a file through its own commands. Receptor cannot limit how another app uses its Android permissions. <a href="https://docs.receptor.sh/activity">Review Activity</a>.</p>
-<p>Risky abilities, such as access to codes, password fields, Settings and hidden apps, need your fingerprint to turn on and are available only to AIs in Full access or Custom AIs you gave them to. They stay on until you turn them off. You share the camera separately with each AI. In Ask me first, you approve one camera session. In Careful, a permitted AI can take photos without asking. Tap Done to stop.</p>
+<p>Risky abilities, such as access to codes, password fields, Settings and hidden apps, need your fingerprint to turn on and are available only to AIs in Full access or Custom AIs you gave them to. They stay on until you turn them off. Camera has a separate switch and per-AI grant.</p>
 </details>
 <details><summary id="apps">Screen control</summary>
 <p>Receptor Screen lets an AI read, tap and type in apps. In Careful mode, you approve each app once with your fingerprint. Inside an approved app, actions may happen without another request. For example, a tap can send, pay or delete.</p>

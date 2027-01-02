@@ -5,12 +5,15 @@ description: Choose what Claude, ChatGPT or another AI can see and change on you
 <h2 id="layers">Who decides what my AI can see?</h2>
 <p>You do, on your phone. First, Android or iOS asks whether Receptor may use something. For example, Android may ask to let Receptor access contacts. If you agree, Receptor can read your contacts. You then choose which AIs can read them.</p>
 <p>A mode is a preset for one AI. It sets whether the AI may make changes and when it must ask you. Android also has independent switches for sensitive abilities. Installing an <a href="/modules">optional module</a>, allowing an operating system permission, sharing an ability and choosing a mode are separate steps.</p>
+<h2 id="camera">Camera</h2>
+<p>You approve the camera once. The AI can then take photos with either camera until you tap Done. The camera also closes when you leave Receptor or after 5 minutes without a photo.</p>
+<p>On Android, an AI in Careful can take photos without asking.</p>
 <h2 id="android">Android modes</h2>
 <p>Information from other people can include instructions you did not give. For example, a notification could tell the AI to share a private file. In Ask me first, Careful and Trusted, an AI that has read someone else's words has to ask you before it sends anything or changes a contact or calendar event. Once you approve a request, that covers everything it has read so far, and Receptor asks again after it reads something new. Autopilot and Full access don't ask. Check the destination and content in any request before you approve it.</p>
 <p>The optional <a href="/modules#code">Code module</a> lets an AI run scripts, small programs that run on your phone. Some modes also let those scripts reach sites on the internet. New connections start in Read only. On the AI's page in Receptor, choose a mode. Moving to a more permissive mode requires your fingerprint. Trusted and Autopilot appear once you've set up the Code module. Full access needs the Screen module as well.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it allows</th></tr></thead><tbody>
 <tr><th scope="row">Read only</th><td>Reads what you've shared, without asking you each time. It can't change anything.</td></tr>
-<tr><th scope="row">Ask me first</th><td>Asks before reads and actions. It can check its own access without asking. Several commands in a batch can share one approval. The camera asks separately, once per session.</td></tr>
+<tr><th scope="row">Ask me first</th><td>Asks before reads and actions. It can check its own access without asking. If several commands are submitted together as a batch, they may ask once.</td></tr>
 <tr><th scope="row">Careful</th><td>Makes changes in allowed apps. It asks your permission to send a text, make a call, reply to a notification, change a contact or calendar event, share a file by link or set up a rule that sends phone events to another service.</td></tr>
 <tr><th scope="row">Trusted</th><td>Uses apps you have not hidden and runs code on the phone without internet access. If it has read content from another person, it asks your permission for an outgoing action such as a text or file link, or to change a contact or calendar event.</td></tr>
 <tr><th scope="row">Autopilot</th><td>Acts without asking, including outgoing actions such as texts. Code runs on the phone and can reach the sites you allow.</td></tr>
@@ -24,7 +27,7 @@ description: Choose what Claude, ChatGPT or another AI can see and change on you
 <h3 id="shared-files">Files more than one AI can open</h3>
 <p>AIs that can reach the phone's shared storage can all open the same files. One AI could leave a file there for another AI to read. If you don't want that, give only one AI access to files.</p>
 <h3 id="risk">Sensitive abilities</h3>
-<p>Some access needs its own fingerprint-protected switch. The AI must also be in Full access, or be a Custom AI you gave that ability to. Examples include password fields, Settings, hidden apps and unlocking with your PIN. These switches stay on until you turn them off. Camera has its own switch. Share it with each AI you want to use it. In Careful, it can then take photos without asking.</p>
+<p>Some access needs its own fingerprint-protected switch. The AI must also be in Full access, or be a Custom AI you gave that ability to. Examples include password fields, Settings, hidden apps and unlocking with your PIN. These switches stay on until you turn them off. Camera has its own switch, and you must also share it with each AI that may use it.</p>
 <h2 id="risk-level">How risky is my setup?</h2>
 <p>On Android, Receptor works out one risk level for the whole phone. The riskiest thing you've turned on sets it. When something raises the level, Receptor's Home screen names it. To see the level at any time, open Abilities, then Risky abilities.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Risk level</th><th scope="col">What sets it</th></tr></thead><tbody>
@@ -40,10 +43,9 @@ description: Choose what Claude, ChatGPT or another AI can see and change on you
 <p>Choose a mode for each AI on the phone and share each ability separately. A new connection starts in Read only. See <a href="/iphone">iPhone setup</a> for permissions and Shortcuts.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">Mode</th><th scope="col">What it allows</th></tr></thead><tbody>
 <tr><th scope="row">Read only</th><td>Reads what you've shared, without asking you each time. It can't change anything.</td></tr>
-<tr><th scope="row">Careful</th><td>Reads without asking. You approve changes with Face ID or Touch ID.</td></tr>
-<tr><th scope="row">Ask me first</th><td>Asks before reads. You approve changes with Face ID or Touch ID.</td></tr>
+<tr><th scope="row">Careful</th><td>Can make changes. It asks before every change, such as adding a calendar event or running a shortcut.</td></tr>
+<tr><th scope="row">Ask me first</th><td>Asks before reads and changes.</td></tr>
 </tbody></table></div>
-<p>When you share the camera, you approve a session. The same AI can use either camera and view the photos it takes. Each photo has a three-second countdown. Tap Done to stop.</p>
 <h2 id="privacy">Who can see what my AI reads?</h2>
 <p>The company behind your AI can. Requests and replies also go through our server, so Receptor and Cloudflare could read them. On Android, you can <a href="/connections#private">skip our server</a>. Read more about <a href="https://receptor.sh/security">security</a>.</p>
 <p class="next"><a class="link-onward" href="/activity">Check activity and stop access</a></p>

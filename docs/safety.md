@@ -20,7 +20,7 @@ Every agent has a mode, and new ones start in Read only. If you're not sure, sta
 | Mode | What the agent can do | Risk level on Android |
 | --- | --- | --- |
 | Read only | Read what you've shared, without asking you each time. It can't change anything. | Standard |
-| Ask me first | Read or change things with your approval. You approve a camera session once. | Standard |
+| Ask me first | Read or change things, but only after you approve each step. | Standard |
 | Careful | Make changes. On Android it asks before it sends a text, makes a call, replies to a notification, shares a file or changes a contact or event. On iPhone it asks before every change, such as adding a calendar event or running a shortcut. | Standard |
 | Trusted (Android) | Run scripts that can't reach the internet and, with the Screen module, use any app you haven't hidden. After it reads something another person wrote, it asks before it sends anything or changes a contact or event. | Raised |
 | Autopilot (Android) | Work without asking, texts included. Its scripts can reach the websites you allow. | High |
@@ -28,9 +28,7 @@ Every agent has a mode, and new ones start in Read only. If you're not sure, sta
 
 Trusted and Autopilot need the Code module. Full access needs both Code and Screen.
 
-On iPhone, both Careful and Ask me first let an agent ask for changes. You confirm them with Face ID or Touch ID.
-
-On iPhone, you approve a camera session. On Android, Ask me first asks once too. Careful can use the camera without asking if you share it. The same agent can take photos with either camera and view those photos. Each photo has a three-second countdown. Tap Done to cancel the countdown and close the camera. It also closes when you leave Receptor or go five minutes without a photo.
+Ask me first is the strictest about asking, even though it allows changes. If you'd like to approve every single step, choose that one.
 
 Custom has a switch for each thing the modes decide, up to everything Full access can do. Turning one on needs your fingerprint when it gives the agent more.
 
