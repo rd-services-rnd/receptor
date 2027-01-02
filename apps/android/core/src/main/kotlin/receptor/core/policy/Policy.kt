@@ -184,7 +184,7 @@ class Policy(
             val access = CameraAccess.forAgent(agent)
             if (access == CameraAccess.BLOCKED) return readOnly(call)
             call.cameraAccess = access
-            val opening = call.command.sessions?.reserve(call) ?: true
+            val opening = call.command.sessions.reserve(call)
             if (opening && access == CameraAccess.ASK_SESSION) ask(call, RequestKind.STEP)?.let { return it }
             return null
         }

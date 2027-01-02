@@ -78,10 +78,21 @@ class CameraSessions(private val elapsedMs: () -> Long) {
     @Synchronized
     fun claim(id: Long): Session? = active()?.takeIf { it.id == id && !it.claimed && it.shot != null }?.also { it.claimed = true }
 
-    fun saved(call: Call, path: String, jpeg: ByteArray) {
+    fun startDeadline(call: Call) {
+        call.photoDeadlineMs = elapsedMs() + CALL_MS
+    }
+
+    @Synchronized
+    fun commit(call: Call, replace: () -> Unit) {
+        requireSession(call)
+        if (elapsedMs() >= call.photoDeadlineMs) throw Reasons.fail(Reason.UNAVAILABLE, "Camera request timed out.")
+        replace()
+    }
+
+    fun recordSaved(call: Call, path: String, jpeg: ByteArray) {
         val stamp = Stamp(jpeg.size, digest(jpeg))
         synchronized(this) {
-            val session = requireSession(call)
+            val session = current?.takeIf { it.pending === call } ?: return
             session.photos[path] = stamp
             session.count++
             session.lastPhotoMs = elapsedMs()

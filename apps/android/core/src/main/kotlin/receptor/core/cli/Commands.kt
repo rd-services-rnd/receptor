@@ -111,6 +111,10 @@ interface Io {
         throw IoFailure(Exit.UNAVAILABLE, "File delivery is unavailable")
     }
 
+    suspend fun writePhoto(path: String, data: ByteArray, commit: (() -> Unit) -> Unit): String {
+        throw IoFailure(Exit.UNAVAILABLE, "Camera file delivery is unavailable")
+    }
+
     suspend fun writeFile(path: String, data: ByteArray): String
 
     suspend fun readPathKind(path: String): PathKindResult

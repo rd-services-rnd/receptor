@@ -248,4 +248,26 @@ class CamPhotoTest {
         assertEquals(interruptions.size + 1, prompts)
         assertEquals(1, captures.size)
     }
+
+    @Test fun endingDuringTheWriteLeavesTheDestinationUntouched() = runTest {
+        io.beforeReplace = { sessions.end(requireNotNull(sessions.active())) }
+        assertEquals(Exit.DENIED, photo("--out", "new.jpg"))
+        assertTrue(io.files.isEmpty())
+        val original = byteArrayOf(9)
+        io.files["old.jpg"] = original
+        assertEquals(Exit.DENIED, photo("--out", "old.jpg"))
+        assertContentEquals(original, io.files["old.jpg"])
+        assertNull(sessions.active())
+    }
+
+    @Test fun aWriteFinishingAfterTheCallDeadlineCannotReplaceTheFile() = runTest {
+        val original = byteArrayOf(9)
+        io.files["old.jpg"] = original
+        io.beforeReplace = { elapsedMs += CameraSessions.CALL_MS + 1 }
+        assertEquals(Exit.UNAVAILABLE, photo("--out", "old.jpg"))
+        assertContentEquals(original, io.files["old.jpg"])
+        assertEquals(Exit.UNAVAILABLE, photo())
+        assertEquals(setOf("old.jpg"), io.files.keys)
+        assertNull(sessions.active())
+    }
 }

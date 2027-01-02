@@ -30,6 +30,9 @@ class Call(
         return parsedArguments as T
     }
 
+    internal var photoDeadlineMs = 0L
+    internal var photoSaved = false
+
     var cameraAccess = CameraAccess.BLOCKED
         internal set
 

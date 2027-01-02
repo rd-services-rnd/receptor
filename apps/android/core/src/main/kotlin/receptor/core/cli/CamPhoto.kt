@@ -1,5 +1,7 @@
 package receptor.core.cli
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import receptor.core.policy.CameraSessions
 import receptor.core.Exit
@@ -14,7 +16,7 @@ class CamPhoto(
     private val id: () -> String,
     private val capture: suspend (Call, Lens) -> Photo,
     private val checkDelivery: (Call) -> Unit,
-    internal val sessions: CameraSessions? = null,
+    internal val sessions: CameraSessions,
 ) : Command() {
     enum class Lens { BACK, FRONT }
     data class Photo(val jpeg: ByteArray, val width: Int, val height: Int)
@@ -39,10 +41,11 @@ class CamPhoto(
     }
 
     internal suspend fun withDeadline(call: Call, execute: suspend () -> Int): Int = try {
+        sessions.startDeadline(call)
         withTimeoutOrNull(CameraSessions.CALL_MS) { execute() }
-            ?: throw Reasons.fail(Reason.UNAVAILABLE, "Camera request timed out.")
+            ?: if (call.photoSaved) Exit.OK else throw Reasons.fail(Reason.UNAVAILABLE, "Camera request timed out.")
     } finally {
-        sessions?.cancelPending(call)
+        sessions.cancelPending(call)
     }
 
     override suspend fun check(call: Call) {
@@ -63,8 +66,17 @@ class CamPhoto(
         try {
             val photo = capture(call, lens)
             checkDelivery(call)
-            val path = call.io.writeFile(call.outputPath ?: "~/.receptor/out/cam-${id()}.jpg", photo.jpeg)
-            sessions?.saved(call, path, photo.jpeg)
+            val destination = call.outputPath ?: "~/.receptor/out/cam-${id()}.jpg"
+            val context = currentCoroutineContext()
+            val path = call.io.writePhoto(destination, photo.jpeg) { replace ->
+                checkDelivery(call)
+                sessions.commit(call) {
+                    context.ensureActive()
+                    replace()
+                }
+            }
+            sessions.recordSaved(call, path, photo.jpeg)
+            call.photoSaved = true
             outcome = "ok"
             call.activitySubject = ActivitySubject(ActivityItem.File(path))
             if (call.json) call.emit(jsonObjectOf(

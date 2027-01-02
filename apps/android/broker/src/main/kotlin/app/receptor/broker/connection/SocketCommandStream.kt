@@ -5,6 +5,10 @@ import android.system.Os
 import android.system.OsConstants
 import app.receptor.broker.BrokerLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withTimeoutOrNull
+import receptor.core.Exit
+import receptor.core.cli.IoFailure
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,7 +44,7 @@ internal class FrameSender(output: OutputStream) {
 
 internal class SocketIo(
     private val send: suspend (Frame) -> Unit,
-    inbox: ReceiveChannel<CommandInput>,
+    private val inbox: ReceiveChannel<CommandInput>,
     override val cwd: String?,
     override val home: String?,
     override val clock: Clock,
@@ -74,6 +78,33 @@ internal class SocketIo(
 
     override suspend fun writeFile(path: String, data: ByteArray): String {
         send(Frame(Frame.FILE_OPEN, path = path))
+        sendBytes(data)
+        return resolve(path)
+    }
+
+    override suspend fun writePhoto(path: String, data: ByteArray, commit: (() -> Unit) -> Unit): String {
+        val resolved = resolve(path)
+        var decision = Frame.PHOTO_DISCARD
+        try {
+            send(Frame(Frame.PHOTO_STAGE, path = path))
+            sendBytes(data)
+            expectPhotoReply(CommandInput.PhotoReady)
+            commit { decision = Frame.PHOTO_COMMIT }
+        } finally {
+            withContext(NonCancellable) {
+                send(Frame(decision))
+                if (decision == Frame.PHOTO_COMMIT) expectPhotoReply(CommandInput.PhotoSaved)
+            }
+        }
+        return resolved
+    }
+
+    private suspend fun expectPhotoReply(expected: CommandInput) {
+        val reply = withTimeoutOrNull(SocketPathKinds.ANSWER_TIMEOUT_MS) { inbox.receiveCatching().getOrNull() }
+        if (reply != expected) throw IoFailure(Exit.UNAVAILABLE, "Couldn't confirm the photo was saved.")
+    }
+
+    private suspend fun sendBytes(data: ByteArray) {
         var i = 0
         while (i < data.size) {
             val end = minOf(i + CHUNK, data.size)
@@ -81,13 +112,15 @@ internal class SocketIo(
             i = end
         }
         send(Frame(Frame.FILE_CLOSE))
-        return when {
+    }
+
+    private fun resolve(path: String): String =
+        when {
             path.startsWith("/") -> path
             path.startsWith("~/") && home != null -> File(home, path.substring(2)).path
             cwd != null -> File(cwd, path).path
             else -> path
         }
-    }
 
     private companion object {
         const val CHUNK = 48 * 1024
