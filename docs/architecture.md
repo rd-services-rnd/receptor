@@ -28,7 +28,7 @@ The phone makes the decisions. The relay can pass on a request to pause or disco
 
 ## Camera sessions
 
-Each `cam photo` call takes one photo. On iPhone and in Ask me first on Android, one approval lets the same agent use either lens and open the photos it took in that session with `view`. Read only cannot start a session. Other Android modes that allow photos need no further approval.
+Each `cam photo` call takes one photo. One approval lets the same agent use either lens and open the photos it took in that session with `view`. Read only cannot start a session. Only Android’s Autopilot and Full access skip approval. Only Full access can start the camera through Screen.
 
 Each photo has a three-second countdown on a live preview. Done cancels a pending shot. Leaving the app, losing access, another approval or five minutes without a photo ends the session. Each shot has its own Activity entry.
 
