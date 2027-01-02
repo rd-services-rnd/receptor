@@ -142,6 +142,10 @@ struct AppFileRoots: OutputFiles {
         return location.agentPath
     }
 
+    func stagePhoto(_ data: Data, to path: String) throws -> StagedPhoto {
+        try StagedPhoto.write(data, for: createOutLocation(path))
+    }
+
     func writeHealth(_ data: Data, named name: String) throws -> String {
         let location = try createOutLocation("\(HealthFiles.folderName)/\(name)")
         try HealthFiles.write(data, to: location.url)

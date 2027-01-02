@@ -72,6 +72,7 @@ enum AppLogEvent: String, Sendable {
     case capabilityFailed = "Capability command failed"
     case photosSaveUnsupported = "File for Photos unsupported"
     case uploadNotRemoved = "Uploaded file not removed"
+    case cameraTemporaryFileNotRemoved = "Temporary camera file not removed"
     case cameraCaptureFailed = "Camera capture failed"
     case cameraNotOpened = "Camera not opened"
     case deviceDownloadNotRemoved = "Device download temporary file not removed"

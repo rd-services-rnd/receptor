@@ -51,9 +51,10 @@ struct CameraProvider: PreparingProvider {
             guard await stage.allows(ticket), !caller.deadline.isOver(nowMs: environment.clock.nowMs()) else {
                 throw CameraStop.cancelled.buildFailure()
             }
-            let path = try printer.files.write(photo.data, to: printer.outPath ?? "cam-\(shot.id).\(Self.fileExtension)")
+            let staged = try printer.files.stagePhoto(photo.data, to: printer.outPath ?? "cam-\(shot.id).\(Self.fileExtension)")
             let saved = CameraSession.Photo(sizeBytes: photo.data.count, digest: Data(SHA256.hash(data: photo.data)))
-            guard await stage.record(ticket, path: path, photo: saved) else {
+            let path = staged.path
+            guard try await stage.commit(staged, ticket: ticket, photo: saved, deadline: caller.deadline, clock: environment.clock) else {
                 throw CameraStop.cancelled.buildFailure()
             }
             let item = ActivityItem.file(path: path, version: FileVersion(sizeBytes: Int64(photo.data.count), modifiedMs: nil))
