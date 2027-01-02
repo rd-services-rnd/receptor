@@ -67,6 +67,16 @@ test("a wrong secret, a phone with no account and a closed account learn nothing
   assert.equal((await listPhoneAgents(world)).status, 403);
 });
 
+test("an account that lists another account's app sees nothing of it", async () => {
+  const world = await phoneAgentsWorld();
+  const listed = world.env.OWNER.get("user_owner1").listAgentSets();
+  assert.equal(listed.length, 1);
+  assert.equal((await readAgents(world)).length, 1);
+  world.me.accountId = "user_owner2";
+  world.env.OWNER.get("user_owner2").listAgentSets = () => listed;
+  assert.deepEqual(await readAgents(world), []);
+});
+
 test("asking again and again is refused for a minute", async () => {
   const world = await phoneAgentsWorld();
   const answers = await Promise.all(Array.from({ length: UNCOUNTED_PER_MINUTE[UncountedRequest.OwnerRead] + 1 }, () => listPhoneAgents(world)));
