@@ -95,6 +95,7 @@ data class Caller(
     val grant: String,
     val callId: String = "",
     val preApproved: MutableSet<String>? = null,
+    val signInId: String = receptor.core.sha256B64Url(grant),
 )
 
 interface Io {
@@ -239,8 +240,11 @@ class CommandRegistry(
         val code = try {
             gate.findEarlyRefusal(call)?.let(::refuse)
             match.check(call)
-            gate.admit(call)?.let(::refuse)
-            match.run(call)
+            suspend fun execute(): Int {
+                gate.admit(call)?.let(::refuse)
+                return match.run(call)
+            }
+            if (match is CamPhoto) match.withDeadline(call, ::execute) else execute()
         } catch (e: UsageException) {
             mayHaveHappened = false
             recordInputFailure("Command arguments failed")

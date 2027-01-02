@@ -26,6 +26,7 @@ internal class OwnerFileRequests(private val app: BrokerApp, private val store: 
     }
 
     override fun showToOwner(request: FileRequest, agentName: String) {
+        app.camera.end()
         BrokerNotifications.showFileRequest(app, request, agentName)
         app.changed()
     }

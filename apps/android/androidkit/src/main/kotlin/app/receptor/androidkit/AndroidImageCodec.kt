@@ -10,14 +10,23 @@ import java.nio.channels.FileChannel
 
 class AndroidImageCodec(private val recordFailure: (String) -> Unit) : ImageCodec {
     override fun render(channel: FileChannel, maxPx: Int, crop: IntArray?): RenderedImage? {
+        val bytes = try {
+            readImageBytes(channel::size, channel::read)
+        } catch (e: Exception) {
+            recordFailure("Image reading failed")
+            return null
+        }
+        if (bytes == null) {
+            recordFailure("Image too large to decode")
+            return null
+        }
+        return render(bytes, maxPx, crop)
+    }
+
+    fun render(bytes: java.nio.ByteBuffer, maxPx: Int, crop: IntArray?): RenderedImage? {
         var srcW = 0
         var srcH = 0
         val bitmap = try {
-            val bytes = readImageBytes(channel::size, channel::read)
-            if (bytes == null) {
-                recordFailure("Image too large to decode")
-                return null
-            }
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(bytes)) { decoder, info, _ ->
                 srcW = info.size.width
                 srcH = info.size.height

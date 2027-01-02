@@ -1,5 +1,9 @@
 package receptor.server.files
 
+import receptor.core.files.ViewOutcome
+import receptor.server.mcp.ToolAudit
+import receptor.server.mcp.SessionPhotoViewer
+import receptor.shell.ShownFile
 import receptor.server.TemporaryHomes
 import receptor.core.files.FrontHome
 import receptor.shell.FrontHomes
@@ -35,6 +39,34 @@ class ViewRootsTest : TemporaryHomes() {
     private val tools = ReceptorTools(ReceptorProcessRunner(), { _, tool, detail, _ -> records += tool to detail }, RecordingCallGrants(), images = JvmImageCodec, frontHomes = frontHomes, recordInputFailure = {}, ids = testIds())
 
     private suspend fun view(path: String) = tools.call("view", JsonObject(mapOf("path" to JsonPrimitive(path))), ctx)
+
+    @Test fun viewOnlyUsesSessionPhotosInsideTheAgentsRootsAndOtherFilesStillAsk() = runTest {
+        val photo = File(home, "camera.jpg")
+        val checked = mutableListOf<File>()
+        val audit = object : ToolAudit {
+            override val sessionPhotos = SessionPhotoViewer { principal, file, _ ->
+                assertEquals(ctx.principal, principal)
+                checked += file
+                if (file == photo) ShownFile(ViewOutcome.Image(file.path, "image/jpeg", 1, 1, 1, 1), byteArrayOf(1, 2, 3)) else null
+            }
+
+            override suspend fun record(principal: Principal, tool: ToolName, detail: String, outcome: String) {
+                records += tool to detail
+            }
+        }
+        val cameraTools = ReceptorTools(ReceptorProcessRunner(), audit, RecordingCallGrants(), images = JvmImageCodec, frontHomes = frontHomes, recordInputFailure = {}, ids = testIds())
+        suspend fun show(path: String) = cameraTools.call("view", JsonObject(mapOf("path" to JsonPrimitive(path))), ctx)
+        assertTrue(show(secret.path).isError)
+        assertTrue(checked.isEmpty())
+        val result = show(photo.name)
+        assertFalse(result.isError)
+        assertTrue("AQID" in result.content.toString())
+        assertTrue(records.isEmpty())
+        val other = File(home, "notes.txt").apply { writeText("notes") }
+        assertFalse(show(other.name).isError)
+        assertEquals(listOf(photo, other), checked)
+        assertEquals(listOf(ToolName.VIEW to other.path), records)
+    }
 
     @Test fun filesInTheHomeAndTmpAreShown() = runTest {
         File(home, "notes.txt").writeText("hello\n")

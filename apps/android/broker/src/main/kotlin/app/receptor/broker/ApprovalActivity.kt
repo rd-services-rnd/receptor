@@ -52,6 +52,7 @@ class ApprovalActivity : ComponentActivity() {
     private var shown: Approvals.Request? = null
     private var isResumed by mutableStateOf(false)
     private var lastResult by mutableStateOf<RequestResult?>(null)
+    private var launchingCamera: receptor.core.policy.CameraSessions.Session? = null
     private var actingRequestId: String? = null
     private var activePromptSignal: CancellationSignal? = null
 
@@ -149,7 +150,9 @@ class ApprovalActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        BrokerApp.of(this).onActivityPaused()
+        val app = BrokerApp.of(this)
+        launchingCamera?.takeUnless { it.launchFinished.isCompleted }?.let { app.camera.sessions.end(it) }
+        app.onActivityPaused()
         ApprovalGuard.showRequest(this, null)
         isResumed = false
         shown?.let(::keepInShadeWhileUnanswered)
@@ -278,7 +281,9 @@ class ApprovalActivity : ComponentActivity() {
                 onProblem(getString(R.string.approval_no_signing_key))
                 return@authenticate
             }
-            val answered = BrokerApp.of(this).approvals.answer(r.id, Approvals.Reply(
+            val app = BrokerApp.of(this)
+            val camera = if (r.startsCamera) app.camera.sessions.active()?.takeIf { it.actor == r.connectionId } else null
+            val answered = app.approvals.answer(r.id, Approvals.Reply(
                 true,
                 mode = signIn?.mode ?: AgentMode.AT_SIGN_IN,
                 signature = signature,
@@ -287,7 +292,15 @@ class ApprovalActivity : ComponentActivity() {
                 excludedAppAccess = excludedAppAccess,
                 target = signIn?.target ?: SignInTarget.NewAgent,
             ))
-            showNextOrFinish(RequestResult(R.string.approval_toast_approved).takeIf { answered })
+            val notice = RequestResult(R.string.approval_toast_approved).takeIf { answered }
+            if (answered && camera != null) {
+                launchingCamera = camera
+                lifecycleScope.launch {
+                    camera.launchFinished.await()
+                    launchingCamera = null
+                    if (!isFinishing && requestId.value == r.id) showNextOrFinish(notice)
+                }
+            } else showNextOrFinish(notice)
         }, onProblem = { problem ->
             if (activePromptSignal === signal) activePromptSignal = null
             actingRequestId = null

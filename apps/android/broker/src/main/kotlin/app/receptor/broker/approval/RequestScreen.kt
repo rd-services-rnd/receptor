@@ -138,6 +138,10 @@ internal fun ApprovalActivity.RequestScreen(r: Approvals.Request, position: Stri
                     } else if (showsReplace) {
                         SignInReplace(r.replaceable, draft) { draft = it }
                     } else {
+                        if (r.startsCamera) {
+                            Text(stringResource(R.string.camera_scope), style = t.body, color = c.text, modifier = Modifier.padding(horizontal = Dimens.unit))
+                            Spacer(Modifier.height(Dimens.inset))
+                        }
                         Detail(r, modeTitle)
                         if (r.kind == Approvals.Kind.WORK_IN_APP) {
                             Spacer(Modifier.height(Dimens.inset))

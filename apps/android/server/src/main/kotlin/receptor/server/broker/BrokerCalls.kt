@@ -43,6 +43,7 @@ class BrokerCalls(
     private val transport: BrokerTransport,
     private val recordFailure: FailureRecorder,
     private val clock: Clock = Clock(System::currentTimeMillis),
+    override val sessionPhotos: receptor.server.mcp.SessionPhotoViewer? = null,
 ) : Authority, ToolAudit, CallGrantIssuer {
     private class Cached(val principal: Principal?, val atMs: Long)
     private val checks = ConcurrentHashMap<String, Cached>()

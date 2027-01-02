@@ -40,7 +40,7 @@ internal fun listStatePages(): List<GalleryPage> = listOf(
     GalleryPage("kit-blocks") { BlockParts() },
     GalleryPage("kit-task-page") { TaskPageParts() },
     GalleryPage("kit-lock-screen-pin") { LockScreenPinParts() },
-    GalleryPage("kit-capture") { Board { CapturePanel("Example Agent", isFront = true, secondsLeft = 3, onCancel = {}) } },
+    GalleryPage("kit-capture") { Board { CapturePanel("Example Agent", count = 0, secondsLeft = 3, onDone = {}) } },
     GalleryPage("kit-screen-setup") { ScreenSetupParts() },
 )
 

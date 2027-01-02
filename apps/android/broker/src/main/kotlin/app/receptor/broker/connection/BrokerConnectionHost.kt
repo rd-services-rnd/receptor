@@ -100,7 +100,7 @@ class BrokerConnectionHost(private val app: BrokerApp) {
             BrokerLog.recordFailure("Broker host background task failed")
             status.value = status.value.copy(error = RuntimeFailure(RuntimeFault.BACKGROUND_TASK_FAILED, "Background task failed: ${e.message ?: e.javaClass.simpleName}"))
         })
-        val brokerCalls = BrokerCalls(transport, BrokerLog::recordFailure, app.clock)
+        val brokerCalls = BrokerCalls(transport, BrokerLog::recordFailure, app.clock, SessionPhotos(app))
         val updates = UpdateFeedWatch(hostScope, transport, BrokerLog::recordFailure)
         val runner = InProcessReceptorRunner(app)
         val localServer = LocalHttpServer(

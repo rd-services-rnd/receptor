@@ -73,6 +73,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         val provenance: String?,
         val why: String?,
         val timeoutMs: Long,
+        val startsCamera: Boolean = false,
         val match: MatchNumber? = null,
         val via: String = "",
         val returnsTo: String = "",
@@ -218,7 +219,8 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
             action = shown.action,
             provenance = shown.provenance,
             why = shown.why,
-            timeoutMs = timeoutMs,
+            timeoutMs = if (request.startsCamera) minOf(timeoutMs, receptor.core.policy.CameraSessions.APPROVAL_MS) else timeoutMs,
+            startsCamera = request.startsCamera,
             callId = request.callId,
             steps = shown.steps,
             messagingAct = shown.messagingAct,
@@ -347,6 +349,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
         var opened = false
         hooks.withAgentPauseLock {
             if (hooks.isAgentPaused(request.connectionId)) return@withAgentPauseLock
+            if (!request.startsCamera) hooks.endCamera()
             openInPlaceOfEarlier(pool, request)
             opened = true
         }
@@ -385,6 +388,7 @@ class Approvals internal constructor(private val hooks: ApprovalHooks) : Confirm
     }
 
     fun denyAll() {
+        hooks.endCamera()
         pool.endWhere({ true }, Reply(false), isByOwner = true)
     }
 

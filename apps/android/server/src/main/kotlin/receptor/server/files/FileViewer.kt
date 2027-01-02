@@ -38,6 +38,7 @@ class FileViewer(
         val files = FileView(images, folders.home, folders.fileRoots)
         val asked = files.resolve(input.path)
         if (!folders.fileRoots.contains(asked)) return toOutsideRootsResult(asked.path)
+        audit.sessionPhotos?.view(context.principal, asked, input)?.let { return toToolResult(it) }
         recordOrRefuse(context, asked.path)?.let { return it }
         return toToolResult(files.show(asked, input))
     }

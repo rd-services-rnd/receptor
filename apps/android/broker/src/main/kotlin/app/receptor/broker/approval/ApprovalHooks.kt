@@ -21,6 +21,7 @@ import receptor.core.policy.AgentMode
 import receptor.core.policy.Policy
 
 internal class ApprovalHooks(
+    val endCamera: () -> Unit = {},
     val signInTimeoutMs: Long = Approvals.SIGN_IN_TIMEOUT_MS,
     val confirmTimeoutMs: Long = Policy.ASK_TIMEOUT_MS,
     val nowMs: () -> Long,
@@ -65,6 +66,7 @@ internal class ApprovalHooks(
         fun forBroker(context: Context, signInTimeoutMs: Long = Approvals.SIGN_IN_TIMEOUT_MS): ApprovalHooks {
             val app by lazy { BrokerApp.of(context) }
             return ApprovalHooks(
+                endCamera = { app.camera.end() },
                 signInTimeoutMs = signInTimeoutMs,
                 nowMs = System::currentTimeMillis,
                 nextToken = { app.ids.token(12) },

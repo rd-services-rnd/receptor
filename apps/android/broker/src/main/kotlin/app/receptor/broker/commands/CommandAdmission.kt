@@ -139,7 +139,7 @@ class CommandAdmission(
             io.err(text)
             return Decision.Refused(if (paused) Exit.UNAVAILABLE else Exit.DENIED)
         }
-        val caller = connection?.let { Caller(it.id, it.name, grant, callId) }
+        val caller = connection?.let { Caller(it.id, it.name, grant, callId, signInId = receptor.core.sha256B64Url(it.grant)) }
             ?: Caller("none", "none", "")
         return Decision.Admitted(connection, caller)
     }
@@ -168,7 +168,7 @@ class CommandAdmission(
             io.err(RUN_ENDED_TEXT)
             return Decision.Refused(Exit.DENIED)
         }
-        val caller = Caller(candidate.id, candidate.name, grant = "", callId = run.callId)
+        val caller = Caller(candidate.id, candidate.name, grant = "", callId = run.callId, signInId = receptor.core.sha256B64Url(candidate.grant))
         return Decision.Admitted(candidate, caller)
     }
 

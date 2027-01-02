@@ -21,6 +21,8 @@ import receptor.core.activity.ActivityPaging
 import receptor.core.Exit
 import receptor.core.toAndList
 
+private const val CAMERA_COMMAND = "receptor cam photo"
+
 class ActivityFeed(private val app: BrokerApp) {
     private val ownerAndReceptorLines = OwnerAndReceptorLines(app)
 
@@ -140,7 +142,8 @@ class ActivityFeed(private val app: BrokerApp) {
                 worthALook = true, pendingRequestId = r.id)
         }
         val updates = out.filter { it.actor == "system" && it.sentence.startsWith(app.getString(R.string.feed_updated_to, "")) }.map { it.at }
-        return merge(out + waiting).filterNot { l ->
+        val (camera, other) = (out + waiting).partition { it.command == CAMERA_COMMAND }
+        return (merge(other) + camera).filterNot { l ->
             l.command.orEmpty().startsWith("receptor update install") && l.kind != Kind.ASKED && l.exit == "exit 0" && updates.any { it >= l.at }
         }.sortedWith(compareByDescending<Line> { it.at }.thenByDescending { it.seq })
     }
@@ -238,7 +241,7 @@ class ActivityFeed(private val app: BrokerApp) {
         }
         val lines = steps.map { (e, j) -> cmdLine(e, j, who) }
         val sentences = lines.filter { l -> HOUSEKEEPING.none { l.command.orEmpty().startsWith(it) } }.ifEmpty { lines }
-        if (sentences.size <= 3) return sentences
+        if (sentences.size <= 3 || sentences.any { it.command == CAMERA_COMMAND }) return sentences
         val failedAt = lines.indexOfFirst { it.exit != "exit 0" }
         val failure = lines.getOrNull(failedAt)
         val app = steps.mapNotNull { (_, j) -> j.findPrimitiveContent("app") }.distinct().singleOrNull()

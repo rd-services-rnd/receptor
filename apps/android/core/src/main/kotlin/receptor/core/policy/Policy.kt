@@ -49,6 +49,7 @@ data class ConfirmRequest(
     val steps: List<RequestStep> = emptyList(),
     val viewPath: String? = null,
     val messagingAct: MessagingAct? = null,
+    val startsCamera: Boolean = false,
 ) {
     val warning: RequestWarning? get() {
         val changes = steps.map { it.description }.ifEmpty { listOf(description) }.map { it?.change }
@@ -182,8 +183,9 @@ class Policy(
         if (call.command is CamPhoto) {
             val access = CameraAccess.forAgent(agent)
             if (access == CameraAccess.BLOCKED) return readOnly(call)
-            if (access == CameraAccess.ASK_EACH_TIME) ask(call, RequestKind.STEP)?.let { return it }
             call.cameraAccess = access
+            val opening = call.command.sessions?.reserve(call) ?: true
+            if (opening && access == CameraAccess.ASK_SESSION) ask(call, RequestKind.STEP)?.let { return it }
             return null
         }
         if (agent.asksEveryStep && !takePreApproval(call)) ask(call, RequestKind.STEP)?.let { return it }
@@ -281,12 +283,13 @@ class Policy(
     }
 
     private suspend fun ask(call: Call, kind: RequestKind): CommandFailure? =
-        ask(call.caller, { request(call, kind, it) }).also { if (it == null) call.isApprovedByOwner = true }
+        ask(call.caller, { request(call, kind, it) }, camera = call.command is CamPhoto).also { if (it == null) call.isApprovedByOwner = true }
 
     private suspend fun ask(
         caller: Caller,
         buildRequest: (Sessions.State.TaintSnapshot) -> ConfirmRequest,
         confirm: suspend (ConfirmRequest) -> Answer = confirmer::confirm,
+        camera: Boolean = false,
     ): CommandFailure? {
         val owner = settings.ownerName
         val answer = try {
@@ -298,7 +301,7 @@ class Policy(
         return when (answer) {
             Answer.APPROVED -> null
             Answer.DECLINED -> Reasons.fail(Reason.DECLINED, "$owner said no on the phone.", "Don't retry. Ask $owner what they'd like instead.")
-            Answer.NO_ANSWER -> noAnswer()
+            Answer.NO_ANSWER -> if (camera) Reasons.fail(Reason.NO_ANSWER, "The camera request went unanswered.") else noAnswer()
             Answer.PAUSED -> paused()
         }
     }
@@ -322,7 +325,8 @@ class Policy(
     private fun request(call: Call, kind: RequestKind, snapshot: Sessions.State.TaintSnapshot): ConfirmRequest {
         val base = buildRequest(call.caller, call.command.tierFor(call), commandLine(call), kind, snapshot)
         return base.copy(
-            description = call.recordInputFailure.catchAndRecordFailure("Command description failed") { call.command.describe(call) }.getOrNull(),
+            description = if (call.command is CamPhoto) Description("Use your camera") else call.recordInputFailure.catchAndRecordFailure("Command description failed") { call.command.describe(call) }.getOrNull(),
+            startsCamera = call.command is CamPhoto,
             why = call.args.opt("why")?.take(140)?.lineSequence()?.firstOrNull()?.takeIf { base.provenance == null && it.isNotBlank() },
         )
     }

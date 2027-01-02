@@ -4,6 +4,9 @@
         android:name="app.receptor.broker.CommandBoundaryInstrumentation"
         android:targetPackage="app.receptor.broker" />
     <instrumentation
+        android:name="app.receptor.broker.CameraSessionInstrumentation"
+        android:targetPackage="app.receptor.broker" />
+    <instrumentation
         android:name="app.receptor.broker.ConnectionRecordsInstrumentation"
         android:targetPackage="app.receptor.broker" />
     <instrumentation
