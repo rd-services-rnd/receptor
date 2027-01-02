@@ -3,6 +3,7 @@ package app.receptor.broker.phone
 import app.receptor.broker.BrokerApp
 import app.receptor.broker.risk.Risks
 import app.receptor.broker.approval.displayNumber
+import app.receptor.broker.approval.findCodeRefusal
 import app.receptor.broker.approval.requirePerson
 import java.util.concurrent.atomic.AtomicBoolean
 import receptor.core.Exit
@@ -58,6 +59,23 @@ class SmsSend internal constructor(
         call.extra[RECIPIENT_NUMBER] = to.number
     }
 
+    override fun findRefusalBeforeAsking(call: Call): CommandFailure? {
+        try {
+            requireSendAccess()
+        } catch (failure: CommandFailure) {
+            return failure
+        }
+        val text = call.arguments(arguments).message.value.getOrNull() ?: return null
+        return if (leaksCode(text)) findCodeRefusal("message", canPassCodes()) else null
+    }
+
+    override fun recordRefusal(call: Call, failure: CommandFailure) {
+        val number = call.extra[RECIPIENT_NUMBER] ?: return
+        if (failure.code == Exit.DENIED && failure.refusal == null && leaksCode(call.arguments(arguments).message.description)) {
+            recordAudit(call.caller.connectionId, AuditAction.SMS_REFUSED, "one-time code in message to $number", "denied")
+        }
+    }
+
     override fun describe(call: Call): Description {
         val input = call.arguments(arguments)
         val to = call.extra[RECIPIENT_NUMBER]?.let(findPerson) ?: findPerson(input.recipient.description)
@@ -73,11 +91,11 @@ class SmsSend internal constructor(
         val text = call.arguments(arguments).message.value.getOrThrow()
         val actor = call.caller.connectionId
         if (leaksCode(text)) {
-            if (canPassCodes()) recordCodeUse(actor, "text to ${to.number}")
-            else {
-                recordAudit(actor, AuditAction.SMS_REFUSED, "one-time code in message to ${to.number}", "denied")
-                throw CommandFailure(Exit.DENIED, "that message contains a recent one-time code; relaying codes is never allowed")
+            findCodeRefusal("message", canPassCodes())?.let {
+                recordRefusal(call, it)
+                throw it
             }
+            recordCodeUse(actor, "text to ${to.number}")
         }
         val request = buildRequest(call, to.number, text)
         submitAndRecord(request, actor, "to ${to.name} ${to.number}: ${text.take(300)}")

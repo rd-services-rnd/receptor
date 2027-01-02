@@ -22,7 +22,7 @@ class Features(private val present: Set<Feature>) {
     fun listEventKinds(): List<EventKind> = EventKind.entries.filter { has(it.feature) }
 
     fun listRiskyAbilities(): List<RiskyAbilityId> =
-        if (canAgentsUseRiskyAbilities) RiskyAbilityId.entries.filter { has(it.feature) } else listOf(RiskyAbilityId.CAMERA)
+        if (canAgentsUseRiskyAbilities) RiskyAbilityId.entries.filter { has(it.feature) } else emptyList()
 
     fun offers(mode: AgentMode): Boolean = mode.settings.isNarrowerOrEqual(widestSettings)
 

@@ -4,12 +4,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class RiskyAbilityIdTest {
-    @Test fun thereAreTenRiskyAbilitiesAndRunningCodeIsNotOne() {
-        assertEquals(10, RiskyAbilityId.entries.size)
+    @Test fun thereAreNineRiskyAbilitiesAndRunningCodeIsNotOne() {
+        assertEquals(9, RiskyAbilityId.entries.size)
         assertEquals(null, RiskyAbilityId.entries.firstOrNull { it.key == "shell" })
     }
 
-    @Test fun theTenIdsAndLevelsKeepEveryStoredByte() {
+    @Test fun theNineIdsAndLevelsKeepEveryStoredByte() {
         assertEquals(listOf(
             "read_codes" to RiskLevel.HIGH,
             "pass_codes" to RiskLevel.HIGH,
@@ -20,7 +20,6 @@ class RiskyAbilityIdTest {
             "unlock_pin" to RiskLevel.HIGHEST,
             "self_screens" to RiskLevel.HIGHEST,
             "self_approve" to RiskLevel.HIGHEST,
-            "camera" to RiskLevel.HIGHEST,
         ), RiskyAbilityId.entries.map { it.key to it.level })
     }
 

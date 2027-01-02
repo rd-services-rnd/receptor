@@ -9,7 +9,6 @@ import app.receptor.broker.commands.recordCommand
 import app.receptor.broker.activity.ActivityFeed
 import app.receptor.broker.commands.InProcessIo
 import app.receptor.broker.connection.SessionPhotos
-import app.receptor.broker.risk.Risks
 import app.receptor.broker.storage.SqlOAuthStore
 import app.receptor.uikit.check.DeviceCheckRun
 import kotlinx.coroutines.async
@@ -27,7 +26,6 @@ import receptor.core.policy.AgentMode
 import receptor.core.policy.AgentRecord
 import receptor.core.policy.Answer
 import receptor.core.policy.Policy
-import receptor.core.policy.RiskyAbilityId
 import receptor.core.policy.Settings
 import receptor.core.wire.ExecMode
 import receptor.shell.FrontHomes
@@ -52,7 +50,7 @@ class CameraSessionInstrumentation : Instrumentation() {
             questions++
             Answer.APPROVED
         }, app.sessions, object : Settings {
-            override fun findAgent(connectionId: String) = app.prefs.findAgent(connectionId)?.settings
+            override fun findAgentRecord(connectionId: String) = app.prefs.findAgent(connectionId)
             override fun isAgentPaused(connectionId: String) = app.agentPauses.isPaused(connectionId)
         }, app.clock)
     }
@@ -140,7 +138,6 @@ class CameraSessionInstrumentation : Instrumentation() {
         ending("phone pause") { app.pause("a request") }
         ending("agent camera switch") { app.prefs.setAgentAbility(agent, AbilityId.CAMERA, false) }
         ending("phone camera switch") { app.prefs.setAbility(AbilityId.CAMERA, false) }
-        ending("risky switch") { Risks.turnOffForOwner(app, RiskyAbilityId.CAMERA) }
         ending("read only") { app.prefs.saveAgent(agent, AgentRecord.build(AgentMode.READ_ONLY)) }
         ending("sign out") { app.agentPauses.endForSignOut(connection) }
         ending("disconnect") { store.deleteConnection(agent) }
@@ -180,7 +177,6 @@ class CameraSessionInstrumentation : Instrumentation() {
         check(app.prefs.saveAgent(agent, AgentRecord.build(AgentMode.ASK_ME_FIRST)))
         app.prefs.setAbility(AbilityId.CAMERA, true)
         app.prefs.setAgentAbility(agent, AbilityId.CAMERA, true)
-        Risks.turnOnAfterOwnerFingerprint(app, RiskyAbilityId.CAMERA)
         app.changed()
     }
 

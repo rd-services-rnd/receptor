@@ -32,6 +32,8 @@ The optional scalar `wide_access_<connection id>` holds when an agent got access
 
 Each stored agent lists its risky abilities by key in `riskyAbilities`. A row without the list has none. A key this build doesn't know makes the row invalid, as an unknown `asking` key does.
 
+Version 27 removes `camera` from that list and removes the old phone-wide risky Camera switch. An agent keeps its Camera grant only if both phone switches and its own grant were on and it could act.
+
 ## Adding a step
 
 1. Write the step as a named function in its own file in `broker/upgrade`. It takes the `SQLiteDatabase` Android passes in, reads and writes through `findStored` and `saveStored` for kv rows, and works on the stored shape as it was at that version. It never rewrites, deletes or reorders audit rows.

@@ -13,7 +13,7 @@ class AgentSwitchChangeTest {
     @Test fun eachSwitchChangesOnlyWhatItSaysAndOnlyWideningNeedsTheFingerprint() {
         val careful = AgentMode.CAREFUL.settings
         val askFirst = AgentMode.ASK_ME_FIRST.settings
-        val withCamera = careful.copy(riskyAbilities = setOf(RiskyAbilityId.CAMERA))
+        val withSelfApproval = careful.copy(riskyAbilities = setOf(RiskyAbilityId.SELF_APPROVE))
         listOf(
             Triple(careful, AgentChange.SetActs(false), careful.copy(canAct = false)) to false,
             Triple(careful.copy(canAct = false), AgentChange.SetActs(true), careful) to true,
@@ -21,8 +21,8 @@ class AgentSwitchChangeTest {
             Triple(askFirst, AgentChange.SetAsksEveryStep(false), askFirst.copy(asksEveryStep = false)) to true,
             Triple(careful, AgentChange.SetCode(true), careful.copy(code = CodeAccess.OFFLINE, internet = InternetAccess.OFF)) to true,
             Triple(careful.copy(code = CodeAccess.OFFLINE), AgentChange.SetCode(false), careful) to false,
-            Triple(careful, AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, true), withCamera) to true,
-            Triple(withCamera, AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, false), careful) to false,
+            Triple(careful, AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, true), withSelfApproval) to true,
+            Triple(withSelfApproval, AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, false), careful) to false,
         ).forEach { (case, needsFingerprint) ->
             val (before, change, after) = case
             val plan = planFrom(before, change)
@@ -73,10 +73,10 @@ class AgentSwitchChangeTest {
 
     @Test fun narrowingKeepsOnlyTheRiskyAbilitiesBothSidesHave() {
         val codes = AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.PASS_CODES))
-        val readAndCamera = AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.CAMERA))
-        assertEquals(setOf(RiskyAbilityId.READ_CODES), codes.toNoWiderThan(readAndCamera).riskyAbilities)
-        assertFalse(codes.isNarrowerOrEqual(readAndCamera))
-        assertFalse(readAndCamera.isNarrowerOrEqual(codes))
+        val readAndSelfApproval = AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SELF_APPROVE))
+        assertEquals(setOf(RiskyAbilityId.READ_CODES), codes.toNoWiderThan(readAndSelfApproval).riskyAbilities)
+        assertFalse(codes.isNarrowerOrEqual(readAndSelfApproval))
+        assertFalse(readAndSelfApproval.isNarrowerOrEqual(codes))
         assertTrue(codes.isNarrowerOrEqual(AgentMode.FULL_ACCESS.settings))
     }
 }

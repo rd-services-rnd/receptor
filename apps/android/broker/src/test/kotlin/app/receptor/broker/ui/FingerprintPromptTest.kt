@@ -28,7 +28,7 @@ class FingerprintPromptTest {
         assertEquals("Let Claude make changes?", prompt(AgentChange.SetActs(true)))
         assertEquals("Stop asking before Claude does anything?", prompt(AgentChange.SetAsksEveryStep(false)))
         assertEquals("Let Claude run code?", prompt(AgentChange.SetCode(true)))
-        assertEquals("Turn on Camera for Claude?", prompt(AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, true)))
+        assertEquals("Turn on Answer its own requests for Claude?", prompt(AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, true)))
         assertEquals("Allow internet in Claude's sandbox?", prompt(AgentChange.SetInternet(InternetAccess.ANY_SITE)))
     }
 

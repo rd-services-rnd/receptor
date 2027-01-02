@@ -32,7 +32,7 @@ Ask me first is the strictest about asking, even though it allows changes. If yo
 
 Custom has a switch for each thing the modes decide, up to everything Full access can do. Turning one on needs your fingerprint when it gives the agent more.
 
-A few Android abilities have their own switch because a mistake would hurt more. They include reading one-time codes, typing in password fields, unlocking the phone with your PIN and using Receptor's own screens. Each needs your fingerprint to turn on. Only an agent in Full access, or a Custom agent you gave that ability to, can use it. The camera has its own switch too.
+A few Android abilities have their own switch because a mistake would hurt more. They include reading one-time codes, typing in password fields, unlocking the phone with your PIN and using Receptor's own screens. Each needs your fingerprint to turn on. Only an agent in Full access, or a Custom agent you gave that ability to, can use it.
 
 ## Risk level
 
@@ -44,7 +44,7 @@ On Android, Receptor works out one risk level for the whole phone. The riskiest 
 | Raised | Agents run their own scripts, work in more apps, or send some things without asking. |
 | High | Agents can see or use one-time codes or passwords, or send things without asking whatever they've read. |
 | Severe | Agents can change the phone's settings, or enter a PIN you saved to open a locked app. |
-| Highest | Agents can unlock the phone, use the camera, use apps you've hidden, or use Receptor's own screens. |
+| Highest | Agents can unlock the phone, use apps you've hidden, or use Receptor's own screens. |
 
 When something raises the level, Receptor's Home screen names it. If any agent has more access than Careful allows, Back to Careful lowers them all at once. Sensitive switches stay on until you turn them off yourself.
 

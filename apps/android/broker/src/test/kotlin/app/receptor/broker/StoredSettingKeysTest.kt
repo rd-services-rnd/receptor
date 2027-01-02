@@ -12,14 +12,14 @@ class StoredSettingKeysTest {
     @Test fun riskySwitchesKeepTheirStoredKeys() {
         assertEquals(listOf(
             "risk_read_codes", "risk_pass_codes", "risk_passwords", "risk_settings", "risk_permissions",
-            "risk_full_access", "risk_unlock_pin", "risk_self_screens", "risk_self_approve", "risk_camera",
+            "risk_full_access", "risk_unlock_pin", "risk_self_screens", "risk_self_approve",
         ), Risks.Switch.entries.map { Family.RISK.toKey(it.id).value })
     }
 
     @Test fun riskySwitchesKeepTheirLevels() {
         assertEquals(listOf(
             RiskLevel.HIGH, RiskLevel.HIGH, RiskLevel.HIGH, RiskLevel.SEVERE, RiskLevel.SEVERE,
-            RiskLevel.HIGHEST, RiskLevel.HIGHEST, RiskLevel.HIGHEST, RiskLevel.HIGHEST, RiskLevel.HIGHEST,
+            RiskLevel.HIGHEST, RiskLevel.HIGHEST, RiskLevel.HIGHEST, RiskLevel.HIGHEST,
         ), Risks.Switch.entries.map { it.level })
         assertEquals(RiskyAbilityId.entries, Risks.Switch.entries.map { it.ability })
     }

@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 class StoredAgentTest {
     @Test fun everyModeAndACustomRecordReadBackAsStored() {
         val records = AgentMode.entries.map(AgentRecord::build) +
-            AgentRecord(ModeChoice.Custom, AgentSettings(false, true, true, setOf(Outbound.CALLS, Outbound.WEBHOOKS), false, CodeAccess.OFFLINE, InternetAccess.ALLOWED_SITES, setOf(RiskyAbilityId.CAMERA, RiskyAbilityId.READ_CODES)))
+            AgentRecord(ModeChoice.Custom, AgentSettings(false, true, true, setOf(Outbound.CALLS, Outbound.WEBHOOKS), false, CodeAccess.OFFLINE, InternetAccess.ALLOWED_SITES, setOf(RiskyAbilityId.SELF_APPROVE, RiskyAbilityId.READ_CODES)))
         records.forEach { assertEquals(it, StoredAgent.parse(StoredAgent.toStored(it)) {}) }
     }
 
@@ -25,8 +25,8 @@ class StoredAgentTest {
             """{"mode":"careful","asksEveryStep":false,"acts":true,"anyApp":false,"asking":["texts","calls","answers","shares","webhooks","changes"],"asksAfterReading":true,"code":"none","internet":"off","riskyAbilities":[]}""",
             StoredAgent.toStored(AgentRecord.build(AgentMode.CAREFUL)),
         )
-        val withAbilities = AgentRecord(ModeChoice.Custom, AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.CAMERA, RiskyAbilityId.READ_CODES)))
-        assertEquals("""["read_codes","camera"]""", StoredAgent.toStored(withAbilities).substringAfter("\"riskyAbilities\":").removeSuffix("}"))
+        val withAbilities = AgentRecord(ModeChoice.Custom, AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.SELF_APPROVE, RiskyAbilityId.READ_CODES)))
+        assertEquals("""["read_codes","self_approve"]""", StoredAgent.toStored(withAbilities).substringAfter("\"riskyAbilities\":").removeSuffix("}"))
     }
 
     @Test fun aRowThatStillHasTheMessagingKeyReadsAsItsMode() {

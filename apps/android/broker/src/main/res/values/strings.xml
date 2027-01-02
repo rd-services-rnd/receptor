@@ -1316,7 +1316,6 @@
     <string name="custom_any_app">Use any app you haven\'t hidden</string>
     <string name="custom_use_mode">Use %1$s</string>
     <string name="custom_choose_mode">Choose a mode</string>
-    <string name="custom_risky_camera">Takes photos while Receptor isn\'t on screen</string>
     <string name="connections_mode">Mode</string>
     <string name="approval_choose_mode">Choose a mode for %1$s</string>
     <string name="approval_connect">Connect %1$s</string>
@@ -1499,7 +1498,6 @@
     <string name="camera_reads">Photos from either camera</string>
     <string name="camera_shares">take and keep photos after a three-second countdown</string>
     <string name="camera_cannot_take">%1$s can\'t take photos</string>
-    <string name="risk_line_camera">Agents can take photos and keep them.</string>
     <string name="camera_front">%1$s is using the front camera</string>
     <string name="camera_back">%1$s is using the back camera</string>
     <string name="camera_using">%1$s is using your camera</string>

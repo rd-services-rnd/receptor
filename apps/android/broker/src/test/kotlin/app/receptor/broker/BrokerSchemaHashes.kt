@@ -8,6 +8,7 @@ object BrokerSchemaHashes {
         24 to "733f0415e862b3139050f448dbe213911efabd2c0e43beec1c4bcc059c861589",
         25 to "733f0415e862b3139050f448dbe213911efabd2c0e43beec1c4bcc059c861589",
         26 to "733f0415e862b3139050f448dbe213911efabd2c0e43beec1c4bcc059c861589",
+        27 to "733f0415e862b3139050f448dbe213911efabd2c0e43beec1c4bcc059c861589",
     )
 
     fun hashOf(statements: List<String>): String =

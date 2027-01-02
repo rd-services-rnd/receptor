@@ -162,7 +162,12 @@ class TelStatus(private val app: BrokerApp) : Command() {
     }
 }
 
+internal fun findCodeRefusal(kind: String, allowed: Boolean): CommandFailure? =
+    if (!allowed) CommandFailure(Exit.DENIED, "that $kind contains a recent one-time code; relaying codes is never allowed") else null
+
 class NotifReply(private val app: BrokerApp) : Command() {
+    private fun findReplyRefusal() = findCodeRefusal("reply", Risks.isOnForCallingAgent(Risks.Switch.PASS_CODES))
+
     override val arguments = ArgumentParser(OutboundInput::parseReply)
     override val name = "notif reply"
     override val usage = "<id> <text>"
@@ -170,6 +175,11 @@ class NotifReply(private val app: BrokerApp) : Command() {
     override val tier = Tier.OUTBOUND
 
     override fun outbound(call: Call) = receptor.core.cli.Outbound.ANSWERS
+
+    override fun findRefusalBeforeAsking(call: Call): CommandFailure? {
+        val text = call.arguments(arguments).message.value.getOrNull() ?: return null
+        return if (app.recentCodes.leaks(text)) findReplyRefusal() else null
+    }
 
     override fun describe(call: Call): receptor.core.cli.Description {
         val id = call.arguments(arguments).recipient.description
@@ -187,7 +197,7 @@ class NotifReply(private val app: BrokerApp) : Command() {
         val id = call.arguments(arguments).recipient.value.getOrThrow()
         val text = call.arguments(arguments).message.value.getOrThrow()
         if (app.recentCodes.leaks(text)) {
-            if (!Risks.isOnForCallingAgent(Risks.Switch.PASS_CODES)) throw CommandFailure(Exit.DENIED, "that reply contains a recent one-time code; relaying codes is never allowed")
+            findReplyRefusal()?.let { throw it }
             Risks.recordUse(app, call.caller.connectionId, Risks.Switch.PASS_CODES, "reply to notification $id")
         }
         val sbn = visibleNotifications(app).firstOrNull { NotifListener.idOf(it) == id }

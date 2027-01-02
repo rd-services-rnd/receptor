@@ -36,7 +36,7 @@ class AgentSettingRecordsTest {
         assertEquals(listOf("Turned off making changes for Claude"), lines(AgentMode.CAREFUL, AgentChange.SetActs(false)))
         assertEquals(listOf("Turned on running code for Claude"), lines(AgentMode.CAREFUL, AgentChange.SetCode(true)))
         assertEquals(listOf("Turned off running code for Claude"), lines(AgentMode.TRUSTED, AgentChange.SetCode(false)))
-        assertEquals(listOf("Turned on Camera for Claude"), lines(AgentMode.CAREFUL, AgentChange.SetRiskyAbility(RiskyAbilityId.CAMERA, true)))
+        assertEquals(listOf("Turned on Answer its own requests for Claude"), lines(AgentMode.CAREFUL, AgentChange.SetRiskyAbility(RiskyAbilityId.SELF_APPROVE, true)))
         assertEquals(listOf("Turned off Read one-time codes for Claude"), lines(AgentMode.FULL_ACCESS, AgentChange.SetRiskyAbility(RiskyAbilityId.READ_CODES, false)))
         assertEquals(listOf("Turned off using any app you haven't hidden for Claude"), lines(AgentMode.TRUSTED, AgentChange.SetAnyApp(false)))
     }

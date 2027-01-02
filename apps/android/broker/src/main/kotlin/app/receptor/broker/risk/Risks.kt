@@ -31,7 +31,6 @@ object Risks {
         UNLOCK_PIN(RiskyAbilityId.UNLOCK_PIN, R.string.risk_line_unlock_pin),
         SELF_SCREENS(RiskyAbilityId.SELF_SCREENS, R.string.risk_line_self_screens),
         SELF_APPROVE(RiskyAbilityId.SELF_APPROVE, R.string.risk_line_self_approve),
-        CAMERA(RiskyAbilityId.CAMERA, R.string.risk_line_camera),
         ;
 
         val title: String get() = RiskAuditDetail.titleOf(ability)

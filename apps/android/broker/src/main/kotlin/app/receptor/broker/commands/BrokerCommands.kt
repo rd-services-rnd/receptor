@@ -171,7 +171,7 @@ object BrokerCommands {
         val playback = AndroidPlayback(app)
         MediaAction.entries.forEach { add(MediaCommand(it, playback) { app.audit }) }
         add(receptor.core.cli.PhotosSave({ app.audit }, { app.appFolders }, { findOwnSandbox(app, it) }) { PhotoLibrary(app).save(it) })
-        add(receptor.core.cli.CamPhoto({ app.audit }, { app.ids.short() }, { call, lens -> app.camera.capture(call, lens) }, { app.camera.checkDelivery(it) }, app.camera.sessions))
+        add(receptor.core.cli.CamPhoto({ app.audit }, { app.ids.short() }, { call, lens -> app.camera.capture(call, lens) }, { app.camera.checkAccess(it) }, app.camera.sessions))
         add(LocFix(app))
         add(LocLast(app))
         add(SensorList(app))

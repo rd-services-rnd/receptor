@@ -22,9 +22,9 @@ class CallingAgentTest {
         assertEquals(emptyList(), listUsable())
         withContext(context) {
             assertEquals(RiskyAbilityId.entries, listUsable())
-            settings = AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.CAMERA))
+            settings = AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SELF_APPROVE))
             withContext(Dispatchers.Default) {
-                assertEquals(listOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.CAMERA), listUsable())
+                assertEquals(listOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SELF_APPROVE), listUsable())
                 settings = null
                 assertEquals(emptyList(), listUsable())
             }

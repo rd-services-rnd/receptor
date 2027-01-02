@@ -88,7 +88,7 @@ Receptor rates your whole setup as Standard, Raised, High, Severe or Highest. Th
 - **Raised:** an AI is in Trusted.
 - **High:** an AI is in Autopilot or Full access, or can fill in password fields.
 - **Severe:** an AI can change Android's settings.
-- **Highest:** an AI can use the camera or unlock the phone.
+- **Highest:** an AI can unlock the phone or use hidden apps.
 
 When something raises the level, the Home screen tells you what it is, and one button moves any AI with more access than Careful down to Careful. [Safety and privacy](docs/safety.md#risk-level) has the full list.
 

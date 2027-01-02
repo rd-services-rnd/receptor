@@ -15,7 +15,6 @@ class RiskAuditDetailTest {
         RiskyAbilityId.UNLOCK_PIN to "Unlock with your PIN",
         RiskyAbilityId.SELF_SCREENS to "Read and tap Receptor's own screens",
         RiskyAbilityId.SELF_APPROVE to "Answer its own requests",
-        RiskyAbilityId.CAMERA to "Camera",
     )
 
     @Test fun `every stored title gives its ability id, bare and with the kept-on ending the broker writes`() {

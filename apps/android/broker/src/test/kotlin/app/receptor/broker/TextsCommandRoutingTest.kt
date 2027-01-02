@@ -80,6 +80,7 @@ class TextsCommandRoutingTest {
             fixture.answer = Answer.APPROVED
             fixture.recentCodes.see("Your verification code is 867530")
             assertEquals(Exit.DENIED, fixture.dispatch("sms", "send", "Sam", "867530"))
+            assertEquals(listOf(RequestKind.OUTBOUND), fixture.requests)
             assertTrue(fixture.sends.isEmpty())
             assertEquals(AuditAction.SMS_REFUSED.key, fixture.audit.recent(1).single().action)
         }
@@ -240,6 +241,7 @@ class TextsCommandRoutingTest {
             fixture.permissions -= TextsAccess.SEND_PERMISSIONS.toSet()
 
             assertEquals(Exit.DENIED, fixture.dispatch("sms", "send", "Sam", "Meet at noon"))
+            assertTrue(fixture.requests.isEmpty())
 
             assertEquals(
                 "receptor sms send: ability-off: Android hasn't given Receptor access to sending texts.\n" +

@@ -23,9 +23,9 @@ class FeaturesScreenTest {
         assertEquals(EventKind.entries, every.listEventKinds())
     }
 
-    @Test fun cameraIsTheOnlyRiskySwitchInTheBaseAlone() {
+    @Test fun baseAloneHasNoRiskySwitches() {
         assertEquals(RiskyAbilityId.entries, every.listRiskyAbilities())
-        assertEquals(listOf(RiskyAbilityId.CAMERA), Features.BASE.listRiskyAbilities())
+        assertEquals(emptyList(), Features.BASE.listRiskyAbilities())
     }
 
     @Test fun riskyAbilitiesComeOnlyWithScreenControl() {

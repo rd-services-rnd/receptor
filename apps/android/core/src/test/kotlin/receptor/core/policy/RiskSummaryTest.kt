@@ -17,6 +17,12 @@ class RiskSummaryTest {
 
     private fun agent(mode: AgentMode, name: String = "Claude") = RiskSummary.Agent(name, mode.settings)
 
+    @Test fun aRetiredCameraSwitchCannotRaiseThePhoneRisk() {
+        val stored = mapOf("camera" to StoredSwitch.ON)
+        val switches = RiskyAbilityId.entries.associateWith { stored[it.key] ?: StoredSwitch.ABSENT }
+        assertEquals(RiskLevel.STANDARD, RiskSummary.level(reasons(switchedOn = RiskSummary.listSwitchedOn(switches))))
+    }
+
     @Test fun eachModeHasItsLevelWithNoPhoneSwitchOn() {
         assertEquals(
             listOf(RiskLevel.STANDARD, RiskLevel.STANDARD, RiskLevel.STANDARD, RiskLevel.RAISED, RiskLevel.HIGH, RiskLevel.HIGH),
@@ -74,10 +80,10 @@ class RiskSummaryTest {
     @Test fun aCustomAgentTakesTheLevelOfTheStrongestAbilityThatBothItAndThePhoneHaveOn() {
         val claude = listOf(RiskSummary.Agent("Claude", AgentMode.CAREFUL.settings.copy(riskyAbilities = setOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SETTINGS))))
         assertEquals(
-            listOf("camera" to RiskLevel.HIGHEST, "read_codes" to RiskLevel.HIGH, "Claude uses risky abilities" to RiskLevel.HIGH),
-            reasons(claude, listOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.CAMERA)),
+            listOf("self_approve" to RiskLevel.HIGHEST, "read_codes" to RiskLevel.HIGH, "Claude uses risky abilities" to RiskLevel.HIGH),
+            reasons(claude, listOf(RiskyAbilityId.READ_CODES, RiskyAbilityId.SELF_APPROVE)),
         )
-        assertEquals(listOf("camera" to RiskLevel.HIGHEST), reasons(claude, listOf(RiskyAbilityId.CAMERA)))
+        assertEquals(listOf("self_approve" to RiskLevel.HIGHEST), reasons(claude, listOf(RiskyAbilityId.SELF_APPROVE)))
         assertEquals(emptyList(), reasons(claude))
     }
 

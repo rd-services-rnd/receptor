@@ -12,7 +12,6 @@ enum class RiskyAbilityId(val key: String, val level: RiskLevel, val deletesSave
     UNLOCK_PIN("unlock_pin", RiskLevel.HIGHEST, deletesSavedPinWhenOff = true, feature = Feature.PIN_UNLOCK),
     SELF_SCREENS("self_screens", RiskLevel.HIGHEST, feature = Feature.SCREEN_CONTROL),
     SELF_APPROVE("self_approve", RiskLevel.HIGHEST, feature = Feature.SCREEN_CONTROL),
-    CAMERA("camera", RiskLevel.HIGHEST),
     ;
 
     companion object {
