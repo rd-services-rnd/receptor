@@ -45,7 +45,7 @@ struct PretendPhoneTests {
         for topic in GuideTopic.allCases {
             try await answers.addText("skill", args: [topic.rawValue])
         }
-        for command in ["skill", "perms", "status", "sensor list", "photos subjects"] {
+        for command in ["skill", "perms", "status", "doctor", "audit list", "health types", "sensor list", "photos subjects"] {
             try await answers.addText(command)
         }
         try await addRequests(&answers)

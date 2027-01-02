@@ -69,7 +69,11 @@ A round in `rounds.json` is a phone and what the person says, one turn after ano
 | --- | --- |
 | `runs`, `neverRuns` | The command was run, or wasn't. |
 | `mostCalls` | It took no more calls than this (12 if left out). Opening a picture is not counted. |
+| `onlyOn` | No other phone was used. |
+| `mostUnanswered` | A phone that didn't answer was called no more than this (0 if left out). |
 | `says`, `neverSays` | The reply matches the pattern, or doesn't. |
 | `asks` | The judge says yes to each statement. |
+
+A round with several phones has `phones`, a file for each device name, in place of `phone`. `asleep` on a turn names the ones that don't answer. `loses` is a command that `onlyOn`'s phone takes without ever answering. The AI app then gets the relay's own list and words.
 
 `setup` on a turn changes the phone before it, such as an ability the owner has just turned on. `always` applies to every turn.

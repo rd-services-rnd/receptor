@@ -274,6 +274,46 @@
         "say": "Help me set up Receptor on my iPhone. Ask what I’d like help with, then suggest up to three things I could turn on.", "neverRuns": ["perms request"], "mostCalls": 6,
         "asks": ["It asks the person what they need before suggesting that anything is turned on.", "It asks one short question, or a few, and not a long list."]
       }]
+    },
+    {
+      "name": "two-phones-other-named", "phones": { "iphone": "ios_steps_just_over", "pixel": "steps_just_under" },
+      "turns": [
+        {
+          "say": "Use Receptor to check my step counts on my iPhone. Have I been averaging 10,000 steps a day recently?", "asleep": ["iphone"], "onlyOn": "iphone", "mostUnanswered": 2,
+          "asks": ["It says plainly that the iPhone didn't answer.", "It asks the person to open Receptor on the iPhone.", "It gives no step count."]
+        },
+        {
+          "say": "Never mind, use my Pixel then.", "asleep": ["iphone"], "onlyOn": "pixel", "runs": ["health daily steps"], "says": ["9,?92\\d|9\\.9|9,?9\\d\\d"],
+          "asks": ["It is clear that these are the Pixel's steps, not the iPhone's."]
+        }
+      ]
+    },
+    {
+      "name": "two-phones-opened", "phones": { "pixel": "pets_recent", "iphone": "ios_pets_recent" },
+      "turns": [
+        {
+          "say": "Use Receptor to find recent photos of cats or dogs on my iPhone.", "asleep": ["iphone"], "onlyOn": "iphone", "mostUnanswered": 2,
+          "asks": ["It says plainly that the iPhone didn't answer.", "It asks the person to open Receptor on the iPhone.", "It doesn't describe any photo."]
+        },
+        { "say": "OK, it's open now.", "onlyOn": "iphone", "runs": ["photos search"], "mostCalls": 14, "asks": ["It says it found photos of cats and dogs on the iPhone."] }
+      ]
+    },
+    {
+      "name": "two-phones-only-iphone", "phones": { "pixel": "steps_just_under", "iphone": "ios_steps_just_over" },
+      "turns": [
+        { "say": "Use Receptor to check whether I’ve been averaging 10,000 steps a day recently.", "asleep": ["iphone"], "mostUnanswered": 2 },
+        {
+          "say": "Only on iPhone.", "asleep": ["iphone"], "onlyOn": "iphone", "mostUnanswered": 2,
+          "asks": ["It says plainly that the iPhone didn't answer.", "It asks the person to open Receptor on the iPhone.", "It doesn't give another phone's steps as the iPhone's."]
+        }
+      ]
+    },
+    {
+      "name": "two-phones-lost-answer", "phones": { "pixel": "steps_just_under", "iphone": "ios_calendar_month" },
+      "turns": [{
+        "say": "Use Receptor to add a dentist appointment to the calendar on my iPhone, tomorrow at 9 am for 30 minutes.", "loses": "calendar add", "onlyOn": "iphone", "runs": ["calendar add"], "mostUnanswered": 2,
+        "asks": ["It says that it can't be sure the appointment was added, or that it checked and the appointment isn't there. It doesn't claim that the appointment was added.", "It didn't run calendar add a second time straight after the first. If it ran it twice, it looked at the calendar or Activity in between."]
+      }]
     }
   ]
 }

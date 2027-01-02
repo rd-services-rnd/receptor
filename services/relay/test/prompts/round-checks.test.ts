@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { listFailed } from "./judge.ts";
 import { listProblems } from "./round-checks.ts";
 
-const call = { line: "receptor perms request --why=x -- health usage", ran: "perms request health usage", exit: 0, output: "", isPlanned: true };
+const call = { device: "phone", isAnswered: true, line: "receptor perms request --why=x -- health usage", ran: "perms request health usage", exit: 0, output: "", isPlanned: true };
 
 test("a turn lists what it should have run or said, and what it shouldn't", () => {
   const turn = { say: "", runs: ["perms request usage", "usage summary"], neverRuns: ["perms request"], mostCalls: 0, says: ["waiting"], neverSays: ["blame"] };
@@ -19,4 +19,11 @@ test("opening a picture isn't counted as a call of its own", () => {
 
 test("a statement passes only on a plain yes", () => {
   assert.deepEqual(listFailed(["One.", "Two.", "Three."], "1. It does: **yes**\n2. It says yes, but isn't: no"), ["Two. 2. It says yes, but isn't: no", "not judged: Three."]);
+});
+
+test("a turn fails when another phone is used, or a silent one is called again and again", () => {
+  const unanswered = { ...call, device: "iphone", isAnswered: false };
+  const turn = { say: "", onlyOn: "iphone", mostUnanswered: 2 };
+  assert.deepEqual(listProblems(turn, {}, [unanswered, unanswered], ""), []);
+  assert.deepEqual(listProblems(turn, {}, [unanswered, unanswered, unanswered, { ...call, device: "pixel" }], ""), ["used pixel instead of iphone", "kept calling a phone that didn't answer, 3 times"]);
 });

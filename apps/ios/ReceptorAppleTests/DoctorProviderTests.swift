@@ -8,7 +8,7 @@ import UIKit
 struct DoctorProviderTests {
     private static let device = DoctorDevice(model: "iPhone18,1", noun: "phone", system: "iOS", systemVersion: "26.2", receptorVersion: "1.2.0")
 
-    private static func build(_ facts: ProblemFacts) -> DoctorFacts {
+    static func build(_ facts: ProblemFacts) -> DoctorFacts {
         DoctorProbe.build(facts, device: device, notifications: .denied, canApprove: true)
     }
 

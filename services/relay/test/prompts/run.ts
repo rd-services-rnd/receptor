@@ -6,9 +6,8 @@ import { ToolSurface } from "../../src/sets/set-protocol.ts";
 import { AI_APPS, type AiAnswer, type AiAppName } from "./ai-app.ts";
 import { findJudgedProblems } from "./judge.ts";
 import { readPhoneFile, readRecordedAnswers } from "./phone-file.ts";
-import { PretendPhone, type PhoneCallRecord } from "./pretend-phone.ts";
-import { PretendServer } from "./pretend-server.ts";
-import { listProblems, type Round, type RoundsFile } from "./round-checks.ts";
+import { openDevices, PretendServer, type ServedCall, type ServedPhones } from "./pretend-server.ts";
+import { listProblems, listServedPhones, type Round, type RoundsFile } from "./round-checks.ts";
 
 const { values: options } = parseArgs({
   options: {
@@ -29,32 +28,34 @@ function readApp(option: "app" | "judge-app", name: string): AiAppName {
   return name as AiAppName;
 }
 
-function buildServe(phone: string, setup: string, callsPath: string): string[] {
+function buildServe(phones: ServedPhones, callsPath: string): string[] {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
-  return [process.execPath, "--import", import.meta.resolve("tsx"), path("serve.ts"), phone, setup, options.surface, callsPath];
+  return [process.execPath, "--import", import.meta.resolve("tsx"), path("serve.ts"), JSON.stringify(phones), options.surface, callsPath];
 }
 
-async function readInstructions(phone: string, system: string): Promise<string> {
-  const server = new PretendServer(new PretendPhone(readPhoneFile(phone), readRecordedAnswers(system)), "phone", system, options.surface as ToolSurface);
+async function readInstructions(phones: ServedPhones): Promise<string> {
+  const server = new PretendServer(openDevices(phones), options.surface as ToolSurface);
   const { result } = await server.answer({ jsonrpc: "2.0", id: 1, method: "initialize" }) as { result: { instructions: string } };
   return result.instructions;
 }
 
 async function runRound(round: Round, attempt: number): Promise<string[]> {
-  const file = readPhoneFile(round.phone);
-  const system = `You are a helpful assistant in a chat app. It is ${new Date(file.now ?? readRecordedAnswers(file.system).now).toUTCString().slice(0, 22)}, on the phone and here. Any other date you are given is wrong. Receptor's tools come with these instructions: ${await readInstructions(round.phone, file.system)}`;
+  const files = Object.entries(listServedPhones(round, round.turns[0])).map(([device, { file }]) => ({ device, ...readPhoneFile(file) }));
+  const [file] = files;
+  const about = files.length === 1 ? file.about : files.map(({ device, about }) => `${device}: ${about}`).join("\n");
+  const system = `You are a helpful assistant in a chat app. It is ${new Date(file.now ?? readRecordedAnswers(file.system).now).toUTCString().slice(0, 22)}, on the phone and here. Any other date you are given is wrong. Receptor's tools come with these instructions: ${await readInstructions(listServedPhones(round, round.turns[0]))}`;
   const problems: string[] = [];
   const transcript: object[] = [];
   let session: string | null = null;
   for (const [index, turn] of round.turns.entries()) {
     const callsPath = join(folder, `${round.name}-${attempt}-${index + 1}.calls.jsonl`);
     writeFileSync(callsPath, "");
-    const answer: AiAnswer = AI_APPS[app]({ text: turn.say, system, model, serve: buildServe(round.phone, turn.setup ?? file.setup, callsPath), session });
+    const answer: AiAnswer = AI_APPS[app]({ text: turn.say, system, model, serve: buildServe(listServedPhones(round, turn), callsPath), session });
     session = answer.session;
-    const calls = readFileSync(callsPath, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as PhoneCallRecord);
+    const calls = readFileSync(callsPath, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as ServedCall);
     const found = [
       ...listProblems(turn, always, calls, answer.reply),
-      ...options.judge === undefined ? [] : findJudgedProblems(judgeApp, options.judge, [...always.asks ?? [], ...turn.asks ?? []], file.about, turn.say, calls, answer.reply),
+      ...options.judge === undefined ? [] : findJudgedProblems(judgeApp, options.judge, [...always.asks ?? [], ...turn.asks ?? []], about, turn.say, calls, answer.reply),
     ];
     problems.push(...found.map((problem) => `turn ${index + 1}: ${problem}`));
     transcript.push({ say: turn.say, calls, reply: answer.reply, problems: found });
